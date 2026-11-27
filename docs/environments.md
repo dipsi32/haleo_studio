@@ -36,6 +36,13 @@ The order matters: steps 1–3 unblock everything else.
 
 All three addresses live under haleo.studio, so this comes first. Follow "Custom domain: haleo.studio" in `docs/hosting-cloudflare.md`: Cloudflare, Add a domain, then Namecheap, Nameservers, Custom DNS, Cloudflare's two. When Cloudflare says Active, the pipelines attach `haleo.studio`, `www`, `demo` and `dev` on their own.
 
+**Don't touch `deepa.haleo.studio`.** It's Deepa's portfolio, hosted on Lovable, not part of Haleo. These two records must stay in Cloudflare exactly as they are:
+
+| Type | Name | Content | Proxy |
+|---|---|---|---|
+| A | `deepa` | `185.158.133.1` | DNS only (grey cloud) |
+| TXT | `_lovable.deepa` | `lovable_verify=c6b7689e3dbb6a78a9dbfa0aff58ba75579088adf2baf61391cac098aa509de3` | — |
+
 ### 2. Supabase
 
 - Move the organization to **Pro**. Free projects pause after a week without traffic and have no backups, which isn't safe once real people use production.
