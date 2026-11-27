@@ -475,7 +475,7 @@ const BriefResult = () => {
     ? // The send page starts a guest session itself (InviteSendRoute): no sign-in wall.
       inviteSendPath(invite.token)
     : shortlist
-      ? "/shortlist"
+      ? "/shortlist?send=1"
       : compareDestination;
   const handleApproveAndSend = () => {
     if (!hasAddress) {
@@ -922,7 +922,11 @@ const BriefResult = () => {
             {invite
               ? `Send to ${invite.contractorName}`
               : shortlist
-                ? "Back to my shortlist"
+                ? (shortlist.selected?.length ?? 0) > 1
+                  ? `Send to ${shortlist.selected.length} contractors`
+                  : (shortlist.selected?.length ?? 0) === 1
+                    ? "Send to your contractor"
+                    : "Send to contractors"
                 : brUser
                 ? "Approve and send to contractors"
                 : "See my top 3 matches"}
