@@ -20,9 +20,11 @@ type Props = {
   loadingFallback?: React.ReactNode;
   /** Shown when both lookups finished with nothing to say. Default: nothing. */
   emptyFallback?: React.ReactNode;
+  /** Inside a sheet: no card chrome or accent bar, the sheet is the frame. */
+  bare?: boolean;
 };
 
-export default function AddressIntelligenceCard({ address, loadingFallback = null, emptyFallback = null }: Props) {
+export default function AddressIntelligenceCard({ address, loadingFallback = null, emptyFallback = null, bare = false }: Props) {
   const { signal, parcel, inspections, settled: homeSettled } = useHomeData(address);
   const [showAllPermits, setShowAllPermits] = useState(false);
 
@@ -192,21 +194,25 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-secondary/40 shadow-lift"
+      className={bare ? "relative" : "relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-secondary/40 shadow-lift"}
       aria-label="What your address tells us"
     >
-      <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600" />
+      {!bare && <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600" />}
 
-      <div className="p-6 md:p-8">
+      <div className={bare ? "" : "p-6 md:p-8"}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20">
-              <Sparkles className="h-4 w-4" />
-            </span>
+            {!bare && (
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20">
+                <Sparkles className="h-4 w-4" />
+              </span>
+            )}
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Your home's record
-              </p>
+              {!bare && (
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Your home's record
+                </p>
+              )}
               <p className="mt-0.5 font-display text-xl font-light leading-tight text-foreground md:text-2xl">{headline}</p>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{subline}</p>
             </div>

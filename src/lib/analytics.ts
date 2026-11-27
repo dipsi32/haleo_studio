@@ -64,6 +64,8 @@ export type AnalyticsEvent =
   | "brief_step_completed"
   | "brief_completed"
   | "brief_abandoned"
+  // Brief result: which detail a homeowner opened before sending (section: preview|record|photos|work|words)
+  | "brief_detail_opened"
   // Match
   | "contractors_viewed"
   | "contractor_profile_clicked"
