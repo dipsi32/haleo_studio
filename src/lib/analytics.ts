@@ -53,6 +53,12 @@ export type AnalyticsEvent =
   | "roast_completed"
   | "roast_cta_clicked"
   | "roast_abandoned"
+  // Quote review (/proposal): the verdict shown (step: price | full), a detail opened
+  // behind a tap (section), and the questions taken to the contractor (how: copy | email)
+  | "quote_review_shown"
+  | "quote_detail_opened"
+  | "quote_questions_opened"
+  | "quote_questions_sent"
   // Brief
   | "brief_started"
   | "brief_step_completed"
