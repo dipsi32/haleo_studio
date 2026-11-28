@@ -53,11 +53,19 @@ export type AnalyticsEvent =
   | "roast_completed"
   | "roast_cta_clicked"
   | "roast_abandoned"
+  // Quote review (/proposal): the verdict shown (step: price | full), a detail opened
+  // behind a tap (section), and the questions taken to the contractor (how: copy | email)
+  | "quote_review_shown"
+  | "quote_detail_opened"
+  | "quote_questions_opened"
+  | "quote_questions_sent"
   // Brief
   | "brief_started"
   | "brief_step_completed"
   | "brief_completed"
   | "brief_abandoned"
+  // Brief result: which detail a homeowner opened before sending (section: preview|record|photos|work|words)
+  | "brief_detail_opened"
   // Match
   | "contractors_viewed"
   | "contractor_profile_clicked"

@@ -129,6 +129,8 @@ const Shortlist = () => {
       project: PROJECT_OPTIONS.some((o) => o.id === p) ? (p as ShortlistProject) : null,
       zip: /^\d{5}$/.test(q.get("zip") ?? "") ? (q.get("zip") as string) : null,
       fresh: q.has("text") || q.has("one") || q.get("go") === "1",
+      // From the brief's "Send to contractors": open straight on the send step.
+      send: q.get("send") === "1",
     };
   }, []);
   // Arriving with something new (a share, the gateway, "check one contractor") starts fresh, even with a saved list.
@@ -413,6 +415,16 @@ const Shortlist = () => {
     setStep("request");
     track("shortlist_request_opened", { count: chosen.length, has_brief: hasBrief });
   };
+
+  // Arrived from the brief's "Send to contractors": the picked contractors' messages,
+  // brief attached, open right away. With nobody picked yet, the list is where to pick.
+  const sendOpened = useRef(false);
+  useEffect(() => {
+    if (!arrival.send || sendOpened.current || step !== "compare" || chosen.length === 0) return;
+    sendOpened.current = true;
+    goRequest();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrival.send, step, chosen.length]);
 
   const markSent = (id: string, via: "text" | "email" | "copy") => {
     setSentIds((s) => new Set(s).add(id));
