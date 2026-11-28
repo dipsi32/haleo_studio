@@ -662,13 +662,6 @@ const BriefResult = () => {
             </button>
           </p>
 
-          {!brUser && !invite?.demo && (
-            <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-              {invite
-                ? `Your brief is saved on this device. Sending needs an account so we can keep it and let ${invite.contractorName} reply to you. It takes about 20 seconds.`
-                : "Your brief is saved on this device. Matching needs an account so we can keep it and tell you when contractors reply — takes about 20 seconds."}
-            </p>
-          )}
         </motion.section>
       </main>
 
