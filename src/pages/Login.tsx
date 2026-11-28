@@ -42,7 +42,7 @@ const Login = () => {
   // contractor's link (/i/:token/send), so it stays in their experience.
   const isInviteIntent = intent === "invite" || /^\/i\/[^/]+\/send$/.test(next);
   const inviteName = isInviteIntent ? getActiveInvite()?.contractorName ?? null : null;
-  // Unlocking a house's Birth Certificate from the lookup.
+  // Unlocking a home's story from the lookup.
   const isHouseIntent = /^\/house(\/|\?|$)/.test(next);
 
   const [mode, setMode] = useState<"signin" | "signup">(isMatchIntent || isInviteIntent || isHouseIntent || params.get("mode") === "signup" ? "signup" : "signin");
@@ -159,7 +159,7 @@ const Login = () => {
               : isMatchIntent && mode === "signup"
                 ? "Your brief is ready. Where should we send your matches?"
                 : isHouseIntent
-                  ? "Unlock your house's Birth Certificate"
+                  ? "Read your home's whole story"
                 : mode === "signup"
                   ? "Create your account"
                   : "Welcome back"}

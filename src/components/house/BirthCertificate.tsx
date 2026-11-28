@@ -1,7 +1,8 @@
-// The house's Birth Certificate: its whole public life on one page. One
-// component for every place it appears: the lookup (tappable, each line opens
-// its detail), behind the sign-up (the story blurred), and the printable page.
-// Every line is the City of San José's record; the persona is labelled ours.
+// The story of a home: its whole public life on one page, titled with its own
+// address. One component for every place it appears: the lookup (tappable,
+// each line opens its detail), behind the sign-up (the story blurred), and the
+// printable keepsake. Every line is the City of San José's record; the
+// persona is labelled ours. Their photo, if they added one, leads it.
 import { ChevronRight, Lock } from "lucide-react";
 import type { CertificateEntry, HouseStory } from "@/lib/houseStory";
 
@@ -21,6 +22,10 @@ type Props = {
   zoning?: string | null;
   lot?: string | null;
   gift?: Gift;
+  /** Their photo of the home (lib/housePhoto.ts). */
+  photo?: string | null;
+  /** On the lookup, under the cover: the cover already carries the title. */
+  bare?: boolean;
   /** Signed out: the story is blurred after its first lines. */
   locked?: boolean;
   /** The printable page: letter-shaped, nothing tappable. */
@@ -33,7 +38,7 @@ type Props = {
   onStory?: () => void;
 };
 
-export default function BirthCertificate({ street, zip, entries, story, apn, zoning, lot, gift, locked, print, qr, origin, onEntry, onFacts, onLot, onStory }: Props) {
+export default function BirthCertificate({ street, zip, entries, story, apn, zoning, lot, gift, photo, bare, locked, print, qr, origin, onEntry, onFacts, onLot, onStory }: Props) {
   const shown = entries.slice(-MAX_LINES);
   const hidden = entries.length - shown.length;
   const done = entries.filter((e) => e.done).length;
@@ -67,20 +72,25 @@ export default function BirthCertificate({ street, zip, entries, story, apn, zon
       <div className={`pointer-events-none absolute border-[3px] border-double border-[#b79a63] ${print ? "inset-[20px] print:inset-[12px]" : "inset-[15px] rounded-[13px]"}`} />
 
       <div className={`relative flex h-full flex-col ${print ? "px-[7%] pb-[5%] pt-[6%]" : "px-6 pb-7 pt-9 sm:px-10"}`}>
-        <p className="text-center text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8a7445]">City of San José · Public record</p>
-        <h2 className="mt-2.5 text-center font-display text-[clamp(30px,6vw,46px)] font-light italic leading-none">Birth Certificate</h2>
-        <div className="mx-auto mt-3 h-px w-20 bg-[#b79a63]" />
-        <p className="mt-4 text-center text-[12.5px] text-[#6b6150]">This certifies that</p>
-        <p className="mt-1 text-center font-display text-[clamp(24px,4.4vw,36px)] font-light leading-tight">{titleCase(street)}</p>
-        <p className="text-center text-[13px] text-[#6b6150]">San José, California {zip}</p>
-        {story?.since && (
-          <p className="mt-2 text-center text-[14px]">
-            came onto the city's books in <span className="font-display text-[17px]">{story.since}</span>
-          </p>
+        {!bare && (
+          <>
+            {photo && (
+              <img src={photo} alt="" className={`mx-auto mb-4 w-full object-cover ${print ? "max-h-[2.6in] rounded-[10px]" : "aspect-[16/9] rounded-[14px]"}`} />
+            )}
+            <p className="text-center text-[13px] text-[#6b6150]">The story of</p>
+            <h2 className="mt-1 text-center font-display text-[clamp(28px,5.6vw,44px)] font-light leading-[1.05]">{titleCase(street)}</h2>
+            <p className="mt-1 text-center text-[13px] text-[#6b6150]">San José, California {zip}</p>
+            <div className="mx-auto mt-3 h-px w-20 bg-[#b79a63]" />
+            {story?.since && (
+              <p className="mt-3 text-center text-[14px]">
+                On the city's books since <span className="font-display text-[17px]">{story.since}</span>
+              </p>
+            )}
+          </>
         )}
         {story && !locked && (
           <p className="mt-1.5 text-center text-[13px] text-[#4a4336]">
-            and is known around here as{" "}
+            {bare ? "Known around here as" : "and known around here as"}{" "}
             <span className="whitespace-nowrap">
               <span className="font-display text-[15px] italic">{story.persona.name.replace(/^The /, "the ")}</span>
               <span className="ml-1 align-middle text-[9.5px] uppercase tracking-wider text-[#8a7445]">(our read)</span>

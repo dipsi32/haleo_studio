@@ -25,6 +25,8 @@ import { SHARE_TEXT } from "@/lib/houseLookup";
 import HouseCard from "@/components/house/HouseCard";
 import HouseWrapped from "@/components/house/HouseWrapped";
 import BirthCertificate from "@/components/house/BirthCertificate";
+import HouseCover from "@/components/house/HouseCover";
+import { loadPhoto } from "@/lib/housePhoto";
 import CertificateGate from "@/components/house/CertificateGate";
 import DetailSheet from "@/components/house/DetailSheet";
 import { useAuth } from "@/context/AuthContext";
@@ -88,6 +90,8 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
   const [wrapWanted, setWrapOpen] = useState(!!autoWrap);
   const wrapOpen = wrapWanted && member;
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  // Their photo of the home: the cover of its story (kept on this device).
+  const [photo, setPhoto] = useState<string | null>(() => loadPhoto(street, zip));
   const r = useMemo(
     () => houseReport({ street, zip, signal: data.signal, parcel: data.parcel, inspections: data.inspections, reader }),
     [street, zip, data.signal, data.parcel, data.inspections, reader],
@@ -167,6 +171,8 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
       apn={prop?.apn ?? data.parcel?.apn ?? null}
       zoning={prop?.zoning ?? null}
       lot={lot}
+      photo={photo}
+      bare
       qr={qr}
       origin={window.location.origin}
       locked={!member}
@@ -178,6 +184,8 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
   );
 
   return (
+    <div className="space-y-7 lg:space-y-10">
+    <HouseCover street={street} zip={zip} since={story.since} photo={photo} onPhoto={setPhoto} />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
       {jump.element}
       {/* The free card: the answer at a glance, shareable by anyone. */}
@@ -189,10 +197,7 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
         {member ? (
           <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Its Birth Certificate</p>
-                <p className="mt-1 text-[14px] text-muted-foreground">Tap any line to open that chapter.</p>
-              </div>
+              <h2 className="font-display text-[22px] leading-tight">Your home's story</h2>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -233,7 +238,7 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
           </motion.section>
         ) : (
           <section className="relative">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Its Birth Certificate</p>
+            <h2 className="mb-3 font-display text-[22px] leading-tight">Your home's story</h2>
             <div className="relative">
               <div className="max-h-[720px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">{certificate}</div>
               <div className="relative z-10 -mt-48 px-1 sm:-mt-56">
@@ -329,6 +334,7 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
       >
         <AroundDetail r={r} zip={zip} street={street} onContractor={toContractor} />
       </DetailSheet>
+    </div>
     </div>
   );
 }

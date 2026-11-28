@@ -1,5 +1,5 @@
-// A house's birth certificate: its whole public history on one page, made to
-// print and frame. Realtors give it at closing ("Presented to … by …"); buyers
+// The story of a home, as a keepsake: its whole public history on one page,
+// made to print and frame. Realtors give it at closing ("Presented to … by …"); buyers
 // keep it. Every line is the City of San José's record, dated, with the way
 // back to Haleo printed at the foot (link and QR).
 import { useEffect, useMemo, useState } from "react";
@@ -14,6 +14,7 @@ import { certificateEntries, fromRow, houseStory } from "@/lib/houseStory";
 import BirthCertificate from "@/components/house/BirthCertificate";
 import CertificateGate from "@/components/house/CertificateGate";
 import { useAuth } from "@/context/AuthContext";
+import { loadPhoto } from "@/lib/housePhoto";
 
 
 export default function HouseCertificate() {
@@ -27,6 +28,7 @@ export default function HouseCertificate() {
   const [from, setFrom] = useState("");
   const [note, setNote] = useState("");
   const [qr, setQr] = useState<string | null>(null);
+  const photo = useMemo(() => (ok ? loadPhoto(street, zip) : null), [ok, street, zip]);
   const origin = typeof window !== "undefined" ? window.location.origin : "https://haleo.studio";
 
   const r = useMemo(
@@ -72,12 +74,10 @@ export default function HouseCertificate() {
         <Link to={houseUrl(street, zip)} className="inline-flex min-h-[40px] items-center gap-1.5 text-[13.5px] text-foreground/70 hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to the house
         </Link>
-        <h1 className="mt-2 font-display text-[28px] font-light leading-tight">
-          Its <span className="italic">Birth Certificate</span>
-        </h1>
+        <h1 className="mt-2 font-display text-[28px] font-light leading-tight">Keep its story</h1>
         <p className="mt-1 max-w-xl text-[14.5px] text-muted-foreground">
-          Its whole history from the city's records, on one page to print and frame. Giving it as a closing gift? Add who it's for and who it's from. Both
-          are optional.
+          Its whole history from the city's records, on one page to print and frame. Giving it at closing? Add who it's for and who it's from. Both are
+          optional.
         </p>
         <div className={`mt-4 grid gap-2 sm:grid-cols-3 ${member ? "" : "hidden"}`}>
           <input value={to} onChange={(e) => setTo(e.target.value)} maxLength={60} placeholder="Presented to (optional)" className="min-h-[44px] rounded-xl border border-border bg-card px-3 text-[14px]" />
@@ -111,6 +111,7 @@ export default function HouseCertificate() {
             zoning={prop?.zoning ?? null}
             lot={lot}
             gift={{ to, from, note }}
+            photo={photo}
             qr={qr}
             origin={origin}
           />

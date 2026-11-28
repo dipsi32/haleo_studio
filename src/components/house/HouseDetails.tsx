@@ -425,15 +425,13 @@ const JOB_STARTS: JobStart[] = [
   { label: "Something else" },
 ];
 
-/** "Have a job in mind?": from the contractors around them to the ones who've done their kind of job. */
+/** "Planning a project for this home?": from the record to the people who've done that kind of job nearby. */
 export function JobInMind({ zip, onJob }: { zip: string; onJob: (job: JobStart) => void }) {
   return (
     <div className="border-t border-border p-5 md:p-7">
-      <h3 className={sectionTitle}>
-        Have a job <span className="italic">in mind?</span>
-      </h3>
+      <h3 className={sectionTitle}>Planning a project for this home?</h3>
       <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
-        Pick it and we'll show you who's done that kind of work near {zip}, from the city's records. Your address is already in, and when you ask contractors, this house's history goes with it.
+        Pick what you're thinking about. We'll show who's done that work near {zip}, and its history goes with you when you reach out.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {JOB_STARTS.map((j) => (
