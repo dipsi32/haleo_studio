@@ -178,6 +178,10 @@ export type AnalyticsEvent =
   | "house_gate_google"
   | "house_gate_email"
   | "house_unlocked"
+  // Their photo of the home, the cover of its story: offered, added, removed
+  | "house_photo_opened"
+  | "house_photo_added"
+  | "house_photo_removed"
   | "house_sheet_opened"
   // Which city next: the demand map outside San José
   | "city_next_viewed"

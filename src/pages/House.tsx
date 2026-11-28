@@ -3,7 +3,6 @@
 // (or never did). The hook is curiosity about your own home; the next step
 // is "planning a project? here's who has done this near you".
 // Shareable: /house?street=…&zip=… reopens a lookup; sharing sends the tool.
-import { NAV } from "@/lib/nav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -99,8 +98,7 @@ export default function House() {
       <SiteHeader />
       <div className={`container mx-auto px-4 pb-28 sm:px-6 ${address ? "max-w-6xl pt-24 md:pt-28" : "max-w-3xl pt-28 md:pt-32"}`}>
         {address && !formOpen && (
-          <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{NAV.house.label} · Free</p>
+          <div className="flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => {
@@ -115,9 +113,8 @@ export default function House() {
         )}
         {showForm && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className={`max-w-3xl ${address ? "mb-8" : ""}`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{NAV.house.label} · Free</p>
           {!address && (
-            <h1 className="mt-4 font-display text-[2.2rem] font-light leading-[1.06] tracking-tight md:text-[3.2rem]">
+            <h1 className="font-display text-[2.2rem] font-light leading-[1.06] tracking-tight md:text-[3.2rem]">
               {wrap ? (
                 <>
                   Your house, <span className="italic">wrapped.</span>

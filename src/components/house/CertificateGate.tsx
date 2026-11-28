@@ -1,4 +1,4 @@
-// The unlock: the Birth Certificate is right there, its story blurred, and
+// The unlock: the home's story is right there, its story blurred, and
 // this card says what's waiting, in this house's own numbers. Signing in is
 // the perk, not a wall: the free card above it stays free.
 import { useEffect, useState } from "react";
@@ -59,7 +59,7 @@ export default function CertificateGate({ street, story, reason = "certificate" 
   ].filter(Boolean) as string[];
 
   const perks = [
-    { icon: ScrollText, text: "Its Birth Certificate, to print, frame or give" },
+    { icon: ScrollText, text: "Its story on one page, to print, frame or give" },
     { icon: FileText, text: "Every chapter: each permit, who did the work, and the city's own documents" },
     { icon: Sparkles, text: "Its 30-second story, made to share" },
     ...(story.looseEnds ? [{ icon: Wrench, text: "The loose ends to close before you sell or remodel" }] : []),
@@ -72,8 +72,7 @@ export default function CertificateGate({ street, story, reason = "certificate" 
       transition={{ delay: 0.3, duration: 0.5 }}
       className="relative mx-auto w-full max-w-[440px] rounded-[26px] border border-border bg-card/95 p-6 shadow-lift backdrop-blur"
     >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{reason === "story" ? "Its story is ready" : "Its Birth Certificate is ready"}</p>
-      <h3 className="mt-2 font-display text-[26px] font-light leading-[1.12]">
+      <h3 className="font-display text-[26px] font-light leading-[1.12]">
         There's more to <span className="italic">{place}</span>.
       </h3>
       {teaser.length > 0 && <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">We found {teaser.join(", ").replace(/, ([^,]*)$/, " and $1")} in the city's file.</p>}
