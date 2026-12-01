@@ -98,6 +98,8 @@ export type AnalyticsEvent =
   | "visit_prep_question_added"
   // Shortlist: names from neighbors, checked against public records
   | "home_door_clicked"
+  // The homepage question, "So, what's the plan?": project, buy, sell or look
+  | "home_intent_chosen"
   | "record_highlight_shown"
   | "record_companion_opened"
   | "record_glance_opened"

@@ -159,7 +159,9 @@ const Login = () => {
               : isMatchIntent && mode === "signup"
                 ? "Your brief is ready. Where should we send your matches?"
                 : isHouseIntent
-                  ? "Read your home's whole story"
+                  ? /[?&]as=buyer\b/.test(next)
+                    ? "Read this home's whole story"
+                    : "Read your home's whole story"
                 : mode === "signup"
                   ? "Create your account"
                   : "Welcome back"}

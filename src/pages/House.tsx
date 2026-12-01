@@ -35,6 +35,8 @@ export default function House() {
   const qFor = params.get("for");
   // Arrived from someone's House Wrapped (/wrapped): the story plays once it's read.
   const wrap = params.get("wrap") === "1";
+  // Came from the homepage as a buyer: it isn't their home (yet), so the page says "this home".
+  const buyer = params.get("as") === "buyer";
   const [reader, setReaderState] = useState<Reader>(qFor === "project" || qFor === "deal" ? qFor : "owner");
   const streetRef = useRef<HTMLInputElement>(null);
   // With a result on screen, the lookup folds into one line so the answer leads.
@@ -65,7 +67,7 @@ export default function House() {
     }
     setNudge(null);
     setFormOpen(false);
-    navigate(`${houseUrl(street, zip)}&for=${reader}${wrap ? "&wrap=1" : ""}`);
+    navigate(`${houseUrl(street, zip)}&for=${reader}${buyer ? "&as=buyer" : ""}${wrap ? "&wrap=1" : ""}`);
   };
 
   // Their address is already known: the brief starts with it filled in.
@@ -183,6 +185,7 @@ export default function House() {
               zip={address.zip}
               data={home}
               reader={reader}
+              buyer={buyer}
               onReader={setReader}
               onProject={planProject}
               onCheck={checkContractor}

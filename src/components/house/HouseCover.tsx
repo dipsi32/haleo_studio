@@ -41,10 +41,12 @@ type Props = {
   zip: string;
   since?: number | null;
   photo: string | null;
+  /** "this" for a buyer: it isn't their home yet. */
+  whose?: "your" | "this";
   onPhoto: (photo: string | null) => void;
 };
 
-export default function HouseCover({ street, zip, since, photo, onPhoto }: Props) {
+export default function HouseCover({ street, zip, since, photo, whose = "your", onPhoto }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -121,14 +123,14 @@ export default function HouseCover({ street, zip, since, photo, onPhoto }: Props
       </div>
       {!photo && (
         <div className="flex flex-col gap-3 border-t border-black/5 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <p className="text-[14px] leading-snug text-muted-foreground">{problem ?? "Make it yours. Your photo becomes the cover of its story, and it stays on this phone."}</p>
+          <p className="text-[14px] leading-snug text-muted-foreground">{problem ?? whose === "this" ? "Took a photo on the tour? It becomes the cover of this home's story, and it stays on this phone." : "Make it yours. Your photo becomes the cover of its story, and it stays on this phone."}</p>
           <button
             type="button"
             onClick={pick}
             disabled={busy}
             className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-foreground px-5 text-[15px] font-medium text-background transition-smooth hover:bg-foreground/90 disabled:opacity-60"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} Add a photo of your home
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} Add a photo of {whose} home
           </button>
         </div>
       )}
