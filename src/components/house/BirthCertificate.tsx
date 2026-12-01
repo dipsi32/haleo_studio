@@ -182,11 +182,12 @@ export default function BirthCertificate({ street, zip, entries, story, apn, zon
               )}
             </div>
           )}
-          <div className="flex items-end justify-between gap-4 border-t border-[#d9c9a3] pt-3">
-            <p className="max-w-[68%] text-[9.5px] leading-relaxed text-[#6b6150]">
+          <div className={`border-t border-[#d9c9a3] pt-3 ${print ? "flex items-end justify-between gap-4" : ""}`}>
+            <p className={`text-[9.5px] leading-relaxed text-[#6b6150] ${print ? "max-w-[68%]" : ""}`}>
               Read from the City of San José's permit records on {longDate(today)}. A record of permits filed with the city, not an inspection of the home.
               Work done without a permit doesn't appear here.
             </p>
+            {print && (
             <div className="flex items-center gap-2 text-right">
               <div>
                 <p className="font-display text-[13px]">Look up any San José home</p>
@@ -194,6 +195,7 @@ export default function BirthCertificate({ street, zip, entries, story, apn, zon
               </div>
               {qr && <img src={qr} alt="" width={44} height={44} />}
             </div>
+            )}
           </div>
         </div>
       </div>

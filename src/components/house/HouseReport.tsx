@@ -25,8 +25,6 @@ import { SHARE_TEXT } from "@/lib/houseLookup";
 import HouseCard from "@/components/house/HouseCard";
 import HouseWrapped from "@/components/house/HouseWrapped";
 import BirthCertificate from "@/components/house/BirthCertificate";
-import HouseCover from "@/components/house/HouseCover";
-import { loadPhoto } from "@/lib/housePhoto";
 import CertificateGate from "@/components/house/CertificateGate";
 import DetailSheet from "@/components/house/DetailSheet";
 import { useAuth } from "@/context/AuthContext";
@@ -34,15 +32,13 @@ import { certificateEntries, fromRow, houseStory } from "@/lib/houseStory";
 import type { HouseJob } from "@/components/house/ContractorJump";
 import { certificateUrl } from "@/lib/houseLookup";
 import { AreaDrilldown, JobInMind, PermitList } from "@/components/house/HouseDetails";
-import { NextSteps, ProjectCrews } from "@/components/house/HouseLead";
-import { JOB_STARTS, jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
+import { NextSteps, PlanProject, ProjectCrews } from "@/components/house/HouseLead";
+import { jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
 import type { HouseAs } from "@/lib/homeIntent";
 import { useContractorJump } from "@/components/house/ContractorJump";
 import { streetOf } from "@/lib/areaContractors";
 
 
-/** The job chips' labels, as job keys for the URL. */
-const JOB_KEY: Record<string, JobKey> = { Kitchen: "kitchen", Bathroom: "bathroom", "ADU or addition": "adu", "Garage conversion": "garage", Roof: "roof", "Something else": "other" };
 
 type Props = {
   street: string;
@@ -53,7 +49,6 @@ type Props = {
   as?: HouseAs | null;
   /** A project's job (?job=kitchen): who has built it nearby leads the page. */
   job?: JobKey | null;
-  onJob?: (job: JobKey) => void;
   onReader: (r: Reader) => void;
   onProject: (job?: JobStart) => void;
   onCheck: (name: string) => void;
@@ -93,7 +88,7 @@ function Reading({ data }: { data: HomeData }) {
   );
 }
 
-export default function HouseReport({ street, zip, data, reader, as, job, onJob, onProject, onAnother, autoWrap }: Props) {
+export default function HouseReport({ street, zip, data, reader, as, job, onProject, onAnother, autoWrap }: Props) {
   // What they came for leads the page (src/lib/homeIntent.ts).
   const mode: "project" | "buy" | "sell" | "look" = reader === "project" ? "project" : as === "buyer" ? "buy" : as === "seller" ? "sell" : "look";
   const buyer = mode === "buy";
@@ -105,8 +100,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   const [wrapWanted, setWrapOpen] = useState(!!autoWrap);
   const wrapOpen = wrapWanted && member;
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  // Their photo of the home: the cover of its story (kept on this device).
-  const [photo, setPhoto] = useState<string | null>(() => loadPhoto(street, zip));
   const r = useMemo(
     () => houseReport({ street, zip, signal: data.signal, parcel: data.parcel, inspections: data.inspections, reader }),
     [street, zip, data.signal, data.parcel, data.inspections, reader],
@@ -186,7 +179,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       apn={prop?.apn ?? data.parcel?.apn ?? null}
       zoning={prop?.zoning ?? null}
       lot={lot}
-      photo={photo}
       bare
       qr={qr}
       origin={window.location.origin}
@@ -200,36 +192,9 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
 
   // The answer to what they came for, before anything else.
   const stepsFor = (kinds: string[] = []) => r.steps.filter((x) => !kinds.includes(x.action.kind));
-  const pickJob = (j: JobStart | undefined) => {
-    const key = jobOf(JOB_KEY[j?.label ?? ""] ?? null)?.key;
-    if (key && onJob) onJob(key);
-  };
-  const quote = (label: string) => onProject(JOB_STARTS.find((x) => x.label === label));
   const lead =
     mode === "project" ? (
-      <>
-        {theJob && onJob ? (
-          <ProjectCrews
-            zip={zip}
-            street={r.street?.name ?? streetOf(street)}
-            job={theJob}
-            onJob={onJob}
-            onContractor={(name, id) => jump.open(name, id)}
-            onQuote={(j) => quote(j.label)}
-          />
-        ) : (
-          <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft [&>div]:border-t-0">
-            <JobInMind zip={zip} onJob={onJob ? pickJob : onProject} title="What's the project?" />
-          </section>
-        )}
-        <NextSteps
-          title="Before you start"
-          sub="What's on file for your home that could change your bids or slow down a new permit."
-          steps={stepsFor(["project"])}
-          onProject={() => onProject(theJob ? JOB_STARTS.find((x) => x.label === theJob.label) : undefined)}
-          onCheck={(name) => jump.open(name)}
-        />
-      </>
+      <ProjectCrews zip={zip} street={r.street?.name ?? streetOf(street)} job={theJob} onContractor={(name, id) => jump.open(name, id)} />
     ) : mode === "buy" ? (
       <NextSteps
         title="What to ask before you offer"
@@ -251,7 +216,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   return (
     <div className="space-y-7 lg:space-y-10">
     {lead}
-    <HouseCover street={street} zip={zip} since={story.since} photo={photo} onPhoto={setPhoto} whose={buyer ? "this" : "your"} />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
       {jump.element}
       {/* The free card: the answer at a glance, shareable by anyone. */}
@@ -313,6 +277,8 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
             </div>
           </section>
         )}
+
+        {mode === "project" && <PlanProject onPick={(j) => onProject(j)} />}
 
         {(mode === "look" || mode === "buy") && (
           <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">

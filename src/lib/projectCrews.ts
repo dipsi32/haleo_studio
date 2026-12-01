@@ -33,6 +33,9 @@ export const JOBS: Job[] = [
 
 export const jobOf = (key: string | null | undefined): Job | null => JOBS.find((j) => j.key === key) ?? null;
 
+/** The kinds of work that build or change a home, as opposed to installing equipment. */
+export const BUILDING = ["Remodel", "Kitchen", "Bathroom", "ADU or addition", "Roof", "Windows and doors"];
+
 export type ProjectCrew = AreaCrew & { jobPermits: number; mine: boolean; general: boolean };
 
 /** Up to `limit` crews for this job near the home. "Something else": the most active crews in the ZIP. */
@@ -45,7 +48,18 @@ export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, 
   });
   const rank = (a: ProjectCrew, b: ProjectCrew) => Number(b.mine) - Number(a.mine) || b.jobPermits - a.jobPermits || b.count - a.count;
 
-  if (!job.kind) return crews.map((c) => tag(c, false)).sort(rank).slice(0, limit);
+  if (!job.kind) {
+    // "Who's built near you", before they've named a project: builders, not installers.
+    // Ranked by building work (remodels, kitchens, baths, additions, roofs); everyone else only if that's thin.
+    const built = (c: AreaCrew) => BUILDING.reduce((n, k) => n + (c.kindCounts?.[k] ?? 0), 0);
+    const builders = crews
+      .filter((c) => built(c) > 0)
+      .map((c) => ({ ...tag(c, false), jobPermits: built(c) }))
+      .sort(rank);
+    if (builders.length >= 3) return builders.slice(0, limit);
+    const seen = new Set(builders.map((c) => c.id));
+    return [...builders, ...crews.filter((c) => !seen.has(c.id)).map((c) => tag(c, false)).sort(rank)].slice(0, limit);
+  }
 
   const exact = crews.filter((c) => (c.kindCounts?.[job.kind!] ?? 0) > 0).map((c) => tag(c, false)).sort(rank);
   if (exact.length >= 3 || job.kind === "Roof" || job.kind === "ADU or addition") return exact.slice(0, limit);

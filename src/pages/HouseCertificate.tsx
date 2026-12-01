@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
-import { ArrowLeft, Loader2, Printer } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, Printer, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { useHomeData } from "@/lib/useHomeData";
@@ -14,7 +14,7 @@ import { certificateEntries, fromRow, houseStory } from "@/lib/houseStory";
 import BirthCertificate from "@/components/house/BirthCertificate";
 import CertificateGate from "@/components/house/CertificateGate";
 import { useAuth } from "@/context/AuthContext";
-import { loadPhoto } from "@/lib/housePhoto";
+import { loadPhoto, removePhoto, savePhoto } from "@/lib/housePhoto";
 
 
 export default function HouseCertificate() {
@@ -28,7 +28,19 @@ export default function HouseCertificate() {
   const [from, setFrom] = useState("");
   const [note, setNote] = useState("");
   const [qr, setQr] = useState<string | null>(null);
-  const photo = useMemo(() => (ok ? loadPhoto(street, zip) : null), [ok, street, zip]);
+  // An optional photo of the home leads the keepsake. It stays on this device (lib/housePhoto.ts).
+  const [photo, setPhoto] = useState<string | null>(() => (ok ? loadPhoto(street, zip) : null));
+  const [photoNote, setPhotoNote] = useState<string | null>(null);
+  const picked = async (file?: File) => {
+    if (!file) return;
+    try {
+      setPhoto(await savePhoto(street, zip, file));
+      setPhotoNote(null);
+      track("house_photo_added", { where: "certificate" });
+    } catch (e) {
+      setPhotoNote(e instanceof Error ? e.message : "We couldn't use that photo.");
+    }
+  };
   const origin = typeof window !== "undefined" ? window.location.origin : "https://haleo.studio";
 
   const r = useMemo(
@@ -84,14 +96,36 @@ export default function HouseCertificate() {
           <input value={from} onChange={(e) => setFrom(e.target.value)} maxLength={70} placeholder="From, e.g. Jane Lee, Compass (optional)" className="min-h-[44px] rounded-xl border border-border bg-card px-3 text-[14px]" />
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={90} placeholder="A short note (optional)" className="min-h-[44px] rounded-xl border border-border bg-card px-3 text-[14px]" />
         </div>
-        <button
-          type="button"
-          onClick={print}
-          disabled={!ready || !member}
-          className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-medium text-background disabled:opacity-50"
-        >
-          <Printer className="h-4 w-4" /> Print or save as PDF
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={print}
+            disabled={!ready || !member}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-medium text-background disabled:opacity-50"
+          >
+            <Printer className="h-4 w-4" /> Print or save as PDF
+          </button>
+          {member && (
+            <label className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 text-[14.5px] font-medium transition-smooth hover:bg-secondary">
+              <Camera className="h-4 w-4" /> {photo ? "Change the photo" : "Add a photo (optional)"}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => picked(e.target.files?.[0])} />
+            </label>
+          )}
+          {member && photo && (
+            <button
+              type="button"
+              onClick={() => {
+                removePhoto(street, zip);
+                setPhoto(null);
+              }}
+              aria-label="Remove the photo"
+              className="grid h-12 w-12 place-items-center rounded-full border border-border bg-card transition-smooth hover:bg-secondary"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        {photoNote && <p className="mt-2 text-[13px] text-destructive">{photoNote}</p>}
       </div>
 
       {/* The certificate. */}
