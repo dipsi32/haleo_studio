@@ -16,7 +16,7 @@ import { onStreet } from "@/lib/areaContractors";
 import { useAreaContractors } from "@/lib/useAreaData";
 import { primaryDoc } from "@/lib/cityRecord";
 import { copyText } from "@/lib/copyText";
-import type { ProjectGoal, Room } from "@/lib/intake";
+import { JOB_STARTS, type JobStart } from "@/lib/projectCrews";
 import type { HouseJob } from "./ContractorJump";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -414,16 +414,6 @@ export function AreaDrilldown({ zip, street, onContractor }: { zip: string; stre
   );
 }
 
-/** The jobs people come in with, as one-tap starts. Each opens the brief with the job already picked. */
-export type JobStart = { label: string; rooms?: Room[]; goals?: ProjectGoal[] };
-const JOB_STARTS: JobStart[] = [
-  { label: "Kitchen", rooms: ["kitchen"] },
-  { label: "Bathroom", rooms: ["bathroom"] },
-  { label: "ADU or addition", goals: ["adu-addition"] },
-  { label: "Garage conversion", goals: ["garage-conversion"] },
-  { label: "Roof", goals: ["roof"] },
-  { label: "Something else" },
-];
 
 /** "Planning a project for this home?": from the record to the people who've done that kind of job nearby. */
 export function JobInMind({ zip, onJob, title = "Planning a project for this home?" }: { zip: string; onJob: (job: JobStart) => void; title?: string }) {
@@ -452,3 +442,5 @@ export function JobInMind({ zip, onJob, title = "Planning a project for this hom
     </div>
   );
 }
+
+export type { JobStart };

@@ -29,7 +29,20 @@ describe("intentDestination", () => {
 
   it("never sends a seller to the deal view, whose notes are written to the seller", () => {
     expect(READER_FOR.sell).not.toBe("deal");
-    expect(at(intentDestination("sell", "5343 Lenora Ave", "95124")).get("for")).toBe("owner");
+    const q = at(intentDestination("sell", "5343 Lenora Ave", "95124"));
+    expect(q.get("for")).toBe("owner");
+    expect(q.get("as")).toBe("seller");
+  });
+
+  it("carries the project's job, and only for a project", () => {
+    expect(at(intentDestination("project", "5343 Lenora Ave", "95124", "kitchen")).get("job")).toBe("kitchen");
+    expect(at(intentDestination("buy", "5343 Lenora Ave", "95124", "kitchen")).get("job")).toBeNull();
+  });
+
+  it("the curious land on the plain owner view", () => {
+    const q = at(intentDestination("look", "5343 Lenora Ave", "95124"));
+    expect(q.get("for")).toBe("owner");
+    expect(q.get("as")).toBeNull();
   });
 
   it("always lands on the house page", () => {

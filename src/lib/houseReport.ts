@@ -22,6 +22,9 @@ export const READERS: { id: Reader; label: string; hint: string }[] = [
 ];
 
 export type Tone = "clear" | "watch" | "act";
+
+/** Lowercase for mid-sentence use, keeping the acronyms people know ("EV charger", "ADU", "HVAC"). */
+export const lower = (s: string): string => s.toLowerCase().replace(/\b(ev|adu|hvac|pv|ac)\b/g, (m) => m.toUpperCase());
 export type Source = "Public record" | "Our read";
 
 export type Vital = { id: "permits" | "ground" | "latest"; label: string; value: string; tone: Tone | "unknown" };
@@ -422,16 +425,16 @@ export const houseReport = (input: {
     steps.push({
       id: "close-out",
       title: reader === "deal" ? `Get ${them} closed before closing` : `Close out ${them}`,
-      why: `${more ? "The latest: " : ""}${r.what.toLowerCase()}${r.year ? `, ${r.year}` : ""}, ${r.state === "expired" ? "expired without a final" : "open over two years"}${more ? `, and ${more} more` : ""}. Often it only takes a final inspection.`,
+      why: `${more ? "The latest: " : ""}${lower(r.what)}${r.year ? `, ${r.year}` : ""}, ${r.state === "expired" ? "expired without a final" : "open over two years"}${more ? `, and ${more} more` : ""}. Often it only takes a final inspection.`,
       action:
         reader === "deal"
           ? {
               kind: "copy",
-              label: "Copy a note for the other side",
+              label: "Copy a note for the seller",
               text:
                 unfinished.length === 1
-                  ? `The city's records show a permit at ${addressLine} (${r.what.toLowerCase()}${permitRef}) that ${r.state === "expired" ? "expired without a final inspection" : "has been open for over two years"}. Can we get it finaled, or priced in, before we close?`
-                  : `The city's records show ${unfinished.length} permits at ${addressLine} that never got a final inspection, the latest ${r.what.toLowerCase()}${permitRef}. Can we get them finaled, or priced in, before we close?`,
+                  ? `The city's records show a permit at ${addressLine} (${lower(r.what)}${permitRef}) that ${r.state === "expired" ? "expired without a final inspection" : "has been open for over two years"}. Can we get it finaled, or priced in, before we close?`
+                  : `The city's records show ${unfinished.length} permits at ${addressLine} that never got a final inspection, the latest ${lower(r.what)}${permitRef}. Can we get them finaled, or priced in, before we close?`,
             }
           : { kind: "link", label: `Find ${unfinished.length === 1 ? "it" : "them"} on sjpermits.org`, href: CITY_PERMIT_ARCHIVE },
     });

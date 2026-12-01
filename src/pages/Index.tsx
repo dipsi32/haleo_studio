@@ -14,6 +14,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { NAV } from "@/lib/nav";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
+import { JOBS, jobOf, type JobKey } from "@/lib/projectCrews";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
 const ASKED: Intent[] = ["project", "buy", "sell"];
@@ -113,7 +114,10 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
+  // A project: which one, so "Show me who's built it" can show exactly that.
+  const [job, setJob] = useState<JobKey | null>(null);
   const streetRef = useRef<HTMLInputElement>(null);
+  const project = intent === "project";
 
   // On a computer, the cursor waits in the address box. On a phone, no surprise keyboard.
   useEffect(() => {
@@ -121,12 +125,13 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
   }, [intent]);
 
   const read = (s: string, z: string, via: "form" | "example") => {
+    if (project && via === "form" && !job) return setNudge("Pick the project first, so we know whose work to show you.");
     if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
     if (!/^\d{5}$/.test(z.trim())) return setNudge("Add the 5-digit ZIP.");
     track("home_door_clicked", { door: "house", where: via === "example" ? `${intent}_example` : intent });
     // Outside San José: no dead end, a vote for their city.
     if (!isSanJoseZip(z)) return onGo(`/next?${new URLSearchParams({ zip: z.trim(), from: "home" }).toString()}`);
-    onGo(intentDestination(intent, s.trim(), z.trim()));
+    onGo(intentDestination(intent, s.trim(), z.trim(), project ? job ?? "kitchen" : null));
   };
 
   const field =
@@ -152,12 +157,37 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
         <h1 className="mt-5 font-display text-[31px] font-medium leading-[1.08] tracking-[-0.02em] min-[390px]:text-[34px] md:text-[50px]">{c.headline}</h1>
         <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#4b5049] md:mt-4 md:text-[17.5px]">{c.sub}</p>
 
+        {project && (
+          <fieldset className="mt-6 max-w-xl">
+            <legend className="font-display text-[18px] font-medium">What's the project?</legend>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {JOBS.map((j) => (
+                <button
+                  key={j.key}
+                  type="button"
+                  aria-pressed={job === j.key}
+                  onClick={() => {
+                    setJob(j.key);
+                    setNudge(null);
+                    track("home_job_picked", { job: j.key });
+                  }}
+                  className={`min-h-[44px] rounded-full border px-4 text-[15px] transition-smooth ${
+                    job === j.key ? "border-foreground bg-foreground text-background" : "border-[#dcdfd8] bg-white hover:border-foreground/50"
+                  }`}
+                >
+                  {j.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             read(street, zip, "form");
           }}
-          className="mt-6 max-w-xl rounded-[18px] border border-border bg-white p-3 shadow-[0_1px_2px_rgba(20,24,20,0.05),0_20px_50px_-26px_rgba(20,24,20,0.3)]"
+          className={`${project ? "mt-4" : "mt-6"} max-w-xl rounded-[18px] border border-border bg-white p-3 shadow-[0_1px_2px_rgba(20,24,20,0.05),0_20px_50px_-26px_rgba(20,24,20,0.3)]`}
         >
           <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2 sm:grid-cols-[minmax(0,1fr)_104px_auto]">
             <input
@@ -227,7 +257,7 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
         <span className="block bg-accent-soft px-5 py-4">
           <span className="block text-[14.5px] font-medium leading-snug">{c.sampleLine}</span>
           <span className="mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-soft-foreground">
-            {c.sampleLink} <ArrowRight className="h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
+            {project ? `See who's built ${(jobOf(job) ?? jobOf("kitchen"))!.plural} near here` : c.sampleLink} <ArrowRight className="h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
           </span>
         </span>
       </button>

@@ -1,0 +1,70 @@
+// "Who's built it near you": the contractors in the homeowner's ZIP with
+// permits for the job they picked, from San José's records. Ranked the way a
+// homeowner would weigh it: who has done this exact kind of job most, with
+// anyone who has worked on their own street first. When few crews filed the
+// job by name (kitchens and bathrooms are often filed as "remodel"), the crews
+// with general remodel permits follow, labelled as such, never passed off as
+// kitchen specialists.
+import { onStreet, type AreaCrew } from "./areaContractors";
+import type { ProjectGoal, Room } from "./intake";
+
+export type JobKey = "kitchen" | "bathroom" | "adu" | "garage" | "roof" | "other";
+
+export type Job = {
+  key: JobKey;
+  /** The chip, in the homeowner's words. */
+  label: string;
+  /** The kind of work in the city's records (houseReport workKind), null for "something else". */
+  kind: string | null;
+  /** In a sentence: "Who's built kitchens near you". */
+  plural: string;
+  /** "kitchen permits" */
+  permits: string;
+};
+
+export const JOBS: Job[] = [
+  { key: "kitchen", label: "Kitchen", kind: "Kitchen", plural: "kitchens", permits: "kitchen permits" },
+  { key: "bathroom", label: "Bathroom", kind: "Bathroom", plural: "bathrooms", permits: "bathroom permits" },
+  { key: "adu", label: "ADU or addition", kind: "ADU or addition", plural: "ADUs and additions", permits: "ADU and addition permits" },
+  { key: "garage", label: "Garage conversion", kind: "ADU or addition", plural: "garage conversions and ADUs", permits: "ADU and conversion permits" },
+  { key: "roof", label: "Roof", kind: "Roof", plural: "roofs", permits: "roof permits" },
+  { key: "other", label: "Something else", kind: null, plural: "work like yours", permits: "permits" },
+];
+
+export const jobOf = (key: string | null | undefined): Job | null => JOBS.find((j) => j.key === key) ?? null;
+
+export type ProjectCrew = AreaCrew & { jobPermits: number; mine: boolean; general: boolean };
+
+/** Up to `limit` crews for this job near the home. "Something else": the most active crews in the ZIP. */
+export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, limit = 6): ProjectCrew[] {
+  const tag = (c: AreaCrew, general: boolean): ProjectCrew => ({
+    ...c,
+    jobPermits: job.kind && !general ? c.kindCounts?.[job.kind] ?? 0 : general ? c.kindCounts?.Remodel ?? 0 : c.count,
+    mine: onStreet(c, street),
+    general,
+  });
+  const rank = (a: ProjectCrew, b: ProjectCrew) => Number(b.mine) - Number(a.mine) || b.jobPermits - a.jobPermits || b.count - a.count;
+
+  if (!job.kind) return crews.map((c) => tag(c, false)).sort(rank).slice(0, limit);
+
+  const exact = crews.filter((c) => (c.kindCounts?.[job.kind!] ?? 0) > 0).map((c) => tag(c, false)).sort(rank);
+  if (exact.length >= 3 || job.kind === "Roof" || job.kind === "ADU or addition") return exact.slice(0, limit);
+  // Kitchens and bathrooms: fill with general remodelers, labelled.
+  const seen = new Set(exact.map((c) => c.id));
+  const general = crews
+    .filter((c) => !seen.has(c.id) && (c.kindCounts?.Remodel ?? 0) > 0)
+    .map((c) => tag(c, true))
+    .sort(rank);
+  return [...exact, ...general].slice(0, limit);
+}
+
+/** The jobs people come in with, as one-tap starts. Each opens the brief with the job already picked. */
+export type JobStart = { label: string; rooms?: Room[]; goals?: ProjectGoal[] };
+export const JOB_STARTS: JobStart[] = [
+  { label: "Kitchen", rooms: ["kitchen"] },
+  { label: "Bathroom", rooms: ["bathroom"] },
+  { label: "ADU or addition", goals: ["adu-addition"] },
+  { label: "Garage conversion", goals: ["garage-conversion"] },
+  { label: "Roof", goals: ["roof"] },
+  { label: "Something else" },
+];
