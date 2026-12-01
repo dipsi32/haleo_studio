@@ -43,6 +43,8 @@ type Props = {
   zip: string;
   data: HomeData;
   reader: Reader;
+  /** A buyer: not their home (yet), so "this home". */
+  buyer?: boolean;
   onReader: (r: Reader) => void;
   onProject: (job?: JobStart) => void;
   onCheck: (name: string) => void;
@@ -82,7 +84,9 @@ function Reading({ data }: { data: HomeData }) {
   );
 }
 
-export default function HouseReport({ street, zip, data, reader, onProject, onAnother, autoWrap }: Props) {
+export default function HouseReport({ street, zip, data, reader, buyer, onProject, onAnother, autoWrap }: Props) {
+  // Planning a project: the job comes first, right under the cover.
+  const projectFirst = reader === "project";
   const [copied, setCopied] = useState<string | null>(null);
   const { user } = useAuth();
   // Signed in for real (not a guest session): the certificate and its story are theirs.
@@ -185,7 +189,12 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
 
   return (
     <div className="space-y-7 lg:space-y-10">
-    <HouseCover street={street} zip={zip} since={story.since} photo={photo} onPhoto={setPhoto} />
+    {projectFirst && (
+      <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft [&>div]:border-t-0">
+        <JobInMind zip={zip} onJob={onProject} title="What's the project?" />
+      </section>
+    )}
+    <HouseCover street={street} zip={zip} since={story.since} photo={photo} onPhoto={setPhoto} whose={buyer ? "this" : "your"} />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
       {jump.element}
       {/* The free card: the answer at a glance, shareable by anyone. */}
@@ -197,7 +206,7 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
         {member ? (
           <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-              <h2 className="font-display text-[22px] leading-tight">Your home's story</h2>
+              <h2 className="font-display text-[22px] leading-tight">{buyer ? "This home's story" : "Your home's story"}</h2>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -238,7 +247,7 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
           </motion.section>
         ) : (
           <section className="relative">
-            <h2 className="mb-3 font-display text-[22px] leading-tight">Your home's story</h2>
+            <h2 className="mb-3 font-display text-[22px] leading-tight">{buyer ? "This home's story" : "Your home's story"}</h2>
             <div className="relative">
               <div className="max-h-[720px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">{certificate}</div>
               <div className="relative z-10 -mt-48 px-1 sm:-mt-56">
@@ -248,9 +257,11 @@ export default function HouseReport({ street, zip, data, reader, onProject, onAn
           </section>
         )}
 
-        <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-          <JobInMind zip={zip} onJob={onProject} />
-        </section>
+        {!projectFirst && (
+          <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+            <JobInMind zip={zip} onJob={onProject} />
+          </section>
+        )}
 
         {/* The loops: the next house, and the neighbor. */}
         <section className="grid gap-3 sm:grid-cols-2">

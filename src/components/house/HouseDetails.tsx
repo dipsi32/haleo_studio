@@ -426,10 +426,10 @@ const JOB_STARTS: JobStart[] = [
 ];
 
 /** "Planning a project for this home?": from the record to the people who've done that kind of job nearby. */
-export function JobInMind({ zip, onJob }: { zip: string; onJob: (job: JobStart) => void }) {
+export function JobInMind({ zip, onJob, title = "Planning a project for this home?" }: { zip: string; onJob: (job: JobStart) => void; title?: string }) {
   return (
     <div className="border-t border-border p-5 md:p-7">
-      <h3 className={sectionTitle}>Planning a project for this home?</h3>
+      <h3 className={sectionTitle}>{title}</h3>
       <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
         Pick what you're thinking about. We'll show who's done that work near {zip}, and its history goes with you when you reach out.
       </p>
