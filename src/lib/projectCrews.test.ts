@@ -54,8 +54,18 @@ describe("crewsForJob", () => {
     expect(crewsForJob([crew("a", { "ADU or addition": 2 })], jobOf("garage")!, null)).toHaveLength(1);
   });
 
-  it("'something else' shows the most active crews", () => {
-    const out = crewsForJob([crew("a", { Solar: 1 }), crew("b", { Roof: 3 })], jobOf("other")!, null);
-    expect(out.map((c) => c.id)).toEqual(["b", "a"]);
+  it("before a project is named, builders lead, not installers", () => {
+    const out = crewsForJob(
+      [crew("solar", { Solar: 40 }), crew("heater", { "Water heater": 30 }), crew("b1", { Remodel: 3 }), crew("b2", { Kitchen: 1, Roof: 2 }), crew("b3", { "ADU or addition": 1 })],
+      jobOf("other")!,
+      null,
+    );
+    expect(out.map((c) => c.id)).toEqual(["b1", "b2", "b3"]);
+    expect(out[1].jobPermits).toBe(3);
+  });
+
+  it("falls back to everyone when few builders filed nearby", () => {
+    const out = crewsForJob([crew("solar", { Solar: 4 }), crew("b1", { Remodel: 1 })], jobOf("other")!, null);
+    expect(out.map((c) => c.id)).toEqual(["b1", "solar"]);
   });
 });

@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
-import { jobOf, type JobKey } from "@/lib/projectCrews";
+import { jobOf } from "@/lib/projectCrews";
 import type { HouseAs } from "@/lib/homeIntent";
 import HouseReport from "@/components/house/HouseReport";
 import type { JobStart } from "@/components/house/HouseDetails";
@@ -42,11 +42,6 @@ export default function House() {
   const as: HouseAs | null = qAs === "buyer" || qAs === "seller" ? qAs : null;
   // A project's job (?job=kitchen): who has built it nearby leads the page.
   const job = jobOf(params.get("job"))?.key ?? null;
-  const setJob = (key: JobKey) => {
-    const next = new URLSearchParams(params);
-    next.set("job", key);
-    setParams(next, { replace: true });
-  };
   const [reader, setReaderState] = useState<Reader>(qFor === "project" || qFor === "deal" ? qFor : "owner");
   const streetRef = useRef<HTMLInputElement>(null);
   // With a result on screen, the lookup folds into one line so the answer leads.
@@ -197,7 +192,6 @@ export default function House() {
               reader={reader}
               as={as}
               job={job}
-              onJob={setJob}
               onReader={setReader}
               onProject={planProject}
               onCheck={checkContractor}

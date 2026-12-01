@@ -1,9 +1,9 @@
 // The homepage asks one thing first: "So, what's the plan?" Each answer gets
 // its own words and lands on the house page in the view written for it.
 //
-//   project → the project view, with the job they picked: who has built it
-//             near them comes first, then anything on the record that could
-//             slow it down.
+//   project → the project view: who has built near them first (each with
+//             their record one tap away), then the home's permit history, then
+//             "What are you planning?" into the brief.
 //   buy     → the deal view (as=buyer): what to ask before you offer, notes
 //             written to the seller's side. Not their home yet: "this home".
 //   sell    → the owner view (as=seller): close out the unfinished permits
@@ -52,11 +52,11 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
     answer: "We're taking on a project",
     hint: "A kitchen, a roof, an addition, a fix that can't wait",
     headline: "Hire contractors with real permits behind them.",
-    sub: "Pick the project and tell us your address. We'll show who has pulled permits for that work near you, and check your home's record for anything that could slow it down.",
+    sub: "Tell us your address. We'll show who has built on homes near you and your home's permit history, then help you get quotes for your project.",
     placeholder: "Your street address",
     cta: "Show me who's built it",
     sampleLine: "3 jobs here never got their final sign-off. Good to know before you pull a new permit.",
-    sampleLink: "See who's built kitchens near here",
+    sampleLink: "See who's built near here",
   },
   buy: {
     answer: "We're buying a house",
