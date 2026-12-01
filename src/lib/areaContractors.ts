@@ -20,6 +20,8 @@ export type AreaCrew = {
   lastYear: number;
   latest: string | null;
   kinds: string[];
+  /** Permits per kind of work ("Kitchen": 4), for matching a homeowner's job. */
+  kindCounts: Record<string, number>;
   streets: { name: string; count: number }[];
 };
 
@@ -47,9 +49,12 @@ export const streetOf = (address: string | null | undefined): string | null => {
 };
 
 /** "BAY BUILDERS & REMODELING" → "Bay Builders & Remodeling". */
-const tidy = (s: string) => {
+export const tidy = (s: string) => {
   const t = s.trim();
-  const flipped = /^[A-Z'-]+, [A-Z'-]+$/.test(t) ? t.split(", ").reverse().join(" ") : t;
+  // City files people as "CRASE, JON R" or "Wetzel,Joe": say it the way people do, "Jon R Crase".
+  const person = t.match(/^([A-Za-z'-]+(?: [A-Za-z'-]+)?),\s*([A-Za-z'-]+(?: [A-Za-z]\.?)?)$/);
+  const company = /\b(inc|llc|co|corp|corporation|ltd|lp|llp|company|construction|builders?|roofing|electric|plumbing|solar)\b/i;
+  const flipped = person && !company.test(t) ? `${person[2]} ${person[1]}` : t;
   return flipped === flipped.toUpperCase()
     ? flipped.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(Llc|Lp|Dba|Hvac)\b/g, (m) => m.toUpperCase())
     : flipped;
@@ -80,6 +85,7 @@ export const areaContractors = (permits: AreaPermit[], names: Map<string, string
         lastYear: ps.filter((p) => p.issued_date && new Date(p.issued_date).getTime() >= yearAgo).length,
         latest: dates[dates.length - 1] ?? null,
         kinds: [...kinds.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k),
+        kindCounts: Object.fromEntries(kinds),
         streets: [...streets.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
       };
     })

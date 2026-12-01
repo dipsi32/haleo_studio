@@ -33,18 +33,27 @@ import { useAuth } from "@/context/AuthContext";
 import { certificateEntries, fromRow, houseStory } from "@/lib/houseStory";
 import type { HouseJob } from "@/components/house/ContractorJump";
 import { certificateUrl } from "@/lib/houseLookup";
-import { AreaDrilldown, JobInMind, PermitList, type JobStart } from "@/components/house/HouseDetails";
+import { AreaDrilldown, JobInMind, PermitList } from "@/components/house/HouseDetails";
+import { NextSteps, ProjectCrews } from "@/components/house/HouseLead";
+import { JOB_STARTS, jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
+import type { HouseAs } from "@/lib/homeIntent";
 import { useContractorJump } from "@/components/house/ContractorJump";
 import { streetOf } from "@/lib/areaContractors";
 
+
+/** The job chips' labels, as job keys for the URL. */
+const JOB_KEY: Record<string, JobKey> = { Kitchen: "kitchen", Bathroom: "bathroom", "ADU or addition": "adu", "Garage conversion": "garage", Roof: "roof", "Something else": "other" };
 
 type Props = {
   street: string;
   zip: string;
   data: HomeData;
   reader: Reader;
-  /** A buyer: not their home (yet), so "this home". */
-  buyer?: boolean;
+  /** Who's reading, from the homepage: a buyer ("this home") or a seller. */
+  as?: HouseAs | null;
+  /** A project's job (?job=kitchen): who has built it nearby leads the page. */
+  job?: JobKey | null;
+  onJob?: (job: JobKey) => void;
   onReader: (r: Reader) => void;
   onProject: (job?: JobStart) => void;
   onCheck: (name: string) => void;
@@ -84,9 +93,11 @@ function Reading({ data }: { data: HomeData }) {
   );
 }
 
-export default function HouseReport({ street, zip, data, reader, buyer, onProject, onAnother, autoWrap }: Props) {
-  // Planning a project: the job comes first, right under the cover.
-  const projectFirst = reader === "project";
+export default function HouseReport({ street, zip, data, reader, as, job, onJob, onProject, onAnother, autoWrap }: Props) {
+  // What they came for leads the page (src/lib/homeIntent.ts).
+  const mode: "project" | "buy" | "sell" | "look" = reader === "project" ? "project" : as === "buyer" ? "buy" : as === "seller" ? "sell" : "look";
+  const buyer = mode === "buy";
+  const theJob = jobOf(job);
   const [copied, setCopied] = useState<string | null>(null);
   const { user } = useAuth();
   // Signed in for real (not a guest session): the certificate and its story are theirs.
@@ -187,13 +198,59 @@ export default function HouseReport({ street, zip, data, reader, buyer, onProjec
     />
   );
 
+  // The answer to what they came for, before anything else.
+  const stepsFor = (kinds: string[] = []) => r.steps.filter((x) => !kinds.includes(x.action.kind));
+  const pickJob = (j: JobStart | undefined) => {
+    const key = jobOf(JOB_KEY[j?.label ?? ""] ?? null)?.key;
+    if (key && onJob) onJob(key);
+  };
+  const quote = (label: string) => onProject(JOB_STARTS.find((x) => x.label === label));
+  const lead =
+    mode === "project" ? (
+      <>
+        {theJob && onJob ? (
+          <ProjectCrews
+            zip={zip}
+            street={r.street?.name ?? streetOf(street)}
+            job={theJob}
+            onJob={onJob}
+            onContractor={(name, id) => jump.open(name, id)}
+            onQuote={(j) => quote(j.label)}
+          />
+        ) : (
+          <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft [&>div]:border-t-0">
+            <JobInMind zip={zip} onJob={onJob ? pickJob : onProject} title="What's the project?" />
+          </section>
+        )}
+        <NextSteps
+          title="Before you start"
+          sub="What's on file for your home that could change your bids or slow down a new permit."
+          steps={stepsFor(["project"])}
+          onProject={() => onProject(theJob ? JOB_STARTS.find((x) => x.label === theJob.label) : undefined)}
+          onCheck={(name) => jump.open(name)}
+        />
+      </>
+    ) : mode === "buy" ? (
+      <NextSteps
+        title="What to ask before you offer"
+        sub="From the city's record of this home. Each note is written for you to send to the seller or their agent."
+        steps={stepsFor()}
+        onProject={() => onProject()}
+        onCheck={(name) => jump.open(name)}
+      />
+    ) : mode === "sell" ? (
+      <NextSteps
+        title="Before you list"
+        sub="Close these out on your schedule, so they don't come up for the first time in escrow."
+        steps={stepsFor(["project"])}
+        onProject={() => onProject()}
+        onCheck={(name) => jump.open(name)}
+      />
+    ) : null;
+
   return (
     <div className="space-y-7 lg:space-y-10">
-    {projectFirst && (
-      <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft [&>div]:border-t-0">
-        <JobInMind zip={zip} onJob={onProject} title="What's the project?" />
-      </section>
-    )}
+    {lead}
     <HouseCover street={street} zip={zip} since={story.since} photo={photo} onPhoto={setPhoto} whose={buyer ? "this" : "your"} />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
       {jump.element}
@@ -257,9 +314,9 @@ export default function HouseReport({ street, zip, data, reader, buyer, onProjec
           </section>
         )}
 
-        {!projectFirst && (
+        {(mode === "look" || mode === "buy") && (
           <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-            <JobInMind zip={zip} onJob={onProject} />
+            <JobInMind zip={zip} onJob={onProject} title={buyer ? "Planning work on it after you buy?" : undefined} />
           </section>
         )}
 

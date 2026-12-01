@@ -1,15 +1,17 @@
 // The homepage asks one thing first: "So, what's the plan?" Each answer gets
 // its own words and lands on the house page in the view written for it.
 //
-//   project → the project view: what changes your bids, and who's done the
-//             job nearby ("Planning a project for this home?" leads).
-//   buy     → the deal view: what to raise before closing, notes written to
-//             the seller's side. It's not their home yet, so "this home".
-//   sell    → the owner view: close out the unfinished permits yourself (the
-//             deal view's notes are written to the other side, wrong for a seller).
-//   look    → the owner view, for the curious.
+//   project → the project view, with the job they picked: who has built it
+//             near them comes first, then anything on the record that could
+//             slow it down.
+//   buy     → the deal view (as=buyer): what to ask before you offer, notes
+//             written to the seller's side. Not their home yet: "this home".
+//   sell    → the owner view (as=seller): close out the unfinished permits
+//             yourself. Never the deal view, whose notes are written to the seller.
+//   look    → the owner view: the home's story.
 import type { Reader } from "./houseReport";
 import { houseUrl } from "./houseLookup";
+import type { JobKey } from "./projectCrews";
 
 export type Intent = "project" | "buy" | "sell" | "look";
 export const INTENTS: Intent[] = ["project", "buy", "sell", "look"];
@@ -21,9 +23,14 @@ export function parseIntent(v: string | null | undefined): Intent | null {
 /** How the house page reads for each intent. */
 export const READER_FOR: Record<Intent, Reader> = { project: "project", buy: "deal", sell: "owner", look: "owner" };
 
-/** Where an address goes, for this intent. Buyers are marked so the page says "this home", not "your home". */
-export function intentDestination(intent: Intent, street: string, zip: string): string {
-  return `${houseUrl(street, zip)}&for=${READER_FOR[intent]}${intent === "buy" ? "&as=buyer" : ""}`;
+/** Who is reading, on the house page: it decides what leads and how it's worded. */
+export type HouseAs = "buyer" | "seller";
+export const AS_FOR: Partial<Record<Intent, HouseAs>> = { buy: "buyer", sell: "seller" };
+
+/** Where an address goes, for this intent (and, for a project, the job they picked). */
+export function intentDestination(intent: Intent, street: string, zip: string, job?: JobKey | null): string {
+  const as = AS_FOR[intent];
+  return `${houseUrl(street, zip)}&for=${READER_FOR[intent]}${as ? `&as=${as}` : ""}${intent === "project" && job ? `&job=${job}` : ""}`;
 }
 
 export type IntentCopy = {
@@ -45,11 +52,11 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
     answer: "We're taking on a project",
     hint: "A kitchen, a roof, an addition, a fix that can't wait",
     headline: "Hire contractors with real permits behind them.",
-    sub: "Tell us your address. We'll show who's done that kind of work on houses near you, and check your home's record for anything that could slow your project down.",
+    sub: "Pick the project and tell us your address. We'll show who has pulled permits for that work near you, and check your home's record for anything that could slow it down.",
     placeholder: "Your street address",
     cta: "Show me who's built it",
-    sampleLine: "3 jobs here never got their final sign-off. Worth knowing before a new permit.",
-    sampleLink: "See the project view",
+    sampleLine: "3 jobs here never got their final sign-off. Good to know before you pull a new permit.",
+    sampleLink: "See who's built kitchens near here",
   },
   buy: {
     answer: "We're buying a house",
@@ -74,7 +81,7 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
   look: {
     answer: "Just curious",
     hint: "",
-    headline: "Every home has a story. Read any of them.",
+    headline: "Every home has a story. Read yours.",
     sub: "What was built, who built it and what the city signed off, read from San José's records for you.",
     placeholder: "Street address",
     cta: "Read its story",

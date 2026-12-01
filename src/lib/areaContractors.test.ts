@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaContractors, onStreet, streetOf, type AreaPermit } from "./areaContractors";
+import { areaContractors, onStreet, streetOf, tidy, type AreaPermit } from "./areaContractors";
 
 const p = (o: Partial<AreaPermit>): AreaPermit => ({ contractor_id: "a", address: "5343 LENORA AV", work_type: null, description: "Reroof", issued_date: "2026-05-01", ...o });
 
@@ -39,5 +39,18 @@ describe("areaContractors", () => {
     expect(out[1]).toMatchObject({ name: "Mehdi Bakhtiary", kinds: ["Kitchen"] });
     expect(onStreet(out[0], "Lenora Ave")).toBe(true);
     expect(onStreet(out[1], "Lenora Ave")).toBe(false);
+  });
+});
+
+describe("tidy", () => {
+  it("says people's names the way people do", () => {
+    expect(tidy("CRASE, JON R")).toBe("Jon R Crase");
+    expect(tidy("Wetzel,Joe")).toBe("Joe Wetzel");
+    expect(tidy("DOVE, DONALD")).toBe("Donald Dove");
+  });
+  it("never flips a company", () => {
+    expect(tidy("Bay Builders, Inc")).toBe("Bay Builders, Inc");
+    expect(tidy("ACME ROOFING, LLC")).toBe("Acme Roofing, LLC");
+    expect(tidy("BAY BUILDERS & REMODELING")).toBe("Bay Builders & Remodeling");
   });
 });

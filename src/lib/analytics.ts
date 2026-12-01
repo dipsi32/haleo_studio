@@ -100,6 +100,8 @@ export type AnalyticsEvent =
   | "home_door_clicked"
   // The homepage question, "So, what's the plan?": project, buy, sell or look
   | "home_intent_chosen"
+  // The project picked on the homepage (kitchen, roof...), before the address
+  | "home_job_picked"
   | "record_highlight_shown"
   | "record_companion_opened"
   | "record_glance_opened"
@@ -167,6 +169,8 @@ export type AnalyticsEvent =
   | "house_area_opened"
   | "house_area_crew_opened"
   | "house_job_started"
+  // A next step on the house page used: a note copied, the city's site opened, a record checked
+  | "house_step_used"
   // House Wrapped: opened, watched to the card, shared or saved (every share carries /wrapped)
   | "house_wrapped_opened"
   | "house_wrapped_completed"

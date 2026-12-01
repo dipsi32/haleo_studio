@@ -9,6 +9,8 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
+import { jobOf, type JobKey } from "@/lib/projectCrews";
+import type { HouseAs } from "@/lib/homeIntent";
 import HouseReport from "@/components/house/HouseReport";
 import type { JobStart } from "@/components/house/HouseDetails";
 import { useHomeData } from "@/lib/useHomeData";
@@ -35,8 +37,16 @@ export default function House() {
   const qFor = params.get("for");
   // Arrived from someone's House Wrapped (/wrapped): the story plays once it's read.
   const wrap = params.get("wrap") === "1";
-  // Came from the homepage as a buyer: it isn't their home (yet), so the page says "this home".
-  const buyer = params.get("as") === "buyer";
+  // Who they are, from the homepage: a buyer (not their home yet: "this home") or a seller.
+  const qAs = params.get("as");
+  const as: HouseAs | null = qAs === "buyer" || qAs === "seller" ? qAs : null;
+  // A project's job (?job=kitchen): who has built it nearby leads the page.
+  const job = jobOf(params.get("job"))?.key ?? null;
+  const setJob = (key: JobKey) => {
+    const next = new URLSearchParams(params);
+    next.set("job", key);
+    setParams(next, { replace: true });
+  };
   const [reader, setReaderState] = useState<Reader>(qFor === "project" || qFor === "deal" ? qFor : "owner");
   const streetRef = useRef<HTMLInputElement>(null);
   // With a result on screen, the lookup folds into one line so the answer leads.
@@ -67,7 +77,7 @@ export default function House() {
     }
     setNudge(null);
     setFormOpen(false);
-    navigate(`${houseUrl(street, zip)}&for=${reader}${buyer ? "&as=buyer" : ""}${wrap ? "&wrap=1" : ""}`);
+    navigate(`${houseUrl(street, zip)}&for=${reader}${as ? `&as=${as}` : ""}${job ? `&job=${job}` : ""}${wrap ? "&wrap=1" : ""}`);
   };
 
   // Their address is already known: the brief starts with it filled in.
@@ -185,7 +195,9 @@ export default function House() {
               zip={address.zip}
               data={home}
               reader={reader}
-              buyer={buyer}
+              as={as}
+              job={job}
+              onJob={setJob}
               onReader={setReader}
               onProject={planProject}
               onCheck={checkContractor}
