@@ -169,6 +169,10 @@ export type AnalyticsEvent =
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"
+  // Payments: Checkout opened, granted without paying (admin, code, already theirs), failed to start
+  | "checkout_granted"
+  | "checkout_failed"
+  | "checkout_started"
   // House Wrapped: opened, watched to the card, shared or saved (every share carries /wrapped)
   | "house_wrapped_opened"
   | "house_wrapped_completed"

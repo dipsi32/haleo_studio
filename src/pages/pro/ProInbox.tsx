@@ -22,6 +22,7 @@ import { computeDealRead, toBuyBox } from "@/lib/dealRead";
 import { matchesFilter, replyState, triageCompare, type InboxFilter, type ReplyState, type ThreadMsg } from "@/lib/replyDrafts";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
+import { startCheckout } from "@/lib/billing";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import HomeownerContact from "@/components/pro/HomeownerContact";
@@ -139,6 +140,17 @@ const ProInbox = () => {
   const oldestWaiting = rows
     .filter((r) => matchesFilter(r, "action") && r.sentAt)
     .reduce<string | null>((o, r) => (!o || r.sentAt! < o ? r.sentAt : o), null);
+
+  // Back from Stripe (?paid=1): the webhook unlocks the lead; realtime opens it here.
+  const { toast: paidToast } = useToast();
+  useEffect(() => {
+    if (searchParams.get("paid") !== "1") return;
+    paidToast({ title: "Payment received", description: "Unlocking the brief. It opens here in a moment." });
+    track("lead_unlock_completed", { via: "stripe" });
+    const next = new URLSearchParams(searchParams);
+    next.delete("paid");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, paidToast]);
 
   // Honor ?open=<send_id> deep link (from notification bell, etc.)
   useEffect(() => {
@@ -944,7 +956,10 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
 }
 
 // =============================================================
-// PaymentSheet — $99 unlock with card entry, validation, idempotency
+// PaymentSheet — unlock a lead through Stripe Checkout. The browser never
+// marks anything paid: Stripe's webhook unlocks the lead once the payment
+// clears, and this inbox's realtime updates open it. Pilot access codes and
+// admins unlock straight away (billing-checkout).
 // =============================================================
 function PaymentSheet({
   sendId, contractorId, headline, homeowner, onUnlocked, onClose,
@@ -957,90 +972,34 @@ function PaymentSheet({
   onClose: () => void;
 }) {
   const { toast } = useToast();
-  const [step, setStep] = useState<"form" | "processing" | "success">("form");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const testMode = import.meta.env.VITE_PAYMENTS_LIVE !== "true";
 
-  const [name, setName] = useState("");
-  const [number, setNumber] = useState("");
-  const [exp, setExp] = useState("");
-  const [cvc, setCvc] = useState("");
-  const [zip, setZip] = useState("");
-
-  const digits = number.replace(/\s/g, "");
-  // Test mode: keep validation lenient so any plausible input unlocks.
-  // Real card validation will land when Stripe is wired in.
-  const numberValid = digits.length >= 12 && /^\d+$/.test(digits);
-  const expValid = exp.replace(/\D/g, "").length >= 3;
-  const cvcValid = /^\d{3,4}$/.test(cvc);
-  const zipValid = zip.trim().length >= 3;
-  const nameValid = name.trim().length >= 2;
-  const formValid = numberValid && expValid && cvcValid && zipValid && nameValid;
-
-  const formatNumber = (v: string) => v.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim();
-  const formatExp = (v: string) => {
-    const d = v.replace(/\D/g, "").slice(0, 4);
-    return d.length <= 2 ? d : `${d.slice(0, 2)}/${d.slice(2)}`;
-  };
-
-  const submit = async () => {
-    if (!formValid) return;
+  const pay = async (withCode?: string) => {
     setError(null);
-    setStep("processing");
-    track("lead_unlock_attempted", { send_id: sendId, contractor_id: contractorId, amount: 9900 });
-
-
-    try {
-      // Idempotency: if a paid payment already exists for this send, just unlock.
-      const { data: existing } = await supabase
-        .from("contractor_payments")
-        .select("id, status")
-        .eq("outreach_send_id", sendId)
-        .eq("contractor_id", contractorId)
-        .eq("status", "paid")
-        .maybeSingle();
-
-      if (!existing) {
-        // Simulate processor latency for honest UX feedback.
-        await new Promise((r) => setTimeout(r, 1400));
-
-        const last4 = digits.slice(-4);
-        const { error: payErr } = await supabase.from("contractor_payments").insert({
-          contractor_id: contractorId,
-          outreach_send_id: sendId,
-          amount: 9900,
-          currency: "usd",
-          status: "paid",
-          stripe_status: "simulated",
-          stripe_payment_intent_id: `sim_${crypto.randomUUID()}`,
-          paid_at: new Date().toISOString(),
-          error_message: `card_last4=${last4}`,
-        });
-        if (payErr) throw payErr;
-      }
-
-      // Mark unlocked (idempotent — safe if already set).
+    setBusy(true);
+    track("lead_unlock_attempted", { send_id: sendId, contractor_id: contractorId, amount: 9900, with_code: !!withCode });
+    const res = await startCheckout({ kind: "lead", sendId, code: withCode });
+    if ("granted" in res) {
       const unlockedAt = new Date().toISOString();
-      const { error: upErr } = await supabase
-        .from("outreach_sends")
-        .update({ unlocked_at: unlockedAt })
-        .eq("id", sendId)
-        .is("unlocked_at", null);
-      if (upErr) throw upErr;
-
       onUnlocked(sendId, unlockedAt);
-      track("lead_unlock_completed", { send_id: sendId, contractor_id: contractorId, amount: 9900, was_idempotent: !!existing });
-      setStep("success");
+      track("lead_unlock_completed", { send_id: sendId, contractor_id: contractorId, amount: 0, via: res.why });
       toast({ title: "Brief unlocked", description: "You've got the full picture now. Make it count." });
-      // Brief celebration, then close — parent realtime will show the unlocked view.
-      setTimeout(() => onClose(), 1100);
-    } catch (e) {
-      setStep("form");
-      setError(e instanceof Error ? e.message : "Payment failed. Please try again.");
+      onClose();
+      return;
     }
+    if ("error" in res) {
+      setError(res.error);
+      setBusy(false);
+    }
+    // Otherwise the browser is on its way to Stripe.
   };
 
   return (
-    <Dialog open onOpenChange={(v) => !v && step !== "processing" && onClose()}>
+    <Dialog open onOpenChange={(v) => !v && !busy && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Unlock this brief</DialogTitle>
@@ -1049,117 +1008,55 @@ function PaymentSheet({
           </DialogDescription>
         </DialogHeader>
 
-        {step === "success" ? (
-          <div className="py-8 text-center">
-            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-accent/15">
-              <CheckCircle2 className="h-6 w-6 text-accent" />
+        <div className="rounded-xl border border-border bg-muted/30 p-4">
+          <div className="flex items-baseline justify-between">
+            <p className="text-sm text-muted-foreground">One-time unlock</p>
+            <p className="font-display text-2xl">$99.00</p>
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            You're the only contractor we sent this brief to. No subscription, no commission.
+          </p>
+        </div>
+
+        {testMode && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              <strong>Test mode.</strong> No real card is charged. On the next page use 4242 4242 4242 4242, any future date and any CVC.
+            </span>
+          </div>
+        )}
+
+        {codeOpen ? (
+          <div>
+            <Label htmlFor="lead-code" className="text-xs">Pilot code</Label>
+            <div className="mt-1 flex gap-2">
+              <Input id="lead-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. PILOT-ACME" autoCapitalize="characters" disabled={busy} />
+              <Button variant="outline" onClick={() => pay(code)} disabled={busy || !code.trim()}>Use code</Button>
             </div>
-            <p className="font-display text-lg">Payment received</p>
-            <p className="mt-1 text-sm text-muted-foreground">Opening the full brief…</p>
           </div>
         ) : (
-          <>
-            <div className="rounded-xl border border-border bg-muted/30 p-4">
-              <div className="flex items-baseline justify-between">
-                <p className="text-sm text-muted-foreground">One-time unlock</p>
-                <p className="font-display text-2xl">$99.00</p>
-              </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                You're the only contractor we sent this brief to. No subscription, no commission.
-              </p>
-            </div>
-
-            <div className="flex items-start gap-2 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>
-                <strong>Test mode.</strong> No real card is charged yet — live billing is coming soon. Use any details to unlock.
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <Label htmlFor="cc-name" className="text-xs">Name on card</Label>
-                <Input
-                  id="cc-name"
-                  autoComplete="cc-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jane Contractor"
-                  disabled={step === "processing"}
-                />
-              </div>
-              <div>
-                <Label htmlFor="cc-number" className="text-xs">Card number</Label>
-                <Input
-                  id="cc-number"
-                  inputMode="numeric"
-                  autoComplete="cc-number"
-                  value={number}
-                  onChange={(e) => setNumber(formatNumber(e.target.value))}
-                  placeholder="4242 4242 4242 4242"
-                  disabled={step === "processing"}
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <Label htmlFor="cc-exp" className="text-xs">Expires</Label>
-                  <Input
-                    id="cc-exp"
-                    inputMode="numeric"
-                    autoComplete="cc-exp"
-                    value={exp}
-                    onChange={(e) => setExp(formatExp(e.target.value))}
-                    placeholder="MM/YY"
-                    disabled={step === "processing"}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="cc-cvc" className="text-xs">CVC</Label>
-                  <Input
-                    id="cc-cvc"
-                    inputMode="numeric"
-                    autoComplete="cc-csc"
-                    value={cvc}
-                    onChange={(e) => setCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                    placeholder="123"
-                    disabled={step === "processing"}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="cc-zip" className="text-xs">ZIP</Label>
-                  <Input
-                    id="cc-zip"
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                    value={zip}
-                    onChange={(e) => setZip(e.target.value.slice(0, 10))}
-                    placeholder="95110"
-                    disabled={step === "processing"}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {error && (
-              <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>
-            )}
-
-            <p className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <ShieldCheck className="h-3 w-3" /> Card details are encrypted in transit. We never store full numbers.
-            </p>
-
-            <DialogFooter className="gap-2 sm:gap-2">
-              <Button variant="ghost" onClick={onClose} disabled={step === "processing"}>Cancel</Button>
-              <Button onClick={submit} disabled={!formValid || step === "processing"}>
-                {step === "processing" ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> Charging $99…</>
-                ) : (
-                  <><Lock className="h-4 w-4" /> Pay $99 & unlock</>
-                )}
-              </Button>
-            </DialogFooter>
-          </>
+          <button type="button" onClick={() => setCodeOpen(true)} className="text-left text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            Have a pilot code?
+          </button>
         )}
+
+        {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
+
+        <p className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="h-3 w-3" /> Paid securely through Stripe. Haleo never sees your card.
+        </p>
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button onClick={() => pay()} disabled={busy}>
+            {busy ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Opening Stripe…</>
+            ) : (
+              <><Lock className="h-4 w-4" /> Pay $99 & unlock</>
+            )}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

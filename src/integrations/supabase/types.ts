@@ -1740,6 +1740,8 @@ export type Database = {
     }
     Functions: {
       admin_pilot_scorecard: { Args: never; Returns: Json }
+      has_home_access: { Args: { p_address_key: string }; Returns: boolean }
+      has_realtor_plan: { Args: never; Returns: boolean }
       mark_front_door_viewed: { Args: { _contractor_id: string }; Returns: undefined }
       mark_invite_started: { Args: { _token: string }; Returns: undefined }
       claim_contractor_profile: { Args: { _contractor_id: string; _license: string }; Returns: string }

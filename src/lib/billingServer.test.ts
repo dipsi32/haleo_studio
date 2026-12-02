@@ -1,0 +1,116 @@
+// The server's billing rules (supabase/functions/_shared): Stripe signatures,
+// form encoding, and what each Stripe event grants.
+import { describe, expect, it } from "vitest";
+import { formEncode, signStripePayload, verifyStripeSignature } from "../../supabase/functions/_shared/stripe";
+import { grantFor, homeKey, safeReturnPath, subscriptionRow, withParam } from "../../supabase/functions/_shared/billing";
+
+const SECRET = "whsec_test_secret";
+const body = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
+
+describe("verifyStripeSignature", () => {
+  const now = 1_800_000_000_000;
+  const t = Math.floor(now / 1000);
+
+  it("accepts Stripe's real signature", async () => {
+    const sig = await signStripePayload(body, SECRET, t);
+    expect(await verifyStripeSignature(body, `t=${t},v1=${sig}`, SECRET, 300, now)).toBe(true);
+  });
+  it("accepts when one of several signatures matches (secret rotation)", async () => {
+    const sig = await signStripePayload(body, SECRET, t);
+    expect(await verifyStripeSignature(body, `t=${t},v1=deadbeef,v1=${sig}`, SECRET, 300, now)).toBe(true);
+  });
+  it("rejects a tampered body", async () => {
+    const sig = await signStripePayload(body, SECRET, t);
+    expect(await verifyStripeSignature(body.replace("evt_1", "evt_2"), `t=${t},v1=${sig}`, SECRET, 300, now)).toBe(false);
+  });
+  it("rejects the wrong secret", async () => {
+    const sig = await signStripePayload(body, "whsec_other", t);
+    expect(await verifyStripeSignature(body, `t=${t},v1=${sig}`, SECRET, 300, now)).toBe(false);
+  });
+  it("rejects an old signature (replay)", async () => {
+    const old = t - 600;
+    const sig = await signStripePayload(body, SECRET, old);
+    expect(await verifyStripeSignature(body, `t=${old},v1=${sig}`, SECRET, 300, now)).toBe(false);
+  });
+  it("rejects a missing or malformed header", async () => {
+    expect(await verifyStripeSignature(body, null, SECRET)).toBe(false);
+    expect(await verifyStripeSignature(body, "garbage", SECRET)).toBe(false);
+    expect(await verifyStripeSignature(body, `t=${t}`, SECRET, 300, now)).toBe(false);
+  });
+});
+
+describe("formEncode", () => {
+  it("writes Stripe's nested form fields", () => {
+    expect(formEncode({ mode: "payment", line_items: [{ price: "price_1", quantity: 1 }], metadata: { kind: "home" }, skip: undefined })).toBe(
+      "mode=payment&line_items%5B0%5D%5Bprice%5D=price_1&line_items%5B0%5D%5Bquantity%5D=1&metadata%5Bkind%5D=home",
+    );
+  });
+});
+
+describe("homeKey", () => {
+  it("names a home the same however it's typed", () => {
+    expect(homeKey("5343 Lenora Avenue", "95124")).toBe(homeKey("  5343 LENORA AVE. ", "95124 "));
+    expect(homeKey("5343 Lenora Ave", "95124")).toBe("5343 lenora ave|95124");
+    expect(homeKey("5343 Lenora Ave", "95124")).not.toBe(homeKey("5345 Lenora Ave", "95124"));
+  });
+});
+
+describe("safeReturnPath", () => {
+  it("only allows paths inside the app", () => {
+    expect(safeReturnPath("/house?street=1", "/")).toBe("/house?street=1");
+    expect(safeReturnPath("https://evil.example", "/")).toBe("/");
+    expect(safeReturnPath("//evil.example", "/")).toBe("/");
+    expect(safeReturnPath(42, "/x")).toBe("/x");
+  });
+  it("adds a param either way", () => {
+    expect(withParam("/house?a=1", "paid", "1")).toBe("/house?a=1&paid=1");
+    expect(withParam("/account", "paid", "1")).toBe("/account?paid=1");
+  });
+});
+
+const session = (over: Record<string, unknown>) => ({ type: "checkout.session.completed", data: { object: { id: "cs_1", payment_status: "paid", amount_total: 1900, ...over } } });
+
+describe("grantFor", () => {
+  it("unlocks a paid home for the user who bought it", () => {
+    const g = grantFor(session({ metadata: { kind: "home", user_id: "u1", address_key: "5343 lenora ave|95124", street: "5343 Lenora Ave", zip: "95124" }, customer_details: { email: "a@b.co" } }));
+    expect(g).toMatchObject({ do: "unlock_home", userId: "u1", addressKey: "5343 lenora ave|95124", source: "stripe", amount: 1900, email: "a@b.co" });
+  });
+  it("marks a 100%-off promo code as a coupon unlock", () => {
+    const g = grantFor(session({ payment_status: "no_payment_required", amount_total: 0, metadata: { kind: "home", user_id: "u1", address_key: "k" } }));
+    expect(g).toMatchObject({ do: "unlock_home", source: "coupon", amount: 0 });
+  });
+  it("grants nothing while a payment hasn't cleared", () => {
+    expect(grantFor(session({ payment_status: "unpaid", metadata: { kind: "home", user_id: "u1", address_key: "k" } })).do).toBe("nothing");
+  });
+  it("grants the async success that follows", () => {
+    const g = grantFor({ type: "checkout.session.async_payment_succeeded", data: { object: { id: "cs_2", payment_status: "paid", amount_total: 1900, metadata: { kind: "home", user_id: "u1", address_key: "k" } } } });
+    expect(g.do).toBe("unlock_home");
+  });
+  it("unlocks a paid lead for the contractor", () => {
+    const g = grantFor(session({ amount_total: 9900, payment_intent: "pi_1", metadata: { kind: "lead", send_id: "s1", contractor_id: "c1" } }));
+    expect(g).toMatchObject({ do: "unlock_lead", sendId: "s1", contractorId: "c1", amount: 9900, paymentIntent: "pi_1" });
+  });
+  it("never unlocks without the ids it needs", () => {
+    expect(grantFor(session({ metadata: { kind: "home", user_id: "u1" } })).do).toBe("nothing");
+    expect(grantFor(session({ metadata: { kind: "lead", send_id: "s1" } })).do).toBe("nothing");
+    expect(grantFor(session({ metadata: {} })).do).toBe("nothing");
+  });
+  it("syncs a realtor subscription from checkout and from subscription events", () => {
+    expect(grantFor(session({ mode: "subscription", subscription: "sub_1", customer: "cus_1", metadata: { kind: "realtor", user_id: "u1" } }))).toMatchObject({ do: "sync_subscription", subscriptionId: "sub_1", userId: "u1" });
+    expect(grantFor({ type: "customer.subscription.deleted", data: { object: { id: "sub_1", customer: "cus_1", metadata: { user_id: "u1" } } } })).toMatchObject({ do: "sync_subscription", subscriptionId: "sub_1" });
+  });
+  it("ignores everything else", () => {
+    expect(grantFor({ type: "invoice.created", data: { object: {} } }).do).toBe("nothing");
+  });
+});
+
+describe("subscriptionRow", () => {
+  it("reads the period end from the subscription or, on newer API versions, its item", () => {
+    expect(subscriptionRow({ id: "sub_1", customer: "cus_1", status: "active", current_period_end: 1_800_000_000, items: { data: [{ price: { lookup_key: "realtor_monthly_v1" } }] } })).toMatchObject({
+      status: "active",
+      price_lookup_key: "realtor_monthly_v1",
+      current_period_end: new Date(1_800_000_000_000).toISOString(),
+    });
+    expect(subscriptionRow({ id: "sub_1", status: "past_due", items: { data: [{ current_period_end: 1_800_000_000, price: {} }] } }).current_period_end).toBe(new Date(1_800_000_000_000).toISOString());
+  });
+});

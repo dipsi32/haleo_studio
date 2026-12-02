@@ -103,6 +103,7 @@ Demo stays open, unlisted and hidden from search. If you ever want it private, a
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | secrets | Google sign-in |
 | `RESEND_API_KEY` | secret | sign-in and app emails |
 | `RESEND_FROM` | variable | sender, e.g. `Haleo <hello@haleo.studio>` |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | secrets | payments (`docs/billing.md`); test-mode keys until live |
 | `ANTHROPIC_API_KEY` and the optional keys | secrets | AI and lookups, shared by all three |
 
 ## Guard rails
