@@ -102,7 +102,7 @@ create or replace function public.has_realtor_plan()
 returns boolean language sql stable security definer set search_path = public as $$
   select auth.uid() is not null and exists (
     select 1 from subscriptions
-     where user_id = auth.uid() and status in ('active', 'trialing') and price_lookup_key like '%realtor%'
+     where user_id = auth.uid() and status in ('active', 'trialing') and price_lookup_key like 'realtor%'
   );
 $$;
 
