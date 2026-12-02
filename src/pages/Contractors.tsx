@@ -23,6 +23,7 @@ import { projectTypeLabel, buildBriefSnapshot, getSessionId, type BriefSnapshot 
 import { declaredCost, groupContractors, money, nearbyCount, nearbyLine, permitLight } from "@/lib/contractorGroups";
 import { workFor } from "@/lib/recordHighlights";
 import { clearPicks, readPicks, savePicks } from "@/lib/picks";
+import { reachFor, requestMessage, requestSubject } from "@/lib/quoteRequest";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { track } from "@/lib/analytics";
@@ -157,7 +158,8 @@ const Contractors = () => {
   const [outreachOpen, setOutreachOpen] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
-  const [sentInfo, setSentInfo] = useState<{ count: number; names: string[] } | null>(null);
+  // Who it was saved for, with a phone when the city has one, so the homeowner can text them now.
+  const [sentInfo, setSentInfo] = useState<{ count: number; people: { name: string; phone: string | null }[] } | null>(null);
   const [showAll, setShowAll] = useState(false);
   // For someone not signed in: how contractors can reach them.
   const [guestName, setGuestName] = useState("");
@@ -365,13 +367,12 @@ const Contractors = () => {
         await supabase.from("homeowner_notifications").insert({
           user_id: user.id,
           type: "brief_sent",
-          title: `Brief sent to ${selectedList.length} contractor${selectedList.length === 1 ? "" : "s"}`,
-          body: `We'll let you know the moment one opens it.`,
+          title: `Brief saved for ${selectedList.length} contractor${selectedList.length === 1 ? "" : "s"}`,
+          body: `We'll let you know when one opens it.`,
         });
       }
 
-      const names = selectedList.map(rc => rc.contractor.company ?? rc.contractor.name);
-      setSentInfo({ count: selectedList.length, names });
+      setSentInfo({ count: selectedList.length, people: selectedList.map((rc) => ({ name: rc.contractor.company ?? rc.contractor.name, phone: rc.contractor.phone ?? null })) });
 
       track("contractor_invited", {
         batch_id: batch.id,
@@ -381,8 +382,8 @@ const Contractors = () => {
       });
 
       toast({
-        title: "Brief sent ✨",
-        description: `Delivered to ${selectedList.length} contractor${selectedList.length === 1 ? "" : "s"}. We'll notify you when they respond.`,
+        title: "Brief saved for them on Haleo",
+        description: `${selectedList.length} contractor${selectedList.length === 1 ? "" : "s"}. Those on Haleo see it now; others when they claim their profile.`,
       });
       setSelected(new Set());
       setNotes({});
@@ -634,18 +635,32 @@ const Contractors = () => {
                 >
                   <CheckCircle2 className="h-8 w-8" />
                 </motion.div>
-                <h2 className="mt-5 font-display text-2xl font-light">Your brief is on its way</h2>
+                <h2 className="mt-5 font-display text-2xl font-light">Your brief is saved for them</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Delivered to <strong className="text-foreground">{sentInfo.count} contractor{sentInfo.count === 1 ? "" : "s"}</strong> with your full project brief attached.
+                  Contractors on Haleo see it in their inbox now. Anyone not on Haleo yet sees it when they claim their profile, so for a faster answer, text them yourself.
                 </p>
                 <div className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-background p-4 text-left">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Sent to</p>
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Saved for</p>
                   <ul className="mt-2 space-y-1.5">
-                    {sentInfo.names.map((n, i) => (
-                      <li key={i} className="flex items-center gap-2 text-sm text-foreground/80">
-                        <Check className="h-3.5 w-3.5 text-sage" /> {n}
-                      </li>
-                    ))}
+                    {sentInfo.people.map((person, i) => {
+                      const reach = reachFor(
+                        { phone: person.phone },
+                        requestMessage({ contractorName: person.name, job: projectLabel?.toLowerCase() ?? null, street: null, zip: data.address?.zip ?? "", timing: null, note: "", record: null }),
+                        requestSubject(projectLabel?.toLowerCase() ?? null, null),
+                      );
+                      return (
+                        <li key={i} className="flex items-center justify-between gap-2 text-sm text-foreground/80">
+                          <span className="flex min-w-0 items-center gap-2">
+                            <Check className="h-3.5 w-3.5 shrink-0 text-sage" /> <span className="truncate">{person.name}</span>
+                          </span>
+                          {reach.sms && (
+                            <a href={reach.sms} onClick={() => track("quote_request_sent", { via: "sms", from: "contractors" })} className="shrink-0 text-xs font-medium underline underline-offset-4">
+                              Text them
+                            </a>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
                 <p className="mt-5 text-xs text-muted-foreground">

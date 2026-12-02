@@ -169,6 +169,12 @@ export type AnalyticsEvent =
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"
+  // The quote request from the house page: opened, sent (text, email or copy), shared with a partner, sharpened with photos
+  | "quote_request_opened"
+  | "quote_request_sent"
+  | "quote_request_shared"
+  | "quote_request_sharpen"
+  | "quote_request_find_contact"
   // Payments: Checkout opened, granted without paying (admin, code, already theirs), failed to start
   | "checkout_granted"
   | "checkout_failed"
