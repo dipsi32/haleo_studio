@@ -89,7 +89,8 @@ const KINDS: [string, RegExp][] = [
   ["Roof", /re-?roof|roof/i],
   ["Kitchen", /kitchen/i],
   ["Bathroom", /bath/i],
-  ["ADU or addition", /\badu\b|accessory dwelling|addition|garage conv/i],
+  // "Additions/Alterations" is the city's catch-all subtype for any work on a house, not an addition.
+  ["ADU or addition", /\badu\b|accessory dwelling|\baddition(?!s?\/alteration)|garage conv/i],
   ["EV charger or panel", /ev charg|electric vehicle|panel upgrade|service upgrade|main panel/i],
   ["Heating and cooling", /hvac|furnace|heat pump|a\/c|air cond|mechanical/i],
   ["Water heater", /water heater/i],

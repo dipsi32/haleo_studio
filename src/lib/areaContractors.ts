@@ -22,6 +22,8 @@ export type AreaCrew = {
   kinds: string[];
   /** Permits per kind of work ("Kitchen": 4), for matching a homeowner's job. */
   kindCounts: Record<string, number>;
+  /** The latest permit date per kind of work ("Kitchen": "2026-09-14"), so "latest kitchen" can be said. */
+  kindLatest?: Record<string, string>;
   streets: { name: string; count: number }[];
 };
 
@@ -70,10 +72,14 @@ export const areaContractors = (permits: AreaPermit[], names: Map<string, string
   return [...by.entries()]
     .map(([id, ps]) => {
       const kinds = new Map<string, number>();
+      const kindLatest: Record<string, string> = {};
       const streets = new Map<string, number>();
       for (const p of ps) {
         const k = workKind({ description: p.description, type: p.work_type });
-        if (k !== "Other work") kinds.set(k, (kinds.get(k) ?? 0) + 1);
+        if (k !== "Other work") {
+          kinds.set(k, (kinds.get(k) ?? 0) + 1);
+          if (p.issued_date && (!kindLatest[k] || p.issued_date > kindLatest[k])) kindLatest[k] = p.issued_date;
+        }
         const st = streetOf(p.address);
         if (st) streets.set(st, (streets.get(st) ?? 0) + 1);
       }
@@ -86,6 +92,7 @@ export const areaContractors = (permits: AreaPermit[], names: Map<string, string
         latest: dates[dates.length - 1] ?? null,
         kinds: [...kinds.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k),
         kindCounts: Object.fromEntries(kinds),
+        kindLatest,
         streets: [...streets.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
       };
     })

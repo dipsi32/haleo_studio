@@ -6,16 +6,15 @@
 //     (buyer), "Before you list" (seller), "Before you start" (project). Each
 //     step has its one action: copy a note, open the city's site, or a record.
 import { useState } from "react";
-import { ArrowRight, Check, Copy, ExternalLink, Loader2, MapPin } from "lucide-react";
+import { ArrowRight, Check, Copy, ExternalLink, Home as HomeIcon, Lightbulb, Loader2, MapPin } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { useAreaContractors } from "@/lib/useAreaData";
-import { crewsForJob, JOBS, jobOf, type Job, type JobKey } from "@/lib/projectCrews";
+import { crewsForJob, JOBS, jobOf, type Job, type JobKey, type ProjectCrew } from "@/lib/projectCrews";
+import { bare, crewFacts, headsUps, leadLine, orderNote, type FactTone, type HomeWork } from "@/lib/crewFit";
+import { useInspections } from "@/lib/useContractorRecord";
 import type { Step } from "@/lib/houseReport";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const month = (iso: string | null) => (iso && /^\d{4}-\d{2}/.test(iso) ? `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null);
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 const card = "rounded-3xl border border-border bg-card p-5 shadow-soft md:p-7";
 const badge = "inline-flex items-center rounded-full bg-sage-soft px-2 py-0.5 text-[11px] font-medium text-sage";
@@ -26,6 +25,8 @@ type CrewsProps = {
   street: string | null;
   /** The project (?job=kitchen). None: everyone building nearby, builders first. */
   job: Job | null;
+  /** This home's permits, so a crew that worked here shows, and the record's heads-ups for the job. */
+  home?: HomeWork[];
   onJob: (key: JobKey) => void;
   onContractor: (name: string, id: string) => void;
   /** "Request quotes from these 3". */
@@ -37,12 +38,14 @@ type CrewsProps = {
 const TOP = 3;
 
 /**
- * "Show me who's built it": the contractors with permits on homes near them,
- * their street first. One tap on the project re-ranks to the top three for
- * that job. The top three are picked for them; "Request quotes from these 3"
- * opens a request that's already written (QuoteRequest).
+ * "Show me who's built it", answered the way a smart neighbor would: who to
+ * start with and why, in one line; then the others, each with the facts that
+ * make them fit (this job's permits, how recently, your street, related
+ * trades, the city's sign-offs); then what this home's record means for the
+ * job. The top three are picked; "Request quotes from these 3" opens a
+ * request that's already written (QuoteRequest). Logic in crewFit.ts.
  */
-export function ProjectCrews({ zip, street, job, onJob, onContractor, onRequest, sentSummary }: CrewsProps) {
+export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor, onRequest, sentSummary }: CrewsProps) {
   const area = useAreaContractors(zip, true);
   const [more, setMore] = useState(false);
   const any = jobOf("other")!;
@@ -61,6 +64,11 @@ export function ProjectCrews({ zip, street, job, onJob, onContractor, onRequest,
   const exact = shown.filter((c) => !c.general).length;
   const what = job && job.key !== "other" ? job.plural : null;
   const count = ranked.filter((c) => chosen.has(c.id)).length;
+  const heads = headsUps(job, home);
+  const open = (c: ProjectCrew) => {
+    track("house_area_crew_opened", { on_street: c.mine, job: job?.key ?? "any", general: c.general });
+    onContractor(c.name, c.id);
+  };
 
   return (
     <section className={card} aria-labelledby="crews-title">
@@ -71,9 +79,7 @@ export function ProjectCrews({ zip, street, job, onJob, onContractor, onRequest,
         <span className={badge}>Public record</span>
       </div>
       <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
-        {what
-          ? `The contractors with the most ${job!.permits} in ${zip}, from San José's records. Your street first.`
-          : `From San José's permit records for ${zip}. Pick your project to see the top three for it.`}
+        {what ? `We read every permit in ${zip} and matched them to your ${job!.ask ?? "project"}.` : `From San José's permit records for ${zip}. Pick your project and we'll match it.`}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Your project">
@@ -133,70 +139,52 @@ export function ProjectCrews({ zip, street, job, onJob, onContractor, onRequest,
             </p>
           )}
           <ul className="mt-4 space-y-2.5">
-            {shown.map((c, i) => {
-              const on = chosen.has(c.id);
-              return (
-                <li key={c.id}>
-                  {c.general && (i === 0 || !shown[i - 1].general) && (
-                    <p className="mb-2 mt-4 text-[13px] text-muted-foreground">
-                      {exact ? "Also nearby: " : ""}contractors with general remodel permits in {zip}. Their permits don't name the room, so ask about {what ?? "your project"}.
-                    </p>
-                  )}
-                  <div className={`rounded-2xl border bg-background p-4 transition-smooth ${on ? "border-foreground/60" : "border-border"}`}>
-                    <div className="flex items-start gap-3">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on}
-                        aria-label={`${on ? "Remove" : "Add"} ${c.name}`}
-                        onClick={() => toggle(c.id)}
-                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-smooth ${on ? "border-foreground bg-foreground text-background" : "border-border"}`}
-                      >
-                        {on && <Check className="h-4 w-4" strokeWidth={2.5} />}
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="truncate text-[16px] font-medium">{c.name}</p>
-                          {c.mine && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent-soft-foreground">Your street</span>}
-                        </div>
-                        <p className="mt-0.5 text-[13.5px]">
-                          {c.general ? plural(c.jobPermits, "remodel permit") : what ? plural(c.jobPermits, job!.permits.replace(/s$/, "")) : `${plural(c.count, "permit")} near you`}
-                          {!what && c.kinds.length > 0 && <span className="text-muted-foreground"> · {c.kinds.slice(0, 2).join(", ")}</span>}
-                          {c.latest ? <span className="text-muted-foreground"> · latest {month(c.latest)}</span> : null}
-                        </p>
-                        {c.streets.length > 0 && (
-                          <p className="mt-1 flex items-start gap-1.5 text-[12.5px] leading-snug text-muted-foreground">
-                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                            <span>
-                              {c.streets
-                                .slice(0, 3)
-                                .map((x) => x.name)
-                                .join(", ")}
-                              {c.streets.length > 3 ? ` +${c.streets.length - 3} more` : ""}
-                            </span>
-                          </p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            track("house_area_crew_opened", { on_street: c.mine, job: job?.key ?? "any", general: c.general });
-                            onContractor(c.name, c.id);
-                          }}
-                          className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-medium underline-offset-4 hover:underline"
-                        >
-                          Check their record <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
+            {shown.map((c, i) => (
+              <li key={c.id}>
+                {c.general && (i === 0 || !shown[i - 1].general) && (
+                  <p className="mb-2 mt-4 text-[13px] text-muted-foreground">
+                    {exact ? "Also nearby: " : ""}contractors with general remodel permits in {zip}. Their permits don't name the room, so ask about {what ?? "your project"}.
+                  </p>
+                )}
+                <CrewCard
+                  crew={c}
+                  lead={i === 0 ? leadLine(c, ranked, job, zip, { home, street }) : null}
+                  job={job}
+                  zip={zip}
+                  home={home}
+                  check={i < TOP}
+                  on={chosen.has(c.id)}
+                  onToggle={() => toggle(c.id)}
+                  onOpen={() => open(c)}
+                />
+              </li>
+            ))}
           </ul>
           {ranked.length > TOP && (
             <button type="button" onClick={() => setMore((x) => !x)} className="mt-3 min-h-[40px] text-[14px] font-medium underline-offset-4 hover:underline">
               {more ? "Show the top three" : `See ${ranked.length - TOP} more`}
             </button>
+          )}
+          <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{orderNote(job)}</p>
+
+          {heads.length > 0 && (
+            <div className="mt-5 rounded-2xl bg-accent-soft p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[14.5px] font-medium">Before they quote, from your home's record</p>
+                <span className="text-[11.5px] text-accent-soft-foreground">Public record · our read</span>
+              </div>
+              <ul className="mt-2.5 space-y-2.5">
+                {heads.map((h) => (
+                  <li key={h.id} className="flex gap-2.5 text-[14px] leading-snug">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />
+                    <span>
+                      <span className="font-medium">{h.fact}</span> <span className="text-foreground/75">{h.ask}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2.5 text-[12.5px] text-accent-soft-foreground">We'll mention this in your request, so their quote covers it.</p>
+            </div>
           )}
 
           <div className="sticky bottom-3 z-10 mt-4">
@@ -213,6 +201,97 @@ export function ProjectCrews({ zip, street, job, onJob, onContractor, onRequest,
         </>
       )}
     </section>
+  );
+}
+
+const TONE: Record<FactTone, string> = {
+  good: "bg-sage-soft text-foreground",
+  plain: "bg-secondary text-foreground/85",
+  note: "bg-accent-soft text-accent-soft-foreground",
+};
+
+/** One crew: the pick, the name, the facts that make them fit. The first one leads: "Start with …". */
+function CrewCard({
+  crew: c,
+  lead,
+  job,
+  zip,
+  home,
+  check,
+  on,
+  onToggle,
+  onOpen,
+}: {
+  crew: ProjectCrew;
+  lead: string | null;
+  job: Job | null;
+  zip: string;
+  home: HomeWork[];
+  /** Ask the city about their sign-offs (the top three only). */
+  check: boolean;
+  on: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+}) {
+  const inspections = useInspections(c.id, check);
+  const facts = crewFacts(c, job, zip, { home, inspections, checking: check && !inspections });
+  const box = (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      aria-label={`${on ? "Remove" : "Add"} ${c.name}`}
+      onClick={onToggle}
+      className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-smooth ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background"}`}
+    >
+      {on && <Check className="h-4 w-4" strokeWidth={2.5} />}
+    </button>
+  );
+  const chips = (
+    <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`Why ${c.name}`}>
+      {facts.map((f) => (
+        <li key={f.id} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] leading-tight ${TONE[f.tone]}`}>
+          {f.id === "home" ? <HomeIcon className="h-3 w-3 shrink-0" /> : f.id === "street" && c.mine ? <MapPin className="h-3 w-3 shrink-0" /> : f.id === "signoffs" && f.tone === "good" ? <Check className="h-3 w-3 shrink-0 text-sage" strokeWidth={2.5} /> : null}
+          {f.text}
+        </li>
+      ))}
+    </ul>
+  );
+  const record = (
+    <button type="button" onClick={onOpen} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-medium underline-offset-4 hover:underline">
+      Check their record <ArrowRight className="h-3.5 w-3.5" />
+    </button>
+  );
+
+  if (lead !== null)
+    return (
+      <div className={`rounded-2xl border-2 bg-background p-4 shadow-soft transition-smooth md:p-5 ${on ? "border-foreground/70" : "border-border"}`}>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">Start here</p>
+        <div className="mt-1.5 flex items-start gap-3">
+          {box}
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[21px] font-medium leading-tight md:text-[23px]">
+              Start with <em className="font-display italic">{bare(c.name)}</em>.
+            </p>
+            {lead && <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/80">{lead}</p>}
+            {chips}
+            {record}
+          </div>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className={`rounded-2xl border bg-background p-4 transition-smooth ${on ? "border-foreground/60" : "border-border"}`}>
+      <div className="flex items-start gap-3">
+        {box}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[16px] font-medium">{c.name}</p>
+          {chips}
+          {record}
+        </div>
+      </div>
+    </div>
   );
 }
 
