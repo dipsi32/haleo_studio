@@ -166,6 +166,7 @@ export type AnalyticsEvent =
   | "house_crew_opened"
   | "house_area_opened"
   | "house_area_crew_opened"
+  | "house_history_opened"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"

@@ -11,7 +11,7 @@ import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, JOBS, jobOf, type Job, type JobKey, type ProjectCrew } from "@/lib/projectCrews";
-import { bare, crewFacts, headsUps, leadLine, orderNote, type FactTone, type HomeWork } from "@/lib/crewFit";
+import { crewFacts, headsUps, leadLine, orderNote, type FactTone, type HomeWork } from "@/lib/crewFit";
 import { useInspections } from "@/lib/useContractorRecord";
 import type { Step } from "@/lib/houseReport";
 
@@ -27,6 +27,10 @@ type CrewsProps = {
   job: Job | null;
   /** This home's permits, so a crew that worked here shows, and the record's heads-ups for the job. */
   home?: HomeWork[];
+  /** What the city holds on this home: permits, inspections, documents, and the earliest year. */
+  history?: { permits: number; inspections: number; docs: number; since: number | null } | null;
+  /** Open every permit on the home (the permits sheet). */
+  onHistory?: () => void;
   onJob: (key: JobKey) => void;
   onContractor: (name: string, id: string) => void;
   /** "Request quotes from these 3". */
@@ -45,7 +49,7 @@ const TOP = 3;
  * job. The top three are picked; "Request quotes from these 3" opens a
  * request that's already written (QuoteRequest). Logic in crewFit.ts.
  */
-export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor, onRequest, sentSummary }: CrewsProps) {
+export function ProjectCrews({ zip, street, job, home = [], history, onHistory, onJob, onContractor, onRequest, sentSummary }: CrewsProps) {
   const area = useAreaContractors(zip, true);
   const [more, setMore] = useState(false);
   const any = jobOf("other")!;
@@ -167,23 +171,55 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
           )}
           <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{orderNote(job)}</p>
 
-          {heads.length > 0 && (
-            <div className="mt-5 rounded-2xl bg-accent-soft p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-[14.5px] font-medium">Before they quote, from your home's record</p>
-                <span className="text-[11.5px] text-accent-soft-foreground">Public record · our read</span>
+          {(heads.length > 0 || (history && history.permits > 0)) && (
+            <div className="mt-5 rounded-2xl bg-accent-soft p-4 md:p-5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">Your home's history</p>
+              <p className="mt-1 font-display text-[19px] font-medium leading-snug md:text-[21px]">
+                Every permit on your home, <em className="italic">finally in one place.</em>
+              </p>
+              {history && history.permits > 0 && (
+                <p className="mt-1 text-[13.5px] text-foreground/75">
+                  {[
+                    `${history.permits} permit${history.permits === 1 ? "" : "s"}`,
+                    history.inspections ? `${history.inspections} inspection${history.inspections === 1 ? "" : "s"}` : null,
+                    history.docs ? `${history.docs} city document${history.docs === 1 ? "" : "s"}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  {history.since ? `, back to ${history.since}` : ""}
+                </p>
+              )}
+              {heads.length > 0 && (
+                <>
+                  <p className="mt-3.5 text-[13.5px] font-medium">What it means for your {job?.ask ?? "project"}:</p>
+                  <ul className="mt-2 space-y-2.5">
+                    {heads.map((h) => (
+                      <li key={h.id} className="flex gap-2.5 text-[14px] leading-snug">
+                        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />
+                        <span>
+                          <span className="font-medium">{h.fact}</span> <span className="text-foreground/75">{h.ask}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                {onHistory && history && history.permits > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      track("house_history_opened", { from: "crews", job: job?.key ?? "any" });
+                      onHistory();
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-foreground/20 bg-background px-4 text-[14px] font-medium transition-smooth hover:border-foreground/50"
+                  >
+                    Open the full history <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <span className="text-[11.5px] text-accent-soft-foreground">City of San José records{heads.length ? " · our read" : ""}</span>
               </div>
-              <ul className="mt-2.5 space-y-2.5">
-                {heads.map((h) => (
-                  <li key={h.id} className="flex gap-2.5 text-[14px] leading-snug">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />
-                    <span>
-                      <span className="font-medium">{h.fact}</span> <span className="text-foreground/75">{h.ask}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2.5 text-[12.5px] text-accent-soft-foreground">We'll mention this in your request, so their quote covers it.</p>
+              {heads.length > 0 && <p className="mt-2 text-[12.5px] text-accent-soft-foreground">We'll mention this in your request, so their quote covers it.</p>}
             </div>
           )}
 
@@ -210,7 +246,7 @@ const TONE: Record<FactTone, string> = {
   note: "bg-accent-soft text-accent-soft-foreground",
 };
 
-/** One crew: the pick, the name, the facts that make them fit. The first one leads: "Start with …". */
+/** One crew: the pick, the name, the facts that make them fit. The first one leads, under "Start here". */
 function CrewCard({
   crew: c,
   lead,
@@ -271,7 +307,7 @@ function CrewCard({
           {box}
           <div className="min-w-0 flex-1">
             <p className="font-display text-[21px] font-medium leading-tight md:text-[23px]">
-              Start with <em className="font-display italic">{bare(c.name)}</em>.
+              {c.name}
             </p>
             {lead && <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/80">{lead}</p>}
             {chips}
