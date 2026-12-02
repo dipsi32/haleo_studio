@@ -55,6 +55,9 @@ jobs:
       VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       RESEND_FROM: ${{ vars.RESEND_FROM }}
+      # Payments (docs/billing.md). Test-mode keys (sk_test_, whsec_) until Haleo goes live.
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
       # Google sign-in is for production only: dev and demo sign in with email.
       GOOGLE_OAUTH_CLIENT_ID: ${{ inputs.environment == 'production' && secrets.GOOGLE_OAUTH_CLIENT_ID || '' }}
       GOOGLE_OAUTH_CLIENT_SECRET: ${{ inputs.environment == 'production' && secrets.GOOGLE_OAUTH_CLIENT_SECRET || '' }}
@@ -84,6 +87,8 @@ jobs:
             fi
           done
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::warning::ANTHROPIC_API_KEY is not set, so the AI features will not work yet."; fi
+          if [ -z "$STRIPE_SECRET_KEY" ]; then echo "::warning::STRIPE_SECRET_KEY is not set, so payments (home reports, realtor plans, leads) will not work yet. See docs/billing.md."; fi
+          if [ -n "$STRIPE_SECRET_KEY" ] && [ -z "$STRIPE_WEBHOOK_SECRET" ]; then echo "::warning::STRIPE_WEBHOOK_SECRET is not set: people can pay but nothing will unlock. See docs/billing.md."; fi
 
       # Pinned: "latest" became v3.0.0 on Nov 3, 2026, and v3 points
       # `db push` at a local database unless told otherwise, so every deploy
@@ -104,7 +109,7 @@ jobs:
       - name: Function secrets
         run: |
           : > /tmp/secrets.env
-          for v in ANTHROPIC_API_KEY GEMINI_API_KEY OPENAI_API_KEY GOOGLE_PLACES_API_KEY YELP_API_KEY FIRECRAWL_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT RESEND_API_KEY RESEND_FROM; do
+          for v in ANTHROPIC_API_KEY GEMINI_API_KEY OPENAI_API_KEY GOOGLE_PLACES_API_KEY YELP_API_KEY FIRECRAWL_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT RESEND_API_KEY RESEND_FROM STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
             val="${!v}"
             [ -n "$val" ] || continue
             echo "::add-mask::$val"

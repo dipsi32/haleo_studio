@@ -1,0 +1,57 @@
+// The app's side of billing. Every payment goes through Stripe Checkout,
+// started by the billing-checkout edge function; access is granted on the
+// server (stripe-webhook) and read back here. Nothing in the browser can mark
+// anything paid. See docs/billing.md.
+import { supabase } from "@/integrations/supabase/client";
+import { track } from "@/lib/analytics";
+import { homeKey } from "../../supabase/functions/_shared/billing";
+
+export { homeKey };
+
+export type CheckoutRequest =
+  | { kind: "home"; street: string; zip: string; returnPath?: string; code?: string }
+  | { kind: "realtor"; returnPath?: string; code?: string }
+  | { kind: "lead"; sendId: string; code?: string };
+
+export type CheckoutResult = { granted: true; why: string } | { redirecting: true } | { error: string };
+
+/** Start a purchase. Sends the browser to Stripe, or returns granted when it's already theirs (admin, code, bought before). */
+export async function startCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
+  track("checkout_started", { kind: req.kind, with_code: !!req.code });
+  const { data, error } = await supabase.functions.invoke("billing-checkout", { body: req });
+  if (error || !data) {
+    // The function's own message (e.g. "That code isn't valid") rides on the response.
+    let message = "We couldn't start the payment. Try again in a moment.";
+    try {
+      const body = await (error as { context?: Response })?.context?.json?.();
+      if (body?.error) message = body.error;
+    } catch {
+      /* keep the default */
+    }
+    track("checkout_failed", { kind: req.kind });
+    return { error: message };
+  }
+  if (data.url) {
+    window.location.assign(data.url as string);
+    return { redirecting: true };
+  }
+  if (data.granted) {
+    track("checkout_granted", { kind: req.kind, why: data.why });
+    return { granted: true, why: String(data.why) };
+  }
+  return { error: data.error ?? "We couldn't start the payment." };
+}
+
+/** Does the signed-in user have this home's Full Home Report? (Admins and realtor plans always do.) */
+export async function hasHomeAccess(street: string, zip: string): Promise<boolean> {
+  const { data } = await supabase.rpc("has_home_access", { p_address_key: homeKey(street, zip) });
+  return data === true;
+}
+
+/** Open Stripe's billing portal (realtors: card, invoices, cancel). */
+export async function openBillingPortal(returnPath = "/account"): Promise<string | null> {
+  const { data, error } = await supabase.functions.invoke("billing-portal", { body: { returnPath } });
+  if (error || !data?.url) return "We couldn't open billing just now.";
+  window.location.assign(data.url as string);
+  return null;
+}
