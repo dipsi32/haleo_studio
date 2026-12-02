@@ -1,5 +1,6 @@
-// The homepage is a short conversation. First it says what Haleo does and
-// asks one thing: "So, what's the plan?" Nothing else competes with that.
+// The homepage is a short conversation. First the value: "Hiring a contractor?
+// Skip the asking around." (the city's records point you to the three who
+// fit). Then one question: "So, what's the plan?" Nothing else competes with that.
 // Their answer (?for=project|buy|sell|look) shapes everything after it: the
 // headline, the button, the sample, and the view of the house page they land
 // on (src/lib/homeIntent.ts). The answer lives in the URL, so Back returns to
@@ -65,14 +66,21 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mx-auto max-w-[680px] px-5 pb-16 pt-6 sm:px-6 md:pb-24 md:pt-16"
+      className="mx-auto max-w-[680px] px-5 pb-16 pt-3 sm:px-6 sm:pt-6 md:pb-24 md:pt-16"
     >
-      <h1 className="font-display text-[29px] font-medium leading-[1.1] tracking-[-0.02em] min-[390px]:text-[31px] md:text-[46px]">
-        Know your home's history. Hire people who've done jobs like yours.
+      {/* The value: the right contractor, from records most people don't know exist. */}
+      <h1 className="font-display font-medium tracking-[-0.02em]">
+        <span className="block text-[28px] leading-[1.1] min-[390px]:text-[30px] md:text-[46px]">Hiring a contractor? Skip the asking around.</span>
+        <span className="mt-2 block text-[19px] leading-[1.3] tracking-[-0.005em] text-foreground/65 min-[390px]:text-[20px] md:mt-3 md:text-[26px]">
+          Let the city's records point you to the three who fit your home and project.
+        </span>
       </h1>
-      <p className="mt-3 text-[16px] leading-relaxed text-[#4b5049] md:text-[17.5px]">Straight from San José's permit records, in plain English.</p>
+      <p className="mt-3 text-[15px] leading-[1.55] text-[#4b5049] md:mt-4 md:text-[17px]">
+        Finding one usually means a dozen calls, a few site visits, and in the end a gut feeling. We do the digging: who has actually done work like
+        yours, near you, and whether the city signed it off. We read your home's history too, so there are no surprises, for you or for them.
+      </p>
 
-      <h2 className="mt-7 font-display text-[20px] font-medium md:mt-10">So, what's the plan?</h2>
+      <h2 className="mt-5 font-display text-[19px] font-medium md:mt-10 md:text-[20px]">So, what's the plan?</h2>
       <ul className="mt-3 grid gap-2.5">
         {ASKED.map((i) => {
           const c = INTENT_COPY[i];
