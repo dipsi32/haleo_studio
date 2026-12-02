@@ -4,9 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, MapPin, Check,
-  Send, X, Info, Sparkles, AlertCircle, Paperclip,
-  CheckCircle2, FileText, Clock, Wallet, Home, ChevronDown,
+  ArrowLeft, Check, Send, X, Info, Sparkles, AlertCircle, CheckCircle2,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import NotificationBell from "@/components/NotificationBell";
@@ -18,13 +16,13 @@ import { useIntake, type IntakeData } from "@/lib/intake";
 import { useJobFit } from "@/lib/useJobFit";
 import JobFitBreakdown from "@/components/contractors/JobFitBreakdown";
 import { useContractors, type RankedContractor } from "@/lib/useContractors";
-import { loadParcelFacts } from "@/lib/parcelFacts";
-import { projectTypeLabel, buildBriefSnapshot, getSessionId, type BriefSnapshot } from "@/lib/contractors";
+import { projectTypeLabel, buildBriefSnapshot } from "@/lib/contractors";
+import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
+import { canBeReached, sendBrief as sendBriefTo } from "@/lib/sendBrief";
 import { declaredCost, groupContractors, money, nearbyCount, nearbyLine, permitLight } from "@/lib/contractorGroups";
 import { workFor } from "@/lib/recordHighlights";
 import { clearPicks, readPicks, savePicks } from "@/lib/picks";
 import { reachFor, requestMessage, requestSubject } from "@/lib/quoteRequest";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { track } from "@/lib/analytics";
 
@@ -272,105 +270,24 @@ const Contractors = () => {
   const sendBrief = async () => {
     if (selectedList.length === 0) return;
     // Contractors need a way to reply: a phone or an email, from whoever isn't signed in with one.
-    const phone = guestPhone.trim();
-    const email = guestEmail.trim();
-    if (!authUser?.email && !phone && !/^\S+@\S+\.\S+$/.test(email)) {
+    const guest = { name: guestName, phone: guestPhone, email: guestEmail };
+    if (!canBeReached(authUser, guest)) {
       setContactNudge(true);
       return;
     }
     setSending(true);
     try {
-      const sessionId = getSessionId();
-      // No account needed: a guest session (anonymous sign-in) owns this request.
-      let ownerId = authUser?.id ?? null;
-      if (!ownerId) {
-        const { data: anon, error: anonErr } = await supabase.auth.signInAnonymously();
-        if (anonErr || !anon.user) throw anonErr ?? new Error("Couldn't start a guest session");
-        ownerId = anon.user.id;
-      }
-
-      // Pull cached address risk so contractors see the same hazard signals
-      // the homeowner saw on their brief. Best-effort — never block the send.
-      let addressRisk: NonNullable<BriefSnapshot["address_risk"]> | undefined;
-      const addr = data.address;
-      if (addr && !addr.skipped && addr.street && addr.city) {
-        const key = [addr.street, addr.city, addr.state, addr.zip]
-          .map((s) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " "))
-          .join("|");
-        try {
-          const { data: risk } = await supabase
-            .from("address_risk_signals")
-            .select("fire_hazard_class, fire_hazard_zone, flood_zone, flood_zone_description, in_special_flood_hazard_area, seismic_hazard_type, seismic_hazard_zone")
-            .eq("address_key", key)
-            .maybeSingle();
-          if (risk && (risk.fire_hazard_class || risk.flood_zone || risk.seismic_hazard_type)) {
-            addressRisk = risk;
-          }
-        } catch (e) {
-          console.warn("address risk lookup for snapshot failed", e);
-        }
-      }
-
-      const parcel = await loadParcelFacts(data.address);
-      const snapshot = {
-        ...briefSummary,
-        ...(addressRisk ? { address_risk: addressRisk } : {}),
-        ...(parcel ? { parcel } : {}),
-        ...(phone ? { homeowner_phone: phone } : {}),
-      };
-      const { data: batch, error: bErr } = await supabase
-        .from("outreach_batches")
-        .insert({
-          session_id: sessionId,
-          neighborhood,
-          brief_snapshot: snapshot,
-          recipient_count: selectedList.length,
-          homeowner_user_id: ownerId,
-          homeowner_name: guestName.trim() || homeownerName || null,
-          homeowner_email: authUser?.email ?? (email || null),
-        })
-        .select("id")
-        .single();
-      if (bErr || !batch) throw bErr ?? new Error("Failed to create batch");
-
-      const sends = selectedList.map(rc => ({
-        batch_id: batch.id,
-        contractor_id: rc.contractor.id,
-        contractor_name: rc.contractor.company ?? rc.contractor.name,
-        contractor_email: rc.contractor.email,
-        personal_note: notes[rc.contractor.id] ?? null,
-        status: "sent",
-        is_simulated: true,
-        sent_at: new Date().toISOString(),
-      }));
-      const { data: insertedSends, error: sErr } = await supabase
-        .from("outreach_sends")
-        .insert(sends)
-        .select("id, contractor_id");
-      if (sErr) throw sErr;
-
-      // Fan out notifications (in-app + push + SMS stub) per recipient.
-      // Fire-and-forget — don't block the success state on this.
-      if (insertedSends?.length) {
-        Promise.all(
-          insertedSends.map((s) =>
-            supabase.functions.invoke("notify-contractor-brief", {
-              body: { outreach_send_id: s.id },
-            })
-          )
-        ).catch((err) => console.error("notify fan-out failed", err));
-      }
-
-      // Log a homeowner-side notification so they see the brief left their hands.
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        await supabase.from("homeowner_notifications").insert({
-          user_id: user.id,
-          type: "brief_sent",
-          title: `Brief saved for ${selectedList.length} contractor${selectedList.length === 1 ? "" : "s"}`,
-          body: `We'll let you know when one opens it.`,
-        });
-      }
+      const { batchId } = await sendBriefTo({
+        data,
+        summary: briefSummary,
+        recipients: selectedList.map((rc) => ({ id: rc.contractor.id, name: rc.contractor.company ?? rc.contractor.name, email: rc.contractor.email })),
+        notes,
+        user: authUser ? { id: authUser.id, email: authUser.email } : null,
+        guest,
+        homeownerName,
+        neighborhood,
+      });
+      const batch = { id: batchId };
 
       setSentInfo({ count: selectedList.length, people: selectedList.map((rc) => ({ id: rc.contractor.id, name: rc.contractor.company ?? rc.contractor.name, phone: rc.contractor.phone ?? null })) });
 
@@ -682,179 +599,8 @@ const Contractors = () => {
                   <button onClick={closeOutreach} className="text-muted-foreground hover:text-foreground"><X className="h-5 w-5" /></button>
                 </div>
 
-                {/* Email-style preview */}
-                <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-background">
-                  {/* Subject line */}
-                  <div className="border-b border-border px-5 py-3">
-                    <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Subject</p>
-                    <p className="mt-0.5 font-display text-sm font-medium text-foreground">
-                      New {projectLabel} project in {neighborhood} — homeowner via Haleo
-                    </p>
-                  </div>
-
-                  {/* Email body */}
-                  <div className="space-y-4 px-5 py-5 text-sm text-foreground/85">
-                    <p>Hi —</p>
-                    <p>
-                      I found you through Haleo: your permit records include {projectLabel} work in San Jose. I'm planning
-                      the project below and would love to know if it's a fit for you.
-                    </p>
-
-                    {/* High-level project summary chips */}
-                    <div className="rounded-xl border border-border/70 bg-secondary/40 p-4">
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Project at a glance</p>
-                      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                        <div className="flex items-start gap-2">
-                          <Home className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Project</p>
-                            <p className="text-sm font-medium text-foreground">{projectLabel}{briefSummary.scope_label ? ` · ${briefSummary.scope_label}` : ""}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Location</p>
-                            <p className="text-sm font-medium text-foreground">{neighborhood}{zip !== "your zip" ? ` · ${zip}` : ""}</p>
-                          </div>
-                        </div>
-                        {briefSummary.timeline && (
-                          <div className="flex items-start gap-2">
-                            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                            <div>
-                              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Timeline</p>
-                              <p className="text-sm font-medium text-foreground">{briefSummary.timeline}</p>
-                            </div>
-                          </div>
-                        )}
-                        {briefSummary.budget && (
-                          <div className="flex items-start gap-2">
-                            <Wallet className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                            <div>
-                              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Budget</p>
-                              <p className="text-sm font-medium text-foreground">{briefSummary.budget}</p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Vision */}
-                    {briefSummary.vision && (
-                      <div>
-                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">My vision</p>
-                        <p className="mt-1 text-sm italic text-foreground/80">"{briefSummary.vision}"</p>
-                      </div>
-                    )}
-
-                    {/* What I want solved */}
-                    {briefSummary.frustrations.length > 0 && (
-                      <div>
-                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">What I want solved</p>
-                        <ul className="mt-1.5 space-y-1">
-                          {briefSummary.frustrations.slice(0, 5).map((f, i) => (
-                            <li key={i} className="flex items-start gap-1.5 text-sm">
-                              <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                              <span className="text-foreground/80">{f}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Scope highlights from contractor layer */}
-                    {briefSummary.trade_groups.length > 0 && (
-                      <div>
-                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Scope highlights</p>
-                        <ul className="mt-1.5 space-y-1">
-                          {briefSummary.trade_groups.slice(0, 3).map((g, i) => (
-                            <li key={i} className="text-sm text-foreground/80">
-                              <strong className="font-medium text-foreground">{g.trade}:</strong> {g.lines.slice(0, 2).join("; ")}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Attachment — clickable, opens full brief */}
-                    {(() => {
-                      const photos = data.media.filter(m => m.kind === "photo" || m.kind === "inspiration");
-                      const videos = data.media.filter(m => m.kind === "video");
-                      const plans = data.media.filter(m => m.kind === "floorplan");
-                      const totalMedia = data.media.length;
-                      return (
-                        <a
-                          href="/brief/result"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group block rounded-xl border border-accent/40 bg-accent-soft/40 p-3 transition-smooth hover:border-accent hover:bg-accent-soft/70 hover:shadow-soft"
-                        >
-                          <div className="flex items-start gap-2">
-                            <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                              <FileText className="h-4 w-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="truncate text-sm font-medium text-foreground">
-                                  Haleo_Project_Brief.pdf
-                                </p>
-                                <span className="text-[10px] uppercase tracking-wider text-accent opacity-0 transition-smooth group-hover:opacity-100">
-                                  Open ↗
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                                Scope, must-haves, dimensions, inspiration & trade-by-trade requirements
-                                {totalMedia > 0 && (
-                                  <>
-                                    {" · "}
-                                    {photos.length > 0 && <>{photos.length} photo{photos.length > 1 ? "s" : ""}</>}
-                                    {photos.length > 0 && (videos.length > 0 || plans.length > 0) && ", "}
-                                    {videos.length > 0 && <>{videos.length} video{videos.length > 1 ? "s" : ""}</>}
-                                    {videos.length > 0 && plans.length > 0 && ", "}
-                                    {plans.length > 0 && <>{plans.length} floor plan{plans.length > 1 ? "s" : ""}</>}
-                                  </>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-
-                          {totalMedia > 0 && (
-                            <div className="mt-3 flex gap-1.5 overflow-x-auto">
-                              {data.media.slice(0, 8).map(m => (
-                                <div
-                                  key={m.id}
-                                  className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-card"
-                                  title={m.name}
-                                >
-                                  {(m.kind === "photo" || m.kind === "inspiration") && m.url ? (
-                                    <img src={m.url} alt={m.name} className="h-full w-full object-cover" />
-                                  ) : m.kind === "video" ? (
-                                    <div className="flex h-full w-full flex-col items-center justify-center bg-foreground/90 text-background">
-                                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                      <span className="mt-0.5 text-[8px] uppercase tracking-wider">Video</span>
-                                    </div>
-                                  ) : (
-                                    <div className="flex h-full w-full flex-col items-center justify-center bg-secondary text-foreground/70">
-                                      <Paperclip className="h-3 w-3" />
-                                      <span className="mt-0.5 text-[8px] uppercase tracking-wider">Plan</span>
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-                              {totalMedia > 8 && (
-                                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-dashed border-border bg-card text-xs font-medium text-muted-foreground">
-                                  +{totalMedia - 8}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </a>
-                      );
-                    })()}
-
-                    <p>I'd love to get your quote and timeline. Reply directly and we can take it from there.</p>
-                    <p className="text-foreground/70">Thanks —<br />Sent via Haleo</p>
-                  </div>
+                <div className="mt-6">
+                  <BriefEmailPreview projectLabel={projectLabel} neighborhood={neighborhood} zip={zip !== "your zip" ? zip : null} summary={briefSummary} media={data.media} />
                 </div>
 
                 {/* Personal notes */}

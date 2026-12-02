@@ -167,6 +167,18 @@ export type AnalyticsEvent =
   | "house_area_opened"
   | "house_area_crew_opened"
   | "house_history_opened"
+  // Find the three who fit (/find, docs/find-flow.md). The funnel:
+  // find_started → find_request_sent (quote requests sent) → find_history_unlock_clicked (willing to pay).
+  | "find_started"
+  | "find_someone_in_mind"
+  | "find_crews_viewed"
+  | "find_details_done"
+  | "find_photos_added"
+  | "find_preview_viewed"
+  | "find_request_sent"
+  | "find_history_offer_viewed"
+  | "find_history_unlock_clicked"
+  | "find_history_signin"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"

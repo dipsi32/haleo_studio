@@ -1,9 +1,9 @@
 // The homepage asks one thing first: "What's the plan?" Each answer gets
 // its own words and lands on the house page in the view written for it.
 //
-//   project → the project view: who has built near them first (each with
-//             their record one tap away), then the home's permit history, then
-//             "What are you planning?" into the brief.
+//   project → its own conversation (src/components/find/ProjectAsk.tsx), then
+//             /find: the three who fit and a quote request (docs/find-flow.md).
+//             The house page's project view (for=project) still serves links to it.
 //   buy     → the deal view (as=buyer): what to ask before you offer, notes
 //             written to the seller's side. Not their home yet: "this home".
 //   sell    → the owner view (as=seller): close out the unfinished permits

@@ -1,0 +1,527 @@
+// /find: "Find the three who fit" (docs/find-flow.md). The homeowner's project,
+// said in one sentence on the homepage, answered with the three contractors
+// who fit, then a quote request in as few taps as it takes:
+//   crews   → the three, ranked and explained (crewFit). "Request quotes".
+//             A slideout asks two things: how big, and when.
+//   more    → photos for sharper quotes, Haleo's read in place, what to fix.
+//   preview → the request exactly as each contractor gets it. "Request quotes now".
+//   sent    → on its way to them, by name; then the home's history and its unlock.
+// The step lives in the URL (?step=), so the phone's Back button walks back.
+// Nothing else on any screen: no house card, no story, no share bar.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Check, Loader2, MapPin } from "lucide-react";
+import Logo from "@/components/Logo";
+import DetailSheet from "@/components/house/DetailSheet";
+import { CrewCard } from "@/components/house/HouseLead";
+import { useContractorJump } from "@/components/house/ContractorJump";
+import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
+import Chips from "@/components/find/Chips";
+import SharperQuotes from "@/components/find/SharperQuotes";
+import HistoryUnlock from "@/components/find/HistoryUnlock";
+import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
+import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
+import { useHomeData } from "@/lib/useHomeData";
+import { houseReport, lower } from "@/lib/houseReport";
+import { useAreaContractors } from "@/lib/useAreaData";
+import { crewsForJob, jobOf, type JobKey } from "@/lib/projectCrews";
+import { forContractor, headsUps, homeWork, leadLine, orderNote } from "@/lib/crewFit";
+import { streetOf } from "@/lib/areaContractors";
+import { intakeFor, MADLIB, nameList, sentence, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
+import { painOptionsFor, useIntake, type IntakeData, type Timeline } from "@/lib/intake";
+import type { RoomSize } from "@/lib/roomFacts";
+import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } from "@/lib/spaceAnalysis";
+import { readOf } from "@/lib/spaceFindings";
+import { buildBriefSnapshot, projectTypeLabel } from "@/lib/contractors";
+import { canBeReached, sendBrief } from "@/lib/sendBrief";
+import { homeKey } from "@/lib/billing";
+
+type Step = "crews" | "more" | "preview" | "sent";
+const STEPS: Step[] = ["crews", "more", "preview", "sent"];
+const TOP = 3;
+
+const eyebrow = "text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground";
+const headline = "mt-2 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.02em] min-[390px]:text-[33px] md:text-[44px]";
+const primary =
+  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16.5px] font-medium text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40";
+
+type Sent = { names: string[]; reach: string | null };
+const sentKey = (k: string) => `haleo:find:sent:${k}`;
+const readSent = (k: string): Sent | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem(sentKey(k)) ?? "null");
+  } catch {
+    return null;
+  }
+};
+
+export default function Find() {
+  const [params, setParams] = useSearchParams();
+  const street = params.get("street") ?? "";
+  const zip = params.get("zip") ?? "";
+  const job = jobOf(params.get("job")) ?? jobOf("other")!;
+  const vibe = vibeOf(job.key, params.get("vibe"))?.key ?? null;
+  const step: Step = STEPS.includes(params.get("step") as Step) ? (params.get("step") as Step) : "crews";
+  const ok = looksLikeStreet(street) && isSanJoseZip(zip);
+  if (!ok) return <Navigate to="/?for=project" replace />;
+  return <Flow key={`${street}|${zip}|${job.key}|${vibe}`} street={street} zip={zip} jobKey={job.key} vibe={vibe} step={step} params={params} setParams={setParams} />;
+}
+
+function Flow({
+  street,
+  zip,
+  jobKey,
+  vibe,
+  step,
+  params,
+  setParams,
+}: {
+  street: string;
+  zip: string;
+  jobKey: JobKey;
+  vibe: string | null;
+  step: Step;
+  params: URLSearchParams;
+  setParams: ReturnType<typeof useSearchParams>[1];
+}) {
+  const job = jobOf(jobKey)!;
+  const { user } = useAuth();
+  const hk = homeKey(street, zip);
+  const go = (s: Step) => {
+    const next = new URLSearchParams(params);
+    if (s === "crews") next.delete("step");
+    else next.set("step", s);
+    setParams(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  // The home's own record: the heads-ups for this job, and later its history.
+  const address = useMemo(() => houseAddress(street, zip), [street, zip]);
+  const homeData = useHomeData(address);
+  const report = useMemo(
+    () => houseReport({ street, zip, signal: homeData.signal, parcel: homeData.parcel, inspections: homeData.inspections, reader: "project" }),
+    [street, zip, homeData.signal, homeData.parcel, homeData.inspections],
+  );
+  const home = useMemo(() => homeWork(report.rows), [report.rows]);
+  const streetName = report.street?.name ?? streetOf(street);
+  const recordReady = homeData.settled || !!(homeData.parcel && homeData.cityDone);
+  const heads = headsUps(job, home);
+  const unfinished = report.rows.filter((x) => x.state === "expired" || x.state === "open");
+  const recordLine = heads.length
+    ? forContractor(heads)
+    : unfinished.length
+      ? `${unfinished.length === 1 ? "an earlier permit" : `${unfinished.length} earlier permits`} never got a final sign-off (latest: ${lower(unfinished[0].what)}${unfinished[0].year ? `, ${unfinished[0].year}` : ""}).`
+      : null;
+
+  // Who fits.
+  const area = useAreaContractors(zip, true);
+  const ranked = useMemo(() => crewsForJob(area.crews, job, streetName, 10), [area.crews, job, streetName]);
+  const [more, setMore] = useState(false);
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const chosen = picked ?? new Set(ranked.slice(0, TOP).map((c) => c.id));
+  const chosenCrews = ranked.filter((c) => chosen.has(c.id));
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setPicked(next);
+  };
+  const loading = area.status === "idle" || area.status === "loading";
+  const jump = useContractorJump({ from: window.location.pathname + window.location.search, zip, street: streetName });
+
+  // The brief they're building, fresh for this project.
+  const { data, setData, update, addMedia, removeMedia } = useIntake();
+  const fresh = useRef(false);
+  useEffect(() => {
+    if (fresh.current) return;
+    fresh.current = true;
+    const key = `${hk}|${jobKey}|${vibe ?? ""}`;
+    let same = false;
+    try {
+      same = sessionStorage.getItem("haleo:find:brief") === key;
+      sessionStorage.setItem("haleo:find:brief", key);
+    } catch {
+      /* fine */
+    }
+    if (!same) setData({ ...intakeFor({ street, zip, job: jobKey, vibe }) } as IntakeData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (step === "crews" && !loading) track("find_crews_viewed", { job: jobKey, count: ranked.length, zip });
+    if (step === "preview") track("find_preview_viewed", { job: jobKey, photos: data.media.length });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, loading]);
+
+  // The slideout: two quick things.
+  const [details, setDetails] = useState(false);
+  const size = sizeOptions(jobKey);
+
+  // Photos and the read.
+  const analysis = useSpaceAnalysis(data);
+  const read = readOf(analysis.analysis?.read);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const room = data.room && data.room !== "addition" ? data.room : "other";
+  const fixOptions = painOptionsFor(room, data.goals ?? []);
+  const keepRead = () => {
+    const a = analysis.analysis;
+    if (analysis.status !== "ready" || !a) return;
+    update({
+      approvedAnalysis: {
+        summary: a.summary,
+        sections: a.sections,
+        findings: a.findings,
+        read: a.read,
+        answers: (a.read?.questions ?? []).filter((q) => answers[q.id]).map((q) => ({ id: q.id, question: q.question, answer: answers[q.id] })),
+        approvedAt: new Date().toISOString(),
+        mediaIds: data.media.map((m) => m.id),
+      },
+    });
+  };
+
+  // Sending.
+  const [guest, setGuest] = useState({ name: "", phone: "", email: "" });
+  const [nudge, setNudge] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(() => readSent(hk));
+  const projectLabel = projectTypeLabel(data);
+  const homeownerName = (user?.user_metadata?.full_name as string | undefined) ?? undefined;
+  const record = recordLine ? recordLine[0].toUpperCase() + recordLine.slice(1) : null;
+  const snapshotOf = (d: IntakeData) => ({ ...buildBriefSnapshot(d, homeownerName), projectType: projectLabel, ...(record ? { home_record: record } : {}) });
+  const summary = useMemo(() => snapshotOf(data), [data, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const send = async () => {
+    if (!chosenCrews.length) return go("crews");
+    if (!canBeReached(user, guest)) return setNudge(true);
+    setSending(true);
+    try {
+      // Their photos travel with the brief: uploaded once, linked in it.
+      const session = mediaSession();
+      const media = await Promise.all(data.media.map(async (m) => ({ ...m, uploadedUrl: m.uploadedUrl ?? (await uploadMediaIfNeeded(m, session)) ?? undefined })));
+      const withMedia = { ...data, media, homeownerName: guest.name.trim() || data.homeownerName, homeownerPhone: guest.phone.trim() || data.homeownerPhone };
+      setData(withMedia);
+      const ids = chosenCrews.map((c) => c.id);
+      const { data: contacts } = await supabase.from("contractors").select("id, email").in("id", ids);
+      const emailOf = new Map(((contacts ?? []) as { id: string; email: string | null }[]).map((c) => [c.id, c.email]));
+      const { batchId } = await sendBrief({
+        data: withMedia,
+        summary: snapshotOf(withMedia),
+        recipients: chosenCrews.map((c) => ({ id: c.id, name: c.name, email: emailOf.get(c.id) ?? null })),
+        user: user ? { id: user.id, email: user.email } : null,
+        guest,
+        homeownerName,
+        neighborhood: streetName ? `${streetName}, San Jose` : "San Jose",
+      });
+      const done: Sent = { names: chosenCrews.map((c) => c.name), reach: guest.phone.trim() || guest.email.trim() || user?.email || null };
+      try {
+        sessionStorage.setItem(sentKey(hk), JSON.stringify(done));
+      } catch {
+        /* fine */
+      }
+      setSent(done);
+      track("contractor_invited", { batch_id: batchId, recipient_count: ids.length, neighborhood: zip, has_personal_notes: false });
+      track("find_request_sent", { job: jobKey, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
+      go("sent");
+    } catch (e) {
+      track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
+      toast({ title: "Your request didn't go through", description: "Nothing was sent. Try again in a moment.", variant: "destructive" });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // Landing on a step that isn't ready yet (a reload, a shared link): back to the start.
+  const lost = (step === "more" || step === "preview") && !loading && !chosenCrews.length;
+  useEffect(() => {
+    if (lost) go("crews");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lost]);
+  const said = sentence(jobKey, vibe);
+
+  return (
+    <div className="min-h-screen bg-cream">
+      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4 sm:px-6">
+        <Logo />
+        {step !== "sent" && (
+          <button
+            type="button"
+            onClick={() => (step === "crews" ? (window.location.href = "/?for=project") : window.history.back())}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[14px] text-foreground/70 transition-smooth hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back
+          </button>
+        )}
+      </header>
+
+      <main className="mx-auto max-w-3xl px-5 pb-36 sm:px-6">
+        <AnimatePresence mode="wait">
+          <motion.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            {step === "crews" && (
+              <>
+                <p className={eyebrow}>
+                  {job.key === "other" ? "Your project" : job.label} · {zip}
+                </p>
+                <h1 className={headline}>
+                  The three who fit <em className="italic text-accent-soft-foreground">your {job.key === "other" ? "project" : MADLIB[jobKey].noun.replace(/^(an?|my) /, "")}.</em>
+                </h1>
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[17px]">
+                  <span className="italic">"{said}"</span> We read every permit in {zip} and matched it to yours.
+                </p>
+
+                {loading ? (
+                  <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">
+                    <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-accent" />
+                    <span>Reading every permit in {zip} from the city. The first look at a ZIP can take a minute; after that it's instant.</span>
+                  </p>
+                ) : area.status === "failed" ? (
+                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">We couldn't read {zip}'s permits just now. Try again in a minute.</p>
+                ) : !ranked.length ? (
+                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14.5px] leading-relaxed text-muted-foreground shadow-soft">
+                    No one has pulled {job.permits} in {zip} in the records we hold yet. We won't pad the list.
+                  </p>
+                ) : (
+                  <>
+                    {area.status === "growing" && (
+                      <p className="mt-5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Reading the rest of {zip}. The list may still shift.
+                      </p>
+                    )}
+                    <ul className="mt-6 space-y-2.5">
+                      {(more ? ranked : ranked.slice(0, TOP)).map((c, i) => (
+                        <li key={c.id}>
+                          <CrewCard
+                            crew={c}
+                            lead={i === 0 ? leadLine(c, ranked, job, zip, { home, street: streetName }) : null}
+                            job={job}
+                            zip={zip}
+                            home={home}
+                            check={i < TOP}
+                            on={chosen.has(c.id)}
+                            onToggle={() => toggle(c.id)}
+                            onOpen={() => {
+                              track("house_area_crew_opened", { on_street: c.mine, job: jobKey, general: c.general, from: "find" });
+                              jump.open(c.name, c.id);
+                            }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                    {ranked.length < TOP && (
+                      <p className="mt-3 text-[13.5px] text-muted-foreground">
+                        Only {ranked.length} contractor{ranked.length === 1 ? " has" : "s have"} {job.permits} in {zip} in the records we hold. We won't pad the list.
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <p className="text-[12.5px] leading-snug text-muted-foreground">{orderNote(job)}</p>
+                      {ranked.length > TOP && (
+                        <button type="button" onClick={() => setMore((x) => !x)} className="min-h-[40px] text-[13.5px] font-medium underline-offset-4 hover:underline">
+                          {more ? "Just the top three" : `See ${ranked.length - TOP} more`}
+                        </button>
+                      )}
+                    </div>
+                    <Sticky>
+                      <button type="button" disabled={!chosenCrews.length} onClick={() => setDetails(true)} className={primary}>
+                        {chosenCrews.length ? `Request quotes from ${chosenCrews.length === 1 ? "this one" : `these ${chosenCrews.length}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
+                      </button>
+                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Free. Permits on file, not ratings. Haleo doesn't vet or rank anyone.</p>
+                    </Sticky>
+                  </>
+                )}
+              </>
+            )}
+
+            {step === "more" && (
+              <>
+                <p className={eyebrow}>Optional · about a minute</p>
+                <h1 className={headline}>
+                  Add a few photos, <em className="italic text-accent-soft-foreground">get sharper quotes.</em>
+                </h1>
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Contractors quote closer to the real number when they can see the space. Share only what you're comfortable with.</p>
+                <div className="mt-7">
+                  <SharperQuotes
+                    media={data.media}
+                    onAdd={addMedia}
+                    onRemove={removeMedia}
+                    status={analysis.status}
+                    read={read}
+                    readNotes={analysis.analysis?.notes}
+                    readError={analysis.error}
+                    onRetry={analysis.retry}
+                    answers={answers}
+                    onAnswer={(id, a) => setAnswers((cur) => ({ ...cur, [id]: a }))}
+                    fixOptions={fixOptions}
+                    fixes={data.painPoints}
+                    onFix={(v) => update({ painPoints: data.painPoints.includes(v) ? data.painPoints.filter((x) => x !== v) : [...data.painPoints, v] })}
+                    note={data.notes ?? ""}
+                    onNote={(v) => update({ notes: v })}
+                    space={job.key === "other" ? "the area" : job.key === "roof" ? "the roof" : job.key === "adu" ? "the space" : `the ${MADLIB[jobKey].noun.replace(/^(an?|my) /, "")}`}
+                  />
+                </div>
+                <Sticky>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      keepRead();
+                      go("preview");
+                    }}
+                    className={primary}
+                  >
+                    {data.media.length || data.painPoints.length || data.notes ? "See my request" : "Skip this, see my request"} <ArrowRight className="h-4 w-4" />
+                  </button>
+                </Sticky>
+              </>
+            )}
+
+            {step === "preview" && (
+              <>
+                <p className={eyebrow}>Your request</p>
+                <h1 className={headline}>
+                  Here's what <em className="italic text-accent-soft-foreground">they'll get.</em>
+                </h1>
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name))}. Exactly what each one receives.</p>
+                <div className="mt-6">
+                  <BriefEmailPreview projectLabel={projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
+                </div>
+
+                {!user?.email && (
+                  <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-soft">
+                    <p className="text-[15px] font-medium">Where should their quotes go?</p>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">A phone or an email. It goes only to these {chosenCrews.length}, and to us, so we can tell you when one replies.</p>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      {(
+                        [
+                          { k: "name", label: "First name", type: "text", auto: "given-name", mode: "text" },
+                          { k: "phone", label: "Phone", type: "tel", auto: "tel", mode: "tel" },
+                          { k: "email", label: "Email", type: "email", auto: "email", mode: "email" },
+                        ] as const
+                      ).map((f) => (
+                        <input
+                          key={f.k}
+                          aria-label={f.label}
+                          placeholder={f.label}
+                          type={f.type}
+                          inputMode={f.mode}
+                          autoComplete={f.auto}
+                          value={guest[f.k]}
+                          onChange={(e) => {
+                            setGuest((g) => ({ ...g, [f.k]: e.target.value }));
+                            setNudge(false);
+                          }}
+                          className="h-12 min-w-0 rounded-xl border border-border bg-background px-4 text-[16px] outline-none transition-smooth focus:border-foreground"
+                        />
+                      ))}
+                    </div>
+                    {nudge && <p className="mt-2 text-[13px] text-destructive">Add a phone or an email so they can send you a quote.</p>}
+                  </div>
+                )}
+                <Sticky>
+                  <button type="button" onClick={send} disabled={sending} className={primary}>
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Sending…" : "Request quotes now"} {!sending && <ArrowRight className="h-4 w-4" />}
+                  </button>
+                </Sticky>
+              </>
+            )}
+
+            {step === "sent" && (
+              <>
+                <motion.span
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 240, damping: 18 }}
+                  className="grid h-14 w-14 place-items-center rounded-full bg-sage-soft text-sage"
+                >
+                  <Check className="h-7 w-7" strokeWidth={2.5} />
+                </motion.span>
+                <h1 className={`${headline} mt-5`}>
+                  Your request is <em className="italic text-accent-soft-foreground">on its way.</em>
+                </h1>
+                {sent ? (
+                  <>
+                    <ul className="mt-5 space-y-2">
+                      {sent.names.map((n, i) => (
+                        <motion.li
+                          key={n}
+                          initial={{ opacity: 0, x: -6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.2 + i * 0.15 }}
+                          className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[16px] font-medium shadow-soft"
+                        >
+                          <Check className="h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} /> {n}
+                        </motion.li>
+                      ))}
+                    </ul>
+                    <p className="mt-5 text-[15.5px] leading-relaxed text-foreground/80">
+                      We're piloting in San José, so a real person at Haleo makes sure each of them sees it. When one replies, we'll let you know{sent.reach ? <> at <span className="font-medium text-foreground">{sent.reach}</span></> : null}.
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-4 text-[15.5px] text-foreground/80">We'll let you know when one replies.</p>
+                )}
+                <div className="mt-10">
+                  <HistoryUnlock street={street} zip={zip} rows={report.rows} reading={!recordReady} />
+                </div>
+                <p className="mt-8 text-center text-[13.5px] text-muted-foreground">
+                  <MapPin className="mr-1 inline h-3.5 w-3.5" />
+                  {streetName ?? "Your home"}, {zip} ·{" "}
+                  <Link to="/" className="underline underline-offset-4 hover:text-foreground">
+                    Back to Haleo
+                  </Link>
+                </p>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {/* Two quick things, then on to photos. */}
+      <DetailSheet
+        open={details}
+        onOpenChange={setDetails}
+        title={<>Two quick things</>}
+        sub={`So ${chosenCrews.length === 1 ? "their quote is" : "their quotes are"} real numbers, not ranges.`}
+      >
+        <div className="space-y-7 pt-1">
+          <div>
+            <p className="text-[16px] font-medium">{size.question}</p>
+            <div className="mt-3">
+              <Chips
+                big
+                label={size.question}
+                options={size.options.map((o) => ({ value: o.value, label: o.label, sub: o.range }))}
+                value={data.roomSize?.bucket ?? null}
+                onPick={(v) => update({ roomSize: { bucket: v as RoomSize["bucket"] } })}
+              />
+            </div>
+          </div>
+          <div>
+            <p className="text-[16px] font-medium">When do you want to start?</p>
+            <div className="mt-3">
+              <Chips big label="When to start" options={START_OPTIONS} value={data.timeline ?? null} onPick={(v) => update({ timeline: v as Timeline })} />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              track("find_details_done", { job: jobKey, size: data.roomSize?.bucket ?? null, start: data.timeline ?? null });
+              setDetails(false);
+              go("more");
+            }}
+            className={primary}
+          >
+            Continue <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </DetailSheet>
+      {jump.element}
+    </div>
+  );
+}
+
+/** The one action, pinned to the bottom of the screen on a phone and at the end of the content on a computer. */
+function Sticky({ children }: { children: React.ReactNode }) {
+  return <div className="sticky bottom-0 z-10 -mx-5 mt-6 bg-gradient-to-t from-cream via-cream to-cream/0 px-5 pb-4 pt-6 sm:-mx-6 sm:px-6">{children}</div>;
+}
