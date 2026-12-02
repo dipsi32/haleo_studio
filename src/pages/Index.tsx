@@ -162,7 +162,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
 
 /**
  * The product, on the page: what a project's answer looks like, in the house
- * page's own shape (ProjectCrews: "Start with …", fact chips, the home's
+ * page's own shape (ProjectCrews: "Start here", fact chips, the home's
  * heads-up). An example, labelled as one, with made-up names: the facts are
  * the kind we show, not claims about real businesses.
  */
@@ -181,7 +181,7 @@ function ShortlistSample({ onOpen }: { onOpen: () => void }) {
         <div className="px-5 pb-4 pt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-soft-foreground">Start here</p>
           <p className="mt-1 font-display text-[22px] font-medium leading-tight">
-            Start with <em className="italic">Alder &amp; Pine Builders</em>.
+            Alder &amp; Pine Builders
           </p>
           <p className="mt-1 text-[13.5px] leading-snug text-foreground/75">The most kitchen permits near you, the latest this October.</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">

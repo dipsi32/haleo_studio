@@ -222,6 +222,13 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
           street={streetName}
           job={theJob}
           home={home}
+          history={{
+            permits: r.rows.length,
+            inspections: r.rows.reduce((n, x) => n + (x.detail?.inspections?.length ?? 0), 0),
+            docs,
+            since: r.rows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null),
+          }}
+          onHistory={() => openSheet({ kind: "permits" })}
           onJob={(k) => onJob?.(k)}
           onContractor={(name, id) => jump.open(name, id)}
           onRequest={setRequestFor}
