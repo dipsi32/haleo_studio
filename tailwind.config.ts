@@ -53,6 +53,7 @@ export default {
         gold: {
           DEFAULT: "hsl(var(--gold))",
         },
+        cream: "hsl(var(--cream))",
         success: {
           DEFAULT: "hsl(var(--success))",
           bg: "hsl(var(--success-bg))",
