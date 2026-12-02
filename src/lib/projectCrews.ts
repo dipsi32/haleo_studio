@@ -20,15 +20,17 @@ export type Job = {
   plural: string;
   /** "kitchen permits" */
   permits: string;
+  /** In the quote request: "I'm planning a kitchen remodel". Null for "something else". */
+  ask: string | null;
 };
 
 export const JOBS: Job[] = [
-  { key: "kitchen", label: "Kitchen", kind: "Kitchen", plural: "kitchens", permits: "kitchen permits" },
-  { key: "bathroom", label: "Bathroom", kind: "Bathroom", plural: "bathrooms", permits: "bathroom permits" },
-  { key: "adu", label: "ADU or addition", kind: "ADU or addition", plural: "ADUs and additions", permits: "ADU and addition permits" },
-  { key: "garage", label: "Garage conversion", kind: "ADU or addition", plural: "garage conversions and ADUs", permits: "ADU and conversion permits" },
-  { key: "roof", label: "Roof", kind: "Roof", plural: "roofs", permits: "roof permits" },
-  { key: "other", label: "Something else", kind: null, plural: "work like yours", permits: "permits" },
+  { key: "kitchen", label: "Kitchen", kind: "Kitchen", plural: "kitchens", permits: "kitchen permits", ask: "kitchen remodel" },
+  { key: "bathroom", label: "Bathroom", kind: "Bathroom", plural: "bathrooms", permits: "bathroom permits", ask: "bathroom remodel" },
+  { key: "adu", label: "ADU or addition", kind: "ADU or addition", plural: "ADUs and additions", permits: "ADU and addition permits", ask: "ADU or addition" },
+  { key: "garage", label: "Garage conversion", kind: "ADU or addition", plural: "garage conversions and ADUs", permits: "ADU and conversion permits", ask: "garage conversion" },
+  { key: "roof", label: "Roof", kind: "Roof", plural: "roofs", permits: "roof permits", ask: "new roof" },
+  { key: "other", label: "Something else", kind: null, plural: "work like yours", permits: "permits", ask: null },
 ];
 
 export const jobOf = (key: string | null | undefined): Job | null => JOBS.find((j) => j.key === key) ?? null;

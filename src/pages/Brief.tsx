@@ -843,7 +843,10 @@ const Brief = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { data, update, togglePill, addMedia, removeMedia, reset } = useIntake();
-  const [step, setStep] = useState(1);
+  // From the house page we already know the home and the job: no retyping.
+  // Start at the photos, and never ask for the address again.
+  const knowsAddress = !!data.address?.street && /^\d{5}$/.test(data.address?.zip ?? "");
+  const [step, setStep] = useState(() => (knowsAddress && ((data.rooms?.length ?? 0) > 0 || (data.goals?.length ?? 0) > 0) ? 2 : 1));
   const picks = useMemo(() => readPicks(), []);
   const [submitting, setSubmitting] = useState(false);
   const projectIdRef = useRef<string | null>(
@@ -939,14 +942,16 @@ const Brief = () => {
 
   const next = () =>
     setStep((s) => {
-      const n = s + 1;
-      if (n === 3 && !shouldShowConfirmRead) return 4;
+      let n = s + 1;
+      if (n === 3 && !shouldShowConfirmRead) n = 4;
+      if (n === 4 && knowsAddress) n = 5;
       return n;
     });
   const back = () =>
     setStep((s) => {
-      const n = Math.max(1, s - 1);
-      if (n === 3 && !shouldShowConfirmRead) return 2;
+      let n = Math.max(1, s - 1);
+      if (n === 4 && knowsAddress) n = 3;
+      if (n === 3 && !shouldShowConfirmRead) n = 2;
       return n;
     });
 
@@ -1037,7 +1042,7 @@ const Brief = () => {
             intake={data}
             onApprove={(snapshot) => update({ approvedAnalysis: snapshot })}
             onSaveFeedback={(feedback) => update({ readFeedback: feedback })}
-            onContinue={() => setStep(4)}
+            onContinue={next}
             onBack={() => setStep(2)}
             stepDots={<StepDots step={3} />}
           />

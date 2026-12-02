@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
-import { houseReport, shareMessage, type HouseReport as HouseReportModel, type Reader, streetLine } from "@/lib/houseReport";
+import { houseReport, lower, shareMessage, type HouseReport as HouseReportModel, type Reader, streetLine } from "@/lib/houseReport";
 import type { HomeData } from "@/lib/useHomeData";
 import { SHARE_TEXT } from "@/lib/houseLookup";
 import HouseCard from "@/components/house/HouseCard";
@@ -32,8 +32,12 @@ import { certificateEntries, fromRow, houseStory } from "@/lib/houseStory";
 import type { HouseJob } from "@/components/house/ContractorJump";
 import { certificateUrl } from "@/lib/houseLookup";
 import { AreaDrilldown, JobInMind, PermitList } from "@/components/house/HouseDetails";
-import { NextSteps, PlanProject, ProjectCrews } from "@/components/house/HouseLead";
-import { jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
+import { NextSteps, ProjectCrews } from "@/components/house/HouseLead";
+import QuoteRequest from "@/components/house/QuoteRequest";
+import { loadRequest, shareRequest, type Picked, type SavedRequest } from "@/lib/quoteRequest";
+import { homeKey } from "@/lib/billing";
+import { savePicks } from "@/lib/picks";
+import { JOB_STARTS, jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
 import type { HouseAs } from "@/lib/homeIntent";
 import { useContractorJump } from "@/components/house/ContractorJump";
 import { streetOf } from "@/lib/areaContractors";
@@ -49,6 +53,8 @@ type Props = {
   as?: HouseAs | null;
   /** A project's job (?job=kitchen): who has built it nearby leads the page. */
   job?: JobKey | null;
+  /** Picking the project on the house page (the crews' chips). */
+  onJob?: (job: JobKey) => void;
   onReader: (r: Reader) => void;
   onProject: (job?: JobStart) => void;
   onCheck: (name: string) => void;
@@ -88,11 +94,15 @@ function Reading({ data }: { data: HomeData }) {
   );
 }
 
-export default function HouseReport({ street, zip, data, reader, as, job, onProject, onAnother, autoWrap }: Props) {
+export default function HouseReport({ street, zip, data, reader, as, job, onJob, onProject, onAnother, autoWrap }: Props) {
   // What they came for leads the page (src/lib/homeIntent.ts).
   const mode: "project" | "buy" | "sell" | "look" = reader === "project" ? "project" : as === "buyer" ? "buy" : as === "seller" ? "sell" : "look";
   const buyer = mode === "buy";
   const theJob = jobOf(job);
+  // The quote request: who they picked, and what they already sent from here.
+  const hk = homeKey(street, zip);
+  const [requestFor, setRequestFor] = useState<Picked[] | null>(null);
+  const [sentReq, setSentReq] = useState<SavedRequest | null>(() => loadRequest(hk));
   const [copied, setCopied] = useState<string | null>(null);
   const { user } = useAuth();
   // Signed in for real (not a guest session): the certificate and its story are theirs.
@@ -190,11 +200,45 @@ export default function HouseReport({ street, zip, data, reader, as, job, onProj
     />
   );
 
+  const streetName = r.street?.name ?? streetOf(street);
+  // What's on the record worth telling a contractor before they quote.
+  const unfinishedRows = r.rows.filter((x) => x.state === "expired" || x.state === "open");
+  const recordLine = unfinishedRows.length
+    ? `${unfinishedRows.length === 1 ? "an earlier permit" : `${unfinishedRows.length} earlier permits`} never got a final sign-off (latest: ${lower(unfinishedRows[0].what)}${unfinishedRows[0].year ? `, ${unfinishedRows[0].year}` : ""}).`
+    : null;
+
   // The answer to what they came for, before anything else.
   const stepsFor = (kinds: string[] = []) => r.steps.filter((x) => !kinds.includes(x.action.kind));
   const lead =
     mode === "project" ? (
-      <ProjectCrews zip={zip} street={r.street?.name ?? streetOf(street)} job={theJob} onContractor={(name, id) => jump.open(name, id)} />
+      <>
+        <ProjectCrews
+          zip={zip}
+          street={streetName}
+          job={theJob}
+          onJob={(k) => onJob?.(k)}
+          onContractor={(name, id) => jump.open(name, id)}
+          onRequest={setRequestFor}
+          sentSummary={sentReq?.sent.length ? { names: sentReq.sent.map((s) => s.name), onShare: () => shareRequest(sentReq.job, streetName, sentReq.sent) } : null}
+        />
+        <QuoteRequest
+          open={!!requestFor}
+          onOpenChange={(o) => !o && setRequestFor(null)}
+          homeKey={hk}
+          picked={requestFor ?? []}
+          job={theJob?.ask ?? null}
+          street={streetName}
+          zip={zip}
+          record={recordLine}
+          onSent={setSentReq}
+          onSharpen={() => {
+            // Sharpen with photos: these contractors stay picked through the brief, and come back ready to send.
+            savePicks(requestFor ?? []);
+            setRequestFor(null);
+            onProject(JOB_STARTS.find((x) => x.label === theJob?.label));
+          }}
+        />
+      </>
     ) : mode === "buy" ? (
       <NextSteps
         title="What to ask before you offer"
@@ -277,8 +321,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onProj
             </div>
           </section>
         )}
-
-        {mode === "project" && <PlanProject onPick={(j) => onProject(j)} />}
 
         {(mode === "look" || mode === "buy") && (
           <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
