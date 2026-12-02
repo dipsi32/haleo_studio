@@ -277,7 +277,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       {jump.element}
       {/* The free card: the answer at a glance, shareable by anyone. */}
       <aside className={`min-w-0 lg:sticky lg:top-24 lg:self-start ${member ? "order-2 lg:order-1" : ""}`}>
-        <HouseCard report={r} street={street} zip={zip} message={message} />
+        <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={mode !== "project"} />
       </aside>
 
       <div className={`min-w-0 space-y-6 ${member ? "order-1 lg:order-2" : ""}`}>

@@ -27,6 +27,8 @@ type Props = {
   zip: string;
   /** The same record as text, with a link, for "Text it" and "Copy text". */
   message: string;
+  /** The phone's pinned "Share card" bar. Off when the page has its own pinned action (a project's "Request quotes"): one per screen. */
+  stickyShare?: boolean;
 };
 
 const MARK = { clear: "✓", zone: "!", unrated: "?", unchecked: "?" } as const;
@@ -52,7 +54,7 @@ const tileLabel: React.CSSProperties = { fontSize: 8.5, fontWeight: 600, letterS
 const tileValue: React.CSSProperties = { fontFamily: '"Outfit", sans-serif', fontSize: 14.5, fontWeight: 500, lineHeight: 1.15, marginTop: 6, letterSpacing: "-0.01em", whiteSpace: "nowrap" };
 const tileDetail: React.CSSProperties = { fontSize: 10, lineHeight: 1.3, color: "#6f6c64", marginTop: 4 };
 
-export default function HouseCard({ report, street, zip, message }: Props) {
+export default function HouseCard({ report, street, zip, message, stickyShare = true }: Props) {
   const [hideNumber, setHideNumber] = useState(false);
   const [busy, setBusy] = useState<"share" | "download" | null>(null);
   const [done, setDone] = useState<"shared" | "saved" | "copied" | null>(null);
@@ -297,7 +299,8 @@ export default function HouseCard({ report, street, zip, message }: Props) {
       </label>
 
       {/* The sticky bar, phones only, once the card is out of view. */}
-      <div
+      {stickyShare && (
+        <div
         className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 lg:hidden ${
           cardGone ? "translate-y-0" : "translate-y-full"
         }`}
@@ -312,7 +315,8 @@ export default function HouseCard({ report, street, zip, message }: Props) {
             {busy === "share" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />} Share card
           </button>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
