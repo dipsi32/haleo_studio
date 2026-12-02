@@ -3,7 +3,8 @@
 // and hand you the 3 who've done work like yours." Then the one question,
 // "What's the plan?", as three tiles (the project tile leads), with an example
 // of the answer beside it and the three public sources under it.
-// Their answer (?for=project|buy|sell|look) shapes everything after it: the
+// A project (?for=project) goes to its own conversation (ProjectAsk, then
+// /find: docs/find-flow.md). The other answers (?for=buy|sell|look) shape the
 // headline, the button, the sample, and the view of the house page they land
 // on (src/lib/homeIntent.ts). The answer lives in the URL, so Back returns to
 // the question and a link can open straight at one answer (?for=buy).
@@ -17,6 +18,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { NAV } from "@/lib/nav";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
+import ProjectAsk from "@/components/find/ProjectAsk";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
 
@@ -41,7 +43,15 @@ const Index = () => {
   return (
     <div className="flex min-h-screen flex-col bg-cream">
       <SiteHeader floating={false} />
-      <main className="flex-1">{intent ? <Answer intent={intent} onBack={() => setParams({})} onGo={navigate} /> : <Ask onChoose={choose} />}</main>
+      <main className="flex-1">
+        {intent === "project" ? (
+          <ProjectAsk answer={INTENT_COPY.project.answer} onBack={() => setParams({})} onGo={navigate} />
+        ) : intent ? (
+          <Answer intent={intent} onBack={() => setParams({})} onGo={navigate} />
+        ) : (
+          <Ask onChoose={choose} />
+        )}
+      </main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7">
           <Logo />

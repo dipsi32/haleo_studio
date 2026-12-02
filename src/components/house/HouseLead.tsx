@@ -247,7 +247,7 @@ const TONE: Record<FactTone, string> = {
 };
 
 /** One crew: the pick, the name, the facts that make them fit. The first one leads, under "Start here". */
-function CrewCard({
+export function CrewCard({
   crew: c,
   lead,
   job,

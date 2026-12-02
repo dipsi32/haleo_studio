@@ -376,6 +376,8 @@ export const milesBetween = (a: { lat?: number | null; lng?: number | null }, b:
 // Kept as plain JSON so it's stable in the DB even if the brief logic evolves.
 export type BriefSnapshot = {
   homeowner_name?: string;
+  /** A heads-up from the home's own city record, in the contractor's terms ("An EV charger went in (2021), so please check panel capacity"). */
+  home_record?: string;
   // The number they gave in the contractor's link, to call or text back.
   homeowner_phone?: string;
   // "Medium, 100–200 sq ft" or "About 150 sq ft", and "Mid-range": what contractors price from first.

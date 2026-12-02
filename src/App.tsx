@@ -19,6 +19,7 @@ import Contractors from "./pages/Contractors.tsx";
 import ContractorProfile from "./pages/ContractorProfile.tsx";
 import Login from "./pages/Login.tsx";
 import Shortlist from "./pages/Shortlist.tsx";
+import Find from "./pages/Find";
 import House from "./pages/House";
 import ShareIn from "./pages/ShareIn";
 import ResetPassword from "./pages/ResetPassword.tsx";
@@ -128,6 +129,8 @@ const App = () => (
 
             {/* Brief is open to everyone — sign-up is offered at the match step */}
             <Route path="/shortlist" element={<Shortlist />} />
+            {/* Find the three who fit: the project path from the homepage (docs/find-flow.md) */}
+            <Route path="/find" element={<Find />} />
             {/* Free lookup: every permit on file for a San Jose home */}
             <Route path="/house" element={<House />} />
             {/* House Wrapped's share link: the lookup, then the story plays */}

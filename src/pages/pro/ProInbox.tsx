@@ -36,6 +36,7 @@ import { getPushPermission, subscribeToPush, deferPushPermission, isPushSupporte
 type BriefSnapshot = {
   homeowner_name?: string;
   homeowner_phone?: string;
+  home_record?: string;
   neighborhood?: string;
   scope_summary?: string;
   vision?: string;
@@ -807,6 +808,16 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             )}
 
 
+
+            {/* From the home's own city record */}
+            {snap.home_record && (
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <AlertCircle className="h-3 w-3" /> From the home's city record
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/85">{snap.home_record}</p>
+              </section>
+            )}
 
             {/* Frustrations */}
             {snap.frustrations && snap.frustrations.length > 0 && (
