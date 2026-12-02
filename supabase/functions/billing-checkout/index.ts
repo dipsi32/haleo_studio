@@ -1,6 +1,6 @@
 // Starts a payment, or grants access without one when it's owed.
 // POST { kind: "home", street, zip, returnPath?, code? }
-//      { kind: "realtor", returnPath?, code? }
+//      { kind: "realtor", returnPath?, code?, teamId? }
 //      { kind: "lead", sendId, code? }
 // → { url }      Stripe Checkout to send the browser to, or
 // → { granted }  already theirs: admin, an access code, or bought before.
@@ -84,8 +84,9 @@ Deno.serve(async (req) => {
         client_reference_id: user.id,
         customer_email: user.email ?? undefined,
         allow_promotion_codes: true,
-        metadata: { kind: "home", user_id: user.id, address_key: key, street, zip },
-        payment_intent_data: { metadata: { kind: "home", address_key: key } },
+        // docs/billing.md section 2: role, user_id, property_id (the home's key). Street and ZIP for the record.
+        metadata: { role: "homeowner", user_id: user.id, property_id: key, street, zip },
+        payment_intent_data: { metadata: { role: "homeowner", user_id: user.id, property_id: key } },
         success_url: `${base}${withParam(back, "paid", "1")}`,
         cancel_url: `${base}${back}`,
       });
@@ -106,6 +107,7 @@ Deno.serve(async (req) => {
         cust = { stripe_customer_id: created.id };
       }
       const price = await s.priceFor(CATALOG.realtor.lookupKey);
+      const team = typeof body.teamId === "string" && /^[\w-]{1,64}$/.test(body.teamId) ? body.teamId : null;
       const back = safeReturnPath(body.returnPath, "/account");
       const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
         mode: "subscription",
@@ -113,8 +115,8 @@ Deno.serve(async (req) => {
         line_items: [{ price: price.id, quantity: 1 }],
         client_reference_id: user.id,
         allow_promotion_codes: true,
-        metadata: { kind: "realtor", user_id: user.id },
-        subscription_data: { metadata: { kind: "realtor", user_id: user.id } },
+        metadata: { role: "realtor", user_id: user.id, ...(team ? { org_or_team_id: team } : {}) },
+        subscription_data: { metadata: { role: "realtor", user_id: user.id, ...(team ? { org_or_team_id: team } : {}) } },
         success_url: `${base}${withParam(back, "subscribed", "1")}`,
         cancel_url: `${base}${back}`,
       });
@@ -148,8 +150,9 @@ Deno.serve(async (req) => {
       client_reference_id: user.id,
       customer_email: user.email ?? undefined,
       allow_promotion_codes: true,
-      metadata: { kind: "lead", send_id: sendId, contractor_id: send.contractor_id, user_id: user.id },
-      payment_intent_data: { metadata: { kind: "lead", send_id: sendId } },
+      // docs/billing.md section 2: role, user_id, lead_id. The contractor for the payment record.
+      metadata: { role: "contractor", user_id: user.id, lead_id: sendId, contractor_id: send.contractor_id },
+      payment_intent_data: { metadata: { role: "contractor", user_id: user.id, lead_id: sendId } },
       success_url: `${base}/pro/inbox?open=${sendId}&paid=1`,
       cancel_url: `${base}/pro/inbox?open=${sendId}`,
     });

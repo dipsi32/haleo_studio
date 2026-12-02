@@ -40,9 +40,16 @@ Deno.serve(async (req) => {
       if (error) throw error;
     } else if (grant.do === "unlock_lead") {
       const now = new Date().toISOString();
+      // The lead's contractor, from the session or from the lead itself.
+      let contractorId = grant.contractorId;
+      if (!contractorId) {
+        const { data } = await db.from("outreach_sends").select("contractor_id").eq("id", grant.sendId).maybeSingle();
+        contractorId = data?.contractor_id ?? null;
+      }
+      if (!contractorId) throw new Error(`lead ${grant.sendId} not found`);
       const { error: payErr } = await db.from("contractor_payments").upsert(
         {
-          contractor_id: grant.contractorId,
+          contractor_id: contractorId,
           outreach_send_id: grant.sendId,
           amount: grant.amount,
           currency: "usd",

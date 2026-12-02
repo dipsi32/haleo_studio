@@ -4,13 +4,18 @@
 // anything paid. See docs/billing.md.
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { homeKey } from "../../supabase/functions/_shared/billing";
+import { CATALOG, homeKey, priceLabel } from "../../supabase/functions/_shared/billing";
 
 export { homeKey };
+/** Prices to show (Stripe's prices, found by lookup key, are what's charged). */
+export const HOME_PRICE = priceLabel("home");
+export const REALTOR_PRICE = `${priceLabel("realtor")}/month`;
+export const LEAD_PRICE = priceLabel("lead");
+export const LEAD_CENTS = CATALOG.lead.cents;
 
 export type CheckoutRequest =
   | { kind: "home"; street: string; zip: string; returnPath?: string; code?: string }
-  | { kind: "realtor"; returnPath?: string; code?: string }
+  | { kind: "realtor"; returnPath?: string; code?: string; teamId?: string }
   | { kind: "lead"; sendId: string; code?: string };
 
 export type CheckoutResult = { granted: true; why: string } | { redirecting: true } | { error: string };

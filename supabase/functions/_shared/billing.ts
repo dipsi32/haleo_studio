@@ -4,13 +4,21 @@
 // (src/lib/billing.ts) so both sides name a home the same way.
 
 export type BillingKind = "home" | "realtor" | "lead";
+/** The `role` written into Stripe metadata (docs/billing.md, section 2). */
+export type BillingRole = "homeowner" | "realtor" | "contractor";
 
-/** Stripe prices are found by lookup key, set once in the dashboard (docs/billing.md). */
-export const CATALOG: Record<BillingKind, { lookupKey: string; mode: "payment" | "subscription"; label: string }> = {
-  home: { lookupKey: "home_report_v1", mode: "payment", label: "Full Home Report" },
-  realtor: { lookupKey: "realtor_monthly_v1", mode: "subscription", label: "Haleo for Realtors" },
-  lead: { lookupKey: "contractor_lead_v1", mode: "payment", label: "Remodel lead" },
+/**
+ * Stripe prices are found by lookup key, set once in the dashboard (docs/billing.md).
+ * `cents` is for showing the price in the app; Stripe's price is what's charged.
+ */
+export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole; mode: "payment" | "subscription"; label: string; cents: number }> = {
+  home: { lookupKey: "haleo_homeowner_permit_unlock_19", role: "homeowner", mode: "payment", label: "Homeowner Permit Unlock", cents: 1900 },
+  realtor: { lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", label: "Realtor Pro Subscription", cents: 9900 },
+  lead: { lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", label: "Contractor Remodel Lead", cents: 19900 },
 };
+
+/** "$199" for the app's buttons. */
+export const priceLabel = (kind: BillingKind) => `$${(CATALOG[kind].cents / 100).toFixed(CATALOG[kind].cents % 100 ? 2 : 0)}`;
 
 const SUFFIX: Record<string, string> = { avenue: "ave", av: "ave", street: "st", drive: "dr", road: "rd", court: "ct", lane: "ln", boulevard: "blvd", place: "pl", circle: "cir", terrace: "ter", parkway: "pkwy" };
 
@@ -40,7 +48,7 @@ export function withParam(path: string, key: string, value: string): string {
 
 export type Grant =
   | { do: "unlock_home"; userId: string; addressKey: string; street: string; zip: string; email: string | null; source: "stripe" | "coupon"; amount: number; sessionId: string }
-  | { do: "unlock_lead"; sendId: string; contractorId: string; amount: number; sessionId: string; paymentIntent: string | null; source: "stripe" | "coupon" }
+  | { do: "unlock_lead"; sendId: string; contractorId: string | null; amount: number; sessionId: string; paymentIntent: string | null; source: "stripe" | "coupon" }
   | { do: "sync_subscription"; subscriptionId: string; userId: string | null; customerId: string | null }
   | { do: "nothing"; why: string };
 
@@ -58,20 +66,30 @@ export function grantFor(event: { type: string; data: { object: Obj } }): Grant 
     const amount = num(o.amount_total);
     const source = amount === 0 ? "coupon" : "stripe";
     const sessionId = String(o.id);
-    if (meta.kind === "home") {
+    if (meta.role === "homeowner") {
       const userId = str(meta.user_id) ?? str(o.client_reference_id);
-      if (!userId || !str(meta.address_key)) return { do: "nothing", why: "home session without a user or address" };
+      if (!userId || !str(meta.property_id)) return { do: "nothing", why: "homeowner session without a user or property" };
       const details = (o.customer_details ?? {}) as Obj;
-      return { do: "unlock_home", userId, addressKey: String(meta.address_key), street: String(meta.street ?? ""), zip: String(meta.zip ?? ""), email: str(details.email) ?? str(o.customer_email), source, amount, sessionId };
+      return { do: "unlock_home", userId, addressKey: String(meta.property_id), street: String(meta.street ?? ""), zip: String(meta.zip ?? ""), email: str(details.email) ?? str(o.customer_email), source, amount, sessionId };
     }
-    if (meta.kind === "lead") {
-      if (!str(meta.send_id) || !str(meta.contractor_id)) return { do: "nothing", why: "lead session without a send or contractor" };
-      return { do: "unlock_lead", sendId: String(meta.send_id), contractorId: String(meta.contractor_id), amount, sessionId, paymentIntent: str(o.payment_intent), source };
+    if (meta.role === "contractor") {
+      if (!str(meta.lead_id)) return { do: "nothing", why: "contractor session without a lead" };
+      return { do: "unlock_lead", sendId: String(meta.lead_id), contractorId: str(meta.contractor_id), amount, sessionId, paymentIntent: str(o.payment_intent), source };
     }
-    if (meta.kind === "realtor" && str(o.subscription)) {
+    if (meta.role === "realtor" && str(o.subscription)) {
       return { do: "sync_subscription", subscriptionId: String(o.subscription), userId: str(meta.user_id) ?? str(o.client_reference_id), customerId: str(o.customer) };
     }
-    return { do: "nothing", why: `checkout for "${String(meta.kind)}"` };
+    return { do: "nothing", why: `checkout for role "${String(meta.role)}"` };
+  }
+  // A renewal paid: refresh the subscription (its period end moves on). The
+  // subscription id is on the invoice, or under parent on newer API versions.
+  if (event.type === "invoice.paid") {
+    const parent = (o.parent ?? {}) as Obj;
+    const details = (parent.subscription_details ?? {}) as Obj;
+    const sub = str(o.subscription) ?? str(details.subscription);
+    if (!sub) return { do: "nothing", why: "invoice without a subscription" };
+    const meta = (details.metadata ?? {}) as Obj;
+    return { do: "sync_subscription", subscriptionId: sub, userId: str(meta.user_id), customerId: str(o.customer) };
   }
   if (event.type.startsWith("customer.subscription.")) {
     const meta = (o.metadata ?? {}) as Obj;
