@@ -33,6 +33,8 @@
     --accent-soft: 38 100% 96%;
     --accent-soft-foreground: 30 70% 32%;
 
+    /* Warm cream: the homepage's ground, so it feels like a home, not a records office. */
+    --cream: 40 45% 97%;
     --sage: 152 28% 44%;
     --sage-foreground: 0 0% 100%;
     --sage-soft: 152 30% 95%;
@@ -83,6 +85,7 @@
   }
 
   .dark {
+    --cream: 20 14% 8%;
     --background: 20 14% 8%;
     --foreground: 38 30% 94%;
 

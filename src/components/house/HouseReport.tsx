@@ -41,6 +41,7 @@ import { JOB_STARTS, jobOf, type JobKey, type JobStart } from "@/lib/projectCrew
 import type { HouseAs } from "@/lib/homeIntent";
 import { useContractorJump } from "@/components/house/ContractorJump";
 import { streetOf } from "@/lib/areaContractors";
+import { forContractor, headsUps, homeWork } from "@/lib/crewFit";
 
 
 
@@ -115,6 +116,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
     [street, zip, data.signal, data.parcel, data.inspections, reader],
   );
   const entries = useMemo(() => certificateEntries(r.rows), [r.rows]);
+  const home = useMemo(() => homeWork(r.rows), [r.rows]);
   const story = useMemo(
     () => houseStory(r.rows.map(fromRow), r.rows.filter((x) => x.state === "expired" || x.state === "open").length),
     [r.rows],
@@ -203,9 +205,12 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   const streetName = r.street?.name ?? streetOf(street);
   // What's on the record worth telling a contractor before they quote.
   const unfinishedRows = r.rows.filter((x) => x.state === "expired" || x.state === "open");
-  const recordLine = unfinishedRows.length
+  const unfinishedLine = unfinishedRows.length
     ? `${unfinishedRows.length === 1 ? "an earlier permit" : `${unfinishedRows.length} earlier permits`} never got a final sign-off (latest: ${lower(unfinishedRows[0].what)}${unfinishedRows[0].year ? `, ${unfinishedRows[0].year}` : ""}).`
     : null;
+  // Where the home's record meets the job (an EV charger and a kitchen): told to the contractor too, so the quote covers it.
+  const heads = headsUps(theJob, home);
+  const recordLine = heads.length ? forContractor(heads) : unfinishedLine;
 
   // The answer to what they came for, before anything else.
   const stepsFor = (kinds: string[] = []) => r.steps.filter((x) => !kinds.includes(x.action.kind));
@@ -216,6 +221,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
           zip={zip}
           street={streetName}
           job={theJob}
+          home={home}
           onJob={(k) => onJob?.(k)}
           onContractor={(name, id) => jump.open(name, id)}
           onRequest={setRequestFor}

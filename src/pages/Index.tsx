@@ -1,6 +1,8 @@
-// The homepage is a short conversation. First the value: "Hiring a contractor?
-// Skip the asking around." (the city's records point you to the three who
-// fit). Then one question: "So, what's the plan?" Nothing else competes with that.
+// The homepage is a short conversation. First the value, in two lines:
+// "Hiring a contractor? Skip the asking around." / "We read the city's records
+// and hand you the 3 who've done work like yours." Then the one question,
+// "What's the plan?", as three tiles (the project tile leads), with an example
+// of the answer beside it and the three public sources under it.
 // Their answer (?for=project|buy|sell|look) shapes everything after it: the
 // headline, the button, the sample, and the view of the house page they land
 // on (src/lib/homeIntent.ts). The answer lives in the URL, so Back returns to
@@ -8,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, ClipboardCheck, FileSearch, Hammer, KeyRound, Lightbulb, MapPin, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -17,7 +19,6 @@ import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
-const ASKED: Intent[] = ["project", "buy", "sell"];
 
 // What the city's record shows for the example house (read from the live lookup).
 const SAMPLE_ROWS = [
@@ -38,7 +39,7 @@ const Index = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-cream">
       <SiteHeader floating={false} />
       <main className="flex-1">{intent ? <Answer intent={intent} onBack={() => setParams({})} onGo={navigate} /> : <Ask onChoose={choose} />}</main>
       <footer className="border-t border-border">
@@ -59,59 +60,167 @@ const Index = () => {
   );
 };
 
-/** Step one: what Haleo does, and the one question. */
-function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
-  return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="mx-auto max-w-[680px] px-5 pb-16 pt-3 sm:px-6 sm:pt-6 md:pb-24 md:pt-16"
-    >
-      {/* The value: the right contractor, from records most people don't know exist. */}
-      <h1 className="font-display font-medium tracking-[-0.02em]">
-        <span className="block text-[28px] leading-[1.1] min-[390px]:text-[30px] md:text-[46px]">Hiring a contractor? Skip the asking around.</span>
-        <span className="mt-2 block text-[19px] leading-[1.3] tracking-[-0.005em] text-foreground/65 min-[390px]:text-[20px] md:mt-3 md:text-[26px]">
-          Let the city's records point you to the three who fit your home and project.
-        </span>
-      </h1>
-      <p className="mt-3 text-[15px] leading-[1.55] text-[#4b5049] md:mt-4 md:text-[17px]">
-        Finding one usually means a dozen calls, a few site visits, and in the end a gut feeling. We do the digging: who has actually done work like
-        yours, near you, and whether the city signed it off. We read your home's history too, so there are no surprises, for you or for them.
-      </p>
+// The old way, struck through one at a time: the pain, in three beats.
+const OLD_WAY = ["A dozen calls.", "A few site visits.", "A gut feeling."];
 
-      <h2 className="mt-5 font-display text-[19px] font-medium md:mt-10 md:text-[20px]">So, what's the plan?</h2>
-      <ul className="mt-3 grid gap-2.5">
-        {ASKED.map((i) => {
-          const c = INTENT_COPY[i];
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => onChoose(i)}
-                className="group flex w-full items-center gap-4 rounded-[18px] border border-[#dcdfd8] bg-card px-4 py-3.5 text-left transition-smooth hover:-translate-y-px hover:border-foreground hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 sm:px-5 sm:py-4"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[18px] font-medium leading-snug">{c.answer}</span>
-                  <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">{c.hint}</span>
-                </span>
-                <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-smooth group-hover:translate-x-0.5 group-hover:text-foreground" />
-              </button>
+const TILES: { intent: Intent; Icon: typeof Hammer }[] = [
+  { intent: "project", Icon: Hammer },
+  { intent: "buy", Icon: KeyRound },
+  { intent: "sell", Icon: Signpost },
+];
+
+/** Step one: the promise in two lines, the one question as the hero, and the product beside it. */
+function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
+  const [primary, ...rest] = TILES;
+  const tile = (t: (typeof TILES)[number], big: boolean) => {
+    const c = INTENT_COPY[t.intent];
+    return (
+      <button
+        type="button"
+        onClick={() => onChoose(t.intent)}
+        className={`group flex h-full w-full text-left transition-smooth hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
+          big
+            ? "items-center gap-4 rounded-[22px] bg-foreground p-5 text-background shadow-lift sm:p-6"
+            : "flex-col gap-3 rounded-[20px] border border-[#ebe4d6] bg-card p-4 shadow-soft hover:border-foreground/30 sm:p-5"
+        }`}
+      >
+        <span className={`grid shrink-0 place-items-center rounded-2xl ${big ? "h-14 w-14 bg-accent text-foreground" : "h-11 w-11 bg-accent-soft text-accent-soft-foreground"}`}>
+          <t.Icon className={big ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.9} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block font-display font-medium leading-tight ${big ? "text-[21px] sm:text-[24px]" : "text-[17px] sm:text-[18px]"}`}>{c.answer}</span>
+          <span className={`mt-1 block text-[13.5px] leading-snug ${big ? "text-background/70" : "text-muted-foreground"}`}>{c.hint}</span>
+        </span>
+        {big && <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-smooth group-hover:translate-x-1" />}
+      </button>
+    );
+  };
+
+  return (
+    <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-4 sm:px-6 md:pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-20 lg:pt-14">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        {/* The hook: how it usually goes, crossed out. */}
+        <p className="flex flex-wrap gap-x-2.5 gap-y-1 text-[13.5px] text-muted-foreground md:text-[14.5px]" aria-label="The usual way: a dozen calls, a few site visits, a gut feeling.">
+          {OLD_WAY.map((w, i) => (
+            <motion.span
+              key={w}
+              aria-hidden
+              initial={{ textDecorationColor: "hsla(38, 92%, 50%, 0)" }}
+              animate={{ textDecorationColor: "hsla(38, 92%, 50%, 1)" }}
+              transition={{ delay: 0.5 + i * 0.35, duration: 0.3 }}
+              className="line-through decoration-2"
+            >
+              {w}
+            </motion.span>
+          ))}
+        </p>
+        <h1 className="mt-3 font-display text-[34px] font-medium leading-[1.04] tracking-[-0.025em] min-[390px]:text-[37px] md:text-[56px]">
+          Hiring a contractor? Skip the <em className="italic text-accent-soft-foreground">asking around.</em>
+        </h1>
+        <p className="mt-3 max-w-[30rem] text-[17px] leading-snug text-foreground/75 md:mt-4 md:text-[20px]">We read the city's records and hand you the 3 who've done work like yours.</p>
+
+        <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:mt-10">What's the plan?</h2>
+        <div className="mt-3 grid gap-2.5">
+          {tile(primary, true)}
+          <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
+        </div>
+        <p className="mt-4 text-[14px] text-muted-foreground">
+          Just curious about your house?{" "}
+          <button type="button" onClick={() => onChoose("look")} className="font-medium text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
+            Look it up
+          </button>
+        </p>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
+        <ShortlistSample onOpen={() => onChoose("project")} />
+      </motion.div>
+
+      {/* Proof: where every line comes from. */}
+      <div className="lg:col-span-2">
+        <p className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">We did the homework, from three public sources</p>
+        <ul className="mt-3 grid gap-2.5 sm:grid-cols-3">
+          {[
+            { Icon: FileSearch, t: "San José permit records", d: "Who has done work like yours, and where" },
+            { Icon: ClipboardCheck, t: "City inspection sign-offs", d: "Whether the city signed the work off" },
+            { Icon: BadgeCheck, t: "State license board", d: "Whether a license is active" },
+          ].map(({ Icon, t, d }) => (
+            <li key={t} className="flex items-start gap-3 rounded-2xl border border-[#ebe4d6] bg-card/70 p-4">
+              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft-foreground" strokeWidth={1.9} />
+              <span>
+                <span className="block text-[14.5px] font-medium">{t}</span>
+                <span className="block text-[13px] leading-snug text-muted-foreground">{d}</span>
+              </span>
             </li>
-          );
-        })}
-      </ul>
-      <p className="mt-4 text-[14px] text-muted-foreground">
-        Just curious about a house?{" "}
-        <button
-          type="button"
-          onClick={() => onChoose("look")}
-          className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
-        >
-          Look one up
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px] text-muted-foreground">Free. No ads, no ratings. Your call, always.</p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The product, on the page: what a project's answer looks like, in the house
+ * page's own shape (ProjectCrews: "Start with …", fact chips, the home's
+ * heads-up). An example, labelled as one, with made-up names: the facts are
+ * the kind we show, not claims about real businesses.
+ */
+function ShortlistSample({ onOpen }: { onOpen: () => void }) {
+  const chip = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] leading-tight";
+  return (
+    <div className="relative isolate">
+      <div aria-hidden className="absolute -inset-3 -z-10 hidden rotate-[-2deg] sm:block rounded-[30px] bg-accent-soft md:-inset-4" />
+      <div className="overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-lift">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
+          <span className="text-[13px] text-muted-foreground">
+            <span className="font-medium text-foreground">Kitchen remodel</span> · 95124
+          </span>
+          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11.5px] font-medium text-muted-foreground">Example</span>
+        </div>
+        <div className="px-5 pb-4 pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-soft-foreground">Start here</p>
+          <p className="mt-1 font-display text-[22px] font-medium leading-tight">
+            Start with <em className="italic">Alder &amp; Pine Builders</em>.
+          </p>
+          <p className="mt-1 text-[13.5px] leading-snug text-foreground/75">The most kitchen permits near you, the latest this October.</p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <span className={`${chip} bg-secondary`}>4 kitchen permits in 95124</span>
+            <span className={`${chip} bg-sage-soft`}>
+              <Check className="h-3 w-3 text-sage" strokeWidth={2.5} /> 9 city sign-offs
+            </span>
+            <span className={`${chip} bg-sage-soft`}>
+              <MapPin className="h-3 w-3" /> Worked on your street
+            </span>
+          </div>
+        </div>
+        {[
+          { n: "Marlow Remodeling", f: ["3 kitchen permits", "Latest Aug 2026"] },
+          { n: "Brightline Construction", f: ["2 kitchen permits", "Also pulls electrical permits"] },
+        ].map((r) => (
+          <div key={r.n} className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+            <span className="min-w-0 truncate text-[14.5px] font-medium">{r.n}</span>
+            <span className="hidden shrink-0 gap-1.5 sm:flex">
+              {r.f.map((x) => (
+                <span key={x} className={`${chip} bg-secondary text-foreground/80`}>
+                  {x}
+                </span>
+              ))}
+            </span>
+          </div>
+        ))}
+        <div className="flex items-start gap-2.5 bg-accent-soft px-5 py-3.5 text-[13.5px] leading-snug">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />
+          <span>
+            <span className="font-medium">An EV charger went in (2021).</span> <span className="text-foreground/75">We'll ask them to check panel capacity before they quote.</span>
+          </span>
+        </div>
+        <button type="button" onClick={onOpen} className="group flex w-full items-center justify-between gap-2 border-t border-border px-5 py-3.5 text-left text-[14px] font-semibold transition-smooth hover:bg-secondary/60">
+          Get yours: start with your address
+          <ArrowRight className="h-4 w-4 transition-smooth group-hover:translate-x-0.5" />
         </button>
-      </p>
-    </motion.section>
+      </div>
+    </div>
   );
 }
 

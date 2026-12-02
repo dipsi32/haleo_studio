@@ -77,7 +77,11 @@ export const useContractorRecord = (): ContractorRecord | null => {
 
 const INSP_KEY = "haleo:inspections:";
 
-/** The city's inspection sign-offs on their recent permits. Cached for the session; null until loaded or if the city didn't answer. */
+/**
+ * The city's inspection sign-offs on their recent permits. Cached for the
+ * session. Null while asking; an empty list once the city didn't answer (or
+ * took over 25 seconds), which every reader treats as "not checked", never fine.
+ */
 export const useInspections = (contractorId: string | null | undefined, enabled: boolean): Inspection[] | null => {
   const [rows, setRows] = useState<Inspection[] | null>(() => {
     try {
@@ -90,11 +94,15 @@ export const useInspections = (contractorId: string | null | undefined, enabled:
   useEffect(() => {
     if (!contractorId || !enabled || rows) return;
     let cancelled = false;
+    // The city's feed goes down now and then: stop asking, rather than "checking" forever.
+    const giveUp = setTimeout(() => !cancelled && setRows([]), 25_000);
     supabase.functions
       .invoke("fetch-permit-inspections", { body: { contractor_id: contractorId, limit: 10 } })
       .then(({ data }) => {
         const results = (data as { ok?: boolean; results?: Inspection[] } | null)?.results;
-        if (cancelled || !Array.isArray(results)) return;
+        if (cancelled) return;
+        clearTimeout(giveUp);
+        if (!Array.isArray(results)) return setRows([]);
         setRows(results);
         try {
           sessionStorage.setItem(INSP_KEY + contractorId, JSON.stringify(results));
@@ -102,9 +110,13 @@ export const useInspections = (contractorId: string | null | undefined, enabled:
           /* fine */
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        clearTimeout(giveUp);
+        if (!cancelled) setRows([]);
+      });
     return () => {
       cancelled = true;
+      clearTimeout(giveUp);
     };
   }, [contractorId, enabled, rows]);
   return rows;
