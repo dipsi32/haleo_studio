@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { reachFor, requestMessage, requestSubject, shareSummary } from "./quoteRequest";
+import { findContactHref, nextSend, reachFor, requestMessage, requestSubject, shareSummary } from "./quoteRequest";
 
 const base = { contractorName: "Jon R Crase", job: "kitchen remodel", street: "Lenora Ave", zip: "95124", timing: null, note: "", record: null } as const;
 
 describe("requestMessage", () => {
+  it("opens with Haleo, so the contractor sees where the lead came from", () => {
+    const m = requestMessage(base);
+    expect(m.split("\n")[0]).toBe("Quote request via Haleo: Kitchen remodel, Lenora Ave, San José");
+    expect(m).toContain("I found you on Haleo.");
+  });
+  it("ends with their record on Haleo, when we have it", () => {
+    expect(requestMessage({ ...base, profileUrl: "https://haleo.studio/contractors/c1" })).toMatch(/Your record on Haleo: https:\/\/haleo\.studio\/contractors\/c1$/);
+    expect(requestMessage(base)).not.toContain("Your record on Haleo");
+  });
   it("is written in the homeowner's voice, honest about how we found them", () => {
     const m = requestMessage(base);
-    expect(m).toMatch(/^Hi Jon,/);
+    expect(m).toMatch(/\nHi Jon,\n/);
     expect(m).toContain("I'm planning a kitchen remodel at my home on Lenora Ave in San José (95124).");
     expect(m).toContain("San José's permit records");
     expect(m).not.toMatch(/recommended/i);
@@ -16,7 +25,7 @@ describe("requestMessage", () => {
     expect(requestMessage({ ...base, street: "Lenora Ave" })).not.toMatch(/\d{3,5} Lenora/);
   });
   it("greets a company by its name", () => {
-    expect(requestMessage({ ...base, contractorName: "Aria Build & Construction" })).toMatch(/^Hi Aria Build & Construction,/);
+    expect(requestMessage({ ...base, contractorName: "Aria Build & Construction" })).toMatch(/\nHi Aria Build & Construction,\n/);
   });
   it("adds timing, their note and the home's record only when given", () => {
     const m = requestMessage({ ...base, timing: "asap", note: "Galley kitchen, want to open the wall.", record: "3 earlier permits never got a final sign-off." });
@@ -27,6 +36,7 @@ describe("requestMessage", () => {
   });
   it("works before they've named the job", () => {
     expect(requestMessage({ ...base, job: null })).toContain("I'm planning a project at my home");
+    expect(requestMessage({ ...base, job: null }).split("\n")[0]).toBe("Quote request via Haleo: Home project, Lenora Ave, San José");
   });
 });
 
@@ -43,9 +53,32 @@ describe("reachFor", () => {
 
 describe("requestSubject / shareSummary", () => {
   it("reads naturally", () => {
-    expect(requestSubject("kitchen remodel", "Lenora Ave")).toBe("Quote request: Kitchen remodel on Lenora Ave");
+    expect(requestSubject("kitchen remodel", "Lenora Ave")).toBe("Quote request via Haleo: Kitchen remodel on Lenora Ave");
     const s = shareSummary({ job: "kitchen remodel", street: "Lenora Ave", sent: [{ name: "Jon R Crase", url: "https://haleo.studio/contractors/1" }], origin: "https://haleo.studio" });
     expect(s).toContain("- Jon R Crase: https://haleo.studio/contractors/1");
     expect(s).toContain("https://haleo.studio/house");
+  });
+});
+
+describe("nextSend", () => {
+  const picked = [
+    { id: "a", name: "Jon R Crase" },
+    { id: "b", name: "Aria Build & Construction" },
+    { id: "c", name: "Joe Wetzel" },
+  ];
+  const contacts = { a: { phone: "4085550134" }, b: { email: "hi@aria.co" }, c: {} };
+  it("walks through them in order, each the easiest way", () => {
+    expect(nextSend(picked, {}, contacts)).toMatchObject({ person: { id: "a" }, via: "sms", index: 1, total: 3 });
+    expect(nextSend(picked, { a: "sms" }, contacts)).toMatchObject({ person: { id: "b" }, via: "email", index: 2 });
+    expect(nextSend(picked, { a: "sms", b: "email" }, contacts)).toMatchObject({ person: { id: "c" }, via: "copy", index: 3 });
+  });
+  it("is done when everyone has it", () => {
+    expect(nextSend(picked, { a: "sms", b: "email", c: "copy" }, contacts)).toBeNull();
+  });
+  it("skips anyone already sent out of order", () => {
+    expect(nextSend(picked, { b: "email" }, contacts)).toMatchObject({ person: { id: "a" }, index: 2 });
+  });
+  it("finds a contact by name in San José", () => {
+    expect(findContactHref("Joe Wetzel")).toContain("Joe%20Wetzel%20contractor%20San%20Jose%20CA");
   });
 });

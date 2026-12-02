@@ -26,6 +26,8 @@ export type RequestInput = {
   note: string;
   /** "3 earlier permits never got a final sign-off (latest: EV charger, 2021)", when they choose to include it. */
   record: string | null;
+  /** Their record on Haleo (https://haleo.studio/contractors/<id>): proof the lead came through Haleo, and their way in. */
+  profileUrl?: string | null;
 };
 
 const firstName = (name: string) => {
@@ -36,25 +38,35 @@ const firstName = (name: string) => {
     : n.split(/\s+/)[0];
 };
 
-/** The message, in the homeowner's voice. Honest about how we found them: the city's permit records. */
+/** "Kitchen remodel" */
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The message, in the homeowner's voice. Its first line says it came through
+ * Haleo (that's what a contractor sees in their messages list: proof of where
+ * the lead came from). Honest about how: San José's permit records. It ends
+ * with their record on Haleo, their way in.
+ */
 export function requestMessage(i: RequestInput): string {
   const where = i.street ? ` on ${i.street} in San José (${i.zip})` : ` in San José (${i.zip})`;
   const what = i.job ? `a ${i.job}` : "a project";
   const lines = [
+    `Quote request via Haleo: ${i.job ? cap(i.job) : "Home project"}${i.street ? `, ${i.street}` : ""}, San José`,
+    "",
     `Hi ${firstName(i.contractorName)},`,
     "",
-    `I'm planning ${what} at my home${where}. I saw on San José's permit records that you've done work like this nearby, so I'm reaching out.`,
+    `I found you on Haleo. San José's permit records show you've done work like this nearby. I'm planning ${what} at my home${where}.`,
   ];
   const timing = TIMING.find((t) => t.id === i.timing);
   if (timing) lines.push("", timing.line);
   if (i.note.trim()) lines.push("", i.note.trim());
   if (i.record) lines.push("", `Good to know before you quote: ${i.record}`);
   lines.push("", "If it's a fit, could you send a written, itemized quote, your CSLB license number, and when you could start? Happy to set up a time for you to see the space.", "", "Thanks!");
+  if (i.profileUrl) lines.push("", `Your record on Haleo: ${i.profileUrl}`);
   return lines.join("\n");
 }
 
-export const requestSubject = (job: string | null, street: string | null) =>
-  `Quote request: ${job ? job.charAt(0).toUpperCase() + job.slice(1) : "home project"}${street ? ` on ${street}` : ""}`;
+export const requestSubject = (job: string | null, street: string | null) => `Quote request via Haleo: ${job ? cap(job) : "Home project"}${street ? ` on ${street}` : ""}`;
 
 export type Reach = { sms: string | null; mail: string | null };
 
@@ -110,3 +122,25 @@ export async function shareRequest(job: string | null, street: string | null, se
   }
   copyText(text);
 }
+
+// ── Sending to all of them, one tap each ───────────────────────────────────
+
+export type Via = "sms" | "email" | "copy";
+export type NextSend = { person: Picked; via: Via; index: number; total: number };
+
+/**
+ * Who's next, and the easiest way to reach them: a text if the city has a
+ * phone, else an email, else copy (and find their contact). Null when
+ * everyone has it. One at a time, never a group text: these are competitors,
+ * and a group thread would show each of them the others' numbers.
+ */
+export function nextSend(picked: Picked[], sent: Record<string, Via>, contacts: Record<string, { phone?: string | null; email?: string | null }>): NextSend | null {
+  const i = picked.findIndex((p) => !sent[p.id]);
+  if (i < 0) return null;
+  const person = picked[i];
+  const r = reachFor(contacts[person.id] ?? {}, "x", "x");
+  return { person, via: r.sms ? "sms" : r.mail ? "email" : "copy", index: Object.keys(sent).filter((id) => picked.some((p) => p.id === id)).length + 1, total: picked.length };
+}
+
+/** A web search for a contractor's contact, when the city has none on file. */
+export const findContactHref = (name: string) => `https://www.google.com/search?q=${encodeURIComponent(`${name} contractor San Jose CA`)}`;

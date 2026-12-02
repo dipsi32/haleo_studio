@@ -159,7 +159,7 @@ const Contractors = () => {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   // Who it was saved for, with a phone when the city has one, so the homeowner can text them now.
-  const [sentInfo, setSentInfo] = useState<{ count: number; people: { name: string; phone: string | null }[] } | null>(null);
+  const [sentInfo, setSentInfo] = useState<{ count: number; people: { id: string; name: string; phone: string | null }[] } | null>(null);
   const [showAll, setShowAll] = useState(false);
   // For someone not signed in: how contractors can reach them.
   const [guestName, setGuestName] = useState("");
@@ -372,7 +372,7 @@ const Contractors = () => {
         });
       }
 
-      setSentInfo({ count: selectedList.length, people: selectedList.map((rc) => ({ name: rc.contractor.company ?? rc.contractor.name, phone: rc.contractor.phone ?? null })) });
+      setSentInfo({ count: selectedList.length, people: selectedList.map((rc) => ({ id: rc.contractor.id, name: rc.contractor.company ?? rc.contractor.name, phone: rc.contractor.phone ?? null })) });
 
       track("contractor_invited", {
         batch_id: batch.id,
@@ -645,7 +645,7 @@ const Contractors = () => {
                     {sentInfo.people.map((person, i) => {
                       const reach = reachFor(
                         { phone: person.phone },
-                        requestMessage({ contractorName: person.name, job: projectLabel?.toLowerCase() ?? null, street: null, zip: data.address?.zip ?? "", timing: null, note: "", record: null }),
+                        requestMessage({ contractorName: person.name, job: projectLabel?.toLowerCase() ?? null, street: null, zip: data.address?.zip ?? "", timing: null, note: "", record: null, profileUrl: `${window.location.origin}/contractors/${person.id}` }),
                         requestSubject(projectLabel?.toLowerCase() ?? null, null),
                       );
                       return (

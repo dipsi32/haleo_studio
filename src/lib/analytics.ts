@@ -175,6 +175,8 @@ export type AnalyticsEvent =
   | "quote_request_shared"
   | "quote_request_sharpen"
   | "quote_request_find_contact"
+  // "Tell me when it's ready" on sending from inside Haleo (coming soon)
+  | "inapp_messaging_interest"
   // Payments: Checkout opened, granted without paying (admin, code, already theirs), failed to start
   | "checkout_granted"
   | "checkout_failed"
