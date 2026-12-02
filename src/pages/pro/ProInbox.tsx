@@ -22,7 +22,7 @@ import { computeDealRead, toBuyBox } from "@/lib/dealRead";
 import { matchesFilter, replyState, triageCompare, type InboxFilter, type ReplyState, type ThreadMsg } from "@/lib/replyDrafts";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { startCheckout } from "@/lib/billing";
+import { LEAD_CENTS, LEAD_PRICE, startCheckout } from "@/lib/billing";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import HomeownerContact from "@/components/pro/HomeownerContact";
@@ -386,7 +386,7 @@ const ProInbox = () => {
                     <div className="text-right shrink-0">
                       {!isUnlocked && !isPassed && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">
-                          <Lock className="h-3 w-3" /> $99 to unlock
+                          <Lock className="h-3 w-3" /> {LEAD_PRICE} to unlock
                         </span>
                       )}
                       {!isPassed && isUnlocked && <StateTag state={state} name={homeowner} />}
@@ -636,11 +636,11 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
               </ul>
             </div>
             <div className="rounded-2xl bg-foreground p-6 text-background">
-              <p className="font-display text-2xl">$99 to unlock the full brief</p>
+              <p className="font-display text-2xl">{LEAD_PRICE} to unlock the full brief</p>
               <p className="mt-1 text-sm opacity-80">One-time. No subscription. No commission. You're the only contractor we send this to.</p>
               <div className="mt-4 flex gap-2">
                 <Button onClick={() => setPaymentOpen(true)} className="bg-background text-foreground hover:bg-background/90">
-                  <CreditCard className="h-4 w-4" /> Unlock for $99
+                  <CreditCard className="h-4 w-4" /> Unlock for {LEAD_PRICE}
                 </Button>
                 <Button onClick={handlePass} disabled={passing} variant="ghost" className="text-background hover:bg-background/10 hover:text-background">
                   Not for me
@@ -981,7 +981,7 @@ function PaymentSheet({
   const pay = async (withCode?: string) => {
     setError(null);
     setBusy(true);
-    track("lead_unlock_attempted", { send_id: sendId, contractor_id: contractorId, amount: 9900, with_code: !!withCode });
+    track("lead_unlock_attempted", { send_id: sendId, contractor_id: contractorId, amount: LEAD_CENTS, with_code: !!withCode });
     const res = await startCheckout({ kind: "lead", sendId, code: withCode });
     if ("granted" in res) {
       const unlockedAt = new Date().toISOString();
@@ -1011,7 +1011,7 @@ function PaymentSheet({
         <div className="rounded-xl border border-border bg-muted/30 p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-sm text-muted-foreground">One-time unlock</p>
-            <p className="font-display text-2xl">$99.00</p>
+            <p className="font-display text-2xl">{LEAD_PRICE}</p>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">
             You're the only contractor we sent this brief to. No subscription, no commission.
@@ -1053,7 +1053,7 @@ function PaymentSheet({
             {busy ? (
               <><Loader2 className="h-4 w-4 animate-spin" /> Opening Stripe…</>
             ) : (
-              <><Lock className="h-4 w-4" /> Pay $99 & unlock</>
+              <><Lock className="h-4 w-4" /> Pay {LEAD_PRICE} & unlock</>
             )}
           </Button>
         </DialogFooter>
