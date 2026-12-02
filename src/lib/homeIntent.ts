@@ -51,8 +51,8 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
   project: {
     answer: "We're taking on a project",
     hint: "A kitchen, a roof, an addition, a fix that can't wait",
-    headline: "Hire contractors with real permits behind them.",
-    sub: "Tell us your address. We'll show who has built on homes near you and your home's permit history, then help you get quotes for your project.",
+    headline: "Let's find the three who fit.",
+    sub: "Start with your address. We'll show who has done work like yours on homes near you, and what's on your home's own record, before anyone quotes.",
     placeholder: "Your street address",
     cta: "Show me who's built it",
     sampleLine: "3 jobs here never got their final sign-off. Good to know before you pull a new permit.",
