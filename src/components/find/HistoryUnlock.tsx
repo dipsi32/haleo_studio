@@ -120,13 +120,13 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
       className="overflow-hidden rounded-3xl bg-foreground text-background shadow-lift"
     >
       <div className="p-6 md:p-8">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
         {reading ? (
           <p className="mt-3 flex items-center gap-2 text-[15px] text-background/70">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your home's record from the city…
           </p>
         ) : (
-          <h2 id="history-title" className="mt-2 font-display text-[28px] font-medium leading-[1.1] tracking-[-0.015em] md:text-[36px]">
+          <h2 id="history-title" className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.015em] md:text-[26px]">
             {big} <em className="not-italic text-muted-foreground">One click.</em>
           </h2>
         )}
@@ -134,12 +134,12 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
         {/* Where it lives today, said kindly: the city keeps it well, permit by permit. One click here. */}
         {!reading && (
           <div className="mt-5">
-            <p className="text-[15.5px] font-medium text-background">Have you tried getting it from the city?</p>
+            <p className="text-[15px] font-semibold text-background">Have you tried getting it from the city?</p>
             <p className="mt-1 text-[15px] leading-relaxed text-background/70">
               It's all public, and San José keeps careful records. They're filed permit by permit, so seeing everything means opening {permits === 1 ? "the permit" : `${permits} permits`}, reading
               each one's inspection notes{docs ? `, and downloading ${docs} scan${docs === 1 ? "" : "s"} one at a time` : ""}.
             </p>
-            <p className="mt-3 flex items-start gap-2 text-[15.5px] font-medium text-accent">
+            <p className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-accent">
               <Download className="mt-0.5 h-4 w-4 shrink-0" /> Here, every permit, inspection note and city document comes down in one click.
             </p>
           </div>
@@ -149,24 +149,24 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
         {!reading && (
           <div className="mt-5 overflow-hidden rounded-2xl bg-background text-foreground">
             {real.slice(0, 3).map((r, i) => (
-              <div key={`${r.permit}-${i}`} className={`flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-[14.5px] last:border-b-0 ${i >= 2 ? "select-none blur-[3px]" : ""}`} aria-hidden={i >= 2}>
+              <div key={`${r.permit}-${i}`} className={`flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-[14px] last:border-b-0 ${i >= 2 ? "select-none blur-[3px]" : ""}`} aria-hidden={i >= 2}>
                 <span className="min-w-0 truncate">
                   <span className="mr-2 font-semibold tabular-nums">{r.year ?? "—"}</span>
                   {r.what}
                 </span>
                 {DONE.has(r.state) ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-sage">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-sage">
                     <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> Signed off
                   </span>
                 ) : LOOSE.has(r.state) ? (
-                  <span className="shrink-0 text-[13px] font-medium text-[#b4532a]">No final sign-off</span>
+                  <span className="shrink-0 text-[14px] font-semibold text-[#b4532a]">No final sign-off</span>
                 ) : (
-                  <span className="shrink-0 text-[13px] text-muted-foreground">{r.stateLabel}</span>
+                  <span className="shrink-0 text-[14px] text-muted-foreground">{r.stateLabel}</span>
                 )}
               </div>
             ))}
             {(permits > 2 || loose > 0) && (
-              <div className="flex items-center gap-2 bg-secondary/80 px-4 py-2.5 text-[13px] text-muted-foreground">
+              <div className="flex items-center gap-2 bg-secondary/80 px-4 py-2.5 text-[14px] text-muted-foreground">
                 <Lock className="h-3.5 w-3.5 shrink-0" />
                 {[permits > 2 ? `${permits - 2} more` : null, loose ? `${loose} never signed off` : null].filter(Boolean).join(" · ")}
               </div>
@@ -186,29 +186,29 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get all of it in one PDF · {HOME_PRICE}
             </button>
-            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document{extra}, in one download. One-time, yours to keep.</p>
+            <p className="mt-2 text-center text-[12px] text-background/60">Every permit, inspection note and city document{extra}, in one download. One-time, yours to keep.</p>
           </>
         ) : (
           <div>
-            <p className="text-[15px] font-medium">First, save it to you.</p>
-            <p className="mt-0.5 text-[13.5px] text-background/65">So the history is yours to come back to. Then the payment, one step.</p>
+            <p className="text-[15px] font-semibold">First, save it to you.</p>
+            <p className="mt-0.5 text-[14px] text-background/65">So the history is yours to come back to. Then the payment, one step.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {providers.google && (
-                <button type="button" onClick={google} disabled={busy} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-background px-5 text-[15px] font-medium text-foreground transition-smooth hover:bg-background/90">
+                <button type="button" onClick={google} disabled={busy} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-background px-5 text-[15px] font-semibold text-foreground transition-smooth hover:bg-background/90">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google
                 </button>
               )}
               <Link
                 to={`/login?mode=signup&next=${encodeURIComponent(here())}`}
                 onClick={() => track("find_history_signin", { via: "email" })}
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-background/25 px-5 text-[15px] font-medium transition-smooth hover:border-background/60"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-background/25 px-5 text-[15px] font-semibold transition-smooth hover:border-background/60"
               >
                 <Mail className="h-4 w-4" /> {providers.google ? "Use email instead" : "Continue with email"}
               </Link>
             </div>
           </div>
         )}
-        {error && <p className="mt-3 text-center text-[13.5px] text-accent">{error}</p>}
+        {error && <p className="mt-3 text-center text-[14px] text-accent">{error}</p>}
       </div>
     </motion.section>
   );

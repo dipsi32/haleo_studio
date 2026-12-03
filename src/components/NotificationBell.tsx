@@ -70,7 +70,7 @@ export default function NotificationBell({ table, filter, onItemClick }: Props) 
         <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-accent-foreground">
               {unread}
             </span>
           )}
@@ -90,9 +90,9 @@ export default function NotificationBell({ table, filter, onItemClick }: Props) 
                 onClick={() => { onItemClick?.(n); setOpen(false); }}
                 className="block w-full border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/50"
               >
-                <p className="text-sm font-medium leading-snug">{n.title}</p>
+                <p className="text-sm font-semibold leading-snug">{n.title}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{n.body}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground/70">
+                <p className="mt-1 text-[12px] text-muted-foreground/70">
                   {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                 </p>
               </button>

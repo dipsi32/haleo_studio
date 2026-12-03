@@ -10,7 +10,7 @@ export default function AduDisclaimer({ variant = "default" }: { variant?: "defa
   return (
     <div
       role="note"
-      className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-[13px] leading-relaxed text-amber-950"
+      className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-[14px] leading-relaxed text-amber-950"
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
       <p className="m-0">{copy}</p>

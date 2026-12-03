@@ -80,12 +80,12 @@ const ResetPassword = () => {
             <form onSubmit={save}>
               <h1 className="font-display text-xl">Choose a new password</h1>
               <p className="mt-2 text-sm text-muted-foreground">For {user.email}.</p>
-              <label className="mt-5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">New password</label>
+              <label className="mt-5 block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">New password</label>
               <div className="relative mt-1">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input type="password" required minLength={8} autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className="h-11 rounded-xl bg-background pl-9" />
               </div>
-              <label className="mt-3 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Type it again</label>
+              <label className="mt-3 block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Type it again</label>
               <div className="relative mt-1">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-11 rounded-xl bg-background pl-9" />

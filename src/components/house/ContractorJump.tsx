@@ -103,8 +103,8 @@ export function useContractorJump(context: { from: string; zip?: string; street?
             <button type="button" aria-label="Close" onClick={() => setWho(null)} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full hover:bg-secondary">
               <X className="h-4 w-4" />
             </button>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Their record</p>
-            <h3 className="mt-2 pr-8 font-display text-[24px] font-light leading-tight">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Their record</p>
+            <h3 className="mt-2 pr-8 font-display text-[22px] font-semibold leading-tight">
               Pulling everything on <span className="italic">{tidyName(who.name)}</span>
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
@@ -112,7 +112,7 @@ export function useContractorJump(context: { from: string; zip?: string; street?
             </p>
             <ul className="mt-5 space-y-3">
               {STEPS.map((s, i) => (
-                <li key={s} className="flex items-center gap-3 text-[14.5px]">
+                <li key={s} className="flex items-center gap-3 text-[14px]">
                   {step > i ? (
                     <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="grid h-6 w-6 place-items-center rounded-full bg-sage/15 text-sage">
                       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />

@@ -121,7 +121,7 @@ const InspectionNoticeSection = () => {
           I checked for any code violations, stop-work orders, or inspection notices at your address:
         </p>
         <div className="bg-card rounded-lg p-5">
-          <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-success" />
             Great News: No Issues Found
           </h3>
@@ -169,7 +169,7 @@ const InspectionNoticeSection = () => {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
-                    <h3 className="font-medium text-foreground text-sm">
+                    <h3 className="font-semibold text-foreground text-sm">
                       Minor Issue Found — Easy to Address
                     </h3>
                   </div>
@@ -187,29 +187,29 @@ const InspectionNoticeSection = () => {
               {isExpanded && (
                 <div className="px-5 pb-5 space-y-4 border-t border-border pt-4">
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Issue:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Issue:</p>
                     <p className="text-sm text-muted-foreground">"{notice.description}"</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Required Action:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Required Action:</p>
                     <p className="text-sm text-muted-foreground">{notice.requiredAction}</p>
                   </div>
                   <div className="flex gap-6">
                     <div>
-                      <p className="text-sm font-medium text-foreground">Estimated Cost</p>
+                      <p className="text-sm font-semibold text-foreground">Estimated Cost</p>
                       <p className="text-sm text-muted-foreground">${notice.costMin}–${notice.costMax}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-foreground">Time to Fix</p>
+                      <p className="text-sm font-semibold text-foreground">Time to Fix</p>
                       <p className="text-sm text-muted-foreground">{notice.timeToFix}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-2">How to handle it:</p>
+                    <p className="text-sm font-semibold text-foreground mb-2">How to handle it:</p>
                     <ol className="space-y-1.5">
                       {notice.howToFix.map((step, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm">
-                          <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold shrink-0">
                             {i + 1}
                           </span>
                           <span className="text-muted-foreground">{step}</span>
@@ -218,7 +218,7 @@ const InspectionNoticeSection = () => {
                     </ol>
                   </div>
                   <div className="bg-background rounded-lg p-3 border border-border">
-                    <p className="text-sm font-medium text-foreground mb-1">💬 What I'd ask your contractor:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">💬 What I'd ask your contractor:</p>
                     <p className="text-sm text-primary italic mb-2">"{notice.questionToAsk}"</p>
                     <Button
                       variant="outline"
@@ -266,7 +266,7 @@ const InspectionNoticeSection = () => {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <XCircle className="h-4 w-4 text-danger shrink-0" />
-                    <h3 className="font-medium text-foreground text-sm">
+                    <h3 className="font-semibold text-foreground text-sm">
                       🚨 {notice.type}
                     </h3>
                   </div>
@@ -287,23 +287,23 @@ const InspectionNoticeSection = () => {
                   <p className="text-sm text-foreground">{notice.whatItMeans}</p>
 
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-2">Estimated cost to resolve:</p>
+                    <p className="text-sm font-semibold text-foreground mb-2">Estimated cost to resolve:</p>
                     <div className="space-y-1">
                       {notice.costBreakdown.map((item) => (
                         <div key={item.item} className="flex justify-between text-sm">
                           <span className="text-muted-foreground">{item.item}</span>
-                          <span className="text-foreground font-medium">{item.range}</span>
+                          <span className="text-foreground font-semibold">{item.range}</span>
                         </div>
                       ))}
                       <div className="border-t border-border pt-1 mt-1 flex justify-between text-sm">
-                        <span className="font-medium text-foreground">Total</span>
-                        <span className="font-medium text-danger">${notice.costMin.toLocaleString()}–${notice.costMax.toLocaleString()}</span>
+                        <span className="font-semibold text-foreground">Total</span>
+                        <span className="font-semibold text-danger">${notice.costMin.toLocaleString()}–${notice.costMax.toLocaleString()}</span>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Penalties if not resolved:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Penalties if not resolved:</p>
                     <ul className="space-y-1">
                       {notice.penalties.map((p) => (
                         <li key={p} className="flex items-start gap-2 text-sm">
@@ -315,11 +315,11 @@ const InspectionNoticeSection = () => {
                   </div>
 
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-2">What to do RIGHT NOW:</p>
+                    <p className="text-sm font-semibold text-foreground mb-2">What to do RIGHT NOW:</p>
                     <ol className="space-y-1.5">
                       {notice.whatToDo.map((step, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm">
-                          <span className="w-5 h-5 rounded-full bg-danger/10 text-danger flex items-center justify-center text-xs font-bold shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-danger/10 text-danger flex items-center justify-center text-xs font-semibold shrink-0">
                             {i + 1}
                           </span>
                           <span className="text-muted-foreground">{step}</span>
@@ -329,7 +329,7 @@ const InspectionNoticeSection = () => {
                   </div>
 
                   <div className="bg-background rounded-lg p-3 border border-border">
-                    <p className="text-sm font-medium text-foreground mb-1">💬 What I'd ask:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">💬 What I'd ask:</p>
                     <p className="text-sm text-primary italic mb-2">"{notice.questionToAsk}"</p>
                     <Button
                       variant="outline"

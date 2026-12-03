@@ -32,7 +32,7 @@ export default function DataConfidenceBadge({
 
   return (
     <div className={`rounded-2xl border ${bg} p-4`}>
-      <div className="flex items-center gap-2 text-sm font-medium">
+      <div className="flex items-center gap-2 text-sm font-semibold">
         <Icon className={`h-4 w-4 ${iconColor}`} aria-hidden />
         {label}
       </div>

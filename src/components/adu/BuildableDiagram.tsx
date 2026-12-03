@@ -18,7 +18,7 @@ export default function BuildableDiagram({ lotWidthFt, lotDepthFt, setbacks, max
     return (
       <div className="space-y-3">
         <div className="rounded-2xl border border-border bg-card p-4 text-sm">
-          <p className="font-medium">Diagram unavailable</p>
+          <p className="font-semibold">Diagram unavailable</p>
           <p className="mt-1 text-muted-foreground">
             Lot dimensions are not available from public parcel records for this property, so we
             can't render a buildable-zone diagram. Setback rules still apply: {setbacks.rear}ft rear,{" "}

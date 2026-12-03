@@ -9,7 +9,7 @@ export default function LicenseLine({ licenseNumber }: { licenseNumber: string }
 
   return (
     <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         California license {licenseNumber}
       </p>
       {license === null ? (

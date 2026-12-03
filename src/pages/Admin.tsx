@@ -109,7 +109,7 @@ const Admin = () => {
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Admin</span>
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Admin</span>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/account" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
@@ -122,10 +122,10 @@ const Admin = () => {
 
       <main className="container max-w-5xl py-7 md:py-10">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Founder console</p>
-          <h1 className="mt-3 font-display text-2xl font-light leading-tight">Mission control</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Founder console</p>
+          <h1 className="mt-3 font-display text-2xl font-semibold leading-tight">Mission control</h1>
           <p className="mt-2 text-sm text-muted-foreground">Add pilots, grant early or test access, and triage the waitlist.</p>
-          <Link to="/admin/pilot" className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">
+          <Link to="/admin/pilot" className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
             Contractor pilot and launch scorecard →
           </Link>
         </motion.div>
@@ -156,15 +156,15 @@ const Admin = () => {
               <p className="mt-1 text-xs text-muted-foreground">Works whether or not the person has signed up yet — they're linked by email on first login.</p>
               <div className="mt-4 grid gap-3 md:grid-cols-5">
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Email</label>
+                  <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
                   <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="name@example.com" className="mt-1 h-10 rounded-xl bg-background" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Name</label>
+                  <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Name</label>
                   <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="optional" className="mt-1 h-10 rounded-xl bg-background" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Pass</label>
+                  <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Pass</label>
                   <select value={passType} onChange={(e) => setPassType(e.target.value as never)} className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm">
                     <option value="early_access">Early access</option>
                     <option value="test">Test user</option>
@@ -172,7 +172,7 @@ const Admin = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Days</label>
+                  <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Days</label>
                   <Input value={days} onChange={(e) => setDays(e.target.value)} type="number" min="1" disabled={passType === "paid"} className="mt-1 h-10 rounded-xl bg-background" />
                 </div>
               </div>
@@ -193,13 +193,13 @@ const Admin = () => {
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-medium">{p.name || p.email}</p>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        <p className="truncate font-semibold">{p.name || p.email}</p>
+                        <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                           p.pass_type === "paid" ? "bg-sage-soft text-sage" :
                           p.pass_type === "early_access" ? "bg-accent-soft text-accent" :
                           "bg-secondary text-foreground/70"
                         }`}>{p.pass_type.replace("_", " ")}</span>
-                        {!p.is_active && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-medium text-destructive">Deactivated</span>}
+                        {!p.is_active && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[12px] font-semibold text-destructive">Deactivated</span>}
                       </div>
                       <p className="text-xs text-muted-foreground">{p.email} · expires {fmtDate(p.expires_at)}</p>
                     </div>
@@ -234,8 +234,8 @@ const Admin = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="font-medium">{w.name || "—"}</p>
-                            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-foreground/60">{w.status}</span>
+                            <p className="font-semibold">{w.name || "—"}</p>
+                            <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] uppercase text-foreground/60">{w.status}</span>
                             <span className="text-xs text-muted-foreground">{fmtDate(w.created_at)}</span>
                           </div>
                           <p className="text-xs text-muted-foreground">{w.email}</p>
@@ -244,7 +244,7 @@ const Admin = () => {
                         </div>
                         <div className="flex gap-1.5">
                           {already ? (
-                            <span className="rounded-full bg-sage-soft px-2 py-1 text-[10px] font-medium text-sage">Already a pilot</span>
+                            <span className="rounded-full bg-sage-soft px-2 py-1 text-[12px] font-semibold text-sage">Already a pilot</span>
                           ) : (
                             <Button size="sm" className="h-8 rounded-full text-xs" onClick={() => addPilot(w.email, w.name)}>
                               <Plus className="h-3 w-3" /> Grant early access

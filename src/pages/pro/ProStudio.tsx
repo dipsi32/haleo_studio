@@ -48,13 +48,13 @@ function InlineField({
   return (
     <div className="group relative rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-accent/40 hover:bg-card">
       <div className="mb-2 flex items-center justify-between">
-        <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {icon} {label}
         </p>
         {!editing && (
           <button
             onClick={() => setEditing(true)}
-            className="text-[11px] text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-accent"
+            className="text-[12px] text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-accent"
           >
             <Pencil className="h-3 w-3" />
           </button>
@@ -152,7 +152,7 @@ function SpecialtiesPicker({ value, onSave }: { value: string; onSave: (next: st
 
   return (
     <div className="rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-accent/40 hover:bg-card">
-      <p className="mb-3 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+      <p className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         <Tag className="h-3 w-3" /> Specialties
         {busy && <Loader2 className="h-3 w-3 animate-spin" />}
       </p>
@@ -160,7 +160,7 @@ function SpecialtiesPicker({ value, onSave }: { value: string; onSave: (next: st
       {selected.length > 0 ? (
         <div className="mb-3 flex flex-wrap gap-1.5">
           {selected.map((s) => (
-            <span key={s} className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+            <span key={s} className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
               {s}
               <button onClick={() => remove(s)} className="hover:opacity-70" aria-label={`Remove ${s}`}>
                 <X className="h-3 w-3" />
@@ -340,10 +340,10 @@ const ProStudio = () => {
         >
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex-1">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <Sparkles className="h-3 w-3" /> Welcome back
               </p>
-              <h1 className="mt-4 font-display text-2xl font-light leading-tight md:text-3xl">
+              <h1 className="mt-4 font-display text-2xl font-semibold leading-tight md:text-3xl">
                 Hey {company.split(" ")[0]} —<br />
                 {totalLeads > 0 ? (
                   <span>
@@ -370,10 +370,10 @@ const ProStudio = () => {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                   </span>
-                  <span className="font-medium">{recentLead.project}</span>
+                  <span className="font-semibold">{recentLead.project}</span>
                   {recentLead.hood && <span className="text-muted-foreground">· {recentLead.hood}</span>}
                   {unreadLeads > 0 && (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent-foreground">
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-accent-foreground">
                       {unreadLeads} new
                     </span>
                   )}
@@ -399,7 +399,7 @@ const ProStudio = () => {
           {/* Completion meter */}
           <div className="mt-8 rounded-2xl bg-background/60 p-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium uppercase tracking-wider text-muted-foreground">Profile strength</span>
+              <span className="font-semibold uppercase tracking-wider text-muted-foreground">Profile strength</span>
               <span className="font-mono text-foreground">{completion}%</span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -421,7 +421,7 @@ const ProStudio = () => {
         {/* IDENTITY */}
         <section className="mt-10">
           <header className="mb-4 flex items-baseline justify-between">
-            <h2 className="font-display text-2xl font-light">Your story</h2>
+            <h2 className="font-display text-2xl font-semibold">Your story</h2>
             <p className="text-xs text-muted-foreground">Click any card to edit</p>
           </header>
           <div className="grid gap-3 md:grid-cols-2">
@@ -455,7 +455,7 @@ const ProStudio = () => {
         {/* PROMO */}
         <section className="mt-10">
           <header className="mb-4">
-            <h2 className="flex items-center gap-2 font-display text-2xl font-light">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
               <Megaphone className="h-5 w-5 text-accent" /> Running a promo?
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">Show off any current offer. It'll appear as a warm banner on your public profile.</p>
@@ -473,7 +473,7 @@ const ProStudio = () => {
         {cslbOnFile && (cslbOnFile.email || cslbOnFile.phone || cslbOnFile.city) && (
           <section className="mt-10">
             <header className="mb-4">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-light">
+              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
                 <ShieldCheck className="h-5 w-5 text-accent" /> What's on file with CSLB
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -483,19 +483,19 @@ const ProStudio = () => {
             <div className="grid gap-3 md:grid-cols-2">
               {cslbOnFile.email && (
                 <div className="rounded-2xl border border-border/70 bg-card/60 p-4">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"><Mail className="h-3 w-3" /> Email on file</p>
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"><Mail className="h-3 w-3" /> Email on file</p>
                   <p className="mt-1.5 truncate text-sm text-foreground">{cslbOnFile.email}</p>
                 </div>
               )}
               {cslbOnFile.phone && (
                 <div className="rounded-2xl border border-border/70 bg-card/60 p-4">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"><Phone className="h-3 w-3" /> Phone on file</p>
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"><Phone className="h-3 w-3" /> Phone on file</p>
                   <p className="mt-1.5 text-sm text-foreground">{cslbOnFile.phone}</p>
                 </div>
               )}
               {(cslbOnFile.city || cslbOnFile.state || cslbOnFile.zip) && (
                 <div className="rounded-2xl border border-border/70 bg-card/60 p-4 md:col-span-2">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"><MapPin className="h-3 w-3" /> Business address</p>
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"><MapPin className="h-3 w-3" /> Business address</p>
                   <p className="mt-1.5 text-sm text-foreground">{[cslbOnFile.city, cslbOnFile.state, cslbOnFile.zip].filter(Boolean).join(", ")}</p>
                 </div>
               )}
@@ -506,7 +506,7 @@ const ProStudio = () => {
         {/* CONTACT */}
         <section className="mt-10">
           <header className="mb-4">
-            <h2 className="font-display text-2xl font-light">How homeowners reach you</h2>
+            <h2 className="font-display text-2xl font-semibold">How homeowners reach you</h2>
             <p className="mt-1 text-sm text-muted-foreground">These show only after a homeowner chooses to engage you — never publicly scraped.</p>
           </header>
           <div className="grid gap-3 md:grid-cols-2">
@@ -530,7 +530,7 @@ const ProStudio = () => {
         {/* SOCIAL */}
         <section className="mt-10">
           <header className="mb-4">
-            <h2 className="font-display text-2xl font-light">Where else can they find you?</h2>
+            <h2 className="font-display text-2xl font-semibold">Where else can they find you?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Just paste your handle or full URL — we'll figure it out.</p>
           </header>
           <div className="grid gap-3 md:grid-cols-2">
@@ -553,7 +553,7 @@ const ProStudio = () => {
         <section className="mt-10">
           <header className="mb-4 flex items-end justify-between">
             <div>
-              <h2 className="font-display text-2xl font-light">Show your work</h2>
+              <h2 className="font-display text-2xl font-semibold">Show your work</h2>
               <p className="mt-1 text-sm text-muted-foreground">A few great photos beat a thousand words. JPG/PNG, up to 10MB each.</p>
             </div>
             <Button
@@ -582,9 +582,9 @@ const ProStudio = () => {
               className="grid w-full place-items-center rounded-3xl border-2 border-dashed border-border bg-card/40 p-16 text-center transition hover:border-accent/40 hover:bg-card"
             >
               <ImageIcon className="h-10 w-10 text-muted-foreground/50" />
-              <p className="mt-4 font-display text-xl font-light">Drop in a few favorites</p>
+              <p className="mt-4 font-display text-xl font-normal">Drop in a few favorites</p>
               <p className="mt-1 text-sm text-muted-foreground">A finished kitchen, a happy client, a dramatic before/after.</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-4 py-2 text-xs font-medium text-accent">
+              <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-4 py-2 text-xs font-semibold text-accent">
                 <Plus className="h-3 w-3" /> Click to upload
               </span>
             </button>
@@ -628,7 +628,7 @@ const ProStudio = () => {
         {/* Footer CTA */}
         <section className="mt-8 md:mt-12 rounded-3xl border border-border bg-card p-6 md:p-8 text-center shadow-soft">
           <Bell className="mx-auto h-6 w-6 text-accent" />
-          <h3 className="mt-3 font-display text-2xl font-light">Ready when they are.</h3>
+          <h3 className="mt-3 font-display text-2xl font-semibold">Ready when they are.</h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Every brief in your inbox is a real homeowner who already did the hard thinking. Your job: show up well.
           </p>

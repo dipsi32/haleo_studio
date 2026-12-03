@@ -83,7 +83,7 @@ export default function AduBrief({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-[13px] leading-relaxed text-amber-950">
+      <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-[14px] leading-relaxed text-amber-950">
         This brief was generated from parcel data and your annotations. Review carefully before sending to contractors —
         you know your property best.
       </div>
@@ -91,10 +91,10 @@ export default function AduBrief({
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Quick read</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick read</p>
             <h3 className="mt-1 font-display text-lg tracking-tight">Contractor-ready summary</h3>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-semibold text-muted-foreground">
             Saved as you edit
           </span>
         </div>
@@ -102,10 +102,10 @@ export default function AduBrief({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {quickFacts.map(({ label, value, icon: Icon }) => (
             <div key={label} className="rounded-xl border border-border bg-background p-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <Icon className="h-3.5 w-3.5" /> {label}
               </p>
-              <p className="mt-1 text-sm font-medium capitalize text-foreground">{value}</p>
+              <p className="mt-1 text-sm font-semibold capitalize text-foreground">{value}</p>
             </div>
           ))}
         </div>
@@ -129,12 +129,12 @@ export default function AduBrief({
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">At a glance</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">At a glance</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {brief.sections.map((section, index) => (
             <div key={`${section.heading}-${index}`} className="rounded-xl border border-border bg-background p-3">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Section {index + 1}</p>
-              <p className="mt-1 text-sm font-medium text-foreground">{section.heading}</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Section {index + 1}</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">{section.heading}</p>
             </div>
           ))}
         </div>
@@ -190,7 +190,7 @@ export default function AduBrief({
       <button
         type="button"
         onClick={addSection}
-        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-4 py-2 text-[13px] text-muted-foreground transition-smooth hover:bg-secondary"
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-4 py-2 text-[14px] text-muted-foreground transition-smooth hover:bg-secondary"
       >
         <Plus className="h-3.5 w-3.5" /> Add section
       </button>
@@ -235,7 +235,7 @@ export default function AduBrief({
       <button
         type="button"
         onClick={onContinue}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-smooth"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-smooth"
       >
         Find ADU contractors
       </button>

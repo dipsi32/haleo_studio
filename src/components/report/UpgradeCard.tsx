@@ -26,7 +26,7 @@ const UpgradeCard = ({ redFlagCount, onUpgrade }: UpgradeCardProps) => {
           Full Journey Access — $299
         </Button>
       </div>
-      <p className="text-[10px] text-muted-foreground/60 mt-4">
+      <p className="text-[12px] text-muted-foreground/60 mt-4">
         One-time payment · No subscription required · Instant access
       </p>
     </div>

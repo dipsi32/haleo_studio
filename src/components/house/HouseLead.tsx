@@ -18,7 +18,7 @@ import type { Step } from "@/lib/houseReport";
 
 
 const card = "rounded-3xl border border-border bg-card p-5 shadow-soft md:p-7";
-const badge = "inline-flex items-center rounded-full bg-sage-soft px-2 py-0.5 text-[11px] font-medium text-sage";
+const badge = "inline-flex items-center rounded-full bg-sage-soft px-2 py-0.5 text-[12px] font-semibold text-sage";
 
 type CrewsProps = {
   zip: string;
@@ -75,12 +75,12 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
   return (
     <section className={card} aria-labelledby="crews-title">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="crews-title" className="font-display text-[23px] font-medium leading-tight tracking-[-0.01em] md:text-[26px]">
+        <h2 id="crews-title" className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]">
           {what ? `Who's done ${what} near you` : "Who's built near you"}
         </h2>
         <span className={badge}>Public record</span>
       </div>
-      <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
+      <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
         {what ? `We read every permit in ${zip} and matched them to your ${job!.ask ?? "project"}.` : `From San José's permit records for ${zip}. Pick your project and we'll match it.`}
       </p>
 
@@ -113,7 +113,7 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
           <span>
             <Check className="mr-1 inline h-4 w-4 text-sage" /> You asked {sentSummary.names.join(", ")}.
           </span>
-          <button type="button" onClick={sentSummary.onShare} className="font-medium underline underline-offset-4">
+          <button type="button" onClick={sentSummary.onShare} className="font-semibold underline underline-offset-4">
             Share with your partner
           </button>
         </div>
@@ -133,12 +133,12 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
       ) : (
         <>
           {area.status === "growing" && (
-            <p className="mt-4 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+            <p className="mt-4 flex items-center gap-2 text-[12px] text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Reading the rest of {zip}. This list fills in when it lands.
             </p>
           )}
           {what && ranked.length < TOP && (
-            <p className="mt-4 text-[13.5px] text-muted-foreground">
+            <p className="mt-4 text-[14px] text-muted-foreground">
               Only {ranked.length} contractor{ranked.length === 1 ? " has" : "s have"} {job!.permits} in {zip} in the records we hold. We won't pad the list.
             </p>
           )}
@@ -146,7 +146,7 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
             {shown.map((c, i) => (
               <li key={c.id}>
                 {c.general && (i === 0 || !shown[i - 1].general) && (
-                  <p className="mb-2 mt-4 text-[13px] text-muted-foreground">
+                  <p className="mb-2 mt-4 text-[14px] text-muted-foreground">
                     {exact ? "Also nearby: " : ""}contractors with general remodel permits in {zip}. Their permits don't name the room, so ask about {what ?? "your project"}.
                   </p>
                 )}
@@ -165,7 +165,7 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
             ))}
           </ul>
           {ranked.length > TOP && (
-            <button type="button" onClick={() => setMore((x) => !x)} className="mt-3 min-h-[40px] text-[14px] font-medium underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setMore((x) => !x)} className="mt-3 min-h-[40px] text-[14px] font-semibold underline-offset-4 hover:underline">
               {more ? "Show the top three" : `See ${ranked.length - TOP} more`}
             </button>
           )}
@@ -176,12 +176,12 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
               type="button"
               disabled={!count}
               onClick={() => onRequest(ranked.filter((c) => chosen.has(c.id)).map((c) => ({ id: c.id, name: c.name })))}
-              className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-medium text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40"
+              className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40"
             >
               {count ? `Request quotes from ${count === 1 ? "this one" : `these ${count}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-2 text-center text-[12.5px] text-muted-foreground">Ranked by the city's permit records, not reviews. Haleo doesn't vet or endorse anyone.</p>
+          <p className="mt-2 text-center text-[12px] text-muted-foreground">Ranked by the city's permit records, not reviews. Haleo doesn't vet or endorse anyone.</p>
         </>
       )}
     </section>
@@ -201,7 +201,7 @@ export function HowRanked({ job }: { job: Job | null }) {
           if (!open) track("how_ranked_opened", { job: job?.key ?? "any" });
           setOpen((x) => !x);
         }}
-        className="inline-flex min-h-[40px] items-center gap-1 text-[13.5px] font-medium text-foreground/80 underline-offset-4 hover:underline"
+        className="inline-flex min-h-[40px] items-center gap-1 text-[14px] font-semibold text-foreground/80 underline-offset-4 hover:underline"
       >
         How we ranked them <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -211,7 +211,7 @@ export function HowRanked({ job }: { job: Job | null }) {
           <ol className="mt-2 space-y-1.5">
             {order.map((o, i) => (
               <li key={o} className="flex gap-2.5">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-foreground/50 text-[11px] font-medium">{i + 1}</span>
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-foreground/50 text-[12px] font-semibold">{i + 1}</span>
                 <span>{o}</span>
               </li>
             ))}
@@ -277,7 +277,7 @@ export function CrewCard({
   const list = (
     <>
       {here && (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[12.5px] font-medium leading-tight">
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[12px] font-semibold leading-tight">
           <HomeIcon className="h-3 w-3 shrink-0 text-sage" /> Worked on your home{here.year ? ` in ${here.year}` : ""} ({here.what.toLowerCase()})
         </p>
       )}
@@ -285,15 +285,15 @@ export function CrewCard({
         {checks.map((x) => (
           <li key={x.id} className="grid grid-cols-[1rem_1fr] items-start gap-x-2.5 px-3 py-2 sm:grid-cols-[1rem_14.5rem_1fr]">
             <span className="mt-[3px] grid h-3.5 w-4 place-items-center">{MARK[x.mark]}</span>
-            <span className="text-[12px] text-muted-foreground sm:text-[13px]">{x.label}</span>
-            <span className="col-start-2 text-[13.5px] leading-snug text-foreground sm:col-start-3">{x.value}</span>
+            <span className="text-[12px] text-muted-foreground sm:text-[14px]">{x.label}</span>
+            <span className="col-start-2 text-[14px] leading-snug text-foreground sm:col-start-3">{x.value}</span>
           </li>
         ))}
       </ul>
     </>
   );
   const record = (
-    <button type="button" onClick={onOpen} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-medium underline-offset-4 hover:underline">
+    <button type="button" onClick={onOpen} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[14px] font-semibold underline-offset-4 hover:underline">
       Check their record <ArrowRight className="h-3.5 w-3.5" />
     </button>
   );
@@ -301,12 +301,12 @@ export function CrewCard({
   if (lead !== null)
     return (
       <div className={`rounded-2xl border-2 bg-background p-4 shadow-soft transition-smooth md:p-5 ${on ? "border-foreground/70" : "border-border"}`}>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">Start here</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">Start here</p>
         <div className="mt-1.5 flex items-start gap-3">
           {box}
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[21px] font-medium leading-tight md:text-[23px]">{c.name}</p>
-            {lead && <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/80">{lead}</p>}
+            <p className="font-display text-[22px] font-semibold leading-tight md:text-[22px]">{c.name}</p>
+            {lead && <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/80">{lead}</p>}
             {list}
             {record}
           </div>
@@ -319,7 +319,7 @@ export function CrewCard({
       <div className="flex items-start gap-3">
         {box}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-medium">{c.name}</p>
+          <p className="truncate text-[16px] font-semibold">{c.name}</p>
           {list}
           {record}
         </div>
@@ -341,16 +341,16 @@ export function NextSteps({ title, sub, steps, onProject, onCheck }: StepsProps)
   if (!steps.length) return null;
   return (
     <section className={card} aria-labelledby="steps-title">
-      <h2 id="steps-title" className="font-display text-[23px] font-medium leading-tight tracking-[-0.01em] md:text-[26px]">
+      <h2 id="steps-title" className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]">
         {title}
       </h2>
-      {sub && <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{sub}</p>}
+      {sub && <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{sub}</p>}
       <ol className="mt-4 space-y-3">
         {steps.map((s, i) => (
           <li key={s.id} className="flex gap-3.5 rounded-2xl border border-border bg-background p-4">
-            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-foreground/60 text-[12px] font-medium">{i + 1}</span>
+            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-foreground/60 text-[12px] font-semibold">{i + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15.5px] font-medium leading-snug">{s.title}</p>
+              <p className="text-[15px] font-semibold leading-snug">{s.title}</p>
               <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{s.why}</p>
               <div className="mt-3">
                 {s.action.kind === "copy" ? (
@@ -362,7 +362,7 @@ export function NextSteps({ title, sub, steps, onProject, onCheck }: StepsProps)
                       setCopied(s.id);
                       setTimeout(() => setCopied((c) => (c === s.id ? null : c)), 2400);
                     }}
-                    className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-foreground px-4 py-2 text-left text-[14px] font-medium leading-snug text-background transition-smooth hover:bg-foreground/90"
+                    className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-foreground px-4 py-2 text-left text-[14px] font-semibold leading-snug text-background transition-smooth hover:bg-foreground/90"
                   >
                     {copied === s.id ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied === s.id ? "Copied, ready to paste" : s.action.label}
                   </button>
@@ -372,7 +372,7 @@ export function NextSteps({ title, sub, steps, onProject, onCheck }: StepsProps)
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => track("house_step_used", { step: s.id, kind: "link" })}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-4 text-[14px] font-medium transition-smooth hover:bg-secondary"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-4 text-[14px] font-semibold transition-smooth hover:bg-secondary"
                   >
                     {s.action.label} <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -384,7 +384,7 @@ export function NextSteps({ title, sub, steps, onProject, onCheck }: StepsProps)
                       if (s.action.kind === "check") onCheck(s.action.name);
                       else onProject();
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-4 text-[14px] font-medium transition-smooth hover:bg-secondary"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-4 text-[14px] font-semibold transition-smooth hover:bg-secondary"
                   >
                     {s.action.label} <ArrowRight className="h-3.5 w-3.5" />
                   </button>

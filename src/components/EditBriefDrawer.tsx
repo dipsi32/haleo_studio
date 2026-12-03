@@ -96,8 +96,8 @@ const EditBriefDrawer = ({
           >
             <header className="flex items-center justify-between border-b border-border px-6 py-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Edit brief</p>
-                <p className="font-display text-lg font-medium">Tweak anything — saves as you go.</p>
+                <p className="text-[12px] uppercase tracking-[0.18em] text-muted-foreground">Edit brief</p>
+                <p className="font-display text-lg font-semibold">Tweak anything — saves as you go.</p>
               </div>
               <button
                 onClick={onClose}
@@ -116,7 +116,7 @@ const EditBriefDrawer = ({
                     <button
                       key={r}
                       onClick={() => onPatch({ room: r, painPoints: r === data.room ? data.painPoints : [] })}
-                      className={`rounded-xl border p-3 text-left text-xs font-medium transition-smooth ${
+                      className={`rounded-xl border p-3 text-left text-xs font-semibold transition-smooth ${
                         data.room === r
                           ? "border-accent bg-accent-soft text-foreground ring-1 ring-accent"
                           : "border-border bg-card text-foreground/80 hover:border-accent/40"
@@ -181,7 +181,7 @@ const EditBriefDrawer = ({
                           )}
                         </span>
                         <span className="flex-1 truncate text-foreground/80">{m.name}</span>
-                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{m.kind}</span>
+                        <span className="text-[12px] uppercase tracking-wider text-muted-foreground">{m.kind}</span>
                         <button
                           onClick={() => onRemoveMedia(m.id)}
                           className="grid h-6 w-6 place-items-center rounded-full text-foreground/50 transition-smooth hover:bg-destructive hover:text-destructive-foreground"
@@ -197,7 +197,7 @@ const EditBriefDrawer = ({
 
               {/* Notes & measurements */}
               <Section title="Notes & measurements">
-                <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-foreground/70">
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-foreground/70">
                   <StickyNote className="h-3.5 w-3.5 text-accent" /> Rough notes
                 </label>
                 <Textarea
@@ -244,7 +244,7 @@ const EditBriefDrawer = ({
                     className="rounded-xl bg-card text-sm"
                   />
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground">
+                <p className="mt-2 flex items-center gap-1 text-[12px] text-muted-foreground">
                   <MapPin className="h-3 w-3" /> Street stays private — only city is shared with contractors.
                 </p>
               </Section>
@@ -262,8 +262,8 @@ const EditBriefDrawer = ({
                           : "border-border bg-card hover:border-accent/40"
                       }`}
                     >
-                      <p className="font-display text-sm font-medium">{s.label}</p>
-                      <p className="mt-0.5 text-[10px] text-muted-foreground">{s.oneLiner}</p>
+                      <p className="font-display text-sm font-semibold">{s.label}</p>
+                      <p className="mt-0.5 text-[12px] text-muted-foreground">{s.oneLiner}</p>
                     </button>
                   ))}
                 </div>
@@ -286,7 +286,7 @@ const EditBriefDrawer = ({
                   </div>
                 ) : (
                   <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-center font-display text-2xl font-medium tabular-nums">
+                    <p className="text-center font-display text-2xl font-semibold tabular-nums">
                       {fmtMoney(budgetDraft[0])} <span className="text-muted-foreground">–</span> {fmtMoney(budgetDraft[1])}
                     </p>
                     <Slider
@@ -319,7 +319,7 @@ const EditBriefDrawer = ({
                     <button
                       key={t.value}
                       onClick={() => onPatch({ timeline: t.value })}
-                      className={`rounded-xl border p-2.5 text-xs font-medium transition-smooth ${
+                      className={`rounded-xl border p-2.5 text-xs font-semibold transition-smooth ${
                         data.timeline === t.value
                           ? "border-accent bg-accent-soft ring-1 ring-accent"
                           : "border-border bg-card hover:border-accent/40"

@@ -48,9 +48,9 @@ export default function VisitTimesPicker({ name, value, onChange }: Props) {
                 on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"
               }`}
             >
-              <span className={`text-[11px] uppercase tracking-wide ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.weekday}</span>
+              <span className={`text-[12px] uppercase tracking-wide ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.weekday}</span>
               <span className="font-display text-lg leading-tight">{d.day}</span>
-              <span className={`text-[10px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.month}</span>
+              <span className={`text-[12px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.month}</span>
               {n > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-background" aria-hidden />}
             </button>
           );

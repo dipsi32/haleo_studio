@@ -243,7 +243,7 @@ const ProInbox = () => {
             <div className="flex items-center gap-3">
               <BellIcon className="h-4 w-4 text-accent" />
               <p className="text-sm">
-                <span className="font-medium">Get briefs the moment they land.</span>{" "}
+                <span className="font-semibold">Get briefs the moment they land.</span>{" "}
                 <span className="text-muted-foreground">First contractor to reply usually wins.</span>
               </p>
             </div>
@@ -257,7 +257,7 @@ const ProInbox = () => {
 
       <main className="mx-auto max-w-5xl px-6 py-7 md:py-10">
         <div className="mb-8">
-          <h1 className="font-display text-2xl font-light">Your inbox</h1>
+          <h1 className="font-display text-2xl font-semibold">Your inbox</h1>
           <p className="mt-1 text-sm text-muted-foreground">Your leads' projects, scoped before the first visit. You make the call.</p>
         </div>
 
@@ -337,17 +337,17 @@ const ProInbox = () => {
                         <h3 className="font-display text-lg">{headline}</h3>
                         {isUnlocked && <CheckCircle2 className="h-4 w-4 text-accent" />}
                         {deal && deal.fit.level !== "unset" && (
-                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${FIT_STYLE[deal.fit.level]}`}>{deal.fit.title}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[12px] font-semibold ${FIT_STYLE[deal.fit.level]}`}>{deal.fit.title}</span>
                         )}
                         {ready && ready.level !== "unclear" && (
-                          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${READY_CHIP[ready.level].cls}`}>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold ${READY_CHIP[ready.level].cls}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${READY_CHIP[ready.level].dot}`} /> {ready.title}
                           </span>
                         )}
                         {s.source === "contractor_invite" && (
-                          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Your link</span>
+                          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Your link</span>
                         )}
-                        {isPassed && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">Passed</span>}
+                        {isPassed && <span className="rounded-full bg-muted px-2 py-0.5 text-[12px] uppercase tracking-wide text-muted-foreground">Passed</span>}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">From {homeowner}</p>
                       {preview && (
@@ -361,7 +361,7 @@ const ProInbox = () => {
                           <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {s.outreach_batches.neighborhood}</span>
                         )}
                         {snap.addition_size_sqft && (
-                          <span className="inline-flex items-center gap-1 font-medium text-foreground/80"><Hammer className="h-3 w-3" /> {snap.addition_size_sqft.toLocaleString()} sq ft</span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-foreground/80"><Hammer className="h-3 w-3" /> {snap.addition_size_sqft.toLocaleString()} sq ft</span>
                         )}
                         {permitLabel(snap.permit_status) && (
                           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${snap.permit_status === "yes" ? "bg-accent/15 text-accent" : "bg-muted text-foreground/70"}`}>
@@ -386,13 +386,13 @@ const ProInbox = () => {
                     </div>
                     <div className="text-right shrink-0">
                       {!isUnlocked && !isPassed && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background">
                           <Lock className="h-3 w-3" /> {LEAD_PRICE} to unlock
                         </span>
                       )}
                       {!isPassed && isUnlocked && <StateTag state={state} name={homeowner} />}
                       {s.sent_at && (
-                        <p className="mt-2 text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(s.sent_at), { addSuffix: true })}</p>
+                        <p className="mt-2 text-[12px] text-muted-foreground">{formatDistanceToNow(new Date(s.sent_at), { addSuffix: true })}</p>
                       )}
                     </div>
                   </button>
@@ -425,10 +425,10 @@ const ProInbox = () => {
 const StateTag = ({ state, name }: { state: ReplyState; name: string }) => {
   const first = name.trim().split(/\s+/)[0] || "them";
   if (state === "homeowner_replied")
-    return <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">{first} replied</span>;
+    return <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{first} replied</span>;
   if (state === "waiting")
     return <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Waiting on {first}</span>;
-  return <span className="inline-flex rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background">Reply</span>;
+  return <span className="inline-flex rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold text-background">Reply</span>;
 };
 
 // =============================================================
@@ -581,7 +581,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
         {!isUnlocked ? (
           <div className="space-y-6 py-2">
             <div className="rounded-2xl border border-border bg-muted/30 p-5">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Lock className="h-3 w-3" /> Preview
               </div>
               <p className="mt-3 text-sm leading-relaxed text-foreground/80">
@@ -593,22 +593,22 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {snap.addition_size_sqft && (
                     <div className="rounded-xl border border-border bg-card p-3">
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Size</p>
-                      <p className="mt-1 font-display text-lg leading-none">{snap.addition_size_sqft.toLocaleString()}<span className="ml-1 text-xs font-normal text-muted-foreground">sq ft</span></p>
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Size</p>
+                      <p className="mt-1 font-display text-lg leading-[1.15]">{snap.addition_size_sqft.toLocaleString()}<span className="ml-1 text-xs font-normal text-muted-foreground">sq ft</span></p>
                     </div>
                   )}
                   {permitLabel(snap.permit_status) && (
                     <div className={`rounded-xl border p-3 ${snap.permit_status === "yes" ? "border-accent/40 bg-accent/10" : "border-border bg-card"}`}>
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Permit</p>
-                      <p className={`mt-1 inline-flex items-center gap-1 text-sm font-medium ${snap.permit_status === "yes" ? "text-accent" : "text-foreground/80"}`}>
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Permit</p>
+                      <p className={`mt-1 inline-flex items-center gap-1 text-sm font-semibold ${snap.permit_status === "yes" ? "text-accent" : "text-foreground/80"}`}>
                         <ShieldCheck className="h-3.5 w-3.5" /> {permitLabel(snap.permit_status)}
                       </p>
                     </div>
                   )}
                   {(snap.floorplan_urls?.length ?? 0) > 0 && (
                     <div className="rounded-xl border border-accent/40 bg-accent/10 p-3">
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Plans</p>
-                      <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-accent">
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Plans</p>
+                      <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-accent">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Ready ({snap.floorplan_urls!.length})
                       </p>
                     </div>
@@ -647,7 +647,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                   Not for me
                 </Button>
               </div>
-              <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] opacity-70">
+              <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] opacity-70">
                 <ShieldCheck className="h-3 w-3" /> Secure payment · Refunded if the homeowner is unreachable
               </p>
             </div>
@@ -680,9 +680,9 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* Room photos — homeowner-uploaded, shown first so contractor sees the actual space */}
             {((snap.room_photo_urls?.length ?? 0) > 0 || (snap.floorplan_urls?.length ?? 0) > 0) && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <ImageIcon className="h-3 w-3" /> The space
-                  <span className="ml-1 text-[10px] font-normal normal-case text-muted-foreground/70">
+                  <span className="ml-1 text-[12px] font-normal normal-case text-muted-foreground/70">
                     Photos & floorplans the homeowner uploaded
                   </span>
                 </div>
@@ -697,7 +697,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                 )}
                 {(snap.floorplan_urls?.length ?? 0) > 0 && (
                   <>
-                    <p className="mt-4 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Floorplan</p>
+                    <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Floorplan</p>
                     <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {snap.floorplan_urls!.map((url, i) => (
                         <a key={`f-${i}`} href={url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-lg border border-border bg-muted/40">
@@ -714,20 +714,20 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             <div className="grid gap-3 sm:grid-cols-3">
               {snap.scope_label && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground"><Hammer className="h-3 w-3" /> Scope</div>
-                  <p className="mt-1 text-sm font-medium">{snap.scope_label}</p>
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"><Hammer className="h-3 w-3" /> Scope</div>
+                  <p className="mt-1 text-sm font-semibold">{snap.scope_label}</p>
                 </div>
               )}
               {snap.timeline && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground"><Clock className="h-3 w-3" /> Timeline</div>
-                  <p className="mt-1 text-sm font-medium">{snap.timeline}</p>
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"><Clock className="h-3 w-3" /> Timeline</div>
+                  <p className="mt-1 text-sm font-semibold">{snap.timeline}</p>
                 </div>
               )}
               {snap.budget && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground"><Wallet className="h-3 w-3" /> Budget</div>
-                  <p className="mt-1 text-sm font-medium">{snap.budget}</p>
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"><Wallet className="h-3 w-3" /> Budget</div>
+                  <p className="mt-1 text-sm font-semibold">{snap.budget}</p>
                 </div>
               )}
             </div>
@@ -735,7 +735,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* Vision */}
             {(snap.scope_summary || snap.vision) && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <Heart className="h-3 w-3" /> What they want
                 </div>
                 {snap.scope_summary && <p className="mt-3 text-sm leading-relaxed text-foreground/90">{snap.scope_summary}</p>}
@@ -750,10 +750,10 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
               snap.address_risk.seismic_hazard_type
             ) && (
               <section className="rounded-2xl border border-accent/40 bg-accent/5 p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <Sparkles className="h-3 w-3" /> Site intelligence for this address
                 </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-2 text-[12px] text-muted-foreground">
                   Pulled from public hazard maps. Confirm with the city before you bid.
                 </p>
                 <ul className="mt-3 space-y-2.5">
@@ -763,9 +763,9 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                     <li className="flex items-start gap-2.5 rounded-xl bg-card p-3">
                       <Flame className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                       <div className="min-w-0 text-sm">
-                        <p className="font-medium">
+                        <p className="font-semibold">
                           {snap.address_risk.fire_hazard_class} Fire Hazard Severity Zone
-                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">CAL FIRE</span>
+                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">CAL FIRE</span>
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                           Expect WUI-driven material requirements (Class A roofing, ember-resistant vents, ignition-resistant exterior) and insurance scrutiny on this scope.
@@ -777,9 +777,9 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                     <li className="flex items-start gap-2.5 rounded-xl bg-card p-3">
                       <Waves className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                       <div className="min-w-0 text-sm">
-                        <p className="font-medium">
+                        <p className="font-semibold">
                           FEMA flood zone {snap.address_risk.flood_zone}
-                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">FEMA NFHL</span>
+                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">FEMA NFHL</span>
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                           {snap.address_risk.flood_zone_description ?? "Special Flood Hazard Area — elevation, venting, or materials requirements may apply."}
@@ -791,9 +791,9 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                     <li className="flex items-start gap-2.5 rounded-xl bg-card p-3">
                       <Mountain className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                       <div className="min-w-0 text-sm">
-                        <p className="font-medium">
+                        <p className="font-semibold">
                           Mapped seismic hazard: {snap.address_risk.seismic_hazard_type}
-                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">CGS</span>
+                          <span className="ml-2 rounded-full border border-border bg-background px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">CGS</span>
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                           {snap.address_risk.seismic_hazard_type === "Liquefaction"
@@ -812,7 +812,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* From the home's own city record */}
             {snap.home_record && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <AlertCircle className="h-3 w-3" /> From the home's city record
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/85">{snap.home_record}</p>
@@ -822,7 +822,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* Frustrations */}
             {snap.frustrations && snap.frustrations.length > 0 && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <AlertCircle className="h-3 w-3" /> What's frustrating them today
                 </div>
                 <ul className="mt-3 space-y-1.5 text-sm text-foreground/85">
@@ -834,7 +834,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* Trade groups */}
             {snap.trade_groups && snap.trade_groups.length > 0 && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <Hammer className="h-3 w-3" /> Scope by trade
                 </div>
                 <div className="mt-3 space-y-3">
@@ -853,7 +853,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             {/* Renderings */}
             {snap.rendering_urls && snap.rendering_urls.length > 0 && (
               <section className="rounded-2xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <ImageIcon className="h-3 w-3" /> Inspiration & renderings
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -875,19 +875,19 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
               >
                 <summary className="flex cursor-pointer items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       <Sparkles className="h-3 w-3" /> Haleo's read of the space
-                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[9px] font-semibold normal-case tracking-normal">Attachment</span>
+                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[12px] font-semibold normal-case tracking-normal">Attachment</span>
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-foreground/90">{snap.haleo_read.summary}</p>
-                    <p className="mt-2 text-[11px] text-muted-foreground">Tap to expand the full grounded read · the homeowner reviewed and approved this</p>
+                    <p className="mt-2 text-[12px] text-muted-foreground">Tap to expand the full grounded read · the homeowner reviewed and approved this</p>
                   </div>
                   <span className="shrink-0 text-xs text-accent transition-transform group-open:rotate-180">▾</span>
                 </summary>
                 <div className="mt-4 space-y-4 border-t border-accent/20 pt-4">
                   {snap.haleo_read.sections.map((sec, si) => (
                     <div key={si}>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">{sec.title}</p>
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-foreground/60">{sec.title}</p>
                       <ul className="mt-2 space-y-1.5">
                         {sec.items.map((it, ii) => (
                           <li key={ii} className="flex items-start gap-2 text-sm text-foreground/85">
@@ -905,7 +905,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                   ))}
                   {snap.read_feedback && (
                     <div className="rounded-xl border border-border bg-card p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Homeowner's correction</p>
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Homeowner's correction</p>
                       <p className="mt-1 text-sm italic text-foreground/85">"{snap.read_feedback}"</p>
                     </div>
                   )}
@@ -917,7 +917,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
             <section className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold">Your private notes</p>
-                <span className="text-[11px] text-muted-foreground">Only you can see these</span>
+                <span className="text-[12px] text-muted-foreground">Only you can see these</span>
               </div>
               <ul className="mt-3 space-y-2">
                 {annotations.map((a) => (
@@ -937,7 +937,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
                   rows={2}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-muted-foreground">{draft.length}/500</span>
+                  <span className="text-[12px] text-muted-foreground">{draft.length}/500</span>
                   <Button size="sm" onClick={saveNote} disabled={savingNote || !draft.trim()}>
                     {savingNote ? "Saving…" : "Save note"}
                   </Button>
@@ -1024,13 +1024,13 @@ function PaymentSheet({
             <p className="text-sm text-muted-foreground">One-time unlock</p>
             <p className="font-display text-2xl">{LEAD_PRICE}</p>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-[12px] text-muted-foreground">
             You're the only contractor we sent this brief to. No subscription, no commission.
           </p>
         </div>
 
         {testMode && (
-          <div className="flex items-start gap-2 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-[12px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               <strong>Test mode.</strong> No real card is charged. On the next page use 4242 4242 4242 4242, any future date and any CVC.
@@ -1054,7 +1054,7 @@ function PaymentSheet({
 
         {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
 
-        <p className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <p className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
           <ShieldCheck className="h-3 w-3" /> Paid securely through Stripe. Haleo never sees your card.
         </p>
 

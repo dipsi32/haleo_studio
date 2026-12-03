@@ -16,8 +16,8 @@ const Audit = () => (
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground">
         <FileSearch className="h-6 w-6" />
       </div>
-      <p className="mt-6 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">The forensic audit</p>
-      <h1 className="mt-3 font-display text-2xl font-light leading-tight text-balance md:text-3xl">
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">The forensic audit</p>
+      <h1 className="mt-3 font-display text-2xl font-semibold leading-tight text-balance md:text-3xl">
         Coming online <em className="not-italic text-muted-foreground">next.</em>
       </h1>
       <p className="mx-auto mt-6 max-w-xl text-pretty text-base text-muted-foreground">
@@ -30,7 +30,7 @@ const Audit = () => (
       </div>
       <Link
         to="/brief"
-        className="mt-8 md:mt-12 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-smooth hover:bg-primary/90"
+        className="mt-8 md:mt-12 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-smooth hover:bg-primary/90"
       >
         No quote yet? Let's find your contractor.
       </Link>

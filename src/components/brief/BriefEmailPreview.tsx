@@ -24,8 +24,8 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
     <div className="overflow-hidden rounded-2xl border border-border bg-background">
       {/* Subject line */}
       <div className="border-b border-border px-5 py-3">
-        <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Subject</p>
-        <p className="mt-0.5 font-display text-sm font-medium text-foreground">
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Subject</p>
+        <p className="mt-0.5 font-display text-sm font-semibold text-foreground">
           New {projectLabel} project in {neighborhood} — homeowner via Haleo
         </p>
       </div>
@@ -40,28 +40,28 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
 
         {/* High-level project summary chips */}
         <div className="rounded-xl border border-border/70 bg-secondary/40 p-4">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Project at a glance</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Project at a glance</p>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             <div className="flex items-start gap-2">
               <Home className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Project</p>
-                <p className="text-sm font-medium text-foreground">{projectLabel.charAt(0).toUpperCase() + projectLabel.slice(1)}{summary.scope_label ? ` · ${summary.scope_label}` : ""}</p>
+                <p className="text-[12px] uppercase tracking-wider text-muted-foreground">Project</p>
+                <p className="text-sm font-semibold text-foreground">{projectLabel.charAt(0).toUpperCase() + projectLabel.slice(1)}{summary.scope_label ? ` · ${summary.scope_label}` : ""}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Location</p>
-                <p className="text-sm font-medium text-foreground">{neighborhood}{zip ? ` · ${zip}` : ""}</p>
+                <p className="text-[12px] uppercase tracking-wider text-muted-foreground">Location</p>
+                <p className="text-sm font-semibold text-foreground">{neighborhood}{zip ? ` · ${zip}` : ""}</p>
               </div>
             </div>
             {summary.timeline && (
               <div className="flex items-start gap-2">
                 <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Timeline</p>
-                  <p className="text-sm font-medium text-foreground">{summary.timeline}</p>
+                  <p className="text-[12px] uppercase tracking-wider text-muted-foreground">Timeline</p>
+                  <p className="text-sm font-semibold text-foreground">{summary.timeline}</p>
                 </div>
               </div>
             )}
@@ -69,8 +69,8 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
               <div className="flex items-start gap-2">
                 <Wallet className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Budget</p>
-                  <p className="text-sm font-medium text-foreground">{summary.budget}</p>
+                  <p className="text-[12px] uppercase tracking-wider text-muted-foreground">Budget</p>
+                  <p className="text-sm font-semibold text-foreground">{summary.budget}</p>
                 </div>
               </div>
             )}
@@ -80,7 +80,7 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
         {/* Vision */}
         {(summary.vision || summary.goal_note) && (
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">My vision</p>
+            <p className="text-[12px] uppercase tracking-wider text-muted-foreground">My vision</p>
             <p className="mt-1 text-sm italic text-foreground/80">"{summary.vision || summary.goal_note}"</p>
           </div>
         )}
@@ -88,7 +88,7 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
         {/* What I want solved */}
         {summary.frustrations.length > 0 && (
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">What I want solved</p>
+            <p className="text-[12px] uppercase tracking-wider text-muted-foreground">What I want solved</p>
             <ul className="mt-1.5 space-y-1">
               {summary.frustrations.slice(0, 5).map((f, i) => (
                 <li key={i} className="flex items-start gap-1.5 text-sm">
@@ -103,11 +103,11 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
         {/* Scope highlights from contractor layer */}
         {scope.length > 0 && (
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Scope highlights</p>
+            <p className="text-[12px] uppercase tracking-wider text-muted-foreground">Scope highlights</p>
             <ul className="mt-1.5 space-y-1">
               {scope.slice(0, 3).map((g, i) => (
                 <li key={i} className="text-sm text-foreground/80">
-                  <strong className="font-medium text-foreground">{g.trade}:</strong> {g.lines.slice(0, 2).map((l) => l.replace(/[.;]\s*$/, "")).join("; ")}
+                  <strong className="font-semibold text-foreground">{g.trade}:</strong> {g.lines.slice(0, 2).map((l) => l.replace(/[.;]\s*$/, "")).join("; ")}
                 </li>
               ))}
             </ul>
@@ -117,9 +117,9 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
         {/* From the home's own record: what the quote should cover, in the contractor's terms. */}
         {record && (
           <div className="rounded-xl border border-accent/40 bg-accent-soft/40 px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-soft-foreground">Good to know before you quote</p>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-accent-soft-foreground">Good to know before you quote</p>
             <p className="mt-1 text-sm leading-relaxed text-foreground">{record}</p>
-            <p className="mt-1 text-[11.5px] text-muted-foreground">From the city's permit record for this home.</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">From the city's permit record for this home.</p>
           </div>
         )}
 
@@ -152,11 +152,11 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
                   <FileText className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display text-[17px] font-medium leading-tight text-foreground">Your project brief</span>
-                  <span className="block text-[12.5px] text-muted-foreground">Attached for each contractor</span>
+                  <span className="block font-display text-[16px] font-semibold leading-tight text-foreground">Your project brief</span>
+                  <span className="block text-[12px] text-muted-foreground">Attached for each contractor</span>
                 </span>
               </div>
-              <dl className="mt-3 space-y-1.5 px-4 text-[13.5px]">
+              <dl className="mt-3 space-y-1.5 px-4 text-[14px]">
                 {rows.map((r) => (
                   <div key={r.k} className="flex gap-3">
                     <dt className="w-14 shrink-0 text-muted-foreground">{r.k}</dt>
@@ -180,7 +180,7 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
                   {media.length > 6 && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">+{media.length - 6}</div>}
                 </div>
               )}
-              <span className="mt-4 flex min-h-[44px] items-center justify-center gap-1.5 border-t border-border text-[14px] font-medium text-foreground/80 transition-smooth group-hover:bg-secondary/60 group-hover:text-foreground">
+              <span className="mt-4 flex min-h-[44px] items-center justify-center gap-1.5 border-t border-border text-[14px] font-semibold text-foreground/80 transition-smooth group-hover:bg-secondary/60 group-hover:text-foreground">
                 Open your full brief <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </a>

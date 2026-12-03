@@ -172,7 +172,7 @@ export default function HomeownerConversationDrawer({
                       mine ? "bg-foreground text-background" : "border border-border bg-card"
                     }`}
                   >
-                    <p className="text-[10px] font-medium uppercase tracking-wider opacity-70">
+                    <p className="text-[12px] font-semibold uppercase tracking-wider opacity-70">
                       {mine ? "You" : meta?.contractor_name ?? "Contractor"} ·{" "}
                       {formatDistanceToNow(new Date(m.created_at), { addSuffix: true })}
                     </p>
@@ -193,7 +193,7 @@ export default function HomeownerConversationDrawer({
             className="resize-none"
           />
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">{reply.length}/800 · They'll be notified instantly.</span>
+            <span className="text-[12px] text-muted-foreground">{reply.length}/800 · They'll be notified instantly.</span>
             <Button size="sm" onClick={sendReply} disabled={sending || !reply.trim()}>
               <Send className="h-3.5 w-3.5" /> {sending ? "Sending…" : "Send reply"}
             </Button>

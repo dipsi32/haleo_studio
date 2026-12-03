@@ -55,7 +55,7 @@ const ForgotPasswordCard = ({ initialEmail, next, onBack }: Props) => {
           </span>
           <h2 className="mt-4 font-display text-xl">Check your email</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            If there's an account for <span className="font-medium text-foreground">{email}</span>, a link to set a new
+            If there's an account for <span className="font-semibold text-foreground">{email}</span>, a link to set a new
             password is on its way. Open it on this device.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">Nothing after a couple of minutes? Look in spam or promotions.</p>
@@ -67,7 +67,7 @@ const ForgotPasswordCard = ({ initialEmail, next, onBack }: Props) => {
         <form onSubmit={send}>
           <h2 className="font-display text-xl">Reset your password</h2>
           <p className="mt-2 text-sm text-muted-foreground">We'll email you a link to set a new one.</p>
-          <label className="mt-5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Email</label>
+          <label className="mt-5 block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
           <div className="relative mt-1">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -85,7 +85,7 @@ const ForgotPasswordCard = ({ initialEmail, next, onBack }: Props) => {
           </Button>
         </form>
       )}
-      <button type="button" onClick={onBack} className="mt-4 block w-full text-center text-xs font-medium text-accent underline-offset-4 hover:underline">
+      <button type="button" onClick={onBack} className="mt-4 block w-full text-center text-xs font-semibold text-accent underline-offset-4 hover:underline">
         Back to sign in
       </button>
     </div>

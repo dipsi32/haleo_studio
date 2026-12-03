@@ -76,7 +76,7 @@ export default function FrontDoor() {
   if (state.kind === "missing") {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-light">This page isn't set up yet</h1>
+        <h1 className="font-display text-3xl font-semibold">This page isn't set up yet</h1>
         <p className="mt-3 max-w-md text-muted-foreground">
           The contractor may not have finished setting it up. You can still reach them directly, or plan your project
           on your own and share it with anyone.

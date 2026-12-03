@@ -75,7 +75,7 @@ export default function PilotPrompts({ contractorId }: { contractorId: string | 
     return (
       <section className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-soft">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium">Quick one for this week</p>
+          <p className="text-sm font-semibold">Quick one for this week</p>
           <button type="button" onClick={() => close("weekly")} aria-label="Not now" className="-mr-1 -mt-1 rounded-full p-1 text-muted-foreground hover:bg-secondary">
             <X className="h-4 w-4" />
           </button>
@@ -113,7 +113,7 @@ export default function PilotPrompts({ contractorId }: { contractorId: string | 
   return (
     <section className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-soft">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium">If Haleo cost ${PILOT_PRICE_MONTHLY} a month, would you keep using it?</p>
+        <p className="text-sm font-semibold">If Haleo cost ${PILOT_PRICE_MONTHLY} a month, would you keep using it?</p>
         <button type="button" onClick={() => close("pay")} aria-label="Not now" className="-mr-1 -mt-1 rounded-full p-1 text-muted-foreground hover:bg-secondary">
           <X className="h-4 w-4" />
         </button>

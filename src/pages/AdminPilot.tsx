@@ -44,7 +44,7 @@ const Answers = ({ answers }: { answers: Answer[] }) => (
           <p className="text-xs text-muted-foreground">
             {a.n}. {a.question}
           </p>
-          <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold", VERDICT[a.verdict].cls)}>{VERDICT[a.verdict].label}</span>
+          <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[12px] font-semibold", VERDICT[a.verdict].cls)}>{VERDICT[a.verdict].label}</span>
         </div>
         <p className="mt-1.5 font-display text-lg leading-snug">{a.headline}</p>
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
@@ -135,14 +135,14 @@ const PilotCard = ({ row, onChanged }: { row: PilotRow; onChanged: () => void })
       {open && (
         <div className="mt-5 space-y-6">
           <div className="space-y-2 rounded-2xl border border-border bg-background/60 p-4">
-            <p className="text-sm font-medium">Links</p>
+            <p className="text-sm font-semibold">Links</p>
             <CopyLine label="Demo" value={demoUrl({ slug: row.slug, brand, person: null, recordName: row.name }, origin)} />
             <CopyLine label="Claim (call)" value={`${origin}/pro/${row.slug}/claim`} />
             {handle ? <CopyLine label="Their link" value={frontDoorUrl(handle, "text", origin)} /> : <p className="text-xs text-muted-foreground">Their own link appears once they claim.</p>}
           </div>
 
           <div className="rounded-2xl border border-border bg-background/60 p-4">
-            <p className="text-sm font-medium">Their normal intake, before Haleo</p>
+            <p className="text-sm font-semibold">Their normal intake, before Haleo</p>
             <p className="text-xs text-muted-foreground">Ask on the kickoff call. The scorecard compares against these.</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {BASELINE_FIELDS.map((f) => (
@@ -272,14 +272,14 @@ export default function AdminPilot() {
         </Link>
       </header>
       <main className="mx-auto max-w-5xl px-6 pb-24">
-        <h1 className="font-display text-3xl font-light">Contractor pilot</h1>
+        <h1 className="font-display text-3xl font-semibold">Contractor pilot</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Add a contractor, demo it, claim it with them on a call, and watch the seven questions fill in. Everything here
           comes from what they and their homeowners actually did.
         </p>
 
         <section className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-soft">
-          <label htmlFor="pilot-search" className="text-sm font-medium">
+          <label htmlFor="pilot-search" className="text-sm font-semibold">
             Add a contractor
           </label>
           <div className="relative mt-2">
@@ -291,7 +291,7 @@ export default function AdminPilot() {
               {found.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <span className="min-w-0 text-sm">
-                    <span className="block truncate font-medium">{titleCase(c.company || c.name)}</span>
+                    <span className="block truncate font-semibold">{titleCase(c.company || c.name)}</span>
                     <span className="block text-xs text-muted-foreground">
                       {c.city ?? "—"} · {c.claimed ? "claimed" : "not claimed"}
                     </span>
@@ -318,7 +318,7 @@ export default function AdminPilot() {
         ) : (
           <>
             <div className="mt-10 flex items-center justify-between">
-              <h2 className="font-display text-2xl font-light">Launch scorecard</h2>
+              <h2 className="font-display text-2xl font-semibold">Launch scorecard</h2>
               <Button size="sm" variant="ghost" className="rounded-full" onClick={() => void load()}>
                 <RefreshCw className="h-3.5 w-3.5" /> Refresh
               </Button>

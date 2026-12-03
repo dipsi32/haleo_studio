@@ -117,7 +117,7 @@ const ContractorViolationSection = () => {
                     ) : (
                       <AlertTriangle className={`h-4 w-4 ${colors.icon} shrink-0`} />
                     )}
-                    <h3 className="font-medium text-foreground text-sm">{v.type}</h3>
+                    <h3 className="font-semibold text-foreground text-sm">{v.type}</h3>
                     <span className={`text-xs px-1.5 py-0.5 rounded ${colors.bg} ${colors.icon} border ${colors.border}`}>
                       {colors.label}
                     </span>
@@ -134,15 +134,15 @@ const ContractorViolationSection = () => {
               {isExpanded && (
                 <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Issue:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Issue:</p>
                     <p className="text-sm text-muted-foreground">"{v.description}"</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Resolution:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Resolution:</p>
                     <p className="text-sm text-muted-foreground">{v.resolution}</p>
                   </div>
                   <div className="bg-background rounded-lg p-3 border border-border">
-                    <p className="text-sm font-medium text-foreground mb-1">🔍 My take:</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">🔍 My take:</p>
                     <p className="text-sm text-muted-foreground">{v.take}</p>
                   </div>
                 </div>
@@ -154,12 +154,12 @@ const ContractorViolationSection = () => {
 
       {/* Overall verdict */}
       <div className="bg-warning-bg border border-warning/20 rounded-lg p-4 mt-5">
-        <p className="text-sm font-medium text-foreground mb-2">⚠️ My Overall Take on Martinez's Record</p>
+        <p className="text-sm font-semibold text-foreground mb-2">⚠️ My Overall Take on Martinez's Record</p>
         <p className="text-sm text-muted-foreground mb-3">
           The undersized beam in 2023 concerns me — that's a quality/safety issue. The other two are minor.
           At {violationRate}% violation rate (vs {industryAvg} industry average), Martinez is slightly better than average, but the structural issue warrants a conversation.
         </p>
-        <p className="text-sm font-medium text-foreground mb-1">I'd ask Martinez:</p>
+        <p className="text-sm font-semibold text-foreground mb-1">I'd ask Martinez:</p>
         <ol className="space-y-1 text-sm text-primary italic">
           <li>1. "What happened with that undersized beam in 2023?"</li>
           <li>2. "What have you changed since then?"</li>

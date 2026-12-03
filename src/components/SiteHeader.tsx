@@ -31,8 +31,8 @@ const DoorCard = ({ item, onGo, here }: { item: NavItem; onGo: (item: NavItem) =
         <Icon className="h-4 w-4" strokeWidth={1.9} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[14.5px] font-medium text-foreground">{item.label}</span>
-        <span className="block text-[12.5px] leading-snug text-muted-foreground">{item.hint}</span>
+        <span className="block text-[14px] font-semibold text-foreground">{item.label}</span>
+        <span className="block text-[12px] leading-snug text-muted-foreground">{item.hint}</span>
       </span>
     </button>
   );
@@ -66,7 +66,7 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
     <header className={floating ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}>
       <div className="container flex h-20 items-center justify-between">
         <Logo />
-        <nav className="hidden items-center gap-1 text-[14.5px] text-muted-foreground md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 text-[14px] text-muted-foreground md:flex" aria-label="Main">
           {NAV_GROUPS.map((g) =>
             g.items.length === 1 ? (
               <button
@@ -108,7 +108,7 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
               onItemClick={(n) => navigate(n.outreach_send_id ? `/account?convo=${n.outreach_send_id}` : "/account")}
             />
             <DropdownMenu>
-              <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium shadow-soft transition-smooth hover:bg-secondary">
+              <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft transition-smooth hover:bg-secondary">
                 <UserRound className="h-4 w-4" />
                 <span className="hidden max-w-[140px] truncate sm:inline">
                   {user.user_metadata?.full_name?.split(" ")[0] ?? "Account"}
@@ -141,7 +141,7 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
         ) : (
           <Link
             to="/login"
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium shadow-soft transition-smooth hover:bg-secondary"
+            className="hidden md:inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft transition-smooth hover:bg-secondary"
           >
             <LogIn className="h-4 w-4" /> Sign in
           </Link>
@@ -167,7 +167,7 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
               {NAV_GROUPS.map((g) => (
                 <div key={g.id} className="mb-2">
                   {g.items.length > 1 ? (
-                    <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{g.label}</p>
+                    <p className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{g.label}</p>
                   ) : (
                     <div className="mx-3 mb-2 h-px bg-border" />
                   )}

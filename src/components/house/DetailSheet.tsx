@@ -15,7 +15,7 @@ export default function DetailSheet({ open, onOpenChange, title, sub, children }
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[92dvh]">
           <DrawerHeader className="text-left">
-            <DrawerTitle className="font-display text-[22px] font-light">{title}</DrawerTitle>
+            <DrawerTitle className="font-display text-[22px] font-normal">{title}</DrawerTitle>
             {sub && <DrawerDescription>{sub}</DrawerDescription>}
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-8">{children}</div>
@@ -26,7 +26,7 @@ export default function DetailSheet({ open, onOpenChange, title, sub, children }
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-[560px]">
         <SheetHeader className="text-left">
-          <SheetTitle className="font-display text-[24px] font-light">{title}</SheetTitle>
+          <SheetTitle className="font-display text-[22px] font-normal">{title}</SheetTitle>
           {sub && <SheetDescription>{sub}</SheetDescription>}
         </SheetHeader>
         <div className="mt-4 pb-8">{children}</div>

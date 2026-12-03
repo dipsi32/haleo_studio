@@ -282,8 +282,8 @@ export default function ProposalsCompare() {
       </header>
 
       <main className="container max-w-6xl py-7 md:py-10">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Side by side</p>
-        <h1 className="mt-3 font-display text-2xl font-light leading-tight md:text-3xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Side by side</p>
+        <h1 className="mt-3 font-display text-2xl font-semibold leading-tight md:text-3xl">
           Your proposals, compared honestly.
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
@@ -355,7 +355,7 @@ export default function ProposalsCompare() {
         {/* ─── LAYER 3 — DRILL DOWN ─── */}
         {scored.length >= 2 && (
           <section className="mt-8 md:mt-12">
-            <h2 className="font-display text-xl font-medium">The full analysis, per proposal</h2>
+            <h2 className="font-display text-xl font-semibold">The full analysis, per proposal</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Expand any proposal to see every flag in detail, or open the full analysis page.
             </p>
@@ -377,7 +377,7 @@ export default function ProposalsCompare() {
         {/* ─── NEGOTIATION LAUNCH PAD ─── */}
         {scored.length >= 2 && (
           <section className="mt-8 md:mt-12">
-            <h2 className="font-display text-2xl font-light">Ready to push back?</h2>
+            <h2 className="font-display text-2xl font-semibold">Ready to push back?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               We've drafted what to say. Edit before sending — your changes save automatically.
             </p>
@@ -422,8 +422,8 @@ function VerdictBar({ verdict, scored, changed }: { verdict: Verdict; scored: Sc
           <Icon className="h-6 w-6 text-foreground/80" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/60">Haleo's read</p>
-          <h2 className="mt-2 font-display text-2xl font-light leading-snug md:text-3xl">{verdict.headline}</h2>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-foreground/60">Haleo's read</p>
+          <h2 className="mt-2 font-display text-2xl font-semibold leading-snug md:text-3xl">{verdict.headline}</h2>
           {verdict.explanation && (
             <p className="mt-2 text-sm text-foreground/80 md:text-base">{verdict.explanation}</p>
           )}
@@ -437,7 +437,7 @@ function VerdictBar({ verdict, scored, changed }: { verdict: Verdict; scored: Sc
           )}
           <button
             onClick={() => setShowBreakdown((v) => !v)}
-            className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-foreground/70 hover:text-foreground"
+            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground/70 hover:text-foreground"
           >
             {showBreakdown ? "Hide" : "Why we recommended this"}
             <ChevronDown className={`h-3 w-3 transition-transform ${showBreakdown ? "rotate-180" : ""}`} />
@@ -456,9 +456,9 @@ function VerdictBar({ verdict, scored, changed }: { verdict: Verdict; scored: Sc
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4">
               <div className="grid grid-cols-[1fr_repeat(var(--cols),minmax(0,1fr))] gap-3 text-xs"
                 style={{ ["--cols" as any]: scored.length }}>
-                <div className="font-medium text-muted-foreground">Dimension</div>
+                <div className="font-semibold text-muted-foreground">Dimension</div>
                 {scored.map((s) => (
-                  <div key={s.proposal.send_id} className="font-medium text-foreground truncate">
+                  <div key={s.proposal.send_id} className="font-semibold text-foreground truncate">
                     {s.proposal.contractor_name}
                   </div>
                 ))}
@@ -486,7 +486,7 @@ function RowFromDim({ di, scored }: { di: number; scored: ScoredProposal[] }) {
         const dim = s.dimensions[di];
         return (
           <div key={s.proposal.send_id} className="border-t border-border/40 pt-2">
-            <span className={`tabular-nums font-medium ${scoreClass(dim.score).text}`}>{Math.round(dim.score)}</span>
+            <span className={`tabular-nums font-semibold ${scoreClass(dim.score).text}`}>{Math.round(dim.score)}</span>
             <span className="ml-1 text-foreground/50">/100</span>
           </div>
         );
@@ -516,23 +516,23 @@ function ComparisonTable({
             <div key={s.proposal.send_id} className={`p-5 ${isWinner ? "bg-sage-soft/40" : ""} border-l border-border`}>
               <div className="mb-2 flex items-center gap-1.5">
                 {isWinner && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-sage-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-sage-foreground">
                     <ShieldCheck className="h-3 w-3" /> Recommended
                   </span>
                 )}
                 <SourceBadge kind={s.proposal.source_kind} />
               </div>
-              <p className="font-display text-base font-medium leading-tight">{s.proposal.contractor_name}</p>
+              <p className="font-display text-base font-semibold leading-tight">{s.proposal.contractor_name}</p>
               <div className={`mt-3 inline-flex items-center gap-1.5 rounded-full ${sc.bg} ${sc.border} border px-3 py-1`}>
                 <span className={`text-sm font-semibold tabular-nums ${sc.text}`}>{s.haleoScore}</span>
-                <span className={`text-[11px] ${sc.text}`}>· {sc.label}</span>
+                <span className={`text-[12px] ${sc.text}`}>· {sc.label}</span>
               </div>
-              <p className="mt-3 text-[11px] text-muted-foreground">
+              <p className="mt-3 text-[12px] text-muted-foreground">
                 {s.permitCount != null && s.permitCount > 0
                   ? `${s.permitCount} job${s.permitCount === 1 ? "" : "s"} on file in your area`
                   : "No San Jose permits on file under this name"}
               </p>
-              <p className="mt-3 font-display text-2xl font-light tabular-nums">{fmtMoney(s.proposal.total_cost)}</p>
+              <p className="mt-3 font-display text-2xl font-normal tabular-nums">{fmtMoney(s.proposal.total_cost)}</p>
 
               {/* Standout strip — what makes this proposal stand out vs the others */}
               <StandoutStrip chips={chips} />
@@ -693,7 +693,7 @@ function ComparisonTable({
 function RowGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-border last:border-b-0">
-      <div className="bg-secondary/40 px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/60">{title}</div>
+      <div className="bg-secondary/40 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-foreground/60">{title}</div>
       {children}
     </div>
   );
@@ -718,7 +718,7 @@ function Pill({ children, tone }: { children: React.ReactNode; tone: "sage" | "w
     : tone === "warning" ? "bg-warning/15 text-warning"
     : tone === "danger" ? "bg-danger/15 text-danger"
     : "bg-secondary text-foreground/70";
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${cls}`}>{children}</span>;
 }
 
 function ProtectionRow({ cols, label, tip, values }: { cols: number; label: string; tip: string; values: boolean[] }) {
@@ -758,25 +758,25 @@ function MobileProposalCard({
       <div className={`mt-3 rounded-3xl border bg-card p-5 shadow-soft ${isWinner ? "border-sage/40" : "border-border"}`}>
         <div className="mb-2 flex items-center gap-1.5">
           {isWinner && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-sage-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-sage-foreground">
               <ShieldCheck className="h-3 w-3" /> Recommended
             </span>
           )}
           <SourceBadge kind={scored.proposal.source_kind} />
         </div>
-        <p className="font-display text-lg font-medium">{scored.proposal.contractor_name}</p>
+        <p className="font-display text-lg font-semibold">{scored.proposal.contractor_name}</p>
         <div className={`mt-3 inline-flex items-center gap-1.5 rounded-full ${sc.bg} ${sc.border} border px-3 py-1`}>
           <span className={`text-sm font-semibold tabular-nums ${sc.text}`}>{scored.haleoScore}</span>
-          <span className={`text-[11px] ${sc.text}`}>· {sc.label}</span>
+          <span className={`text-[12px] ${sc.text}`}>· {sc.label}</span>
         </div>
-        <p className="mt-3 font-display text-2xl font-light tabular-nums">{fmtMoney(scored.proposal.total_cost)}</p>
+        <p className="mt-3 font-display text-2xl font-normal tabular-nums">{fmtMoney(scored.proposal.total_cost)}</p>
 
         <StandoutStrip chips={standouts} />
 
         {/* Trade coverage first on mobile, per spec */}
         {requestedTrades.length > 0 && (
           <div className="mt-5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/60">Scope coverage</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-foreground/60">Scope coverage</p>
             <ul className="mt-2 space-y-1.5 text-sm">
               {requestedTrades.map((t) => {
                 const c = classifyTradeCoverage(t, scored.proposal);
@@ -794,10 +794,10 @@ function MobileProposalCard({
         )}
 
         <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-          <div><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Critical flags</p><p className="mt-1"><Pill tone={scored.criticalFlagCount === 0 ? "sage" : "danger"}>{scored.criticalFlagCount}</Pill></p></div>
-          <div><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Warnings</p><p className="mt-1"><Pill tone={scored.warningFlagCount === 0 ? "sage" : "warning"}>{scored.warningFlagCount}</Pill></p></div>
-          <div><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Permit rate</p><p className="mt-1">{scored.finaledPct == null ? "—" : `${Math.round(scored.finaledPct)}%`}</p></div>
-          <div><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Deposit</p><p className="mt-1">{scored.depositPct == null ? "—" : `${Math.round(scored.depositPct)}%`}</p></div>
+          <div><p className="text-[12px] uppercase tracking-wider text-muted-foreground">Critical flags</p><p className="mt-1"><Pill tone={scored.criticalFlagCount === 0 ? "sage" : "danger"}>{scored.criticalFlagCount}</Pill></p></div>
+          <div><p className="text-[12px] uppercase tracking-wider text-muted-foreground">Warnings</p><p className="mt-1"><Pill tone={scored.warningFlagCount === 0 ? "sage" : "warning"}>{scored.warningFlagCount}</Pill></p></div>
+          <div><p className="text-[12px] uppercase tracking-wider text-muted-foreground">Permit rate</p><p className="mt-1">{scored.finaledPct == null ? "—" : `${Math.round(scored.finaledPct)}%`}</p></div>
+          <div><p className="text-[12px] uppercase tracking-wider text-muted-foreground">Deposit</p><p className="mt-1">{scored.depositPct == null ? "—" : `${Math.round(scored.depositPct)}%`}</p></div>
         </div>
 
         <p className="mt-5 rounded-xl bg-secondary/40 p-3 text-sm">{scored.recommendedActionLabel}</p>
@@ -819,9 +819,9 @@ function DrilldownCard({ scored, expanded, onToggle }: { scored: ScoredProposal;
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
       <button onClick={onToggle} className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-secondary/30">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-medium truncate">{scored.proposal.contractor_name}</p>
+          <p className="font-display text-base font-semibold truncate">{scored.proposal.contractor_name}</p>
           <div className="mt-1 flex items-center gap-2 text-xs">
-            <span className={`tabular-nums font-medium ${sc.text}`}>{scored.haleoScore}/100</span>
+            <span className={`tabular-nums font-semibold ${sc.text}`}>{scored.haleoScore}/100</span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">{flags.length} flag{flags.length === 1 ? "" : "s"}</span>
           </div>
@@ -851,11 +851,11 @@ function DrilldownCard({ scored, expanded, onToggle }: { scored: ScoredProposal;
                       <div className="flex items-start gap-2">
                         <Icon className={`h-4 w-4 ${tone} mt-0.5 shrink-0`} />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium">{f.title ?? f.category ?? "Issue"}</p>
+                          <p className="text-sm font-semibold">{f.title ?? f.category ?? "Issue"}</p>
                           {f.detail && <p className="mt-1 text-xs text-muted-foreground">{f.detail}</p>}
                           {f.whatToDo && (
                             <p className="mt-2 rounded-md bg-accent-soft px-2.5 py-1.5 text-xs text-accent-soft-foreground">
-                              <span className="font-medium">What to do: </span>{f.whatToDo}
+                              <span className="font-semibold">What to do: </span>{f.whatToDo}
                             </p>
                           )}
                         </div>
@@ -867,7 +867,7 @@ function DrilldownCard({ scored, expanded, onToggle }: { scored: ScoredProposal;
 
               {questions.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/60">Questions worth asking</p>
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-foreground/60">Questions worth asking</p>
                   <ul className="mt-2 space-y-1.5 text-sm">
                     {questions.slice(0, 4).map((q, i) => <li key={i} className="text-foreground/80">• {q}</li>)}
                   </ul>
@@ -876,7 +876,7 @@ function DrilldownCard({ scored, expanded, onToggle }: { scored: ScoredProposal;
 
               <Link
                 to={`/proposal/${scored.proposal.proposal_analysis_id}`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
               >
                 Open the full analysis <ExternalLink className="h-3 w-3" />
               </Link>
@@ -899,7 +899,7 @@ function PushbackCard({
     <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-display text-base font-medium">{scored.proposal.contractor_name}</p>
+          <p className="font-display text-base font-semibold">{scored.proposal.contractor_name}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{scored.recommendedActionLabel}</p>
         </div>
         <Pill tone={scored.criticalFlagCount > 0 ? "danger" : scored.warningFlagCount > 0 ? "warning" : "sage"}>
@@ -952,9 +952,9 @@ function SingleProposalState({ scored }: { scored: ScoredProposal }) {
   return (
     <>
       <div className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-soft">
-        <p className="font-display text-lg font-medium">{scored.proposal.contractor_name}</p>
+        <p className="font-display text-lg font-semibold">{scored.proposal.contractor_name}</p>
         <p className="mt-1 text-sm text-muted-foreground">{scored.recommendedActionLabel}</p>
-        <Link to={`/proposal/${scored.proposal.proposal_analysis_id}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+        <Link to={`/proposal/${scored.proposal.proposal_analysis_id}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
           Open this analysis <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -971,13 +971,13 @@ function SourceBadge({ kind }: { kind?: "uploaded" | "haleo" }) {
   if (!kind) return null;
   if (kind === "haleo") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
         Submitted via Haleo
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-foreground/70">
+    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-foreground/70">
       Uploaded by you
     </span>
   );
@@ -990,14 +990,14 @@ function SourceBadge({ kind }: { kind?: "uploaded" | "haleo" }) {
 function StandoutStrip({ chips }: { chips: StandoutChip[] }) {
   if (chips.length === 0) {
     return (
-      <p className="mt-4 rounded-xl border border-dashed border-border bg-secondary/30 px-3 py-2.5 text-[11px] text-muted-foreground">
+      <p className="mt-4 rounded-xl border border-dashed border-border bg-secondary/30 px-3 py-2.5 text-[12px] text-muted-foreground">
         No clear edge — competitive across the board with the others in this set.
       </p>
     );
   }
   return (
     <div className="mt-4 space-y-1.5">
-      <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/55">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
         What makes this stand out
       </p>
       <ul className="space-y-1.5">
@@ -1007,9 +1007,9 @@ function StandoutStrip({ chips }: { chips: StandoutChip[] }) {
             : "border-danger/30 bg-danger/10 text-foreground";
           const sign = c.tone === "positive" ? "+" : "";
           return (
-            <li key={i} className={`rounded-xl border px-2.5 py-2 text-[11px] leading-snug ${tone}`}>
+            <li key={i} className={`rounded-xl border px-2.5 py-2 text-[12px] leading-snug ${tone}`}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">{c.label}</span>
+                <span className="font-semibold">{c.label}</span>
                 <span className="tabular-nums opacity-70">{sign}{c.delta} vs others</span>
               </div>
               <p className="mt-0.5 opacity-90">{c.evidence}</p>

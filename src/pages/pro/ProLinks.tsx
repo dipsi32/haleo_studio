@@ -186,7 +186,7 @@ export default function ProLinks() {
                   <li key={i.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-medium">{i.prospect_label || "Unnamed prospect"}</p>
+                        <p className="truncate font-semibold">{i.prospect_label || "Unnamed prospect"}</p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           Created {formatDistanceToNow(new Date(i.created_at), { addSuffix: true })}
                           {i.open_count > 0 && status !== "received" ? ` · opened ${i.open_count} time${i.open_count === 1 ? "" : "s"}` : ""}

@@ -66,7 +66,7 @@ export default function SharperQuotes(p: Props) {
         <div className="space-y-5">
           {photosByRoom(p.media, rooms).map((g) => (
             <div key={g.room || "all"}>
-              {g.room && g.media.length > 0 && <p className="mb-2 text-[15px] font-medium">{g.room}</p>}
+              {g.room && g.media.length > 0 && <p className="mb-2 text-[15px] font-semibold">{g.room}</p>}
               <Tray
                 media={g.media}
                 label={g.room ? `Add photos of the ${g.room.toLowerCase()}` : `Add photos of ${p.space}`}
@@ -81,7 +81,7 @@ export default function SharperQuotes(p: Props) {
       {/* Haleo's read, in place */}
       <AnimatePresence mode="wait">
         {working && (
-          <motion.p key="working" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2.5 rounded-2xl bg-secondary/70 px-4 py-3.5 text-[14.5px]">
+          <motion.p key="working" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2.5 rounded-2xl bg-secondary/70 px-4 py-3.5 text-[14px]">
             <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
             {p.status === "uploading" ? "Sending your photos…" : `Haleo is looking at ${p.space}…`}
           </motion.p>
@@ -89,14 +89,14 @@ export default function SharperQuotes(p: Props) {
         {p.status === "error" && (
           <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-secondary/70 px-4 py-3.5 text-[14px]">
             <span>{p.readError ?? "We couldn't read your photos just now."} They'll still go with your request.</span>
-            <button type="button" onClick={p.onRetry} className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4">
+            <button type="button" onClick={p.onRetry} className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
               <RotateCw className="h-3.5 w-3.5" /> Try again
             </button>
           </motion.div>
         )}
         {p.status === "ready" && p.read && (
           <motion.div key="read" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-border bg-card p-5 shadow-soft md:p-6">
-            <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">
+            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">
               <Sparkles className="h-3.5 w-3.5" /> Haleo's read · from your photos
             </p>
             <QuickRead read={p.read} answers={p.answers} onAnswer={p.onAnswer} who="your contractors" notes={p.readNotes} onAddPhoto={() => pick()} />
@@ -106,8 +106,8 @@ export default function SharperQuotes(p: Props) {
 
       {/* What they'd like fixed */}
       <div>
-        <p className="text-[16px] font-medium">Anything you'd like fixed?</p>
-        <p className="mt-0.5 text-[13.5px] text-muted-foreground">Tap any that ring true. Optional.</p>
+        <p className="text-[16px] font-semibold">Anything you'd like fixed?</p>
+        <p className="mt-0.5 text-[14px] text-muted-foreground">Tap any that ring true. Optional.</p>
         <div className="mt-3">
           <Chips label="What you'd like fixed" options={p.fixOptions.map((f) => ({ value: f, label: f }))} value={p.fixes} onPick={p.onFix} />
         </div>
@@ -136,7 +136,7 @@ function Tray({ media, label, onPick, onRemove }: { media: MediaAsset[]; label: 
           <Camera className="h-6 w-6" strokeWidth={1.9} />
         </span>
         <span className="min-w-0">
-          <span className="block text-[17px] font-medium">{label}</span>
+          <span className="block text-[16px] font-semibold">{label}</span>
           <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">Two or three wide shots, plus anything that bugs you. A short video works too.</span>
         </span>
       </button>

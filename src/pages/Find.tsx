@@ -48,10 +48,10 @@ type Step = "crews" | "more" | "preview" | "sent";
 const STEPS: Step[] = ["crews", "more", "preview", "sent"];
 const TOP = 3;
 
-const eyebrow = "text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground";
-const headline = "mt-2 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.02em] min-[390px]:text-[33px] md:text-[44px]";
+const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground";
+const headline = "mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] min-[390px]:text-[26px] md:text-[26px]";
 const primary =
-  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16.5px] font-medium text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40";
+  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40";
 
 type Sent = { names: string[]; reach: string | null };
 const sentKey = (k: string) => `haleo:find:sent:${k}`;
@@ -319,7 +319,7 @@ function Flow({
                   {noPermits?.kind === "none" ? "Who fits" : noPermits ? "Three remodelers near you," : "The three who fit"}{" "}
                   <em className="not-italic text-muted-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
                 </h1>
-                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[17px]">
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[16px]">
                   <span className="italic">"{said}"</span>
                   {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
                 </p>
@@ -332,32 +332,32 @@ function Flow({
                 {noPermits?.kind === "none" ? (
                   // Landscaping, fences: nothing in the records to match on, so no list. Their own names, read instead.
                   <div className="mt-7 rounded-2xl bg-card p-5 shadow-soft md:p-6">
-                    <p className="text-[15.5px] leading-relaxed text-foreground/85">{noPermits.text}</p>
-                    <p className="mt-4 text-[15.5px] font-medium">Got a few names from a neighbor or a thread?</p>
+                    <p className="text-[15px] leading-relaxed text-foreground/85">{noPermits.text}</p>
+                    <p className="mt-4 text-[15px] font-semibold">Got a few names from a neighbor or a thread?</p>
                     <p className="mt-0.5 text-[14px] text-muted-foreground">Paste the thread or the names. We'll pull out each one and read their city record.</p>
                     <Link
                       to={shortlistUrl({ zip })}
                       onClick={() => track("find_someone_in_mind", { via: "no_permit_trade" })}
-                      className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
+                      className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[15px] font-semibold text-background transition-smooth hover:bg-foreground/90"
                     >
                       Check the names I have <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 ) : loading ? (
-                  <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">
+                  <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-card p-5 text-[14px] text-muted-foreground shadow-soft">
                     <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-accent" />
                     <span>Reading every permit in {zip} from the city. The first look at a ZIP can take a minute; after that it's instant.</span>
                   </p>
                 ) : area.status === "failed" ? (
-                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">We couldn't read {zip}'s permits just now. Try again in a minute.</p>
+                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14px] text-muted-foreground shadow-soft">We couldn't read {zip}'s permits just now. Try again in a minute.</p>
                 ) : !ranked.length ? (
-                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14.5px] leading-relaxed text-muted-foreground shadow-soft">
+                  <p className="mt-8 rounded-2xl bg-card p-5 text-[14px] leading-relaxed text-muted-foreground shadow-soft">
                     No one has pulled {job.permits} in {zip} in the records we hold yet. We won't pad the list.
                   </p>
                 ) : (
                   <>
                     {area.status === "growing" && (
-                      <p className="mt-5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+                      <p className="mt-5 flex items-center gap-2 text-[12px] text-muted-foreground">
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Reading the rest of {zip}. The list may still shift.
                       </p>
                     )}
@@ -383,14 +383,14 @@ function Flow({
                       ))}
                     </ul>
                     {ranked.length < TOP && (
-                      <p className="mt-3 text-[13.5px] text-muted-foreground">
+                      <p className="mt-3 text-[14px] text-muted-foreground">
                         Only {ranked.length} contractor{ranked.length === 1 ? " has" : "s have"} {job.permits} in {zip} in the records we hold. We won't pad the list.
                       </p>
                     )}
                     <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <HowRanked job={job} />
                       {ranked.length > TOP && (
-                        <button type="button" onClick={() => setMore((x) => !x)} className="min-h-[40px] text-[13.5px] font-medium underline-offset-4 hover:underline">
+                        <button type="button" onClick={() => setMore((x) => !x)} className="min-h-[40px] text-[14px] font-semibold underline-offset-4 hover:underline">
                           {more ? "Just the top three" : `See ${ranked.length - TOP} more`}
                         </button>
                       )}
@@ -463,8 +463,8 @@ function Flow({
 
                 {!user?.email && (
                   <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-soft">
-                    <p className="text-[15px] font-medium">Where should their quotes go?</p>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">A phone or an email. It goes only to these {chosenCrews.length}, and to us, so we can tell you when one replies.</p>
+                    <p className="text-[15px] font-semibold">Where should their quotes go?</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email. It goes only to these {chosenCrews.length}, and to us, so we can tell you when one replies.</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       {(
                         [
@@ -489,7 +489,7 @@ function Flow({
                         />
                       ))}
                     </div>
-                    {nudge && <p className="mt-2 text-[13px] text-destructive">Add a phone or an email so they can send you a quote.</p>}
+                    {nudge && <p className="mt-2 text-[14px] text-destructive">Add a phone or an email so they can send you a quote.</p>}
                   </div>
                 )}
                 <Sticky>
@@ -522,23 +522,23 @@ function Flow({
                           initial={{ opacity: 0, x: -6 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.2 + i * 0.15 }}
-                          className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[16px] font-medium shadow-soft"
+                          className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[16px] font-semibold shadow-soft"
                         >
                           <Check className="h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} /> {n}
                         </motion.li>
                       ))}
                     </ul>
-                    <p className="mt-5 text-[15.5px] leading-relaxed text-foreground/80">
+                    <p className="mt-5 text-[15px] leading-relaxed text-foreground/80">
                       We're piloting in San José, so a real person at Haleo makes sure each of them sees it. We'll notify you as soon as a contractor responds.
                     </p>
                   </>
                 ) : (
-                  <p className="mt-4 text-[15.5px] text-foreground/80">We'll notify you as soon as a contractor responds.</p>
+                  <p className="mt-4 text-[15px] text-foreground/80">We'll notify you as soon as a contractor responds.</p>
                 )}
                 <div className="mt-10">
                   <HistoryUnlock street={street} zip={zip} rows={report.rows} reading={!recordReady} />
                 </div>
-                <p className="mt-8 text-center text-[13.5px] text-muted-foreground">
+                <p className="mt-8 text-center text-[14px] text-muted-foreground">
                   <MapPin className="mr-1 inline h-3.5 w-3.5" />
                   {streetName ?? "Your home"}, {zip} ·{" "}
                   <Link to="/" className="underline underline-offset-4 hover:text-foreground">
@@ -560,7 +560,7 @@ function Flow({
         <div className="space-y-7 pt-1">
           {sized.map(({ key, size }) => (
             <div key={key}>
-              <p className="text-[16px] font-medium">{size.question}</p>
+              <p className="text-[16px] font-semibold">{size.question}</p>
               <div className="mt-3">
                 <Chips
                   big
@@ -573,7 +573,7 @@ function Flow({
             </div>
           ))}
           <div>
-            <p className="text-[16px] font-medium">When do you want to start?</p>
+            <p className="text-[16px] font-semibold">When do you want to start?</p>
             <div className="mt-3">
               <Chips big label="When to start" options={START_OPTIONS} value={data.timeline ?? null} onPick={(v) => update({ timeline: v as Timeline })} />
             </div>

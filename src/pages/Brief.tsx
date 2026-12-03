@@ -97,9 +97,9 @@ const ScreenTitle = ({
 }) => (
   <div className="text-center">
     {eyebrow && (
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
     )}
-    <h1 className="mt-3 font-display text-2xl font-light leading-tight text-balance md:text-3xl">
+    <h1 className="mt-3 font-display text-2xl font-semibold leading-tight text-balance md:text-3xl">
       {title}
     </h1>
     {sub && <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">{sub}</p>}
@@ -130,14 +130,14 @@ const StepDots = ({ step, labels = STEP_LABELS }: { step: number; labels?: strin
       {/* Top row: where am I */}
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Step {current} of {total}
           </p>
-          <p className="mt-1 truncate font-display text-base font-medium text-foreground">
+          <p className="mt-1 truncate font-display text-base font-semibold text-foreground">
             {currentLabel}
           </p>
         </div>
-        <p className="shrink-0 text-[11px] font-medium text-muted-foreground">
+        <p className="shrink-0 text-[12px] font-semibold text-muted-foreground">
           {remaining === 0 ? "Last step" : `${remaining} to go`}
         </p>
       </div>
@@ -266,7 +266,7 @@ const ProjectScreen = ({
             exit={{ opacity: 0, y: -6 }}
             className="mx-auto max-w-lg"
           >
-            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+            <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
               {picked > 0 ? "Your project" : "Sounds like"}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -303,7 +303,7 @@ const ProjectScreen = ({
             className="space-y-5 text-left"
           >
             <div>
-              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+              <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
                 Rooms
               </p>
               <div className="flex flex-wrap gap-2">
@@ -313,7 +313,7 @@ const ProjectScreen = ({
               </div>
             </div>
             <div>
-              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+              <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
                 Everything else
               </p>
               <div className="flex flex-wrap gap-2">
@@ -479,19 +479,19 @@ const InsideLookScreen = ({
                   }`}
                 >
                   {c.best && count === 0 && (
-                    <span className="absolute right-3 top-3 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <span className="absolute right-3 top-3 rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Best
                     </span>
                   )}
                   {count > 0 && (
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-accent-foreground">
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[12px] font-semibold text-accent-foreground">
                       <Check className="h-3 w-3" /> {count}
                     </span>
                   )}
                   <div className={`grid h-10 w-10 place-items-center rounded-full transition-smooth ${count > 0 ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent group-hover:bg-accent group-hover:text-accent-foreground"}`}>
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="font-display text-base font-medium leading-tight">{c.label}</p>
+                  <p className="font-display text-base font-semibold leading-tight">{c.label}</p>
                   <p className="text-xs text-muted-foreground">{c.hint}</p>
                 </button>
               </div>
@@ -551,7 +551,7 @@ const InsideLookScreen = ({
             className="mt-4 grid gap-3 md:grid-cols-2"
           >
             <div className="rounded-2xl border border-border bg-card p-4">
-              <label className="flex items-center gap-2 font-display text-sm font-medium">
+              <label className="flex items-center gap-2 font-display text-sm font-semibold">
                 <StickyNote className="h-4 w-4 text-accent" /> Rough notes
               </label>
               <Textarea
@@ -569,7 +569,7 @@ const InsideLookScreen = ({
 
       {/* Pain pills */}
       <div>
-        <p className="text-center font-display text-2xl font-light text-foreground/90">
+        <p className="text-center font-display text-2xl font-normal text-foreground/90">
           {isSiteJob ? "What makes this job tricky?" : "What's bugging you about it?"}
         </p>
         <p className="mt-2 text-center text-sm text-muted-foreground">
@@ -635,7 +635,7 @@ const AdditionScreen = ({
                 onChange({ additionType: t.value });
                 setSub("size");
               }}
-              className={`rounded-2xl border bg-card p-6 text-left font-display text-lg font-medium shadow-soft transition-smooth hover:-translate-y-0.5 hover:shadow-lift ${
+              className={`rounded-2xl border bg-card p-6 text-left font-display text-lg font-semibold shadow-soft transition-smooth hover:-translate-y-0.5 hover:shadow-lift ${
                 data.additionType === t.value ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-accent/40"
               }`}
             >
@@ -654,7 +654,7 @@ const AdditionScreen = ({
         <StepDots step={2} />
         <ScreenTitle eyebrow="Addition · 2 of 3" title="How big?" sub="Roughly. We'll pin it down with your contractor." />
         <div className="mx-auto max-w-xl space-y-8 rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft">
-          <p className="text-center font-display text-5xl font-medium">
+          <p className="text-center font-display text-5xl font-semibold">
             {size >= 1000 ? "1,000+" : size}
             <span className="ml-2 text-base text-muted-foreground">sq ft</span>
           </p>
@@ -692,7 +692,7 @@ const AdditionScreen = ({
               onChange({ additionLocation: w.value });
               setTimeout(onContinue, 250);
             }}
-            className={`rounded-2xl border bg-card p-6 text-left font-display text-lg font-medium shadow-soft transition-smooth hover:-translate-y-0.5 hover:shadow-lift ${
+            className={`rounded-2xl border bg-card p-6 text-left font-display text-lg font-semibold shadow-soft transition-smooth hover:-translate-y-0.5 hover:shadow-lift ${
               data.additionLocation === w.value ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-accent/40"
             }`}
           >
@@ -828,7 +828,7 @@ const LoadingPage = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.4 }}
-            className="mt-8 font-display text-2xl font-light text-foreground/80"
+            className="mt-8 font-display text-2xl font-normal text-foreground/80"
           >
             {lines[i]}
           </motion.p>
@@ -968,8 +968,8 @@ const Brief = () => {
   return (
     <IntakeShell step={step} total={TOTAL} onBack={back} companion={<RecordCompanion data={companionData} />}>
       {picks.length > 0 && (
-        <div className="mx-auto mb-6 max-w-md rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 text-[13.5px] leading-snug">
-          You're asking <span className="font-medium">{pickNames(picks)}</span> if they're interested. Share a little more so they
+        <div className="mx-auto mb-6 max-w-md rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 text-[14px] leading-snug">
+          You're asking <span className="font-semibold">{pickNames(picks)}</span> if they're interested. Share a little more so they
           can tell you whether it's a fit.
         </div>
       )}

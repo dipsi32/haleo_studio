@@ -108,7 +108,7 @@ export default function OAuthConsent() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
           {error ? (
             <>
-              <h1 className="font-display text-2xl font-light">Couldn't load this request</h1>
+              <h1 className="font-display text-2xl font-semibold">Couldn't load this request</h1>
               <p className="mt-3 text-sm text-muted-foreground">{error}</p>
             </>
           ) : !details ? (
@@ -120,7 +120,7 @@ export default function OAuthConsent() {
               <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h1 className="mt-5 font-display text-2xl font-light">
+              <h1 className="mt-5 font-display text-2xl font-semibold">
                 Connect {clientName} to Haleo
               </h1>
               <p className="mt-3 text-sm text-muted-foreground">

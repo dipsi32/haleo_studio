@@ -85,7 +85,7 @@ export function PriceView({
       </div>
 
       <Card>
-        <p className="text-[15px] font-medium text-foreground">Next: the fine print</p>
+        <p className="text-[15px] font-semibold text-foreground">Next: the fine print</p>
         <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
           Price is one part. We'll check their license with the state, their San José permits and the payment terms. No new upload.
         </p>
@@ -164,17 +164,17 @@ export function FullView({
 
       {top.length > 0 && (
         <Card>
-          <p className="text-[15px] font-medium text-foreground">Ask before you sign</p>
+          <p className="text-[15px] font-semibold text-foreground">Ask before you sign</p>
           <ol className="mt-3 space-y-3">
             {top.map((q, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-snug text-foreground">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-[11px] font-semibold text-accent">{i + 1}</span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-[12px] font-semibold text-accent">{i + 1}</span>
                 <span>{q}</span>
               </li>
             ))}
           </ol>
           {questions.length > top.length && (
-            <p className="mt-3 text-[13px] text-muted-foreground">
+            <p className="mt-3 text-[14px] text-muted-foreground">
               +{questions.length - top.length} more in the message we wrote for you.
             </p>
           )}
@@ -212,7 +212,7 @@ export function FullView({
         {contract.risk_score?.overall ? <Row title="How the fine print scored" onClick={() => sheet.open("score")} /> : null}
       </RowList>
 
-      <p className="text-center text-[13px] text-muted-foreground">
+      <p className="text-center text-[14px] text-muted-foreground">
         {signedIn ? (
           <>
             {saved ? "Saved to " : "Saving to "}

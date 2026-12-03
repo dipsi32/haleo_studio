@@ -56,7 +56,7 @@ function Reading({ data }: { data: HomeData }) {
   ];
   return (
     <div className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-      <p className="font-display text-[22px] font-light">Reading the record for you…</p>
+      <p className="font-display text-[22px] font-normal">Reading the record for you…</p>
       <ul className="mt-5 space-y-3">
         {lines.map((l) => (
           <li key={l.label} className="flex items-center gap-3 text-[15px]">
@@ -73,7 +73,7 @@ function Reading({ data }: { data: HomeData }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-[13px] text-muted-foreground">The first look at an address can take up to 20 seconds.</p>
+      <p className="mt-5 text-[14px] text-muted-foreground">The first look at an address can take up to 20 seconds.</p>
     </div>
   );
 }
@@ -212,8 +212,8 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
           className="flex items-center justify-between gap-3 rounded-3xl bg-foreground p-6 text-background shadow-lift transition-smooth hover:bg-foreground/90"
         >
           <span>
-            <span className="block text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</span>
-            <span className="mt-1 block font-display text-[24px] font-medium leading-tight">
+            <span className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</span>
+            <span className="mt-1 block font-display text-[22px] font-semibold leading-tight">
               It's yours. <em className="not-italic text-muted-foreground">Open it.</em>
             </span>
           </span>
@@ -224,7 +224,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       )}
 
       {/* The loops, quietly: the next house, and the neighbor. */}
-      <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[13.5px] text-muted-foreground">
+      <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[14px] text-muted-foreground">
         <button type="button" onClick={onAnother} className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline">
           Touring another house? Look it up
         </button>

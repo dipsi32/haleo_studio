@@ -55,7 +55,7 @@ export default function ProHeader() {
         <div className="flex min-w-0 items-center gap-3">
           <Logo />
           <span className="hidden text-xs text-muted-foreground sm:inline">·</span>
-          <span className="hidden truncate text-sm font-medium sm:inline">{account?.company_name ?? "Workspace"}</span>
+          <span className="hidden truncate text-sm font-semibold sm:inline">{account?.company_name ?? "Workspace"}</span>
         </div>
 
         <nav className="flex items-center gap-1">
@@ -97,7 +97,7 @@ export default function ProHeader() {
                 aria-label="Account menu"
                 className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1 text-xs hover:bg-muted"
               >
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-foreground text-[12px] font-semibold text-background">
                   {initial}
                 </span>
                 <ChevronDown className="h-3 w-3 text-muted-foreground" />

@@ -65,7 +65,7 @@ const DetailedSpaceAnalysis = ({ sections, defaultOpen = 0 }: Props) => {
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-base font-medium leading-tight">
+                  <p className="font-display text-base font-semibold leading-tight">
                     {s.title}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{s.description}</p>

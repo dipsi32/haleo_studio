@@ -129,7 +129,7 @@ export default function ProposalsReceivedSection() {
     <section className="mt-14">
       <div className="flex items-center gap-2">
         <Inbox className="h-4 w-4 text-accent" />
-        <h2 className="font-display text-xl font-medium">Proposals on the record</h2>
+        <h2 className="font-display text-xl font-semibold">Proposals on the record</h2>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
         Every contractor submission is timestamped and reviewed before you read a single line. You'll see the score before you open the file.
@@ -146,7 +146,7 @@ export default function ProposalsReceivedSection() {
               <GitCompare className="h-5 w-5 text-sage" />
             </div>
             <div>
-              <p className="font-display text-base font-medium">
+              <p className="font-display text-base font-semibold">
                 You have {completeCount} proposals analyzed. Ready to compare them side by side?
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
@@ -154,7 +154,7 @@ export default function ProposalsReceivedSection() {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-4 py-2 text-sm font-medium text-sage-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-4 py-2 text-sm font-semibold text-sage-foreground">
             Compare all proposals <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -191,12 +191,12 @@ export default function ProposalsReceivedSection() {
                   A homeowner who sees their score before opening will always click. */}
               {!reviewing && riskScore != null && (
                 <div className="mb-4 flex items-baseline gap-3 border-b border-border/50 pb-4">
-                  <div className={`font-display text-5xl font-light leading-none tabular-nums ${scoreClass}`}>
+                  <div className={`font-display text-5xl font-normal leading-[1.15] tabular-nums ${scoreClass}`}>
                     {riskScore}
-                    <span className="text-lg font-light text-muted-foreground">/100</span>
+                    <span className="text-lg font-normal text-muted-foreground">/100</span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-base font-medium leading-tight">{headlineLabel}</p>
+                    <p className="font-display text-base font-semibold leading-tight">{headlineLabel}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {flagCount > 0
                         ? "We've drafted the exact pushback language for each one."
@@ -213,10 +213,10 @@ export default function ProposalsReceivedSection() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-accent shrink-0" />
-                    <p className="truncate font-display text-base font-medium">
+                    <p className="truncate font-display text-base font-semibold">
                       {r.contractor_name ?? "Contractor"}
                     </p>
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase tracking-wider text-foreground/60">
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] uppercase tracking-wider text-foreground/60">
                       {r.proposal_source === "haleo_builder" ? "Built in Haleo" : "PDF upload"}
                     </span>
                   </div>
@@ -230,7 +230,7 @@ export default function ProposalsReceivedSection() {
                     <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-accent/20 bg-accent-soft px-3 py-2.5">
                       <Loader2 className="mt-0.5 h-4 w-4 animate-spin text-accent shrink-0" />
                       <div className="text-sm">
-                        <p className="font-medium text-accent-soft-foreground">Your Advocate is reading this proposal.</p>
+                        <p className="font-semibold text-accent-soft-foreground">Your Advocate is reading this proposal.</p>
                         <p className="mt-0.5 text-xs text-accent-soft-foreground/80">
                           Cross-checking every line against permit records, license status, and what neighbors paid. About a minute.
                         </p>
@@ -244,7 +244,7 @@ export default function ProposalsReceivedSection() {
                 <Link
                   to={r.proposal_analysis_id ? `/proposal/${r.proposal_analysis_id}` : `/proposal`}
                   aria-disabled={reviewing}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                     reviewing
                       ? "pointer-events-none bg-muted text-muted-foreground"
                       : "bg-primary text-primary-foreground hover:opacity-90"

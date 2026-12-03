@@ -24,7 +24,7 @@ type Opts = readonly { value: string; label: string }[];
 function Chips({ legend, options, value, onSelect }: { legend: string; options: Opts; value?: string; onSelect: (v?: string) => void }) {
   return (
     <fieldset>
-      <legend className="text-sm font-medium">{legend}</legend>
+      <legend className="text-sm font-semibold">{legend}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((o) => {
           const on = value === o.value;
@@ -67,7 +67,7 @@ export default function VisitContextForm({ name, value, onChange }: Props) {
         <Chips legend="Are you talking with other contractors?" options={SHOPPING_OPTIONS} value={value.shopping} onSelect={(v) => set("shopping", v as HomeownerContext["shopping"])} />
 
         <div>
-          <label htmlFor="ctx-date" className="text-sm font-medium">
+          <label htmlFor="ctx-date" className="text-sm font-semibold">
             Is there a date this has to be done by?
           </label>
           <Input
@@ -80,7 +80,7 @@ export default function VisitContextForm({ name, value, onChange }: Props) {
         </div>
 
         <div>
-          <label htmlFor="ctx-past" className="text-sm font-medium">
+          <label htmlFor="ctx-past" className="text-sm font-semibold">
             Anything from past projects you'd like handled differently?
           </label>
           <Input

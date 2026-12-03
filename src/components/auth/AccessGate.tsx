@@ -40,7 +40,7 @@ const AccessGate = ({ children }: { children: React.ReactNode }) => {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent">
             <Clock className="h-7 w-7" />
           </div>
-          <h1 className="mt-6 font-display text-3xl font-light">Your access just wrapped</h1>
+          <h1 className="mt-6 font-display text-3xl font-semibold">Your access just wrapped</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             Your trial window has closed. Reach out and we'll renew or convert your account to a paid plan.
           </p>
@@ -67,7 +67,7 @@ const AccessGate = ({ children }: { children: React.ReactNode }) => {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-foreground/70">
           <Lock className="h-7 w-7" />
         </div>
-        <h1 className="mt-6 font-display text-3xl font-light">Haleo is invite-only right now</h1>
+        <h1 className="mt-6 font-display text-3xl font-semibold">Haleo is invite-only right now</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           You're signed in as <span className="text-foreground">{user?.email}</span> but this email
           isn't on our access list yet. Drop your details on the waitlist and we'll reach out personally.

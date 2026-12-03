@@ -48,23 +48,23 @@ const Typing = ({ text, className }: { text: string; className?: string }) => {
 };
 
 const Bubble = ({ who, children, i, mine = false }: { who?: string; children: React.ReactNode; i: number; mine?: boolean }) => (
-  <motion.div {...fade(i)} className={cn("max-w-[88%] rounded-2xl px-3 py-2 text-[12.5px] leading-snug", mine ? "ml-auto bg-foreground text-background" : "bg-secondary")}>
-    {who && <p className="mb-0.5 text-[10.5px] font-medium text-muted-foreground">{who}</p>}
+  <motion.div {...fade(i)} className={cn("max-w-[88%] rounded-2xl px-3 py-2 text-[12px] leading-snug", mine ? "ml-auto bg-foreground text-background" : "bg-secondary")}>
+    {who && <p className="mb-0.5 text-[12px] font-semibold text-muted-foreground">{who}</p>}
     {children}
   </motion.div>
 );
 
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</p>
+  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</p>
 );
 
 const FitRow = ({ name, levels, line, i, best = false }: { name: string; levels: Level[]; line: string; i: number; best?: boolean }) => (
   <motion.div {...fade(i)} className={cn("rounded-2xl border bg-card p-3.5", best ? "border-foreground/30 shadow-soft" : "border-border")}>
-    {best && <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Strong match</p>}
+    {best && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Strong match</p>}
     <p className="font-display text-[15px] leading-tight">{name}</p>
     <div className="mt-2 flex items-center gap-2">
       <Dots levels={levels} />
-      <span className="text-[11.5px] text-muted-foreground">{line}</span>
+      <span className="text-[12px] text-muted-foreground">{line}</span>
     </div>
   </motion.div>
 );
@@ -100,8 +100,8 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             ["Bay Craft Homes", "Named by 1 neighbor"],
           ].map(([n, m], i) => (
             <motion.div key={n} {...fade(i)} className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
-              <span className="text-[13px] font-medium">{n}</span>
-              <span className="text-[11px] text-muted-foreground">{m}</span>
+              <span className="text-[14px] font-semibold">{n}</span>
+              <span className="text-[12px] text-muted-foreground">{m}</span>
             </motion.div>
           ))}
         </div>
@@ -114,8 +114,8 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <Label>Reading public records</Label>
           {["Oak & Stone Builders", "Brightline Remodeling", "Casa Verde Construction", "Summit Home Co"].map((n, i) => (
             <motion.div key={n} {...fade(i)} className="rounded-xl border border-border bg-card px-3 py-2.5">
-              <p className="text-[13px] font-medium">{n}</p>
-              <div className="mt-1.5 flex gap-3 text-[11px] text-muted-foreground">
+              <p className="text-[14px] font-semibold">{n}</p>
+              <div className="mt-1.5 flex gap-3 text-[12px] text-muted-foreground">
                 {["Permits", "Inspections", "License"].map((s, j) => (
                   <motion.span key={s} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + i * 0.25 + j * 0.15 }} className="inline-flex items-center gap-1">
                     <Check className="h-3 w-3 text-sage" /> {s}
@@ -134,11 +134,11 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <Label>Strongest matches · Kitchen · 95125</Label>
           <FitRow i={0} best name="Oak & Stone Builders" levels={["yes", "yes", "yes", "yes", "yes"]} line="Lines up on 5 of 5" />
           <FitRow i={1} best name="Brightline Remodeling" levels={["yes", "some", "yes", "yes", "not_checked"]} line="4 of 5 · 1 not checked" />
-          <motion.p {...fade(2)} className="rounded-xl border border-dashed border-border px-3 py-2 text-[11.5px] text-muted-foreground">
+          <motion.p {...fade(2)} className="rounded-xl border border-dashed border-border px-3 py-2 text-[12px] text-muted-foreground">
             4 more checked. See why they're further down.
           </motion.p>
-          <motion.div {...fade(3)} className="rounded-xl bg-secondary px-3 py-2 text-[11.5px] leading-snug">
-            <span className="font-medium">Oak & Stone:</span> 6 kitchen permits, 3 in your ZIP, 21 city sign-offs, license active.
+          <motion.div {...fade(3)} className="rounded-xl bg-secondary px-3 py-2 text-[12px] leading-snug">
+            <span className="font-semibold">Oak & Stone:</span> 6 kitchen permits, 3 in your ZIP, 21 city sign-offs, license active.
           </motion.div>
         </div>
       ),
@@ -152,7 +152,7 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             Hi! We're remodeling our kitchen in Willow Glen, about 150 sq ft, mid-range finishes. Could you send an itemized bid and your
             license number? Here's our brief with photos.
           </Bubble>
-          <motion.div {...fade(1)} className="flex items-center justify-center gap-2 rounded-full bg-foreground py-2.5 text-[13px] font-medium text-background">
+          <motion.div {...fade(1)} className="flex items-center justify-center gap-2 rounded-full bg-foreground py-2.5 text-[14px] font-semibold text-background">
             <Send className="h-3.5 w-3.5" /> Send from my phone
           </motion.div>
         </div>
@@ -168,7 +168,7 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <div className="rounded-xl border border-foreground/30 bg-card px-3 py-2.5 text-[14px]">
             <Typing text="Oak & Stone Builders" />
           </div>
-          <motion.div {...fade(3)} className="flex flex-wrap gap-1.5 text-[11.5px]">
+          <motion.div {...fade(3)} className="flex flex-wrap gap-1.5 text-[12px]">
             <span className="rounded-full bg-foreground px-2.5 py-1 text-background">Kitchen</span>
             <span className="rounded-full border border-border px-2.5 py-1">95125</span>
           </motion.div>
@@ -188,12 +188,12 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
               ["21", "city sign-offs"],
             ].map(([n, l], i) => (
               <motion.div key={l} {...fade(i)} className="rounded-xl border border-border bg-card p-3">
-                <p className="font-display text-2xl leading-none">{n}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">{l}</p>
+                <p className="font-display text-2xl leading-[1.15]">{n}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">{l}</p>
               </motion.div>
             ))}
           </div>
-          <motion.p {...fade(4)} className="text-[11.5px] text-muted-foreground">
+          <motion.p {...fade(4)} className="text-[12px] text-muted-foreground">
             Streets they've worked on near you: Cabana Dr, Minnesota Av
           </motion.p>
         </div>
@@ -214,8 +214,8 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             <motion.div key={q} {...fade(i)} className="flex gap-2.5">
               <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-sage bg-sage" />
               <div>
-                <p className="text-[12.5px] font-medium leading-tight">{q}</p>
-                <p className="text-[11px] text-muted-foreground">{a} · Public record</p>
+                <p className="text-[12px] font-semibold leading-tight">{q}</p>
+                <p className="text-[12px] text-muted-foreground">{a} · Public record</p>
               </div>
             </motion.div>
           ))}
@@ -231,10 +231,10 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             Hi! We're planning a kitchen remodel in Willow Glen. Could you send an itemized bid, your license number and when you could
             start?
           </Bubble>
-          <motion.div {...fade(1)} className="flex items-center justify-center gap-2 rounded-full bg-foreground py-2.5 text-[13px] font-medium text-background">
+          <motion.div {...fade(1)} className="flex items-center justify-center gap-2 rounded-full bg-foreground py-2.5 text-[14px] font-semibold text-background">
             <Send className="h-3.5 w-3.5" /> Send from my phone
           </motion.div>
-          <motion.p {...fade(2)} className="text-center text-[11.5px] text-muted-foreground">
+          <motion.p {...fade(2)} className="text-center text-[12px] text-muted-foreground">
             When their bid comes back, we'll check it line by line.
           </motion.p>
         </div>
@@ -250,7 +250,7 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <div className="min-h-[84px] rounded-xl border border-foreground/30 bg-card px-3 py-2.5 text-[14px] leading-snug">
             <Typing text="Our kitchen is dark and cramped. We'd love to open it up." />
           </div>
-          <motion.div {...fade(3)} className="inline-flex rounded-full border border-border bg-card px-3 py-1.5 text-[12.5px]">
+          <motion.div {...fade(3)} className="inline-flex rounded-full border border-border bg-card px-3 py-1.5 text-[12px]">
             95125
           </motion.div>
         </div>
@@ -262,12 +262,12 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
         <div className="space-y-2.5">
           <motion.div {...fade(0)} className="rounded-2xl border border-border bg-card p-3">
             <Label>What similar jobs declared nearby</Label>
-            <p className="mt-1 font-display text-[22px] leading-none">$55K – $95K</p>
-            <p className="mt-1 text-[10.5px] text-muted-foreground">From 14 kitchen permits in 95125 · a floor, not a quote</p>
+            <p className="mt-1 font-display text-[22px] leading-[1.15]">$55K – $95K</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">From 14 kitchen permits in 95125 · a floor, not a quote</p>
           </motion.div>
-          <motion.p {...fade(1)} className="pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Most permits for jobs like yours</motion.p>
+          <motion.p {...fade(1)} className="pt-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Most permits for jobs like yours</motion.p>
           <FitRow i={2} name="Oak & Stone Builders" levels={["yes", "yes", "yes", "yes", "yes"]} line="6 kitchen-related permit records" />
-          <motion.p {...fade(3)} className="pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Others in your neighborhood</motion.p>
+          <motion.p {...fade(3)} className="pt-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Others in your neighborhood</motion.p>
           <FitRow i={4} name="Ridgeline Builders" levels={["some", "yes", "yes", "yes", "not_checked"]} line="Worked on Cabana Dr, Jun 2026" />
         </div>
       ),
@@ -283,8 +283,8 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             ["Bay Craft Homes", false],
           ].map(([n, on], i) => (
             <motion.div key={n as string} {...fade(i)} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5", on ? "border-foreground/40 bg-card" : "border-border bg-card")}>
-              <span className="text-[13px] font-medium">{n}</span>
-              <span className={cn("rounded-full px-2.5 py-1 text-[11px]", on ? "bg-foreground text-background" : "border border-border text-muted-foreground")}>
+              <span className="text-[14px] font-semibold">{n}</span>
+              <span className={cn("rounded-full px-2.5 py-1 text-[12px]", on ? "bg-foreground text-background" : "border border-border text-muted-foreground")}>
                 {on ? "Asking them" : "Ask if interested"}
               </span>
             </motion.div>
@@ -300,13 +300,13 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <motion.div {...fade(0)} className="rounded-2xl border border-border bg-card p-3.5">
             <p className="font-display text-[16px]">Kitchen remodel · Willow Glen</p>
             <p className="mt-1 text-[12px] italic text-foreground/80">“Dark and cramped. We'd love to open it up.”</p>
-            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[12px]">
               {["~150 sq ft", "Mid-range", "$60K – $90K", "1–3 months"].map((t) => (
                 <span key={t} className="rounded-md bg-secondary px-2 py-1">{t}</span>
               ))}
             </div>
           </motion.div>
-          <motion.div {...fade(2)} className="flex items-center justify-center gap-2 rounded-full bg-sage/15 py-2.5 text-[13px] font-medium text-sage">
+          <motion.div {...fade(2)} className="flex items-center justify-center gap-2 rounded-full bg-sage/15 py-2.5 text-[14px] font-semibold text-sage">
             <Check className="h-3.5 w-3.5" /> Asked 2 contractors
           </motion.div>
         </div>
@@ -322,7 +322,7 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
           <motion.div {...fade(0)} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
             <FileText className="h-5 w-5 text-accent" />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium">Kitchen_quote.pdf</p>
+              <p className="text-[14px] font-semibold">Kitchen_quote.pdf</p>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-secondary">
                 <motion.div initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.4 }} className="h-full bg-foreground" />
               </div>
@@ -346,11 +346,11 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             ["City permit fee", "$2,800", "Check", "text-destructive"],
             ["“Finish allowance”", "$7,500", "Ask", "text-muted-foreground"],
           ].map(([n, a, v, c], i) => (
-            <motion.div key={n} {...fade(i)} className="flex items-center justify-between border-b border-border py-2 text-[12.5px] last:border-0">
+            <motion.div key={n} {...fade(i)} className="flex items-center justify-between border-b border-border py-2 text-[12px] last:border-0">
               <span>{n}</span>
               <span className="flex items-center gap-3">
                 <span className="tabular-nums">{a}</span>
-                <span className={cn("w-14 text-right text-[11px]", c)}>{v}</span>
+                <span className={cn("w-14 text-right text-[12px]", c)}>{v}</span>
               </span>
             </motion.div>
           ))}
@@ -367,7 +367,7 @@ const FRAMES: Record<GatewayPath, Frame[]> = {
             "What's the $7,500 allowance for, exactly?",
             "The city's fee for this scope is lower. Can you itemize the permit line?",
           ].map((q, i) => (
-            <motion.div key={q} {...fade(i)} className="rounded-xl bg-secondary px-3 py-2 text-[12.5px] leading-snug">
+            <motion.div key={q} {...fade(i)} className="rounded-xl bg-secondary px-3 py-2 text-[12px] leading-snug">
               {q}
             </motion.div>
           ))}
@@ -452,7 +452,7 @@ export default function PathDemo({ path, onPath, className }: { path: GatewayPat
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-3 min-h-[44px] font-display text-[17px] leading-snug"
+            className="mt-3 min-h-[44px] font-display text-[16px] leading-snug"
           >
             <span className="mr-1.5 text-muted-foreground">{step + 1}.</span>
             {frames[step].caption}
@@ -461,8 +461,8 @@ export default function PathDemo({ path, onPath, className }: { path: GatewayPat
 
         <div className="relative mt-3 h-[420px] overflow-hidden rounded-3xl border border-border bg-background p-4 shadow-lift">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Haleo</span>
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">Example</span>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Haleo</span>
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] text-muted-foreground">Example</span>
           </div>
           <AnimatePresence mode="wait">
             <motion.div
@@ -477,7 +477,7 @@ export default function PathDemo({ path, onPath, className }: { path: GatewayPat
           </AnimatePresence>
         </div>
         {reduced && (
-          <div className="mt-3 flex justify-center gap-4 text-[13px]">
+          <div className="mt-3 flex justify-center gap-4 text-[14px]">
             <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} className="underline-offset-4 hover:underline disabled:opacity-40">
               Back
             </button>

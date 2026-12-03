@@ -26,8 +26,8 @@ const Chip = ({ on, onClick, title, hint }: { on: boolean; onClick: () => void; 
       on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40",
     )}
   >
-    <span className="block text-sm font-medium">{title}</span>
-    {hint && <span className={cn("block text-[11px]", on ? "text-background/70" : "text-muted-foreground")}>{hint}</span>}
+    <span className="block text-sm font-semibold">{title}</span>
+    {hint && <span className={cn("block text-[12px]", on ? "text-background/70" : "text-muted-foreground")}>{hint}</span>}
   </button>
 );
 
@@ -38,7 +38,7 @@ export default function RoomFactsStep({ room, size, finish, onSize, onFinish }: 
 
   return (
     <section className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-      <p className="font-display text-xl font-light leading-tight">Roughly how big is the {noun}?</p>
+      <p className="font-display text-xl font-normal leading-tight">Roughly how big is the {noun}?</p>
       <p className="mt-1 text-sm text-muted-foreground">A guess is perfect. It's the first thing a contractor prices from. Optional.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {buckets.map((b) => (
@@ -77,13 +77,13 @@ export default function RoomFactsStep({ room, size, finish, onSize, onFinish }: 
             setExact("");
             onSize({ bucket: "unsure" });
           }}
-          className={cn("text-sm underline-offset-4 hover:underline", size?.bucket === "unsure" ? "font-medium text-foreground" : "text-muted-foreground")}
+          className={cn("text-sm underline-offset-4 hover:underline", size?.bucket === "unsure" ? "font-semibold text-foreground" : "text-muted-foreground")}
         >
           Not sure
         </button>
       </div>
 
-      <p className="mt-8 font-display text-xl font-light leading-tight">What finish level do you have in mind?</p>
+      <p className="mt-8 font-display text-xl font-normal leading-tight">What finish level do you have in mind?</p>
       <p className="mt-1 text-sm text-muted-foreground">It shapes the price more than anything else. Optional.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {FINISH_LEVELS.map((f) => (

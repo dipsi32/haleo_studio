@@ -93,7 +93,7 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
     >
       <div className="space-y-5">
         <div>
-          <p className="text-[14px] font-medium">When are you hoping to start?</p>
+          <p className="text-[14px] font-semibold">When are you hoping to start?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {TIMING.map((t) => (
               <button
@@ -110,7 +110,7 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
         </div>
 
         <div>
-          <label htmlFor="qr-note" className="text-[14px] font-medium">
+          <label htmlFor="qr-note" className="text-[14px] font-semibold">
             Anything they should know? <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
           <textarea
@@ -128,20 +128,20 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
             <input type="checkbox" checked={withRecord} onChange={(e) => setWithRecord(e.target.checked)} className="mt-0.5 h-4 w-4 accent-foreground" />
             <span>
               Mention what's on my home's record
-              <span className="mt-0.5 block text-[13px] text-muted-foreground">{record.charAt(0).toUpperCase() + record.slice(1)}</span>
+              <span className="mt-0.5 block text-[14px] text-muted-foreground">{record.charAt(0).toUpperCase() + record.slice(1)}</span>
             </span>
           </label>
         )}
 
-        <button type="button" onClick={() => setPeek((x) => !x)} className="text-[13.5px] font-medium underline underline-offset-4">
+        <button type="button" onClick={() => setPeek((x) => !x)} className="text-[14px] font-semibold underline underline-offset-4">
           {peek ? "Hide the message" : "See the message"}
         </button>
-        {peek && <pre className="whitespace-pre-wrap rounded-xl bg-secondary/60 p-3.5 font-sans text-[13.5px] leading-relaxed">{preview}</pre>}
+        {peek && <pre className="whitespace-pre-wrap rounded-xl bg-secondary/60 p-3.5 font-sans text-[14px] leading-relaxed">{preview}</pre>}
 
         {/* One button, one person at a time: tap, send, come back for the next. */}
         {step && stepReach && (
           <div className="sticky bottom-0 z-10 -mx-1 rounded-2xl bg-card px-1 pb-1 pt-2">
-            <div className="mb-2 flex items-center justify-between text-[13px] text-muted-foreground">
+            <div className="mb-2 flex items-center justify-between text-[14px] text-muted-foreground">
               <span>
                 {step.index} of {step.total}
               </span>
@@ -152,11 +152,11 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
               </span>
             </div>
             {step.via === "sms" ? (
-              <a href={stepReach.sms!} onClick={() => mark(step.person, "sms")} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-medium text-background shadow-lift">
+              <a href={stepReach.sms!} onClick={() => mark(step.person, "sms")} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-semibold text-background shadow-lift">
                 <MessageSquare className="h-5 w-5" /> Text {first(step.person.name)}
               </a>
             ) : step.via === "email" ? (
-              <a href={stepReach.mail!} onClick={() => mark(step.person, "email")} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-medium text-background shadow-lift">
+              <a href={stepReach.mail!} onClick={() => mark(step.person, "email")} className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-semibold text-background shadow-lift">
                 <Mail className="h-5 w-5" /> Email {first(step.person.name)}
               </a>
             ) : (
@@ -169,12 +169,12 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
                   track("quote_request_find_contact", {});
                   mark(step.person, "copy");
                 }}
-                className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-medium text-background shadow-lift"
+                className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-semibold text-background shadow-lift"
               >
                 <Search className="h-5 w-5" /> Copy & find {first(step.person.name)}'s contact
               </a>
             )}
-            <p className="mt-2 text-center text-[12.5px] text-muted-foreground">
+            <p className="mt-2 text-center text-[12px] text-muted-foreground">
               {step.via === "sms"
                 ? "Opens Messages with the request ready. Tap send, then come back for the next."
                 : step.via === "email"
@@ -194,7 +194,7 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
               <li key={p.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5">
                 <span className="flex min-w-0 items-center gap-2">
                   {done ? <Check className="h-4 w-4 shrink-0 text-sage" /> : <span className="h-4 w-4 shrink-0 rounded-full border border-border" />}
-                  <span className="truncate text-[14.5px]">{p.name}</span>
+                  <span className="truncate text-[14px]">{p.name}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
                   {reach.sms && (
@@ -223,8 +223,8 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
 
         {doneCount > 0 && !step && (
           <div className="rounded-2xl bg-sage-soft p-4">
-            <p className="text-[15px] font-medium">That&apos;s all {picked.length}. Replies come straight to you.</p>
-            <button type="button" onClick={() => shareRequest(job, street, picked.filter((x) => sent[x.id]))} className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-medium underline underline-offset-4">
+            <p className="text-[15px] font-semibold">That&apos;s all {picked.length}. Replies come straight to you.</p>
+            <button type="button" onClick={() => shareRequest(job, street, picked.filter((x) => sent[x.id]))} className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4">
               <Share2 className="h-4 w-4" /> Share who you asked with your partner
             </button>
           </div>
@@ -241,8 +241,8 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
           >
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             <span>
-              <span className="block text-[14.5px] font-medium">Want sharper quotes? Add photos first (optional, about a minute)</span>
-              <span className="mt-0.5 block text-[13px] text-muted-foreground">Haleo reads them and writes a short brief, so they quote real numbers instead of "we need to come look". These {picked.length} stay picked.</span>
+              <span className="block text-[14px] font-semibold">Want sharper quotes? Add photos first (optional, about a minute)</span>
+              <span className="mt-0.5 block text-[14px] text-muted-foreground">Haleo reads them and writes a short brief, so they quote real numbers instead of "we need to come look". These {picked.length} stay picked.</span>
             </span>
           </button>
         )}
@@ -251,10 +251,10 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
         <div className="flex items-start gap-3 rounded-2xl bg-secondary/60 p-4">
           <Bell className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
-            <p className="text-[14px] font-medium">Coming soon: send from Haleo</p>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">One tap to all of them, with every reply and quote kept here.</p>
+            <p className="text-[14px] font-semibold">Coming soon: send from Haleo</p>
+            <p className="mt-0.5 text-[14px] text-muted-foreground">One tap to all of them, with every reply and quote kept here.</p>
             {wantsInApp ? (
-              <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-sage">
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-sage">
                 <Check className="h-3.5 w-3.5" /> We'll tell you when it's ready
               </p>
             ) : (
@@ -269,7 +269,7 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
                     /* fine */
                   }
                 }}
-                className="mt-2 text-[13px] font-medium underline underline-offset-4"
+                className="mt-2 text-[14px] font-semibold underline underline-offset-4"
               >
                 Tell me when it's ready
               </button>

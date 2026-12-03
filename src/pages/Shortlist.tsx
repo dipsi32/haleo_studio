@@ -108,7 +108,7 @@ const shrinkImage = (file: File): Promise<Shot> =>
   });
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
+  <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
 );
 
 const Shortlist = () => {
@@ -459,20 +459,20 @@ const Shortlist = () => {
           {step === "bring" && (
             <motion.section key="bring" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <Eyebrow>{new URLSearchParams(window.location.search).has("one") ? NAV.one.label : NAV.names.label}</Eyebrow>
-              <h1 className="mt-4 font-display text-[2rem] font-light leading-[1.08] tracking-tight md:text-[2.8rem]">
+              <h1 className="mt-4 font-display text-[26px] font-semibold leading-[1.15] tracking-tight md:text-[26px]">
                 Forty replies, three good ones. <span className="italic">Let's find them.</span>
               </h1>
-              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
+              <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
                 Bring whatever your neighbors sent you. We'll pull out every contractor, check their license and their
                 permit history, and show you who's built a project like yours.
               </p>
 
               <div className="mt-10 space-y-6">
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-                  <div className="flex items-center gap-2 text-sm font-medium">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
                     <ClipboardPaste className="h-4 w-4 text-accent" /> Paste the thread
                   </div>
-                  <p className="mt-1 text-[13px] text-muted-foreground">Nextdoor, Reddit, a WhatsApp group, texts. Messy is fine.</p>
+                  <p className="mt-1 text-[14px] text-muted-foreground">Nextdoor, Reddit, a WhatsApp group, texts. Messy is fine.</p>
                   <Textarea
                     ref={textRef}
                     value={text}
@@ -486,10 +486,10 @@ const Shortlist = () => {
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-                  <div className="flex items-center gap-2 text-sm font-medium">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
                     <ImagePlus className="h-4 w-4 text-accent" /> Or add screenshots
                   </div>
-                  <p className="mt-1 text-[13px] text-muted-foreground">Up to {MAX_SHOTS}. Phone screenshots of the thread work best.</p>
+                  <p className="mt-1 text-[14px] text-muted-foreground">Up to {MAX_SHOTS}. Phone screenshots of the thread work best.</p>
                   <input
                     ref={fileRef}
                     type="file"
@@ -529,8 +529,8 @@ const Shortlist = () => {
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-                  <p className="text-sm font-medium">Or add someone by name</p>
-                  <p className="mt-1 text-[13px] text-muted-foreground">A license number makes the check much stronger, if you have it.</p>
+                  <p className="text-sm font-semibold">Or add someone by name</p>
+                  <p className="mt-1 text-[14px] text-muted-foreground">A license number makes the check much stronger, if you have it.</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
                     <Input id="shortlist-name" value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder="Business or name" />
                     <Input value={manualPhone} onChange={(e) => setManualPhone(e.target.value)} placeholder="Phone (optional)" inputMode="tel" />
@@ -555,10 +555,10 @@ const Shortlist = () => {
               </div>
 
               <div className="mt-8">
-                <p className="text-sm font-medium">
+                <p className="text-sm font-semibold">
                   What are you planning? <span className="font-normal text-muted-foreground">Optional</span>
                 </p>
-                <p className="mt-1 text-[13px] text-muted-foreground">It helps us spot who has built something like yours.</p>
+                <p className="mt-1 text-[14px] text-muted-foreground">It helps us spot who has built something like yours.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {PROJECT_OPTIONS.map((p) => (
                     <button
@@ -574,10 +574,10 @@ const Shortlist = () => {
                     </button>
                   ))}
                 </div>
-                <label className="mt-5 block text-sm font-medium" htmlFor="shortlist-zip">
+                <label className="mt-5 block text-sm font-semibold" htmlFor="shortlist-zip">
                   Your ZIP
                 </label>
-                <p className="mt-1 text-[13px] text-muted-foreground">So we can show who has worked near you.</p>
+                <p className="mt-1 text-[14px] text-muted-foreground">So we can show who has worked near you.</p>
                 <Input
                   ref={zipRef}
                   id="shortlist-zip"
@@ -593,7 +593,7 @@ const Shortlist = () => {
                   aria-invalid={needZip}
                   className={`mt-2 w-32 text-[15px] ${needZip ? "border-accent" : ""}`}
                 />
-                {needZip && <p className="mt-2 text-[13px] text-accent">Add your 5-digit ZIP so we can see who works near you.</p>}
+                {needZip && <p className="mt-2 text-[14px] text-accent">Add your 5-digit ZIP so we can see who works near you.</p>}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -614,7 +614,7 @@ const Shortlist = () => {
                   </p>
                 )}
               </div>
-              <p className="mt-4 text-[13px] text-muted-foreground">
+              <p className="mt-4 text-[14px] text-muted-foreground">
                 We only read what you give us, and we don't contact anyone. You decide who hears from you.
               </p>
             </motion.section>
@@ -624,10 +624,10 @@ const Shortlist = () => {
           {step === "reading" && (
             <motion.section key="reading" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <Eyebrow>{arrival.name ? "Looking them up" : arrival.shots ? "Reading your screenshots" : "Reading the thread"}</Eyebrow>
-              <h1 className="mt-4 font-display text-[2rem] font-light leading-[1.1] tracking-tight md:text-[2.6rem]">
+              <h1 className="mt-4 font-display text-[26px] font-semibold leading-[1.15] tracking-tight md:text-[26px]">
                 {arrival.name ? "Finding their city record…" : <>Pulling out every name <span className="italic">your neighbors mentioned…</span></>}
               </h1>
-              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
+              <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
                 Then we read each one's permits, the city's inspections and their license, against your job.
               </p>
               <div className="mt-10 flex items-center gap-3 text-sm text-muted-foreground">
@@ -639,7 +639,7 @@ const Shortlist = () => {
           {step === "confirm" && (
             <motion.section key="confirm" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <Eyebrow>Here's who we found</Eyebrow>
-              <h1 className="mt-4 font-display text-[1.9rem] font-light leading-tight tracking-tight md:text-[2.4rem]">
+              <h1 className="mt-4 font-display text-[26px] font-semibold leading-tight tracking-tight md:text-[26px]">
                 {candidates.length} contractor{candidates.length === 1 ? "" : "s"}. Anything we got wrong?
               </h1>
               <p className="mt-4 max-w-xl text-muted-foreground">
@@ -670,7 +670,7 @@ const Shortlist = () => {
                       </button>
                     </div>
                     {sharedBy(c) && (
-                      <p className="mt-2 text-[13px] text-muted-foreground">
+                      <p className="mt-2 text-[14px] text-muted-foreground">
                         {sharedBy(c)}
                         {c.trade ? ` · ${c.trade}` : ""}
                       </p>
@@ -695,7 +695,7 @@ const Shortlist = () => {
               {step === "compare" && (
                 <>
                   <Eyebrow>{shown.length === 1 ? "Their record" : "Your shortlist"}{project ? ` · ${opt.label}` : ""}</Eyebrow>
-                  <h1 className="mt-4 font-display text-[1.9rem] font-light leading-tight tracking-tight md:text-[2.4rem]">
+                  <h1 className="mt-4 font-display text-[26px] font-semibold leading-tight tracking-tight md:text-[26px]">
                     {running
                       ? shown.length === 1
                         ? <>Reading <span className="italic">{shown[0].candidate.name}</span>'s record…</>
@@ -720,12 +720,12 @@ const Shortlist = () => {
                     <div className="mt-6 rounded-2xl border border-border bg-card px-4 py-3 text-[14px] shadow-soft">
                       <p className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
                         From your post
-                        <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Your words</span>
+                        <span className="rounded bg-secondary px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide">Your words</span>
                         {ask.neighborhood && <span>· {ask.neighborhood}</span>}
                       </p>
                       <p className="mt-1 italic">“{ask.text}”</p>
                       {ask.project && project === ask.project && (
-                        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+                        <p className="mt-1.5 text-[12px] text-muted-foreground">
                           We read each record against a {opt.word} job, from your post.
                         </p>
                       )}
@@ -744,7 +744,7 @@ const Shortlist = () => {
                               setProject(p.id);
                               track("shortlist_project_after", { project: p.id });
                             }}
-                            className="rounded-full border border-border bg-card px-3.5 py-1.5 text-[13.5px] transition-smooth hover:bg-secondary"
+                            className="rounded-full border border-border bg-card px-3.5 py-1.5 text-[14px] transition-smooth hover:bg-secondary"
                           >
                             {p.label}
                           </button>
@@ -795,7 +795,7 @@ const Shortlist = () => {
                       className="mt-5 w-full rounded-2xl border border-dashed border-border px-5 py-4 text-left text-[15px] transition-smooth hover:bg-secondary/50"
                     >
                       See the other {ranked.length - bestCount} we checked
-                      <span className="block text-[13px] text-muted-foreground">
+                      <span className="block text-[14px] text-muted-foreground">
                         {ranked
                           .slice(bestCount)
                           .map((r) => r.candidate.name)
@@ -922,7 +922,7 @@ const ResultCard = ({
         <JobFitBreakdown fit={fit} who={c.name} defaultOpen={rank === 1} surface="shortlist" />
 
         {/* Which record we read, and where to see it */}
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[14px] text-muted-foreground">
           {r.contractor ? (
             <>
               Permits matched to “{r.contractor.company ?? r.contractor.name}”
@@ -956,10 +956,10 @@ const ResultCard = ({
             <div key={g.key} className="flex gap-3">
               <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0">
-                <dt className="font-medium">
+                <dt className="font-semibold">
                   {g.title}
                   <span
-                    className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                    className={`ml-2 rounded px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide ${
                       g.key === "self" ? "bg-amber-50 text-amber-700" : "bg-secondary text-muted-foreground"
                     }`}
                   >
@@ -981,13 +981,13 @@ const ResultCard = ({
                     </p>
                   ))}
                   {g.key === "neighbor" && neighborCount(c) > 1 && (
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-[14px] text-muted-foreground">
                       {neighborCount(c)} neighbors named them
                       {neighbors.negative > 0 ? `, ${neighbors.negative} with a concern` : ""}.
                     </p>
                   )}
                   {g.key === "self" && (
-                    <p className="text-[13px] text-muted-foreground">Their own ad, not a recommendation. The record above is what to weigh.</p>
+                    <p className="text-[14px] text-muted-foreground">Their own ad, not a recommendation. The record above is what to weigh.</p>
                   )}
                 </dd>
               </div>
@@ -995,7 +995,7 @@ const ResultCard = ({
           ))}
 
         {(c.phone || c.email) && (
-          <p className="pl-7 text-[13px] text-muted-foreground">
+          <p className="pl-7 text-[14px] text-muted-foreground">
             {[formatPhone(c.phone), c.email].filter(Boolean).join(" · ")}
           </p>
         )}
@@ -1041,7 +1041,7 @@ const RequestBids = ({
   return (
     <div>
       <Eyebrow>Request bids</Eyebrow>
-      <h1 className="mt-4 font-display text-[1.9rem] font-light leading-tight tracking-tight md:text-[2.4rem]">
+      <h1 className="mt-4 font-display text-[26px] font-semibold leading-tight tracking-tight md:text-[26px]">
         Explain it once. <span className="italic">Send it to all of them.</span>
       </h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
@@ -1051,7 +1051,7 @@ const RequestBids = ({
 
       {!hasBrief && (
         <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/5 p-5">
-          <p className="font-medium">Want sharper bids?</p>
+          <p className="font-semibold">Want sharper bids?</p>
           <p className="mt-1 text-[15px] text-muted-foreground">
             Contractors quote the same {projectWord} job very differently when the scope is vague. Describe it once,
             in about four minutes, and we'll put the scope in every request. Your shortlist stays right here.
@@ -1102,7 +1102,7 @@ const RequestBids = ({
                 </Button>
               </div>
               {!c.phone && !c.email && (
-                <p className="mt-2 text-[13px] text-muted-foreground">No number in what you shared. Copy it and send it wherever you found them.</p>
+                <p className="mt-2 text-[14px] text-muted-foreground">No number in what you shared. Copy it and send it wherever you found them.</p>
               )}
             </li>
           );
@@ -1110,7 +1110,7 @@ const RequestBids = ({
       </ul>
 
       <div className="mt-10 rounded-2xl border border-border bg-secondary/40 p-5">
-        <p className="font-medium">{allSent ? "Sent. Now the part most people dread." : "When the bids come back"}</p>
+        <p className="font-semibold">{allSent ? "Sent. Now the part most people dread." : "When the bids come back"}</p>
         <p className="mt-1 text-[15px] text-muted-foreground">
           Drop them in and we'll read every line: what's included, what's missing, and whether the price is fair for
           your neighborhood. Bids written against the same scope compare cleanly.

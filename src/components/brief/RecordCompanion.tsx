@@ -71,7 +71,7 @@ const Companion = ({ record, data }: { record: ContractorRecord; data: IntakeDat
           className="container flex w-full items-center gap-2 py-2 text-left"
           aria-label={`See ${owner} track record`}
         >
-          <span className="shrink-0 text-[11px] font-semibold text-foreground">{owner} record</span>
+          <span className="shrink-0 text-[12px] font-semibold text-foreground">{owner} record</span>
           <span className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {chips.map((c) => (
               <motion.span
@@ -80,7 +80,7 @@ const Companion = ({ record, data }: { record: ContractorRecord; data: IntakeDat
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11.5px] transition-colors",
+                  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] transition-colors",
                   fresh === c.text ? "border-sage bg-sage/15 text-foreground" : "border-sage/25 bg-sage/[0.06] text-foreground/80",
                 )}
               >
@@ -97,7 +97,7 @@ const Companion = ({ record, data }: { record: ContractorRecord; data: IntakeDat
         <DrawerContent className="max-h-[88vh]">
           <div className="mx-auto w-full max-w-lg overflow-y-auto px-5 pb-8">
             <DrawerHeader className="px-0 text-left">
-              <DrawerTitle className="font-display text-2xl font-light">
+              <DrawerTitle className="font-display text-2xl font-normal">
                 {owner} track record, <span className="italic">for your project</span>
               </DrawerTitle>
               <DrawerDescription>
@@ -114,11 +114,11 @@ const Companion = ({ record, data }: { record: ContractorRecord; data: IntakeDat
 
 const Row = ({ icon: Icon, title, children }: { icon: typeof Check; title: string; children?: React.ReactNode }) => (
   <li className="rounded-2xl border border-sage/20 bg-sage/[0.04] px-4 py-3">
-    <p className="flex items-start gap-2.5 text-sm font-medium leading-snug">
+    <p className="flex items-start gap-2.5 text-sm font-semibold leading-snug">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-sage" />
       {title}
     </p>
-    {children && <div className="ml-[26px] mt-1 text-[13px] leading-snug text-muted-foreground">{children}</div>}
+    {children && <div className="ml-[26px] mt-1 text-[14px] leading-snug text-muted-foreground">{children}</div>}
   </li>
 );
 
@@ -164,13 +164,13 @@ const Sheet = ({ t, licenseNumber, checkingLicense, checkingInspections }: { t: 
         <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent jobs</p>
         <ul className="mt-2 divide-y divide-border rounded-2xl border border-border">
           {t.recent.map((j, i) => (
-            <li key={i} className="px-4 py-2.5 text-[13px]">
+            <li key={i} className="px-4 py-2.5 text-[14px]">
               <p className="text-foreground/90">{j.what}</p>
               <p className="text-xs text-muted-foreground">{[j.street, j.zip, j.when].filter(Boolean).join(" · ")}</p>
               {j.signoffs.length > 0 && (
                 <p className="mt-1 inline-flex flex-wrap gap-1">
                   {j.signoffs.map((s) => (
-                    <span key={s} className="rounded-full bg-sage/10 px-2 py-0.5 text-[10.5px] font-medium text-sage">
+                    <span key={s} className="rounded-full bg-sage/10 px-2 py-0.5 text-[12px] font-semibold text-sage">
                       {s} passed
                     </span>
                   ))}
@@ -179,7 +179,7 @@ const Sheet = ({ t, licenseNumber, checkingLicense, checkingInspections }: { t: 
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-muted-foreground">Streets only. Haleo never shows a house number or an owner's name.</p>
+        <p className="mt-2 text-[12px] text-muted-foreground">Streets only. Haleo never shows a house number or an owner's name.</p>
       </>
     )}
   </>

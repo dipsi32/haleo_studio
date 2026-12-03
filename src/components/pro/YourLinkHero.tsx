@@ -64,11 +64,11 @@ export default function YourLinkHero({ contractorId, companyName, handle: chosen
 
   return (
     <section className="rounded-3xl border border-accent/30 bg-card p-6 shadow-soft md:p-8">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Your link</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your link</p>
       {!url ? (
         <div className="mt-3 h-10 w-2/3 animate-pulse rounded-xl bg-muted/50" />
       ) : (
-        <p className="mt-2 break-all font-display text-2xl font-light md:text-3xl">{url.replace(/^https?:\/\//, "")}</p>
+        <p className="mt-2 break-all font-display text-2xl font-normal md:text-3xl">{url.replace(/^https?:\/\//, "")}</p>
       )}
       <p className="mt-2 max-w-xl text-sm text-muted-foreground">
         Reply to your next lead with this. They share photos, what they want, budget, timing and when they can meet.
