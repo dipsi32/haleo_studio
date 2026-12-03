@@ -1,77 +1,27 @@
 // The homepage's answer to "Fixing up or building out" (/?for=project): Haleo
 // asks like a person would. "Got a project in mind?" Then:
-//   • Find me contractors who fit (the main path): the project as a sentence
-//     they finish in taps ("I'd love my [kitchen] to feel [more open]"), the
-//     address written into it, and "Show me contractors who best fit my project".
+//   • Find me contractors who fit (the main path): their vision, written as
+//     they answer. One question at a time, the answers always in view, and the
+//     sentence above writes itself: "I'd love my kitchen to feel like the heart
+//     of the house. It's at 1553 Ilikai Ave." They can say it in their own words,
+//     and tap any word in the sentence to change it. Then "Show me contractors
+//     who best fit my project".
 //   • I already have someone in mind: paste a thread from WhatsApp, Nextdoor or
 //     Reddit, or look one contractor up by name (both on /shortlist).
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronDown, ClipboardPaste, Search } from "lucide-react";
-import Chips from "@/components/find/Chips";
+import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, HousePlus, PenLine, Search, Umbrella, Wrench, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
-import { findUrl, JOB_TOKENS, MADLIB, vibeOf } from "@/lib/findFlow";
+import { findUrl, JOB_TOKENS, MADLIB, ownWords, vibeLabel } from "@/lib/findFlow";
 import type { JobKey } from "@/lib/projectCrews";
 
 type Props = { answer: string; onBack: () => void; onGo: (to: string) => void };
-type Token = "job" | "vibe" | null;
 
 export default function ProjectAsk({ answer, onBack, onGo }: Props) {
   const [mode, setMode] = useState<"find" | "someone">("find");
-  const [job, setJob] = useState<JobKey | null>(null);
-  const [vibe, setVibe] = useState<string | null>(null);
-  const [open, setOpen] = useState<Token>("job");
-  const [street, setStreet] = useState("");
-  const [zip, setZip] = useState("");
-  const [nudge, setNudge] = useState<string | null>(null);
-  const streetRef = useRef<HTMLInputElement>(null);
-
-  const pickJob = (k: string) => {
-    const next = k as JobKey;
-    if (next !== job) setVibe(null);
-    setJob(next);
-    setNudge(null);
-    setOpen("vibe");
-  };
-  const pickVibe = (k: string) => {
-    setVibe(k);
-    setOpen(null);
-    // On a computer, straight on to the address. On a phone, no surprise keyboard.
-    if (window.matchMedia?.("(pointer: fine)").matches) setTimeout(() => streetRef.current?.focus(), 150);
-  };
-
-  const go = () => {
-    if (!job) {
-      setOpen("job");
-      return setNudge("Pick your project first.");
-    }
-    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
-    if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
-    track("find_started", { job, vibe: vibe ?? "none" });
-    if (!isSanJoseZip(zip)) return onGo(`/next?${new URLSearchParams({ zip: zip.trim(), from: "home" }).toString()}`);
-    onGo(findUrl({ street, zip, job, vibe }));
-  };
-
-  const m = job ? MADLIB[job] : null;
-  const token = (t: Exclude<Token, null>, text: string, empty: boolean) => (
-    <button
-      type="button"
-      onClick={() => setOpen(open === t ? null : t)}
-      aria-expanded={open === t}
-      className={`mx-0.5 inline-flex items-baseline gap-1 rounded-lg px-1.5 align-baseline transition-colors duration-100 ${
-        open === t ? "bg-accent text-foreground" : empty ? "bg-accent-soft text-accent-soft-foreground" : "text-foreground underline decoration-accent decoration-[3px] underline-offset-[6px] hover:bg-accent-soft"
-      }`}
-    >
-      <em className={empty ? "not-italic" : "italic"}>{text}</em>
-      <ChevronDown className={`h-[0.55em] w-[0.55em] shrink-0 self-center transition-transform ${open === t ? "rotate-180" : ""}`} strokeWidth={2.5} />
-    </button>
-  );
-
-  const line = "h-[52px] min-w-0 border-0 border-b-2 border-foreground/25 bg-transparent px-1 font-display text-[22px] outline-none transition-smooth placeholder:text-foreground/35 focus:border-foreground md:text-[26px]";
-
   return (
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mx-auto max-w-2xl px-5 pb-16 pt-5 sm:px-6 md:pt-12 lg:pb-24">
       <button
@@ -115,83 +65,7 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
 
       <AnimatePresence mode="wait">
         {mode === "find" ? (
-          <motion.form
-            key="find"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              go();
-            }}
-            className="mt-4 rounded-[24px] border border-[#ebe4d6] bg-card p-5 shadow-soft md:p-7"
-          >
-            {/* The sentence they finish. */}
-            <p className="font-display text-[25px] font-medium leading-[1.45] tracking-[-0.01em] md:text-[32px]">
-              {m ? m.before : "I'd love"} {token("job", m ? m.noun : "my project", !m)}
-              {m && (
-                <>
-                  {" "}
-                  {m.link} {token("vibe", vibeOf(job!, vibe)?.label ?? "…", !vibe)}
-                </>
-              )}
-              .
-            </p>
-            <AnimatePresence mode="wait">
-              {open && (
-                <motion.div key={open + (job ?? "")} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4">
-                  {open === "job" ? (
-                    <Chips big label="Your project" options={JOB_TOKENS.map((j) => ({ value: j.key, label: j.label }))} value={job} onPick={pickJob} />
-                  ) : m ? (
-                    <>
-                      <Chips big label="How you'd like it" options={m.vibes.map((v) => ({ value: v.key, label: v.label }))} value={vibe} onPick={pickVibe} />
-                      <button type="button" onClick={() => setOpen(null)} className="mt-2 min-h-[36px] text-[13px] text-muted-foreground underline-offset-4 hover:underline">
-                        Skip this one
-                      </button>
-                    </>
-                  ) : null}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* The address, as part of the sentence. */}
-            <p className="mt-6 font-display text-[25px] font-medium leading-tight md:text-[32px]">It's at</p>
-            <div className="mt-1 grid grid-cols-[minmax(0,1fr)_92px] items-end gap-3">
-              <input
-                ref={streetRef}
-                value={street}
-                onChange={(e) => {
-                  setStreet(e.target.value);
-                  setNudge(null);
-                }}
-                placeholder="your street address"
-                aria-label="House number and street"
-                autoComplete="address-line1"
-                className={line}
-              />
-              <input
-                value={zip}
-                onChange={(e) => {
-                  setZip(e.target.value.replace(/\D/g, "").slice(0, 5));
-                  setNudge(null);
-                }}
-                placeholder="ZIP"
-                aria-label="ZIP code"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                className={line}
-              />
-            </div>
-            {nudge && <p className="mt-3 text-[13.5px] text-destructive">{nudge}</p>}
-
-            <button
-              type="submit"
-              className="mt-6 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-center text-[16px] font-medium leading-tight text-background shadow-lift transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
-            >
-              Show me contractors who best fit my project <ArrowRight className="h-4 w-4 shrink-0" />
-            </button>
-            <p className="mt-3 text-center text-[13px] text-muted-foreground">Free. From San José's permit records. No ads, no ratings.</p>
-          </motion.form>
+          <VisionBuilder key="find" onGo={onGo} />
         ) : (
           <SomeoneInMind key="someone" onGo={onGo} />
         )}
@@ -263,5 +137,277 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
         </div>
       </form>
     </motion.div>
+  );
+}
+
+const JOB_ICON: Record<JobKey, LucideIcon> = { kitchen: CookingPot, bathroom: Bath, adu: HousePlus, garage: Car, roof: Umbrella, other: Wrench };
+const JOB_SUB: Record<JobKey, string> = {
+  kitchen: "Remodel or refresh",
+  bathroom: "Remodel or refresh",
+  adu: "Build out or add on",
+  garage: "Into a room or a home",
+  roof: "Repair or replace",
+  other: "Anything that needs a pro",
+};
+
+type Ask = "job" | "vibe" | "where";
+
+/** Their vision, written as they answer. One question at a time; the sentence above is theirs. */
+function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
+  const [ask, setAsk] = useState<Ask>("job");
+  const [job, setJob] = useState<JobKey | null>(null);
+  const [vibe, setVibe] = useState<string | null>(null);
+  const [words, setWords] = useState("");
+  const [writing, setWriting] = useState(false);
+  const [street, setStreet] = useState("");
+  const [zip, setZip] = useState("");
+  const [nudge, setNudge] = useState<string | null>(null);
+  // Hovering an answer (on a computer) tries it in the sentence first.
+  const [peekJob, setPeekJob] = useState<JobKey | null>(null);
+  const [peekVibe, setPeekVibe] = useState<string | null>(null);
+  const streetRef = useRef<HTMLInputElement>(null);
+  const fine = () => window.matchMedia?.("(pointer: fine)").matches;
+
+  const m = job ? MADLIB[job] : null;
+  const said = job ? vibeLabel(job, vibe, writing ? words : null) : null;
+  const toWhere = () => {
+    setAsk("where");
+    // On a computer, straight into the address. On a phone, no surprise keyboard.
+    if (fine()) setTimeout(() => streetRef.current?.focus(), 250);
+  };
+  const pickJob = (k: JobKey) => {
+    if (k !== job) {
+      setVibe(null);
+      setWords("");
+      setWriting(false);
+    }
+    setJob(k);
+    setNudge(null);
+    setAsk("vibe");
+  };
+  const pickVibe = (k: string) => {
+    setVibe(k);
+    setWriting(false);
+    setWords("");
+    toWhere();
+  };
+  const ownWay = () => {
+    setWriting(true);
+    setVibe(null);
+  };
+
+  const go = () => {
+    if (!job) return setAsk("job");
+    if (!looksLikeStreet(street)) {
+      streetRef.current?.focus();
+      return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+    }
+    if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
+    const w = writing ? ownWords(words) : null;
+    track("find_started", { job, vibe: w ? "own_words" : (vibe ?? "none") });
+    if (!isSanJoseZip(zip)) return onGo(`/next?${new URLSearchParams({ zip: zip.trim(), from: "home" }).toString()}`);
+    onGo(findUrl({ street, zip, job, vibe, words: w }));
+  };
+
+  // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
+  const slot = (at: Ask, text: string | null, blank: string, peek?: string | null) => {
+    const here = ask === at;
+    return (
+      <button
+        type="button"
+        onClick={() => (at === "where" ? toWhere() : setAsk(at))}
+        aria-label={text ? `${text}. Change it` : blank}
+        className={`rounded-md px-0.5 text-left align-baseline transition-colors ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
+      >
+        {text ? (
+          <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }} className="inline">
+            {text}
+          </motion.span>
+        ) : peek ? (
+          <span className="italic text-accent-soft-foreground/45">{peek}</span>
+        ) : (
+          <span className={`inline-block h-[0.9em] w-[3.2em] translate-y-[0.12em] rounded-md ${here ? "animate-pulse bg-accent/35" : "bg-foreground/10"}`} />
+        )}
+      </button>
+    );
+  };
+
+  const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
+  const steps: Ask[] = ["job", "vibe", "where"];
+  const input =
+    "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[17px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
+
+  return (
+    <motion.form
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ask === "vibe") return toWhere();
+        go();
+      }}
+      className="mt-4 overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-soft"
+    >
+      {/* Their vision, writing itself. */}
+      <div className="bg-gradient-to-b from-accent-soft/50 to-transparent px-5 pb-4 pt-5 md:px-7 md:pt-6">
+        <div className="flex items-center justify-between">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your project, in your words</p>
+          <div className="flex gap-1.5" aria-hidden>
+            {steps.map((x, i) => (
+              <span key={x} className={`h-1.5 rounded-full transition-all duration-300 ${i <= steps.indexOf(ask) ? "w-5 bg-accent" : "w-1.5 bg-foreground/15"}`} />
+            ))}
+          </div>
+        </div>
+        <p aria-live="polite" className="mt-3 font-display text-[25px] font-medium leading-[1.4] tracking-[-0.01em] md:text-[32px]">
+          {m ? m.before : peekJob ? MADLIB[peekJob].before : "I'd love my"} {slot("job", m ? m.noun : null, "Pick your project", peekJob ? MADLIB[peekJob].noun : null)}
+          {m && (
+            <>
+              {" "}
+              {m.link} {slot("vibe", said, "How you'd like it", peekVibe ? MADLIB[job!].vibes.find((v) => v.key === peekVibe)?.label : null)}
+            </>
+          )}
+          .
+          {(ask === "where" || place) && (
+            <>
+              {" "}
+              It's at {slot("where", place, "Your address")}.
+            </>
+          )}
+        </p>
+      </div>
+
+      {/* One question at a time. */}
+      <div className="px-5 pb-5 md:px-7 md:pb-7">
+        <AnimatePresence mode="wait">
+          {ask === "job" && (
+            <motion.div key="job" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+              <p className="text-[16px] font-medium">What are you dreaming about?</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Your project">
+                {JOB_TOKENS.map((j) => {
+                  const Icon = JOB_ICON[j.key];
+                  const on = job === j.key;
+                  return (
+                    <button
+                      key={j.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setPeekJob(null);
+                        pickJob(j.key);
+                      }}
+                      onMouseEnter={() => !job && setPeekJob(j.key)}
+                      onMouseLeave={() => setPeekJob(null)}
+                      className={`group flex min-h-[88px] flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-smooth active:scale-[0.98] ${
+                        on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-soft"
+                      }`}
+                    >
+                      <Icon className={`h-5 w-5 ${on ? "text-accent" : "text-accent-soft-foreground"}`} strokeWidth={1.75} />
+                      <span>
+                        <span className="block text-[15.5px] font-medium leading-tight">{j.label}</span>
+                        <span className={`block text-[12.5px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{JOB_SUB[j.key]}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {ask === "vibe" && m && job && (
+            <motion.div key={`vibe-${job}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+              <p className="text-[16px] font-medium">{m.ask}</p>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={m.ask}>
+                {m.vibes.map((v) => (
+                  <button
+                    key={v.key}
+                    type="button"
+                    aria-pressed={!writing && vibe === v.key}
+                    onClick={() => {
+                      setPeekVibe(null);
+                      pickVibe(v.key);
+                    }}
+                    onMouseEnter={() => !vibe && !writing && setPeekVibe(v.key)}
+                    onMouseLeave={() => setPeekVibe(null)}
+                    className={`min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${
+                      !writing && vibe === v.key ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+                {!writing && (
+                  <button type="button" onClick={ownWay} className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-dashed border-accent/60 bg-accent-soft/40 px-4 text-[15.5px] text-accent-soft-foreground transition-colors hover:bg-accent-soft">
+                    <PenLine className="h-4 w-4" /> In my own words
+                  </button>
+                )}
+              </div>
+              {writing && (
+                <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex gap-2">
+                  <input
+                    autoFocus
+                    value={words}
+                    onChange={(e) => setWords(e.target.value.slice(0, 80))}
+                    placeholder={m.hint}
+                    aria-label={m.ask}
+                    enterKeyHint="next"
+                    className={`${input} flex-1`}
+                  />
+                  <button type="submit" disabled={!ownWords(words)} className="inline-flex h-[54px] shrink-0 items-center gap-1.5 rounded-2xl bg-foreground px-5 text-[15px] font-medium text-background transition-smooth hover:bg-foreground/90 disabled:opacity-40">
+                    Next <ArrowRight className="h-4 w-4" />
+                  </button>
+                </motion.div>
+              )}
+              <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                Skip, I'll explain later
+              </button>
+            </motion.div>
+          )}
+
+          {ask === "where" && (
+            <motion.div key="where" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+              <p className="text-[16px] font-medium">Where's home?</p>
+              <p className="text-[13.5px] text-muted-foreground">We match it to who's done this work near you.</p>
+              <div className="mt-3 grid grid-cols-[minmax(0,1fr)_100px] gap-2">
+                <input
+                  ref={streetRef}
+                  value={street}
+                  onChange={(e) => {
+                    setStreet(e.target.value);
+                    setNudge(null);
+                  }}
+                  placeholder="Street address"
+                  aria-label="House number and street"
+                  autoComplete="address-line1"
+                  enterKeyHint="next"
+                  className={input}
+                />
+                <input
+                  value={zip}
+                  onChange={(e) => {
+                    setZip(e.target.value.replace(/\D/g, "").slice(0, 5));
+                    setNudge(null);
+                  }}
+                  placeholder="ZIP"
+                  aria-label="ZIP code"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  enterKeyHint="go"
+                  className={input}
+                />
+              </div>
+              {nudge && <p className="mt-2.5 text-[13.5px] text-destructive">{nudge}</p>}
+              <button
+                type="submit"
+                className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-center text-[16px] font-medium leading-tight text-background shadow-lift transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
+              >
+                Show me contractors who best fit my project <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
+              <p className="mt-3 text-center text-[13px] text-muted-foreground">Free. From San José's permit records. No ads, no ratings.</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.form>
   );
 }
