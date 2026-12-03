@@ -13,6 +13,7 @@ import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, JOBS, jobOf, type Job, type JobKey, type ProjectCrew } from "@/lib/projectCrews";
 import { crewChecks, leadLine, onThisHome, rankSteps, type CheckMark, type HomeWork } from "@/lib/crewFit";
 import { useInspections } from "@/lib/useContractorRecord";
+import { useStateLicense } from "@/lib/useStateLicense";
 import type { Step } from "@/lib/houseReport";
 
 
@@ -258,7 +259,8 @@ export function CrewCard({
   onOpen: () => void;
 }) {
   const inspections = useInspections(c.id, check);
-  const checks = crewChecks(c, job, zip, { inspections, checking: check && !inspections });
+  const license = useStateLicense(c.id);
+  const checks = crewChecks(c, job, zip, { inspections, checking: check && !inspections, license });
   const here = onThisHome(c, home);
   const box = (
     <button

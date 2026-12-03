@@ -1,5 +1,6 @@
 // Pure helpers for the Contractor Discovery feature.
 // Trust score, project-type matching, and brief snapshots — kept testable.
+import { photoLine } from "@/lib/photoRooms";
 import { finishLabel, primaryRoom, sizeLabel } from "@/lib/roomFacts";
 import type { IntakeData } from "@/lib/intake";
 import { ROOM_LABELS, scopeFor } from "@/lib/intake";
@@ -397,6 +398,8 @@ export type BriefSnapshot = {
   rendering_urls: string[];
   // Actual photos & floorplans of the room (homeowner-uploaded)
   room_photo_urls: string[];
+  /** "2 of the kitchen, 1 of the bathroom", when photos are split by room. */
+  photo_rooms?: string;
   floorplan_urls: string[];
   // Haleo's grounded read of the space — shown to contractor as an attachment
   haleo_read?: {
@@ -448,8 +451,11 @@ export const buildBriefSnapshot = (data: IntakeData, homeownerName?: string): Br
     .filter(m => m.kind === 'inspiration')
     .map(urlOf)
     .filter(Boolean);
-  const roomPhotos = data.media
-    .filter(m => m.kind === 'photo' || m.kind === 'video')
+  // Kept together by room ("Kitchen" photos, then "Bathroom"), so the brief can say which is which.
+  const shots = data.media.filter(m => m.kind === 'photo' || m.kind === 'video')
+  const roomOrder = [...new Set(shots.map(m => m.room ?? ''))]
+  const roomPhotos = [...shots]
+    .sort((a, b) => roomOrder.indexOf(a.room ?? '') - roomOrder.indexOf(b.room ?? ''))
     .map(urlOf)
     .filter(Boolean);
   const floorplans = data.media
@@ -490,6 +496,7 @@ export const buildBriefSnapshot = (data: IntakeData, homeownerName?: string): Br
     budget,
     rendering_urls: renderings,
     room_photo_urls: roomPhotos,
+    photo_rooms: photoLine(data.media) ?? undefined,
     floorplan_urls: floorplans,
     haleo_read: haleo,
     read_feedback: data.readFeedback?.note,

@@ -431,6 +431,7 @@ function Flow({
                     note={data.notes ?? ""}
                     onNote={(v) => update({ notes: v })}
                     space={scopeSpace(scope)}
+                    rooms={scope.length > 1 ? scope.map((x) => PARTS[x.key].label) : undefined}
                   />
                 </div>
                 <Sticky>

@@ -61,7 +61,8 @@ describe("crewChecks", () => {
   it("never shows sign-offs or a license as fine before anyone has checked", () => {
     expect(value("signoffs")).toMatchObject({ mark: "unknown" });
     expect(value("signoffs", { now, checking: true })).toMatchObject({ value: "Asking the city…", mark: "checking" });
-    expect(value("license")).toMatchObject({ value: "Not checked yet. Ask for their license number; it takes them seconds.", mark: "unknown" });
+    expect(value("license")).toMatchObject({ value: "No license matched by name yet. Ask for their number; it takes them seconds.", mark: "unknown" });
+    expect(value("license", { now, license: undefined })).toMatchObject({ mark: "checking" });
     const insp = [
       { folder_number: "1", found: true, lifecycle: "closed" as const, approvals: [{ code: "b", label: "Building", status: "complete" as const }, { code: "e", label: "Electrical", status: "complete" as const }] },
       { folder_number: "2", found: true, lifecycle: "in_inspection" as const, approvals: [] },

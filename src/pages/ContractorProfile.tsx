@@ -20,6 +20,8 @@ import { isRealLicense } from "@/lib/shortlist";
 import { tidyName } from "@/lib/houseReport";
 import { copyText } from "@/lib/copyText";
 import { toLicenseStatus } from "@/lib/useContractors";
+import { useStateLicense } from "@/lib/useStateLicense";
+import { asLicenseStatus, classWords, licenseLine } from "@/lib/stateLicense";
 import type { HouseJob } from "@/components/house/ContractorJump";
 
 type FromHouse = { from?: string; zip?: string; street?: string | null; name?: string; job?: HouseJob } | null;
@@ -108,8 +110,13 @@ const ContractorProfile = () => {
 
   const s = useMemo(() => contractorSummary(permits, { zip: ctx?.zip, street: ctx?.street, recent: 40 }), [permits, ctx?.zip, ctx?.street]);
   const name = contractor ? tidyName(contractor.company || contractor.name) : tidyName(ctx?.name ?? "");
-  const lic = readLicense(license);
   const realLicense = !!contractor && isRealLicense(contractor.license_number);
+  // No number of their own: the one license on the state's list that carries their business name, if any.
+  const stateLic = useStateLicense(id, !!contractor && !realLicense);
+  const named = !realLicense && stateLic ? stateLic : null;
+  const lic = readLicense(license ?? (named ? asLicenseStatus(named, cslbDeepLink(named.number)) : null));
+  const looking = licenseLoading || (!!contractor && !realLicense && stateLic === undefined);
+  const licNumber = realLicense ? contractor!.license_number : named?.number ?? null;
   const yourStreet = s.streets.find((x) => x.yours);
   const done = s.finaled + s.expired;
 
@@ -130,7 +137,7 @@ const ContractorProfile = () => {
 
   // Questions worth asking, written from what the records show.
   const questions = [
-    !realLicense || lic === "not_checked" ? "What's your CSLB license number? I'd like to check it with the state board." : null,
+    named ? `Is your CSLB license #${named.number}? I found it by your business name.` : !realLicense || lic === "not_checked" ? "What's your CSLB license number? I'd like to check it with the state board." : null,
     lic === "inactive" ? "The state board doesn't show your license as active. Can you explain?" : null,
     s.expired > 0 ? `I saw ${s.expired === 1 ? "one of your permits" : `${s.expired} of your permits`} expired without a final inspection. What happened there?` : null,
     s.kinds[0] ? `How many ${s.kinds[0].kind.toLowerCase()} jobs like mine have you finished in the last two years? Can I see one?` : null,
@@ -192,7 +199,7 @@ const ContractorProfile = () => {
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">License</p>
                 <p className={`mt-1 font-display text-[20px] leading-tight ${LICENSE_READ[lic].tone}`}>
-                  {licenseLoading ? <Loader2 className="mt-1 h-4 w-4 animate-spin text-accent" /> : LICENSE_READ[lic].word}
+                  {looking ? <Loader2 className="mt-1 h-4 w-4 animate-spin text-accent" /> : LICENSE_READ[lic].word}
                 </p>
                 <p className="mt-1 text-[11.5px] text-muted-foreground">State board</p>
               </div>
@@ -212,21 +219,29 @@ const ContractorProfile = () => {
             <section className="mt-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-[14.5px] leading-relaxed">
-                  {licenseLoading ? "Checking their license with the state board…" : LICENSE_READ[lic].line}
-                  {lic !== "not_checked" && license?.classifications?.length ? ` Licensed for ${license.classifications.slice(0, 3).join(", ")}.` : ""}
-                  {lic !== "not_checked" && license?.expiration_date ? ` Expires ${monthYear(license.expiration_date)}.` : ""}
-                  {lic === "not_checked" && !licenseLoading && " Ask them for it, or look them up by name on the state board's site. It takes a minute."}
+                  {looking ? (
+                    "Checking their license with the state board…"
+                  ) : named ? (
+                    licenseLine(named).value
+                  ) : (
+                    <>
+                      {LICENSE_READ[lic].line}
+                      {lic !== "not_checked" && license?.classifications?.length && classWords(license.classifications) ? ` Licensed for ${classWords(license.classifications)}.` : ""}
+                      {lic !== "not_checked" && license?.expiration_date ? ` Expires ${monthYear(license.expiration_date)}.` : ""}
+                      {lic === "not_checked" && " No license on the state's list matches their business name. Ask them for their number, or look them up by name on the state board's site."}
+                    </>
+                  )}
                 </p>
                 <Badge>Public record</Badge>
               </div>
               <a
-                href={realLicense ? cslbDeepLink(contractor.license_number) : CSLB_NAME_SEARCH}
+                href={licNumber ? cslbDeepLink(licNumber) : CSLB_NAME_SEARCH}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => track("contractor_profile_cslb", { real: realLicense })}
                 className="mt-2 inline-flex min-h-[40px] items-center gap-1 text-[14px] font-medium text-accent"
               >
-                {realLicense ? `License #${contractor.license_number} on the state board` : "Look them up on the state board"} <ExternalLink className="h-3.5 w-3.5" />
+                {licNumber ? `License #${licNumber} on the state board` : "Look them up on the state board"} <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </section>
 

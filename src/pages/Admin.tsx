@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import LicenseRefresh from "@/components/admin/LicenseRefresh";
 
 type PilotRow = {
   id: string;
@@ -261,6 +262,7 @@ const Admin = () => {
             )}
           </TabsContent>
         </Tabs>
+        <LicenseRefresh />
       </main>
     </div>
   );

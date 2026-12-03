@@ -19,6 +19,8 @@ export type MediaAsset = {
   mime?: string;
   size?: number;
   uploadedUrl?: string;
+  /** The room it shows ("Kitchen"), when the project spans rooms. */
+  room?: string;
 };
 
 export type Room =
