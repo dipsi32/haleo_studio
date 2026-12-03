@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { UserRound, LogIn, LogOut, Shield, MessageSquare, ChevronDown, Menu } from "lucide-react";
 import { NAV_ICON } from "@/components/navIcons";
-import { NAV_GROUPS, type NavId, type NavItem } from "@/lib/nav";
+import { NAV_GROUPS, navHere, type NavItem } from "@/lib/nav";
 import { track } from "@/lib/analytics";
 import Logo from "./Logo";
 import NotificationBell from "./NotificationBell";
@@ -17,12 +17,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-
-const isHere = (item: NavItem, path: string, search: string) => {
-  const [p, q] = item.href.split("?");
-  if (p !== path) return false;
-  return q ? search.includes(q) : !(p === "/shortlist" && search.includes("one=1"));
-};
 
 /** A door, as a card: icon, name, what you get. Used in the dropdowns and the mobile sheet. */
 const DoorCard = ({ item, onGo, here }: { item: NavItem; onGo: (item: NavItem) => void; here: boolean }) => {
@@ -66,7 +60,7 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
     track("nav_clicked", { item: item.id, from: location.pathname });
     go(item.href);
   };
-  const here = (item: NavItem) => isHere(item, location.pathname, location.search);
+  const here = (item: NavItem) => navHere(item, location.pathname, location.search);
 
   return (
     <header className={floating ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}>
@@ -172,8 +166,10 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
             <nav className="flex flex-col px-3 py-4 text-base" aria-label="Main">
               {NAV_GROUPS.map((g) => (
                 <div key={g.id} className="mb-2">
-                  {g.items.length > 1 && (
+                  {g.items.length > 1 ? (
                     <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{g.label}</p>
+                  ) : (
+                    <div className="mx-3 mb-2 h-px bg-border" />
                   )}
                   {g.items.map((item) => (
                     <DoorCard key={item.id} item={item} onGo={goItem} here={here(item)} />
