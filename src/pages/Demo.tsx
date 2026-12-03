@@ -174,7 +174,7 @@ const TextDoor = ({ demo }: { demo: DemoConfig }) => {
     <Page demo={demo} side="homeowner">
       <div className="grid items-center gap-8 md:grid-cols-[1fr_minmax(0,360px)]">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             For {demo.brand}
           </p>
           <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] text-balance md:text-6xl">

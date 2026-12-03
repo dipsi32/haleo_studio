@@ -43,7 +43,7 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
   return (
     <article className={cn("overflow-hidden rounded-3xl border border-border bg-card shadow-soft", className)}>
       <header className="px-5 pb-4 pt-5 md:px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {forHomeowner ? `What ${contractorName ?? "your contractor"} gets` : `The job${homeownerName ? ` · ${homeownerName}` : ""}`}
         </p>
         <h2 className={cn("mt-1 font-display font-light leading-tight", compact ? "text-[24px]" : "text-2xl md:text-3xl")}>

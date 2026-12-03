@@ -90,7 +90,7 @@ export default function InviteWelcome({
   return (
     <Shell brand={brand} style={style}>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
           {door === "personal" ? `A personal note from ${short}` : "Start your project"}
         </p>
         <h1 className="mt-3 font-display text-[2.1rem] font-light leading-[1.12] md:text-[2.6rem]">

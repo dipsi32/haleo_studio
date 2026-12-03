@@ -423,7 +423,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <p className="eyebrow text-accent">Built on city permit records</p>
+            <p className="eyebrow text-muted-foreground">Built on city permit records</p>
             <h1 className="mt-6 text-balance text-foreground">
               Who actually built the kitchen down your street?
             </h1>
@@ -579,7 +579,7 @@ const NotLike = () => (
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.7, ease: EASE }}
       >
-        <p className="eyebrow text-accent">The difference</p>
+        <p className="eyebrow text-muted-foreground">The difference</p>
         <h2 className="mt-5 text-balance">
           Reviews tell you how someone felt. Permits tell you what got built.
         </h2>

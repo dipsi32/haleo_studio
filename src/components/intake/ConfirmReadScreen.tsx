@@ -330,7 +330,7 @@ const ConfirmReadScreen = ({
     <div className="space-y-10">
       {stepDots}
       <div className="text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Step 3 of 5</p>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Step 3 of 5</p>
         <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
           Here's what Haleo sees.
         </h1>

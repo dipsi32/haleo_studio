@@ -178,7 +178,7 @@ const ContractorProfile = () => {
         {contractor && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             {/* 1. The answer */}
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Their record</p>
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Their record</p>
             <h1 className="mt-2 font-display text-[32px] font-light leading-[1.1] md:text-[40px]">
               <span className="italic">{name}</span>
             </h1>

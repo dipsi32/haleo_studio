@@ -117,17 +117,17 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.25 }}
       aria-labelledby="history-title"
-      className="overflow-hidden rounded-[28px] bg-foreground text-background shadow-lift"
+      className="overflow-hidden rounded-3xl bg-foreground text-background shadow-lift"
     >
       <div className="p-6 md:p-8">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
         {reading ? (
           <p className="mt-3 flex items-center gap-2 text-[15px] text-background/70">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your home's record from the city…
           </p>
         ) : (
           <h2 id="history-title" className="mt-2 font-display text-[28px] font-medium leading-[1.1] tracking-[-0.015em] md:text-[36px]">
-            {big} <em className="italic text-accent">One click.</em>
+            {big} <em className="not-italic text-muted-foreground">One click.</em>
           </h2>
         )}
 

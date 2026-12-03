@@ -34,7 +34,7 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
         <ArrowLeft className="h-3.5 w-3.5" /> {answer}
       </button>
       <h1 className="mt-5 font-display text-[32px] font-medium leading-[1.06] tracking-[-0.02em] min-[390px]:text-[35px] md:text-[50px]">
-        Got a project in mind? <em className="italic text-accent-soft-foreground">Let's find the three who fit.</em>
+        Got a project in mind? <em className="not-italic text-muted-foreground">Let's find the three who fit.</em>
       </h1>
 
       {/* The two answers, asked as a question: picking one isn't a submit. */}
@@ -93,7 +93,7 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
   useEffect(() => {
     if (window.matchMedia?.("(pointer: fine)").matches) area.current?.focus({ preventScroll: true });
   }, []);
-  const box = "rounded-[24px] border border-[#ebe4d6] bg-card p-5 shadow-soft md:p-6";
+  const box = "rounded-3xl border border-[#EBEBEB] bg-card p-5 shadow-soft md:p-6";
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 grid gap-3">
       <form
@@ -339,7 +339,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         if (ask === "vibe") return saveWords();
         go();
       }}
-      className="mt-4 overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-soft"
+      className="mt-4 overflow-hidden rounded-3xl border border-[#EBEBEB] bg-card shadow-soft"
     >
       {/* Their vision, writing itself. */}
       <div className="bg-gradient-to-b from-accent-soft/50 to-transparent px-5 pb-4 pt-5 md:px-7 md:pt-6">

@@ -103,7 +103,7 @@ export default function ReplyPanel({ ctx, thread, openQuestions, sentAt, value, 
   return (
     <section id="ask-homeowner" className="rounded-2xl border border-accent/30 bg-accent/5 p-5" aria-label="Reply to the homeowner">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-accent">
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           <MessageSquare className="h-3 w-3" /> Reply to {name}
         </div>
         <span

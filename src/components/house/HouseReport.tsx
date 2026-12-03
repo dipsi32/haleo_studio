@@ -209,12 +209,12 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
         <a
           href={historyUrl}
           onClick={() => track("house_history_opened", { from: "house" })}
-          className="flex items-center justify-between gap-3 rounded-[28px] bg-foreground p-6 text-background shadow-lift transition-smooth hover:bg-foreground/90"
+          className="flex items-center justify-between gap-3 rounded-3xl bg-foreground p-6 text-background shadow-lift transition-smooth hover:bg-foreground/90"
         >
           <span>
-            <span className="block text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">{as === "buyer" ? "This home's history" : "Your home's history"}</span>
+            <span className="block text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</span>
             <span className="mt-1 block font-display text-[24px] font-medium leading-tight">
-              It's yours. <em className="italic text-accent">Open it.</em>
+              It's yours. <em className="not-italic text-muted-foreground">Open it.</em>
             </span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0" />

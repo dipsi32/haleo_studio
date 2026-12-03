@@ -282,7 +282,7 @@ export default function ProposalsCompare() {
       </header>
 
       <main className="container max-w-6xl py-7 md:py-10">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Side by side</p>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Side by side</p>
         <h1 className="mt-3 font-display text-2xl font-light leading-tight md:text-3xl">
           Your proposals, compared honestly.
         </h1>
@@ -971,7 +971,7 @@ function SourceBadge({ kind }: { kind?: "uploaded" | "haleo" }) {
   if (!kind) return null;
   if (kind === "haleo") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent">
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
         Submitted via Haleo
       </span>
     );

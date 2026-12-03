@@ -179,7 +179,7 @@ const Login = () => {
 
         {isMatchIntent && (
           <div className="mb-4 rounded-2xl border border-border bg-card/60 p-4 text-left text-xs leading-relaxed text-muted-foreground">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Free while we're small
             </p>
             <p className="mt-1.5">

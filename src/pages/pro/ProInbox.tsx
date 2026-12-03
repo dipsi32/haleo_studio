@@ -345,7 +345,7 @@ const ProInbox = () => {
                           </span>
                         )}
                         {s.source === "contractor_invite" && (
-                          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent">Your link</span>
+                          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Your link</span>
                         )}
                         {isPassed && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">Passed</span>}
                       </div>
@@ -750,7 +750,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
               snap.address_risk.seismic_hazard_type
             ) && (
               <section className="rounded-2xl border border-accent/40 bg-accent/5 p-5">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-accent">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   <Sparkles className="h-3 w-3" /> Site intelligence for this address
                 </div>
                 <p className="mt-2 text-[11px] text-muted-foreground">
@@ -875,7 +875,7 @@ function BriefDetailDialog({ send, contractorId, onUnlocked, onMessage, onClose 
               >
                 <summary className="flex cursor-pointer items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-accent">
+                    <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       <Sparkles className="h-3 w-3" /> Haleo's read of the space
                       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[9px] font-semibold normal-case tracking-normal">Attachment</span>
                     </div>

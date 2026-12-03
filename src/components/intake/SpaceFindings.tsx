@@ -188,7 +188,7 @@ export const DesignIdeasTeaser = ({ room, compact = false }: { room?: string; co
             {asked ? "You're on the list" : `Picture ${where}, redesigned`}
           </span>
           {!asked && (
-            <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               Soon
             </span>
           )}

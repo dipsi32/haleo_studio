@@ -90,10 +90,10 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       <button
         type="button"
         onClick={() => onChoose(t.intent)}
-        className={`group flex h-full w-full text-left transition-smooth hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
+        className={`group flex h-full w-full text-left transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ${
           big
-            ? "items-center gap-4 rounded-[22px] bg-foreground p-5 text-background shadow-lift sm:p-6"
-            : "flex-col gap-3 rounded-[20px] border border-[#ebe4d6] bg-card p-4 shadow-soft hover:border-foreground/30 sm:p-5"
+            ? "items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-lift hover:border-foreground/40 sm:p-6"
+            : "flex-col gap-3 rounded-3xl border border-border bg-card p-4 hover:border-foreground/40 sm:p-5"
         }`}
       >
         <span className={`grid shrink-0 place-items-center rounded-2xl ${big ? "h-14 w-14 bg-accent text-foreground" : "h-11 w-11 bg-accent-soft text-accent-soft-foreground"}`}>
@@ -101,9 +101,9 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className={`block font-display font-medium leading-tight ${big ? "text-[21px] sm:text-[24px]" : "text-[17px] sm:text-[18px]"}`}>{c.answer}</span>
-          <span className={`mt-1 block text-[13.5px] leading-snug ${big ? "text-background/70" : "text-muted-foreground"}`}>{c.hint}</span>
+          <span className={`mt-1 block text-[13.5px] leading-snug $text-muted-foreground`}>{c.hint}</span>
         </span>
-        {big && <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-smooth group-hover:translate-x-1" />}
+        {big && <ArrowRight className="h-5 w-5 shrink-0 text-foreground transition-smooth group-hover:translate-x-1" />}
       </button>
     );
   };
@@ -127,7 +127,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           ))}
         </p>
         <h1 className="mt-3 font-display text-[34px] font-medium leading-[1.04] tracking-[-0.025em] min-[390px]:text-[37px] md:text-[56px]">
-          Hiring a contractor? Skip the <em className="italic text-accent-soft-foreground">asking around.</em>
+          Hiring a contractor? Skip the <em className="not-italic text-muted-foreground">asking around.</em>
         </h1>
         <p className="mt-3 max-w-[30rem] text-[17px] leading-snug text-foreground/75 md:mt-4 md:text-[20px]">No collecting names from neighbors, calling around or chasing bids. We find the 3 who fit and reach out for you.</p>
 
@@ -157,7 +157,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
             { Icon: ClipboardCheck, t: "City inspection sign-offs", d: "Whether the city signed the work off" },
             { Icon: BadgeCheck, t: "State license board", d: "Whether a license is active" },
           ].map(({ Icon, t, d }) => (
-            <li key={t} className="flex items-start gap-3 rounded-2xl border border-[#ebe4d6] bg-card/70 p-4">
+            <li key={t} className="flex items-start gap-3 rounded-2xl border border-[#EBEBEB] bg-card/70 p-4">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft-foreground" strokeWidth={1.9} />
               <span>
                 <span className="block text-[14.5px] font-medium">{t}</span>
@@ -182,8 +182,7 @@ function ShortlistSample({ onOpen }: { onOpen: () => void }) {
   const chip = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] leading-tight";
   return (
     <div className="relative isolate">
-      <div aria-hidden className="absolute -inset-3 -z-10 hidden rotate-[-2deg] sm:block rounded-[30px] bg-accent-soft md:-inset-4" />
-      <div className="overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-lift">
+      <div className="overflow-hidden rounded-3xl border border-[#EBEBEB] bg-card shadow-lift">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <span className="text-[13px] text-muted-foreground">
             <span className="font-medium text-foreground">Kitchen remodel</span> · 95124
@@ -326,10 +325,10 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
       </div>
 
       {/* Quietly, beside the main task: what a home's history holds, and that it's theirs for a small, one-time price. */}
-      <aside className="rounded-[22px] border border-border bg-card/70 p-5 md:p-6">
+      <aside className="rounded-3xl border border-border bg-card/70 p-5 md:p-6">
         <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Inside a home's history</p>
         <p className="mt-1.5 font-display text-[21px] font-medium leading-snug">
-          Every permit and inspection notice, <em className="italic text-accent-soft-foreground">each one a download.</em>
+          Every permit and inspection notice, <em className="not-italic text-muted-foreground">each one a download.</em>
         </p>
         <ul className="mt-4 space-y-2">
           {HISTORY_SAMPLE.map((d, i) => (

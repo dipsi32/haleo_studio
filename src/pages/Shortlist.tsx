@@ -108,7 +108,7 @@ const shrinkImage = (file: File): Promise<Shot> =>
   });
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{children}</p>
+  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
 );
 
 const Shortlist = () => {

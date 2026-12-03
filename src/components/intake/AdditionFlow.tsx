@@ -38,7 +38,7 @@ type Sub = "kind" | "permit" | "plans" | "vision" | "inspiration";
 const SUB_ORDER: Sub[] = ["kind", "permit", "plans", "vision", "inspiration"];
 
 const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">{children}</p>
+  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{children}</p>
 );
 
 const SubStepDots = ({ sub }: { sub: Sub }) => {

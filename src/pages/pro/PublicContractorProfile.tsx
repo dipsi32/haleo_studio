@@ -202,7 +202,7 @@ const PublicContractorProfile = () => {
           <div className="container max-w-5xl py-5">
             <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
                   {fromHomeowner ? "A homeowner wants to send you a brief" : "This is your public record on Haleo"}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-foreground">

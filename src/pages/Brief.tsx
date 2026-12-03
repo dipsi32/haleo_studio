@@ -97,7 +97,7 @@ const ScreenTitle = ({
 }) => (
   <div className="text-center">
     {eyebrow && (
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
+      <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
     )}
     <h1 className="mt-3 font-display text-2xl font-light leading-tight text-balance md:text-3xl">
       {title}
@@ -130,7 +130,7 @@ const StepDots = ({ step, labels = STEP_LABELS }: { step: number; labels?: strin
       {/* Top row: where am I */}
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Step {current} of {total}
           </p>
           <p className="mt-1 truncate font-display text-base font-medium text-foreground">
@@ -479,7 +479,7 @@ const InsideLookScreen = ({
                   }`}
                 >
                   {c.best && count === 0 && (
-                    <span className="absolute right-3 top-3 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    <span className="absolute right-3 top-3 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Best
                     </span>
                   )}

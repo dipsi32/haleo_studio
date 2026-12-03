@@ -57,7 +57,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
       <div className="grid items-stretch gap-4 md:grid-cols-[1.2fr_1fr]">
         {/* Left — the why */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Why we ask
           </p>
           <p className="mt-3 font-display text-2xl font-light leading-tight">
