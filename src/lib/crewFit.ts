@@ -208,8 +208,8 @@ export function headsUps(job: Job | null, home: HomeWork[]): HeadsUp[] {
   }
 
   const sun = latest("Solar");
-  if (sun && job.key === "roof") out.push({ id: "solar", fact: `Solar panels went in${yr(sun)}.`, ask: "A new roof means taking them off and putting them back. Ask whether that's in the quote, and who does it.", forThem: `there's solar on the roof${yr(sun)}; please include taking it off and back on, or say who would` });
-  if (sun && (job.key === "adu" || job.key === "garage")) out.push({ id: "solar", fact: `Solar panels went in${yr(sun)}.`, ask: "If the work touches the roof or the electrical panel, the solar may need rework. Ask them to plan for it.", forThem: `there's solar on the house${yr(sun)}, in case the work touches the roof or panel` });
+  if (sun && job.key === "roof") out.push({ id: "solar", fact: `Solar panels were installed${sun.year ? ` in ${sun.year}` : ""}.`, ask: "Replacing the roof means removing and reinstalling them, so ask each roofer whether that's in the quote.", forThem: `there's solar on the roof${yr(sun)}; please include taking it off and back on, or say who would` });
+  if (sun && (job.key === "adu" || job.key === "garage")) out.push({ id: "solar", fact: `Solar panels were installed${sun.year ? ` in ${sun.year}` : ""}.`, ask: "If the work touches the roof or the electrical panel, the solar may need rework. Ask them to plan for it.", forThem: `there's solar on the house${yr(sun)}, in case the work touches the roof or panel` });
 
   if (job.key === "roof") {
     const r = latest("Roof");

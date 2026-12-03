@@ -14,6 +14,7 @@ import { useAuthProviders } from "@/lib/useAuthProviders";
 import { HOME_PRICE, startCheckout } from "@/lib/billing";
 import type { RecordRow } from "@/lib/homeRecord";
 import { track } from "@/lib/analytics";
+import type { HouseAs } from "@/lib/homeIntent";
 
 type Props = {
   street: string;
@@ -21,12 +22,16 @@ type Props = {
   rows: RecordRow[];
   /** The record is still loading. */
   reading: boolean;
+  /** A buyer or seller: what's waiting includes what to ask, or what to close out. */
+  as?: HouseAs | null;
+  /** Where the wall was met, for the funnel. */
+  from?: "find" | "house" | "history";
 };
 
 const DONE = new Set(["finaled"]);
 const LOOSE = new Set(["expired", "open"]);
 
-export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
+export default function HistoryUnlock({ street, zip, rows, reading, as = null, from = "find" }: Props) {
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
   const providers = useAuthProviders();
@@ -34,10 +39,12 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
   const [askSignIn, setAskSignIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const permits = rows.length;
+  // Cancelled applications aren't work on the house: counted the way the takeaway card counts.
+  const real = rows.filter((r) => r.state !== "cancelled");
+  const permits = real.length;
   const inspections = rows.reduce((n, r) => n + (r.detail?.inspections?.length ?? 0), 0);
   const docs = rows.reduce((n, r) => n + r.docs.length, 0);
-  const loose = rows.filter((r) => LOOSE.has(r.state)).length;
+  const loose = real.filter((r) => LOOSE.has(r.state)).length;
   // The headline, in this home's numbers: "17 permits. 36 city documents. One click."
   const big = [
     permits ? `${permits} permit${permits === 1 ? "" : "s"}.` : null,
@@ -50,7 +57,9 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
   // What doing it yourself takes: every permit's page, every document, opened one at a time.
   const pages = permits + docs;
   // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
-  const back = `/house/history?${new URLSearchParams({ street, zip, paid: "1" }).toString()}`;
+  const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
+  // What's in it, in their words.
+  const extra = as === "buyer" ? ", plus what to ask the seller" : as === "seller" ? ", plus what to close out before you list" : "";
   // Come back here after signing in, and pick up where they left off.
   const here = () => {
     const u = new URL(window.location.href);
@@ -62,8 +71,8 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
   useEffect(() => {
     if (viewed.current || reading) return;
     viewed.current = true;
-    track("find_history_offer_viewed", { permits, docs, loose });
-  }, [reading, permits, docs, loose]);
+    track("find_history_offer_viewed", { permits, docs, loose, from, as });
+  }, [reading, permits, docs, loose, from, as]);
 
   const checkout = async () => {
     setBusy(true);
@@ -77,7 +86,7 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
   };
 
   const unlock = () => {
-    track("find_history_unlock_clicked", { member, permits });
+    track("find_history_unlock_clicked", { member, permits, from, as });
     if (member) return checkout();
     setAskSignIn(true);
   };
@@ -113,7 +122,7 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
       className="overflow-hidden rounded-[28px] bg-foreground text-background shadow-lift"
     >
       <div className="p-6 md:p-8">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">Your home's history</p>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
         {reading ? (
           <p className="mt-3 flex items-center gap-2 text-[15px] text-background/70">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your home's record from the city…
@@ -142,7 +151,7 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
         {/* A peek at the real record. */}
         {!reading && (
           <div className="mt-5 overflow-hidden rounded-2xl bg-background text-foreground">
-            {rows.slice(0, 3).map((r, i) => (
+            {real.slice(0, 3).map((r, i) => (
               <div key={`${r.permit}-${i}`} className={`flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-[14.5px] last:border-b-0 ${i >= 2 ? "select-none blur-[3px]" : ""}`} aria-hidden={i >= 2}>
                 <span className="min-w-0 truncate">
                   <span className="mr-2 font-semibold tabular-nums">{r.year ?? "—"}</span>
@@ -180,7 +189,7 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get all of it in one PDF · {HOME_PRICE}
             </button>
-            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document. One-time, yours to keep.</p>
+            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document{extra}. One-time, yours to keep.</p>
           </>
         ) : (
           <div>

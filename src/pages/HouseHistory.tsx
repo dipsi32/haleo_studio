@@ -5,10 +5,12 @@
 // (has_home_access); after Stripe, the webhook can take a few seconds, so a
 // return with ?paid=1 checks again until it lands.
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Download, ExternalLink, Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
+import { NextSteps } from "@/components/house/HouseLead";
+import { shortlistUrl } from "@/lib/homeGateway";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { hasHomeAccess } from "@/lib/billing";
@@ -25,14 +27,19 @@ export default function HouseHistory() {
   const street = params.get("street") ?? "";
   const zip = params.get("zip") ?? "";
   const paid = params.get("paid") === "1";
+  // A buyer or seller: what to ask, or what to close out, leads their copy.
+  const qAs = params.get("as");
+  const as = qAs === "buyer" || qAs === "seller" ? qAs : null;
+  const navigate = useNavigate();
   const ok = looksLikeStreet(street) && isSanJoseZip(zip);
   const address = useMemo(() => (ok ? houseAddress(street, zip) : undefined), [ok, street, zip]);
   const data = useHomeData(address);
   const r = useMemo(
-    () => (address ? houseReport({ street, zip, signal: data.signal, parcel: data.parcel, inspections: data.inspections, reader: "owner" }) : null),
-    [address, street, zip, data.signal, data.parcel, data.inspections],
+    () => (address ? houseReport({ street, zip, signal: data.signal, parcel: data.parcel, inspections: data.inspections, reader: as === "buyer" ? "deal" : "owner" }) : null),
+    [address, street, zip, data.signal, data.parcel, data.inspections, as],
   );
   const rows = r?.rows ?? [];
+  const steps = (r?.steps ?? []).filter((x) => !(as === "seller" && x.action.kind === "project"));
   const ready = !!address && (data.settled || !!(data.parcel && data.cityDone));
   const { user, loading } = useAuth();
   const member = !!user && !user.is_anonymous;
@@ -94,7 +101,7 @@ export default function HouseHistory() {
         ) : !access ? (
           <div className="mt-4">
             {paid && <p className="mb-4 rounded-2xl bg-card p-4 text-[14.5px] shadow-soft">Your payment is still on its way to us. Refresh in a minute; if it doesn't show, write to us and we'll sort it out.</p>}
-            <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready} />
+            <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready} as={as} from="history" />
           </div>
         ) : (
           <>
@@ -112,6 +119,18 @@ export default function HouseHistory() {
               <Download className="h-4 w-4" /> Download everything (PDF)
             </button>
             <p className="mt-2 text-[12.5px] text-muted-foreground print:hidden">Every permit and inspection note in one file, with a link to each of the city's documents.</p>
+
+            {as && ready && steps.length > 0 && (
+              <div className="mt-8 print:break-inside-avoid">
+                <NextSteps
+                  title={as === "buyer" ? "What to ask before you offer" : "Before you list"}
+                  sub={as === "buyer" ? "From this home's record, each written for you to send to the seller or their agent." : "Close these out on your schedule, so they don't come up for the first time in escrow."}
+                  steps={steps}
+                  onProject={() => navigate("/?for=project")}
+                  onCheck={(name) => navigate(shortlistUrl({ name, project: null, zip }))}
+                />
+              </div>
+            )}
 
             <ol className="mt-8 space-y-3">
               {rows.map((x, i) => (
