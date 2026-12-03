@@ -1,7 +1,7 @@
 // A contractor's record, read the way a homeowner weighs a contractor:
 //   1. The answer: who they are and what the city's records say, in one line.
 //   2. Can I trust them?   license (state board), sign-offs, how recent.
-//   3. Near me?            jobs in your ZIP and on your street (never house numbers).
+//   3. Near me?            each home they worked on, its whole address (public permit record), your street and ZIP first.
 //   4. My kind of job?     what they do, by kind.
 //   5. Lately?             their latest permits.
 //   6. Before you call:    questions already written, from what we found.
@@ -138,6 +138,7 @@ const ContractorProfile = () => {
   ].filter((q): q is string => !!q).slice(0, 3);
 
   const recent = s.recent.slice(0, showAll ? 40 : 5);
+  const [allPlaces, setAllPlaces] = useState(false);
   const checkHref = `/shortlist?${new URLSearchParams({ go: "1", name, zip: ctx?.zip ?? "" }).toString()}`;
 
   return (
@@ -235,30 +236,46 @@ const ContractorProfile = () => {
               </p>
             )}
 
-            {/* 3. Near you */}
-            {s.streets.length > 0 && (
+            {/* 3. Near you: each home, its whole address, from the public permit record. */}
+            {s.places.length > 0 && (
               <section className="mt-8">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="font-display text-[22px] font-light">Where they've worked</h2>
                   <Badge>Public record</Badge>
                 </div>
                 <p className="mt-1 text-[14px] text-muted-foreground">
-                  {ctx?.zip && s.inZip ? `${plural(s.inZip, "job")} in ${ctx.zip}. ` : ""}Streets only, never house numbers.
+                  {ctx?.zip && s.inZip ? `${plural(s.inZip, "job")} in ${ctx.zip}, ` : ""}
+                  {plural(s.places.length, "home")} in all. Close enough to drive past.
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {s.streets.slice(0, 10).map((st) => (
-                    <span
-                      key={st.name}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] ${st.yours ? "border-accent/40 bg-accent/10 font-medium" : "border-border bg-card"}`}
-                    >
-                      {st.yours && <MapPin className="h-3.5 w-3.5 text-accent" />}
-                      {st.name}
-                      {st.yours && " (yours)"}
-                      <span className="text-muted-foreground">{st.count}</span>
-                    </span>
+                <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+                  {s.places.slice(0, allPlaces ? 60 : 8).map((pl) => (
+                    <li key={`${pl.address}|${pl.zip}`} className={`flex items-start justify-between gap-3 px-4 py-3 ${pl.yours ? "bg-accent/5" : ""}`}>
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5 text-[14.5px] font-medium">
+                          {pl.yours && <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />}
+                          <span className="truncate">
+                            {pl.address}
+                            {pl.zip ? `, ${pl.zip}` : ""}
+                          </span>
+                        </span>
+                        <span className="block text-[13px] text-muted-foreground">
+                          {pl.kind}
+                          {pl.year ? ` · ${pl.year}` : ""}
+                          {pl.jobs > 1 ? ` · ${pl.jobs} permits` : ""}
+                          {pl.yours ? " · your street" : ""}
+                        </span>
+                      </span>
+                      <span className={`shrink-0 text-[12.5px] font-medium ${pl.state === "finaled" ? "text-sage" : pl.state === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
+                        {pl.state === "finaled" ? "Signed off" : pl.state === "expired" ? "No final sign-off" : "In progress"}
+                      </span>
+                    </li>
                   ))}
-                  {s.streets.length > 10 && <span className="px-2 py-1.5 text-[13px] text-muted-foreground">+{s.streets.length - 10} more</span>}
-                </div>
+                </ul>
+                {s.places.length > 8 && (
+                  <button type="button" onClick={() => setAllPlaces((x) => !x)} className="mt-2 min-h-[40px] text-[14px] font-medium underline-offset-4 hover:underline">
+                    {allPlaces ? "Show fewer" : `Show all ${s.places.length}`}
+                  </button>
+                )}
               </section>
             )}
 

@@ -29,6 +29,9 @@ describe("contractorSummary", () => {
     expect(s.kinds[0]).toEqual({ kind: "Roof", count: 4 });
     expect(s.streets[0]).toEqual({ name: "Lenora Ave", count: 4, yours: true });
     expect(s.recent[0]).toMatchObject({ kind: "Roof", street: "Lenora Ave", date: "2026-10-01", state: "open" });
+    // Each home once, with its whole address: your street first, then your ZIP, then the rest.
+    expect(s.places.map((x) => `${x.address} ${x.zip} ${x.jobs}`)).toEqual(["88 Lenora Ave 95124 1", "5343 Lenora Ave 95124 3", "1200 Cherry Ave 95125 1"]);
+    expect(s.places[0]).toMatchObject({ kind: "Roof", year: 2026, state: "open", yours: true, inZip: true });
   });
 
   it("lists as many recent jobs as asked", () => {

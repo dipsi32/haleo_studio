@@ -1,11 +1,11 @@
 // A contractor's record, read the way a homeowner weighs a contractor:
 //   Can I trust them?          license, sign-offs, how recent
 //   Have they done my job?     what they do, by kind
-//   Have they worked near me?  the streets (never house numbers)
+//   Have they worked near me?  the addresses, as the public permit record has them
 //   What did they do lately?   their latest jobs
 // From San José's permit records. Pure; tested in contractorSummary.test.ts.
 import { workKind } from "./houseReport";
-import { streetOf } from "./areaContractors";
+import { addressOf, streetOf } from "./areaContractors";
 
 export type SummaryPermit = {
   work_type: string | null;
@@ -31,6 +31,8 @@ export type ContractorSummary = {
   kinds: { kind: string; count: number }[];
   streets: { name: string; count: number; yours: boolean }[];
   inZip: number;
+  /** Each home they worked on, nearest first (on your street, then your ZIP), latest first. */
+  places: { address: string; zip: string | null; kind: string; year: number | null; state: "finaled" | "expired" | "open"; yours: boolean; inZip: boolean; jobs: number }[];
   recent: { kind: string; street: string | null; date: string | null; state: "finaled" | "expired" | "open" }[];
 };
 
@@ -70,9 +72,38 @@ export const contractorSummary = (
       .map(([name, count]) => ({ name, count, yours: !!yours && name.toLowerCase() === yours }))
       .sort((a, b) => Number(b.yours) - Number(a.yours) || b.count - a.count),
     inZip: o.zip ? sorted.filter((p) => p.zip === o.zip).length : 0,
+    places: placesOf(sorted, o.zip ?? null, yours),
     recent: sorted.slice(0, o.recent ?? 8).map((p) => {
       const k = workKind({ description: p.description, type: p.work_type });
       return { kind: k === "Other work" ? (p.work_type || "Permitted work") : k, street: streetOf(p.address), date: p.issued_date, state: stateOf(p) };
     }),
   };
 };
+
+/** One line per home: the latest job there, and how many permits they pulled for it. */
+function placesOf(sorted: SummaryPermit[], zip: string | null, yours: string): ContractorSummary["places"] {
+  const byHome = new Map<string, ContractorSummary["places"][number]>();
+  for (const p of sorted) {
+    const address = addressOf(p.address);
+    if (!address || !/^\d/.test(address)) continue;
+    const key = `${address}|${p.zip ?? ""}`;
+    const had = byHome.get(key);
+    if (had) {
+      had.jobs++;
+      continue;
+    }
+    const k = workKind({ description: p.description, type: p.work_type });
+    const y = Number(p.issued_date?.slice(0, 4));
+    byHome.set(key, {
+      address,
+      zip: p.zip,
+      kind: k === "Other work" ? (p.work_type || "Permitted work") : k,
+      year: Number.isFinite(y) && y > 1900 ? y : null,
+      state: stateOf(p),
+      yours: !!yours && streetOf(p.address)?.toLowerCase() === yours,
+      inZip: !!zip && p.zip === zip,
+      jobs: 1,
+    });
+  }
+  return [...byHome.values()].sort((a, b) => Number(b.yours) - Number(a.yours) || Number(b.inZip) - Number(a.inZip) || (b.year ?? 0) - (a.year ?? 0));
+}
