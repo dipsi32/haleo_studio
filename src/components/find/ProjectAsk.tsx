@@ -12,7 +12,7 @@
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, Wrench, X, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
@@ -215,8 +215,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
     if (!part || !g) return;
     const labels = prev.words ? [] : vibesOf(prev).map((k) => PARTS[prev.key].vibes.find((v) => v.key === k)!.label);
     const keys = labels.map((l) => part.vibes.find((x) => x.label === l)?.key);
+    setWriting(false);
     setPick(cur, labels.length && keys.every(Boolean) ? { key: part.key, vibe: keys.join(",") } : { key: part.key, words: g });
-    toWhere();
   };
   const addRoom = (k: PartKey) => {
     track("find_room_added", { room: k, rooms: scope.length + 1 });
@@ -299,12 +299,24 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
     );
   });
 
+  // Which blank is waiting, and what fills it.
+  const hint =
+    ask === "job" && !live[0] && !peekPart
+      ? "Fill the blank: pick your project below"
+      : ask === "vibe" && live[cur] && !goalOf(live[cur]) && !peekVibe
+        ? writing
+          ? "Type it below, in your own words"
+          : "Fill the blank: pick any that fit below"
+        : ask === "where" && !street.trim()
+          ? "Fill the blank: type your address below"
+          : null;
   const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
   const steps: Ask[] = ["job", "vibe", "where"];
   const input =
     "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[17px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
   const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
   const chosen = scope[cur] ? vibesOf(scope[cur]) : [];
+  const answered = !writing && (chosen.length > 0 || !!ownWords(scope[cur]?.words));
   const prevGoal = cur > 0 && scope[cur - 1] ? goalOf(scope[cur - 1]) : null;
 
   return (
@@ -345,6 +357,23 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
             </>
           )}
         </p>
+        {/* The nudge: what fills the blank that's waiting, so no one stares at it wondering. */}
+        <AnimatePresence mode="wait">
+          {hint && (
+            <motion.p
+              key={hint}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25, delay: 0.15 }}
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-background/80 py-1 pl-1.5 pr-3 text-[13px] font-medium text-accent-soft-foreground shadow-soft"
+            >
+              <span aria-hidden className="inline-block h-3 w-6 animate-pulse rounded bg-accent/35" />
+              {hint}
+              <ArrowDown aria-hidden className="h-3.5 w-3.5" />
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* One question at a time. */}
@@ -412,7 +441,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
               <p className="text-[13.5px] text-muted-foreground">Pick any that fit.</p>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={part.ask}>
                 {prevGoal && (
-                  <button type="button" onClick={sameAgain} className={chip(false)}>
+                  <button type="button" onClick={sameAgain} aria-pressed={!writing && !!scope[cur] && goalOf(scope[cur]) === prevGoal} className={chip(!writing && !!scope[cur] && goalOf(scope[cur]) === prevGoal)}>
                     {prevGoal}, too
                   </button>
                 )}
@@ -460,32 +489,10 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   </button>
                 </motion.div>
               )}
-              {!writing && chosen.length > 0 ? (
-                <motion.button
-                  type="button"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  onClick={toWhere}
-                  className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
-                >
-                  {chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
-                </motion.button>
-              ) : (
-                !writing && (
-                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                    Skip, I'll explain later
-                  </button>
-                )
-              )}
-            </motion.div>
-          )}
-
-          {ask === "where" && (
-            <motion.div key="where" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              {/* More than one room: each one tap, each with its own goal. */}
-              {rooms && (
-                <div className="mb-5 flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[14px] text-muted-foreground">{scope.length > 1 ? "Also doing" : "Doing more rooms?"}</span>
+              {/* More than one room, asked here, before the address: each one tap, each with its own goal. */}
+              {rooms && !writing && (
+                <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-4">
+                  <span className="mr-1 text-[14px] text-muted-foreground">{scope.length > 1 ? "Also doing" : "Doing more rooms too?"}</span>
                   {scope.slice(1).map((p, j) => (
                     <span key={p.key} className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-foreground/30 bg-accent-soft/40 pl-3.5 pr-1 text-[14px]">
                       {PARTS[p.key].label}
@@ -507,6 +514,28 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                       )}
                 </div>
               )}
+              {answered ? (
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  onClick={toWhere}
+                  className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
+                >
+                  {chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
+                </motion.button>
+              ) : (
+                !writing && (
+                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    Skip, I'll explain later
+                  </button>
+                )
+              )}
+            </motion.div>
+          )}
+
+          {ask === "where" && (
+            <motion.div key="where" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
               <p className="text-[16px] font-medium">Where's home?</p>
               <p className="text-[13.5px] text-muted-foreground">We match it to who's done this work near you.</p>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_100px] gap-2">

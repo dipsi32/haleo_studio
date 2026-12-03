@@ -445,7 +445,7 @@ function Flow({
                     }}
                     className={primary}
                   >
-                    {data.media.length || data.painPoints.length || data.notes ? "See my request" : "Skip this, see my request"} <ArrowRight className="h-4 w-4" />
+                    Continue <ArrowRight className="h-4 w-4" />
                   </button>
                 </Sticky>
               </>

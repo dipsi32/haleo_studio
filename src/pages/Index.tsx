@@ -1,6 +1,7 @@
 // The homepage is a short conversation. First the value, in two lines:
-// "Hiring a contractor? Skip the asking around." / "We read the city's records
-// and hand you the 3 who've done work like yours." Then the one question,
+// "Hiring a contractor? Skip the asking around." / "No collecting names from
+// neighbors, calling around or chasing bids. We find the 3 who fit and reach
+// out for you." (The grunt work we take away, not how we do it.) Then the one question,
 // "What's the plan?", as three tiles (the project tile leads), with an example
 // of the answer beside it and the three public sources under it.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
@@ -11,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, ClipboardCheck, FileSearch, Hammer, KeyRound, Lightbulb, MapPin, Signpost } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Lightbulb, MapPin, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -19,14 +20,15 @@ import { NAV } from "@/lib/nav";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
+import { HOME_PRICE } from "@/lib/billing";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
 
-// What the city's record shows for the example house (read from the live lookup).
-const SAMPLE_ROWS = [
-  { year: "2025", what: "Addition and remodel", done: true },
-  { year: "2021", what: "EV charger", done: false },
-  { year: "2016", what: "New roof", done: false },
+// The kinds of documents a home's history holds, from the example house's real record.
+const HISTORY_SAMPLE = [
+  { kind: "Permit · 2025", what: "Addition and remodel" },
+  { kind: "Inspection notice · 2025", what: "Final inspection, signed off" },
+  { kind: "Permit · 2016", what: "New roof, no final sign-off" },
 ];
 
 const Index = () => {
@@ -127,7 +129,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <h1 className="mt-3 font-display text-[34px] font-medium leading-[1.04] tracking-[-0.025em] min-[390px]:text-[37px] md:text-[56px]">
           Hiring a contractor? Skip the <em className="italic text-accent-soft-foreground">asking around.</em>
         </h1>
-        <p className="mt-3 max-w-[30rem] text-[17px] leading-snug text-foreground/75 md:mt-4 md:text-[20px]">We read the city's records and hand you the 3 who've done work like yours.</p>
+        <p className="mt-3 max-w-[30rem] text-[17px] leading-snug text-foreground/75 md:mt-4 md:text-[20px]">No collecting names from neighbors, calling around or chasing bids. We find the 3 who fit and reach out for you.</p>
 
         <h2 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:mt-10">What's the plan?</h2>
         <div className="mt-3 grid gap-2.5">
@@ -323,41 +325,36 @@ function Answer({ intent, onBack, onGo }: { intent: Intent; onBack: () => void; 
         <p className="mt-3 max-w-xl text-[13.5px] text-muted-foreground">Free. Straight from San José's records. No ads, no ratings.</p>
       </div>
 
-      {/* The example house, told for their answer. */}
-      <button
-        type="button"
-        onClick={() => read(EXAMPLE.street, EXAMPLE.zip, "example")}
-        className="group overflow-hidden rounded-[22px] border border-border bg-card text-left shadow-[0_1px_2px_rgba(20,24,20,0.05),0_24px_56px_-30px_rgba(20,24,20,0.3)] transition-smooth hover:-translate-y-0.5"
-      >
-        <span className="block border-b border-border px-5 pb-3.5 pt-4">
-          <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground">Sample home</span>
-          <span className="mt-2 block font-display text-[23px] font-medium leading-tight">{EXAMPLE.street}</span>
-          <span className="mt-0.5 block text-[13.5px] text-muted-foreground">14 permits since 1960 · 3 never signed off</span>
-        </span>
-        <span className="block px-5">
-          {SAMPLE_ROWS.map((r) => (
-            <span key={r.year} className="flex items-center justify-between gap-3 border-b border-border py-3 text-[14.5px] last:border-b-0">
-              <span className="min-w-0">
-                <span className="mr-2 font-semibold tabular-nums">{r.year}</span>
-                {r.what}
+      {/* Quietly, beside the main task: what a home's history holds, and that it's theirs for a small, one-time price. */}
+      <aside className="rounded-[22px] border border-border bg-card/70 p-5 md:p-6">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Inside a home's history</p>
+        <p className="mt-1.5 font-display text-[21px] font-medium leading-snug">
+          Every permit and inspection notice, <em className="italic text-accent-soft-foreground">each one a download.</em>
+        </p>
+        <ul className="mt-4 space-y-2">
+          {HISTORY_SAMPLE.map((d, i) => (
+            <li key={d.what} className={`flex items-center gap-3 rounded-xl bg-background px-3.5 py-2.5 ${i === HISTORY_SAMPLE.length - 1 ? "opacity-60" : ""}`}>
+              <FileText className="h-4 w-4 shrink-0 text-accent-soft-foreground" strokeWidth={1.8} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11.5px] uppercase tracking-[0.06em] text-muted-foreground">{d.kind}</span>
+                <span className="block truncate text-[14px] font-medium">{d.what}</span>
               </span>
-              {r.done ? (
-                <span className="inline-flex shrink-0 items-center gap-1 font-medium text-sage">
-                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> Signed off
-                </span>
-              ) : (
-                <span className="shrink-0 font-medium text-[#b4532a]">No final sign-off</span>
-              )}
-            </span>
+              {i === HISTORY_SAMPLE.length - 1 ? <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <Download className="h-4 w-4 shrink-0 text-foreground/60" />}
+            </li>
           ))}
-        </span>
-        <span className="block bg-accent-soft px-5 py-4">
-          <span className="block text-[14.5px] font-medium leading-snug">{c.sampleLine}</span>
-          <span className="mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-soft-foreground">
-            {c.sampleLink} <ArrowRight className="h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
-          </span>
-        </span>
-      </button>
+        </ul>
+        <p className="mt-3 text-[13.5px] leading-snug text-muted-foreground">Or all of them in one PDF, for your home. {HOME_PRICE}, one time.</p>
+        <button
+          type="button"
+          onClick={() => {
+            track("home_door_clicked", { door: "house", where: `${intent}_history_sample` });
+            onGo(`/house/history?${new URLSearchParams({ street: EXAMPLE.street, zip: EXAMPLE.zip, ...(intent === "buy" ? { as: "buyer" } : intent === "sell" ? { as: "seller" } : {}) }).toString()}`);
+          }}
+          className="group mt-2 inline-flex min-h-[40px] items-center gap-1 text-[14px] font-semibold text-accent-soft-foreground underline-offset-4 hover:underline"
+        >
+          See a sample home's history <ArrowRight className="h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
+        </button>
+      </aside>
     </motion.section>
   );
 }
