@@ -12,7 +12,7 @@
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, UserCheck, Wrench, X, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
@@ -37,31 +37,41 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
         Got a project in mind? <em className="italic text-accent-soft-foreground">Let's find the three who fit.</em>
       </h1>
 
-      {/* The two answers. The first is the main path. */}
-      <div className="mt-6 grid gap-2 sm:grid-cols-[1.4fr_1fr]" role="radiogroup" aria-label="How can we help?">
+      {/* The two answers, asked as a question: picking one isn't a submit. */}
+      <p id="start-q" className="mt-7 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Where are you starting?</p>
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-labelledby="start-q">
         {(
           [
-            { k: "find", t: "Find me contractors who fit", d: "From who's done work like yours nearby" },
-            { k: "someone", t: "I have someone in mind", d: "Look up their records" },
+            { k: "find", t: "Find me contractors who fit", d: "From who's done work like yours nearby", Icon: Search },
+            { k: "someone", t: "I have someone in mind", d: "Look up their records", Icon: UserCheck },
           ] as const
-        ).map((o) => (
-          <button
-            key={o.k}
-            type="button"
-            role="radio"
-            aria-checked={mode === o.k}
-            onClick={() => {
-              setMode(o.k);
-              if (o.k === "someone") track("find_someone_in_mind", { via: "opened" });
-            }}
-            className={`rounded-2xl border-2 px-4 py-3 text-left transition-smooth ${
-              mode === o.k ? (o.k === "find" ? "border-foreground bg-foreground text-background shadow-lift" : "border-foreground bg-card") : "border-border bg-card/70 hover:border-foreground/40"
-            }`}
-          >
-            <span className="block text-[16px] font-medium">{o.t}</span>
-            <span className={`block text-[13px] ${mode === o.k && o.k === "find" ? "text-background/70" : "text-muted-foreground"}`}>{o.d}</span>
-          </button>
-        ))}
+        ).map((o) => {
+          const on = mode === o.k;
+          return (
+            <button
+              key={o.k}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => {
+                setMode(o.k);
+                if (o.k === "someone") track("find_someone_in_mind", { via: "opened" });
+              }}
+              className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-smooth ${
+                on ? "border-accent-soft-foreground bg-accent-soft/50" : "border-border bg-card hover:border-foreground/30"
+              }`}
+            >
+              <span aria-hidden className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-accent-soft-foreground" : "border-foreground/25"}`}>
+                {on && <span className="h-2.5 w-2.5 rounded-full bg-accent-soft-foreground" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-medium text-foreground">{o.t}</span>
+                <span className="block text-[13px] text-muted-foreground">{o.d}</span>
+              </span>
+              <o.Icon aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${on ? "text-accent-soft-foreground" : "text-muted-foreground/60"}`} />
+            </button>
+          );
+        })}
       </div>
 
       <AnimatePresence mode="wait">
