@@ -22,6 +22,11 @@ export type Job = {
   permits: string;
   /** In the quote request: "I'm planning a kitchen remodel". Null for "something else". */
   ask: string | null;
+  /**
+   * Several kinds of work at once (a kitchen and a bathroom; a whole home).
+   * When set, it's used instead of `kind`. Crews who've done more of them rank first.
+   */
+  kinds?: string[];
 };
 
 export const JOBS: Job[] = [
@@ -44,6 +49,8 @@ export type ProjectCrew = AreaCrew & {
   jobLatest: string | null;
   mine: boolean;
   general: boolean;
+  /** How many of the job's kinds of work they have permits for (a kitchen and a bathroom: 2). */
+  breadth?: number;
 };
 
 /** Worked in the last three years: a crew that's still doing this, not one that was. */
@@ -58,24 +65,31 @@ export const isCurrent = (iso: string | null, now = new Date()) => !!iso && now.
  * recent. Counts and dates from the city, never a rating.
  */
 export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, limit = 6, now = new Date()): ProjectCrew[] {
+  const ks = job.kinds?.length ? job.kinds : job.kind ? [job.kind] : null;
   const tag = (c: AreaCrew, general: boolean): ProjectCrew => {
-    const kind = job.kind && !general ? job.kind : general ? "Remodel" : null;
+    const mine = onStreet(c, street);
+    if (general) return { ...c, jobPermits: c.kindCounts?.Remodel ?? 0, jobLatest: c.kindLatest?.Remodel ?? null, mine, general, breadth: 0 };
+    if (!ks) return { ...c, jobPermits: c.count, jobLatest: c.latest, mine, general, breadth: 0 };
+    const has = ks.filter((k) => (c.kindCounts?.[k] ?? 0) > 0);
     return {
       ...c,
-      jobPermits: kind ? c.kindCounts?.[kind] ?? 0 : c.count,
-      jobLatest: kind ? c.kindLatest?.[kind] ?? null : c.latest,
-      mine: onStreet(c, street),
+      jobPermits: ks.reduce((n, k) => n + (c.kindCounts?.[k] ?? 0), 0),
+      jobLatest: ks.map((k) => c.kindLatest?.[k] ?? "").sort().pop() || null,
+      mine,
       general,
+      breadth: has.length,
     };
   };
   const rank = (a: ProjectCrew, b: ProjectCrew) =>
     Number(b.mine) - Number(a.mine) ||
+    // Several kinds of work: who has done more of them comes first.
+    (ks && ks.length > 1 ? (b.breadth ?? 0) - (a.breadth ?? 0) : 0) ||
     Number(isCurrent(b.jobLatest ?? b.latest, now)) - Number(isCurrent(a.jobLatest ?? a.latest, now)) ||
     b.jobPermits - a.jobPermits ||
     (b.jobLatest ?? "").localeCompare(a.jobLatest ?? "") ||
     b.count - a.count;
 
-  if (!job.kind) {
+  if (!ks) {
     // "Who's built near you", before they've named a project: builders, not installers.
     // Ranked by building work (remodels, kitchens, baths, additions, roofs); everyone else only if that's thin.
     const built = (c: AreaCrew) => BUILDING.reduce((n, k) => n + (c.kindCounts?.[k] ?? 0), 0);
@@ -88,9 +102,10 @@ export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, 
     return [...builders, ...crews.filter((c) => !seen.has(c.id)).map((c) => tag(c, false)).sort(rank)].slice(0, limit);
   }
 
-  const exact = crews.filter((c) => (c.kindCounts?.[job.kind!] ?? 0) > 0).map((c) => tag(c, false)).sort(rank);
-  if (exact.length >= 3 || job.kind === "Roof" || job.kind === "ADU or addition") return exact.slice(0, limit);
-  // Kitchens and bathrooms: fill with general remodelers, labelled.
+  const exact = crews.map((c) => tag(c, false)).filter((c) => c.jobPermits > 0).sort(rank);
+  // Kitchens and bathrooms (often filed as "remodel"): fill with general remodelers, labelled.
+  const fills = ks.some((k) => k === "Kitchen" || k === "Bathroom") && !ks.includes("Remodel");
+  if (exact.length >= 3 || !fills) return exact.slice(0, limit);
   const seen = new Set(exact.map((c) => c.id));
   const general = crews
     .filter((c) => !seen.has(c.id) && (c.kindCounts?.Remodel ?? 0) > 0)

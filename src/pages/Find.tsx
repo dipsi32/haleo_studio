@@ -28,10 +28,12 @@ import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { useHomeData } from "@/lib/useHomeData";
 import { houseReport, lower } from "@/lib/houseReport";
 import { useAreaContractors } from "@/lib/useAreaData";
-import { crewsForJob, jobOf, type JobKey } from "@/lib/projectCrews";
-import { forContractor, headsUps, homeWork, leadLine, orderNote } from "@/lib/crewFit";
+import { crewsForJob, jobOf, type Job } from "@/lib/projectCrews";
+import { forContractor, headsUps, homeWork, leadLine, orderNote, type HeadsUp } from "@/lib/crewFit";
 import { streetOf } from "@/lib/areaContractors";
-import { intakeFor, MADLIB, nameList, ownWords, sentence, sizeLine, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
+import { nameList, START_OPTIONS } from "@/lib/findFlow";
+import { headJobs, partSize, PARTS, permitNote, recordWork, scopeBrief, scopeFromParams, scopeJob, scopeLabel, scopeSentence, scopeSpace, scopeTitle, sizesLine, type PartKey, type Scope } from "@/lib/projectScope";
+import { shortlistUrl } from "@/lib/homeGateway";
 import { painOptionsFor, useIntake, type IntakeData, type Timeline } from "@/lib/intake";
 import type { RoomSize } from "@/lib/roomFacts";
 import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } from "@/lib/spaceAnalysis";
@@ -63,36 +65,38 @@ export default function Find() {
   const [params, setParams] = useSearchParams();
   const street = params.get("street") ?? "";
   const zip = params.get("zip") ?? "";
-  const job = jobOf(params.get("job")) ?? jobOf("other")!;
-  const vibe = vibeOf(job.key, params.get("vibe"))?.key ?? null;
-  // Or the vibe in their own words.
-  const words = ownWords(params.get("words"));
+  // What they're doing: a whole home, up to three rooms (each its own goal), one big job, or one trade.
+  const scope = scopeFromParams(params);
+  const scopeKey = scope.map((p) => `${p.key}:${p.vibe ?? ""}:${p.words ?? ""}`).join("|");
   const step: Step = STEPS.includes(params.get("step") as Step) ? (params.get("step") as Step) : "crews";
   const ok = looksLikeStreet(street) && isSanJoseZip(zip);
   if (!ok) return <Navigate to="/?for=project" replace />;
-  return <Flow key={`${street}|${zip}|${job.key}|${vibe}|${words}`} street={street} zip={zip} jobKey={job.key} vibe={vibe} words={words} step={step} params={params} setParams={setParams} />;
+  return <Flow key={`${street}|${zip}|${scopeKey}`} street={street} zip={zip} scope={scope} scopeKey={scopeKey} step={step} params={params} setParams={setParams} />;
 }
 
 function Flow({
   street,
   zip,
-  jobKey,
-  vibe,
-  words,
+  scope,
+  scopeKey,
   step,
   params,
   setParams,
 }: {
   street: string;
   zip: string;
-  jobKey: JobKey;
-  vibe: string | null;
-  words: string | null;
+  scope: Scope;
+  scopeKey: string;
   step: Step;
   params: URLSearchParams;
   setParams: ReturnType<typeof useSearchParams>[1];
 }) {
-  const job = jobOf(jobKey)!;
+  const job = useMemo(() => scopeJob(scope), [scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // For the events: the first thing they named ("kitchen", "whole", "flooring") and how many rooms.
+  const jobKey = scope[0].key;
+  const rooms = scope.length;
+  // A trade the city rarely permits: said plainly, never guessed at.
+  const noPermits = permitNote(scope);
   const { user } = useAuth();
   const hk = homeKey(street, zip);
   const go = (s: Step) => {
@@ -113,7 +117,17 @@ function Flow({
   const home = useMemo(() => homeWork(report.rows), [report.rows]);
   const streetName = report.street?.name ?? streetOf(street);
   const recordReady = homeData.settled || !!(homeData.parcel && homeData.cityDone);
-  const heads = headsUps(job, home);
+  // What this home's record means for the work: each room's heads-ups, once each.
+  const heads = useMemo(() => {
+    const many = scope.length > 1 || jobKey === "whole";
+    const out: HeadsUp[] = [];
+    for (const k of headJobs(scope)) {
+      const j = jobOf(k);
+      if (!j) continue;
+      for (const h of headsUps(many ? ({ ...j, ask: scopeLabel(scope) } as Job) : j, home)) if (!out.some((x) => x.id === h.id)) out.push(h);
+    }
+    return out.slice(0, 2);
+  }, [home, scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const unfinished = report.rows.filter((x) => x.state === "expired" || x.state === "open");
   const recordLine = heads.length
     ? forContractor(heads)
@@ -143,7 +157,7 @@ function Flow({
   useEffect(() => {
     if (fresh.current) return;
     fresh.current = true;
-    const key = `${hk}|${jobKey}|${vibe ?? ""}|${words ?? ""}`;
+    const key = `${hk}|${scopeKey}`;
     let same = false;
     try {
       same = sessionStorage.getItem("haleo:find:brief") === key;
@@ -151,12 +165,12 @@ function Flow({
     } catch {
       /* fine */
     }
-    if (!same) setData({ ...intakeFor({ street, zip, job: jobKey, vibe, words }) } as IntakeData);
+    if (!same) setData({ ...scopeBrief(street, zip, scope) } as IntakeData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (step === "crews" && !loading) track("find_crews_viewed", { job: jobKey, count: ranked.length, zip });
+    if (step === "crews" && !loading) track(noPermits?.kind === "none" ? "find_no_permit_trade" : "find_crews_viewed", { job: jobKey, rooms, count: ranked.length, zip });
     if (step === "preview") track("find_preview_viewed", { job: jobKey, photos: data.media.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading]);
@@ -168,9 +182,13 @@ function Flow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finding]);
 
-  // The slideout: two quick things.
+  // The slideout: how big (one row per room, none for a plumber), and when.
   const [details, setDetails] = useState(false);
-  const size = sizeOptions(jobKey);
+  const sized = scope.map((p) => ({ key: p.key, size: partSize(p.key) })).filter((x): x is { key: PartKey; size: NonNullable<ReturnType<typeof partSize>> } => !!x.size);
+  // The first room's size is the brief's own; the others ride along in its size line.
+  const [sizes, setSizes] = useState<Partial<Record<PartKey, RoomSize["bucket"]>>>({});
+  const sizeOf = (k: PartKey) => (k === sized[0]?.key ? data.roomSize?.bucket : sizes[k]) ?? null;
+  const pickSize = (k: PartKey, v: RoomSize["bucket"]) => (k === sized[0]?.key ? update({ roomSize: { bucket: v } }) : setSizes((s) => ({ ...s, [k]: v })));
 
   // Photos and the read.
   const analysis = useSpaceAnalysis(data);
@@ -199,16 +217,16 @@ function Flow({
   const [nudge, setNudge] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(() => readSent(hk));
-  const projectLabel = projectTypeLabel(data);
+  const projectLabel = scopeLabel(scope) || projectTypeLabel(data);
   const homeownerName = (user?.user_metadata?.full_name as string | undefined) ?? undefined;
   const record = recordLine ? recordLine[0].toUpperCase() + recordLine.slice(1) : null;
   // The size in the terms they picked it in (a roof is the home's size, not a room's).
   const snapshotOf = (d: IntakeData) => {
     const base = buildBriefSnapshot(d, homeownerName);
-    const size = sizeLine(jobKey, d.roomSize?.bucket);
+    const size = sizesLine(scope, { ...sizes, ...(sized[0] ? { [sized[0].key]: d.roomSize?.bucket } : {}) });
     return { ...base, room_size: size ?? (d.roomSize?.bucket ? base.room_size : undefined), projectType: projectLabel, ...(record ? { home_record: record } : {}) };
   };
-  const summary = useMemo(() => snapshotOf(data), [data, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
+  const summary = useMemo(() => snapshotOf(data), [data, sizes, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
   // Under the record line in the preview: the rest of the home's history, for them only.
   const realRows = report.rows.filter((x) => x.state !== "cancelled");
   const historyHook =
@@ -252,7 +270,7 @@ function Flow({
       }
       setSent(done);
       track("contractor_invited", { batch_id: batchId, recipient_count: ids.length, neighborhood: zip, has_personal_notes: false });
-      track("find_request_sent", { job: jobKey, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
+      track("find_request_sent", { job: jobKey, rooms, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
       go("sent");
     } catch (e) {
       track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
@@ -268,7 +286,7 @@ function Flow({
     if (lost) go("crews");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lost]);
-  const said = sentence(jobKey, vibe, words);
+  const said = scopeSentence(scope);
 
   return (
     <div className="min-h-screen bg-cream">
@@ -291,13 +309,15 @@ function Flow({
             {step === "crews" && (
               <>
                 <p className={eyebrow}>
-                  {job.key === "other" ? "Your project" : job.label} · {zip}
+                  {jobKey === "other" ? "Your project" : job.label} · {zip}
                 </p>
                 <h1 className={headline}>
-                  The three who fit <em className="italic text-accent-soft-foreground">your {job.key === "other" ? "project" : MADLIB[jobKey].noun.replace(/^(an?|my) /, "")}.</em>
+                  {noPermits?.kind === "none" ? "Who fits" : noPermits ? "Three remodelers near you," : "The three who fit"}{" "}
+                  <em className="italic text-accent-soft-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[17px]">
-                  <span className="italic">"{said}"</span> We read every permit in {zip} and matched it to yours.
+                  <span className="italic">"{said}"</span>
+                  {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
                 </p>
 
                 {/* One free finding from their own home's record, before anything is asked of them. */}
@@ -312,7 +332,21 @@ function Flow({
                   </motion.div>
                 )}
 
-                {loading ? (
+                {noPermits?.kind === "none" ? (
+                  // Landscaping, fences: nothing in the records to match on, so no list. Their own names, read instead.
+                  <div className="mt-7 rounded-2xl bg-card p-5 shadow-soft md:p-6">
+                    <p className="text-[15.5px] leading-relaxed text-foreground/85">{noPermits.text}</p>
+                    <p className="mt-4 text-[15.5px] font-medium">Got a few names from a neighbor or a thread?</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">Paste the thread or the names. We'll pull out each one and read their city record.</p>
+                    <Link
+                      to={shortlistUrl({ zip })}
+                      onClick={() => track("find_someone_in_mind", { via: "no_permit_trade" })}
+                      className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
+                    >
+                      Check the names I have <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                ) : loading ? (
                   <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">
                     <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-accent" />
                     <span>Reading every permit in {zip} from the city. The first look at a ZIP can take a minute; after that it's instant.</span>
@@ -330,6 +364,7 @@ function Flow({
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Reading the rest of {zip}. The list may still shift.
                       </p>
                     )}
+                    {noPermits && <p className="mt-6 rounded-2xl border border-border bg-card/70 p-4 text-[14px] leading-relaxed text-foreground/80">{noPermits.text}</p>}
                     <ul className="mt-6 space-y-2.5">
                       {(more ? ranked : ranked.slice(0, TOP)).map((c, i) => (
                         <li key={c.id}>
@@ -398,7 +433,7 @@ function Flow({
                     onFix={(v) => update({ painPoints: data.painPoints.includes(v) ? data.painPoints.filter((x) => x !== v) : [...data.painPoints, v] })}
                     note={data.notes ?? ""}
                     onNote={(v) => update({ notes: v })}
-                    space={job.key === "other" ? "the area" : job.key === "roof" ? "the roof" : job.key === "adu" ? "the space" : `the ${MADLIB[jobKey].noun.replace(/^(an?|my) /, "")}`}
+                    space={scopeSpace(scope)}
                   />
                 </div>
                 <Sticky>
@@ -424,7 +459,7 @@ function Flow({
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one receives.</p>
                 <div className="mt-6">
-                  <BriefEmailPreview projectLabel={projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} history={historyHook} />
+                  <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} history={historyHook} />
                 </div>
 
                 {!user?.email && (
@@ -521,21 +556,23 @@ function Flow({
       <DetailSheet
         open={details}
         onOpenChange={setDetails}
-        title={<>Two quick things</>}
+        title={<>{sized.length ? "Two quick things" : "One quick thing"}</>}
       >
         <div className="space-y-7 pt-1">
-          <div>
-            <p className="text-[16px] font-medium">{size.question}</p>
-            <div className="mt-3">
-              <Chips
-                big
-                label={size.question}
-                options={size.options.map((o) => ({ value: o.value, label: o.label, sub: o.range }))}
-                value={data.roomSize?.bucket ?? null}
-                onPick={(v) => update({ roomSize: { bucket: v as RoomSize["bucket"] } })}
-              />
+          {sized.map(({ key, size }) => (
+            <div key={key}>
+              <p className="text-[16px] font-medium">{size.question}</p>
+              <div className="mt-3">
+                <Chips
+                  big
+                  label={size.question}
+                  options={size.options.map((o) => ({ value: o.value, label: o.label, sub: o.range }))}
+                  value={sizeOf(key)}
+                  onPick={(v) => pickSize(key, v as RoomSize["bucket"])}
+                />
+              </div>
             </div>
-          </div>
+          ))}
           <div>
             <p className="text-[16px] font-medium">When do you want to start?</p>
             <div className="mt-3">
@@ -545,7 +582,7 @@ function Flow({
           <button
             type="button"
             onClick={() => {
-              track("find_details_done", { job: jobKey, size: data.roomSize?.bucket ?? null, start: data.timeline ?? null });
+              track("find_details_done", { job: jobKey, rooms, size: data.roomSize?.bucket ?? null, start: data.timeline ?? null });
               setDetails(false);
               go("more");
             }}

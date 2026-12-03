@@ -8,9 +8,13 @@ The homeowner's main path. The goal is fast, real value: contractor names and a 
 The homepage answer step for a project. It reads like Haleo talking: "Got a project in mind?"
 
 - **Primary, highlighted: "Find me contractors who fit".** Their vision, written as they answer. A sentence sits at the top of the card and writes itself as they answer, one question at a time:
-  1. "What are you dreaming about?" Six tiles (Kitchen, Bathroom, ADU or addition, Garage conversion, Roof, Something else).
+  1. "What are you dreaming about?" Six tiles, biggest scope first (Whole home, Kitchen, Bathroom, ADU or addition, Garage conversion, Roof). Under them, quieter: "Or just one part of it", a row of trade chips (Flooring, Cabinets & counters, Painting, Plumbing, Electrical, Heating & cooling, Windows & doors, Landscaping, Fence or deck, Something else).
   2. The job's own question ("How do you want it to feel?", "What should it become?"). They answer with a chip, or with "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
   3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 5343 Lenora Ave, 95124").
+  - **More than one room.** After a room's goal, the address step offers "Doing more rooms? + Bathroom + Living room + Bedroom". One tap adds a room and asks just "And the bathroom?", with the room before's goal as the first chip ("brighter, too"). The sentence grows without repeating itself: "I'd love my kitchen to feel more open, my bathroom like a spa, and my bedroom too." Each added room has an ×. Up to three rooms; then "More than that? Make it the whole home".
+  - **A whole home**: "I'd love my whole home redone, [down to the studs / with a new layout / room by room / ready to sell]".
+  - **One trade**: "I just need [new flooring] in [the living areas]", "I just need [a plumber] for [a leak]". Trades, ADUs, garages and roofs don't combine with rooms.
+  - The vocabulary for all of it lives in `src/lib/projectScope.ts` (`PARTS`): each part's sentence, the permit kinds that show who does it, and how it lands in the brief. Extra rooms travel as `&also=bathroom:spa` (or `&also=bedroom:~their words`); a single job's link is unchanged.
   - Any word in the sentence can be tapped to change it. On a computer, hovering an answer previews it in the sentence. Three small dots show where they are.
   - CTA: **"Show me contractors who best fit my project"**.
   - Their own words travel as `?words=` (tidied, at most 80 characters, `ownWords`). They go into the brief's vision line and the "said" line on the results.
@@ -23,10 +27,13 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - Ranked by `crewsForJob`, explained by `crewFit`. This is the same smart matching as the house page: their street, then crews doing this job lately, then the most permits for it, with city sign-offs.
 - No house card, story or history block, and no job chips. The job was picked in the sentence.
 - One **free finding** from their own home's record, above the list, when the record meets the job (`headsUps` in `crewFit.ts`). For example: "Solar panels were installed in 2015. Replacing the roof means removing and reinstalling them, so ask each roofer whether that's in the quote." It is labelled as the city's record plus our read, and it goes to the contractors with the request. It earns trust before anything is asked of them.
+- A few rooms or a whole home rank across every kind of work named (`Job.kinds`): crews who've done all of them first, and the card counts each ("2 kitchen and 1 bathroom permit in 95124").
+- A trade ranks by its own permits (plumbing and water heater, electrical and EV/panel, heating and cooling, windows and doors).
+- **Trades the city rarely permits** (`permitNote`). Flooring, cabinets and painting: "Three remodelers near you, for your flooring", with the plain note that no record shows who specializes in it, and "ask each one whether they'd take on just the flooring". Landscaping and fences: no list at all ("We'd rather show you no one than guess"), and one way forward: paste the names you have and we read each one's city record (`/shortlist`).
 - Sticky: **"Request quotes from these 3"**.
 
 ### 3. Two quick things (a slideout over the three)
-- "How big is the space?": size chips for the room.
+- "How big is the space?": size chips, one row per room (a whole home or painting asks the house's size). A plumber, cabinets or windows skip it, and the sheet says "One quick thing". Each room's size goes into the brief ("Kitchen: Medium, 100–200 sq ft · Bathroom: Small, under 40 sq ft").
 - "When do you want to start?": timing chips.
 - Every option is one tap and "Not sure" is always there. Continue.
 
@@ -67,13 +74,17 @@ The certificate, the story tiles, the permit and lot sheets and the project chip
 ## Honesty rules this flow keeps
 - Every count and date comes from the city's records. Nothing is a rating, and Haleo doesn't vet or rank anyone.
 - No house numbers are shown for other homes; streets only.
+- The note to the contractor says what their records show: "kitchen or bathroom work", never "flooring work" (no permit shows flooring).
 - The read is labelled as our read. A heads-up from the home's record goes to the contractor in the request, in plain words.
 
 ## Measuring it (`src/lib/analytics.ts`)
 
 | Event | What it measures |
 | :--- | :--- |
-| `find_started` | Sentence completed: job, vibe |
+| `find_started` | Sentence completed: job, vibe, rooms |
+| `find_room_added` | A second or third room added to the sentence |
+| `find_whole_home_chosen` | "Make it the whole home" after three rooms |
+| `find_no_permit_trade` | A trade with no permits to match on (landscaping, fence): no list shown |
 | `find_crews_viewed` | Results shown |
 | `find_finding_shown` | The free finding shown, by id (solar, panel, roof, open) |
 | `find_details_done` | Slideout completed: size, timing |
@@ -87,4 +98,4 @@ The certificate, the story tiles, the permit and lot sheets and the project chip
 
 The funnel is `find_started` → `find_request_sent` → `find_history_unlock_clicked`. The second step is quote requests sent; the last is willingness to pay.
 
-Logic: `src/lib/findFlow.ts` (tested). Page: `src/pages/Find.tsx`. Send: `src/lib/sendBrief.ts`, shared with `/contractors`.
+Logic: `src/lib/findFlow.ts` and `src/lib/projectScope.ts` (tested). Page: `src/pages/Find.tsx`. Send: `src/lib/sendBrief.ts`, shared with `/contractors`.

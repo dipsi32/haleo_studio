@@ -171,6 +171,10 @@ export type AnalyticsEvent =
   // find_started → find_request_sent (quote requests sent) → find_history_unlock_clicked (willing to pay).
   | "find_started"
   | "find_someone_in_mind"
+  // The scope: a second or third room, a whole home instead, and no list for a trade the city doesn't permit.
+  | "find_room_added"
+  | "find_whole_home_chosen"
+  | "find_no_permit_trade"
   | "find_crews_viewed"
   | "find_finding_shown"
   | "find_history_peek_clicked"

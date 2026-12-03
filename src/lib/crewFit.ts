@@ -26,6 +26,13 @@ const said = (kind: string) => kind.toLowerCase().replace(/\badu\b/, "ADU").repl
 /** "Urban Pacific Builders Inc." reads "Urban Pacific Builders Inc" mid-sentence, so a period never doubles. */
 export const bare = (name: string) => name.replace(/\.+$/, "");
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+/** A kind of work, mid-sentence: "kitchen", "ADU or addition", "EV charger or panel". */
+export const kindWord = (k: string) => k.toLowerCase().replace(/\b(adu|ev)\b/g, (x) => x.toUpperCase());
+/** "2 kitchen and 1 bathroom permit in 95124": across the rooms they named, each kind counted. */
+const splitPermits = (c: ProjectCrew, kinds: string[], zip: string) => {
+  const last = c.kindCounts?.[kinds[kinds.length - 1]] ?? 0;
+  return `${and(kinds.map((k) => `${c.kindCounts?.[k] ?? 0} ${kindWord(k)}`))} permit${last === 1 ? "" : "s"} in ${zip}`;
+};
 const yearAgo = (iso: string | null, now: Date) => !!iso && now.getTime() - new Date(iso).getTime() < 365 * 864e5;
 
 export type FactTone = "good" | "plain" | "note";
@@ -90,18 +97,22 @@ export function crewFacts(
   opts: { home?: HomeWork[]; inspections?: Inspection[] | null; checking?: boolean; now?: Date } = {},
 ): FitFact[] {
   const now = opts.now ?? new Date();
-  const named = job && job.key !== "other" ? job : null;
+  const named = job && (job.key !== "other" || job.kind || job.kinds?.length) ? job : null;
   const out: FitFact[] = [];
 
   const here = onThisHome(c, opts.home ?? []);
   if (here) out.push({ id: "home", text: `Worked on your home${here.year ? ` in ${here.year}` : ""} (${here.what.toLowerCase()})`, tone: "good" });
 
   // This job, in the city's records.
+  // Several kinds of work (a kitchen and a bathroom): each one, counted.
+  const split = !c.general && named?.kinds && named.kinds.length > 1 ? named.kinds.filter((k) => (c.kindCounts?.[k] ?? 0) > 0) : [];
   out.push({
     id: "job",
     text: c.general
       ? `${plural(c.jobPermits, "remodel permit")} in ${zip}, room not named`
-      : named
+      : split.length
+        ? splitPermits(c, split, zip)
+        : named
         ? `${plural(c.jobPermits, named.permits.replace(/s$/, ""))} in ${zip}`
         : `${plural(c.jobPermits, "building permit")} in ${zip}${c.kinds.length ? `: ${c.kinds.slice(0, 2).map(said).join(", ")}` : ""}`,
     tone: "plain",
@@ -154,7 +165,7 @@ const and = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1)
  */
 export function leadLine(top: ProjectCrew, ranked: ProjectCrew[], job: Job | null, zip: string, opts: { home?: HomeWork[]; street?: string | null; now?: Date } = {}): string {
   const now = opts.now ?? new Date();
-  const named = job && job.key !== "other" ? job : null;
+  const named = job && (job.key !== "other" || job.kind || job.kinds?.length) ? job : null;
   const what = named ? named.permits : "building permits";
   const parts: string[] = [];
   const here = onThisHome(top, opts.home ?? []);
@@ -162,7 +173,9 @@ export function leadLine(top: ProjectCrew, ranked: ProjectCrew[], job: Job | nul
   if (top.mine) parts.push(`worked on ${opts.street ?? "your street"}`);
   // "The most" only when it's true: strictly more than anyone else on the list.
   const most = ranked.length > 1 && ranked.every((c) => c === top || c.jobPermits < top.jobPermits);
+  const split = !top.general && named?.kinds && named.kinds.length > 1 ? named.kinds.filter((k) => (top.kindCounts?.[k] ?? 0) > 0) : [];
   if (top.general) parts.push(`have ${plural(top.jobPermits, "general remodel permit")} in ${zip}`);
+  else if (split.length) parts.push(`have ${splitPermits(top, split, zip)}`);
   else if (top.jobPermits > 0) parts.push(most ? `have the most ${what} in ${zip} (${top.jobPermits})` : `have ${plural(top.jobPermits, what.replace(/s$/, ""))} in ${zip}`);
   const latest = top.jobLatest ?? top.latest;
   if (latest && yearAgo(latest, now)) parts.push(`pulled one as recently as ${monthOf(latest)}`);
@@ -230,7 +243,7 @@ export function headsUps(job: Job | null, home: HomeWork[]): HeadsUp[] {
 
 /** How the list is ordered, in one line under it. */
 export const orderNote = (job: Job | null) =>
-  `Your street first, then crews doing this lately, then the most ${job && job.key !== "other" ? job.permits : "building permits"}. Counts from the city, not ratings.`;
+  `Your street first, then crews doing this lately, then the most ${job && (job.key !== "other" || job.kind || job.kinds?.length) ? job.permits : "building permits"}. Counts from the city, not ratings.`;
 
 /** For the quote request's "Good to know before you quote:" line, in the contractor's terms. */
 export const forContractor = (h: HeadsUp[]) => {
