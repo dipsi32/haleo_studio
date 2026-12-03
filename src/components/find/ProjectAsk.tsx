@@ -1,7 +1,8 @@
 // The homepage's answer to "Fixing up or building out" (/?for=project): Haleo
 // asks like a person would. "Got a project in mind?" Then:
 //   • Find me contractors who fit (the main path): their vision, written as
-//     they answer. One question at a time, the answers always in view, and the
+//     they answer, from a whole-home gut to a few rooms (each its own goal) to
+//     just one trade like flooring or plumbing. One question at a time, the answers always in view, and the
 //     sentence above writes itself: "I'd love my kitchen to feel like the heart
 //     of the house. It's at 1553 Ilikai Ave." They can say it in their own words,
 //     and tap any word in the sentence to change it. Then "Show me contractors
@@ -11,12 +12,12 @@
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, HousePlus, PenLine, Search, Umbrella, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, Wrench, X, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
-import { findUrl, JOB_TOKENS, MADLIB, ownWords, vibeLabel } from "@/lib/findFlow";
-import type { JobKey } from "@/lib/projectCrews";
+import { ownWords } from "@/lib/findFlow";
+import { canAddRoom, goalOf, laterGoal, PARTS, PROJECT_TILES, roomsLeft, scopeUrl, TRADE_KEYS, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
 
 type Props = { answer: string; onBack: () => void; onGo: (to: string) => void };
 
@@ -140,102 +141,160 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
   );
 }
 
-const JOB_ICON: Record<JobKey, LucideIcon> = { kitchen: CookingPot, bathroom: Bath, adu: HousePlus, garage: Car, roof: Umbrella, other: Wrench };
-const JOB_SUB: Record<JobKey, string> = {
-  kitchen: "Remodel or refresh",
-  bathroom: "Remodel or refresh",
+const TILE_ICON: Partial<Record<PartKey, LucideIcon>> = { whole: Home, kitchen: CookingPot, bathroom: Bath, adu: HousePlus, garage: Car, roof: Umbrella };
+const TILE_SUB: Partial<Record<PartKey, string>> = {
+  whole: "Down to the studs, or room by room",
+  kitchen: "One room, or a few",
+  bathroom: "One room, or a few",
   adu: "Build out or add on",
   garage: "Into a room or a home",
   roof: "Repair or replace",
-  other: "Anything that needs a pro",
 };
 
 type Ask = "job" | "vibe" | "where";
 
-/** Their vision, written as they answer. One question at a time; the sentence above is theirs. */
+/**
+ * Their vision, written as they answer. One question at a time; the sentence
+ * above is theirs. The whole range fits in it: a whole home, a few rooms (each
+ * with its own goal, "my bathroom like a spa"), one big job, or just one trade.
+ */
 function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   const [ask, setAsk] = useState<Ask>("job");
-  const [job, setJob] = useState<JobKey | null>(null);
-  const [vibe, setVibe] = useState<string | null>(null);
+  const [scope, setScope] = useState<Scope>([]);
+  // The part whose goal is being asked: the first, or a room they added.
+  const [cur, setCur] = useState(0);
   const [words, setWords] = useState("");
   const [writing, setWriting] = useState(false);
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
   // Hovering an answer (on a computer) tries it in the sentence first.
-  const [peekJob, setPeekJob] = useState<JobKey | null>(null);
+  const [peekPart, setPeekPart] = useState<PartKey | null>(null);
   const [peekVibe, setPeekVibe] = useState<string | null>(null);
   const streetRef = useRef<HTMLInputElement>(null);
   const fine = () => window.matchMedia?.("(pointer: fine)").matches;
 
-  const m = job ? MADLIB[job] : null;
-  const said = job ? vibeLabel(job, vibe, writing ? words : null) : null;
+  const part = scope[cur] ? PARTS[scope[cur].key] : null;
+  // What the sentence shows: their own words as they type them.
+  const live: Scope = scope.map((p, i) => (i === cur && writing ? { key: p.key, words } : p));
+  const rooms = scope.length > 0 && PARTS[scope[0].key].group === "room";
+
   const toWhere = () => {
+    setWriting(false);
+    setWords("");
     setAsk("where");
     // On a computer, straight into the address. On a phone, no surprise keyboard.
     if (fine()) setTimeout(() => streetRef.current?.focus(), 250);
   };
-  const pickJob = (k: JobKey) => {
-    if (k !== job) {
-      setVibe(null);
-      setWords("");
-      setWriting(false);
-    }
-    setJob(k);
+  const askGoal = (i: number) => {
+    setCur(i);
+    const p = scope[i];
+    setWriting(!!p?.words);
+    setWords(p?.words ?? "");
+    setAsk("vibe");
+  };
+  const setPick = (i: number, p: Pick) => setScope((s) => s.map((x, j) => (j === i ? p : x)));
+  const pickPart = (k: PartKey) => {
+    if (scope[0]?.key !== k) setScope([{ key: k }]);
+    setCur(0);
+    setWriting(false);
+    setWords("");
     setNudge(null);
     setAsk("vibe");
   };
-  const pickVibe = (k: string) => {
-    setVibe(k);
-    setWriting(false);
-    setWords("");
+  const pickVibe = (v: string) => {
+    if (!part) return;
+    setPick(cur, { key: part.key, vibe: v });
     toWhere();
   };
-  const ownWay = () => {
-    setWriting(true);
-    setVibe(null);
+  const sameAgain = () => {
+    // "brighter, too": the room before's goal, carried over in one tap.
+    const prev = scope[cur - 1];
+    const g = prev ? goalOf(prev) : null;
+    if (!part || !g) return;
+    const v = part.vibes.find((x) => x.label === g);
+    setPick(cur, v ? { key: part.key, vibe: v.key } : { key: part.key, words: g });
+    toWhere();
+  };
+  const addRoom = (k: PartKey) => {
+    track("find_room_added", { room: k, rooms: scope.length + 1 });
+    setScope((s) => [...s, { key: k }]);
+    setCur(scope.length);
+    setWriting(false);
+    setWords("");
+    setAsk("vibe");
+  };
+  const removeRoom = (i: number) => {
+    setScope((s) => s.filter((_, j) => j !== i));
+    setCur(0);
+  };
+  const toWhole = () => {
+    track("find_whole_home_chosen", { from: scope.map((p) => p.key).join("+") });
+    setScope([{ key: "whole", vibe: "rooms" }]);
+    setCur(0);
+    toWhere();
+  };
+  const saveWords = () => {
+    if (part && ownWords(words)) setPick(cur, { key: part.key, words: ownWords(words) });
+    toWhere();
   };
 
   const go = () => {
-    if (!job) return setAsk("job");
+    if (!scope.length) return setAsk("job");
     if (!looksLikeStreet(street)) {
       streetRef.current?.focus();
       return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
     }
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
-    const w = writing ? ownWords(words) : null;
-    track("find_started", { job, vibe: w ? "own_words" : (vibe ?? "none") });
+    const first = scope[0];
+    track("find_started", { job: first.key, rooms: scope.length, vibe: ownWords(first.words) ? "own_words" : (first.vibe ?? "none") });
     if (!isSanJoseZip(zip)) return onGo(`/next?${new URLSearchParams({ zip: zip.trim(), from: "home" }).toString()}`);
-    onGo(findUrl({ street, zip, job, vibe, words: w }));
+    onGo(scopeUrl(street, zip, scope));
   };
 
   // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
-  const slot = (at: Ask, text: string | null, blank: string, peek?: string | null) => {
-    const here = ask === at;
+  const slot = (id: string, text: string | null, blank: string, onTap: () => void, active: boolean, peek?: string | null) => (
+    <button
+      key={id}
+      type="button"
+      onClick={onTap}
+      aria-label={text ? `${text}. Change it` : blank}
+      className={`rounded-md px-0.5 text-left align-baseline transition-colors ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
+    >
+      {text ? (
+        <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }} className="inline">
+          {text}
+        </motion.span>
+      ) : peek ? (
+        <span className="italic text-accent-soft-foreground/45">{peek}</span>
+      ) : (
+        <span className={`inline-block h-[0.9em] w-[3.2em] translate-y-[0.12em] rounded-md ${active ? "animate-pulse bg-accent/35" : "bg-foreground/10"}`} />
+      )}
+    </button>
+  );
+  const peekOf = (i: number) => (i === cur && peekVibe && part ? part.vibes.find((v) => v.key === peekVibe)?.label ?? null : null);
+
+  // The sentence, clause by clause: "I'd love my kitchen to feel more open, and my bathroom like a spa."
+  const first = live[0] ? PARTS[live[0].key] : peekPart ? PARTS[peekPart] : null;
+  const clauses = live.slice(1).map((p, j) => {
+    const i = j + 1;
+    const m = PARTS[p.key];
+    const editing = ask === "vibe" && cur === i;
+    const g = laterGoal(p, live[i - 1]) ?? (editing ? null : "too");
     return (
-      <button
-        type="button"
-        onClick={() => (at === "where" ? toWhere() : setAsk(at))}
-        aria-label={text ? `${text}. Change it` : blank}
-        className={`rounded-md px-0.5 text-left align-baseline transition-colors ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
-      >
-        {text ? (
-          <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }} className="inline">
-            {text}
-          </motion.span>
-        ) : peek ? (
-          <span className="italic text-accent-soft-foreground/45">{peek}</span>
-        ) : (
-          <span className={`inline-block h-[0.9em] w-[3.2em] translate-y-[0.12em] rounded-md ${here ? "animate-pulse bg-accent/35" : "bg-foreground/10"}`} />
-        )}
-      </button>
+      <span key={`${p.key}-${i}`}>
+        {i === live.length - 1 ? ", and my " : ", my "}
+        {slot(`n${i}`, m.noun, m.noun, () => askGoal(i), false)} {slot(`g${i}`, g, "How you'd like it", () => askGoal(i), editing, peekOf(i))}
+      </span>
     );
-  };
+  });
 
   const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
   const steps: Ask[] = ["job", "vibe", "where"];
   const input =
     "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[17px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
+  const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
+  const prevGoal = cur > 0 && scope[cur - 1] ? goalOf(scope[cur - 1]) : null;
 
   return (
     <motion.form
@@ -244,7 +303,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
       exit={{ opacity: 0 }}
       onSubmit={(e) => {
         e.preventDefault();
-        if (ask === "vibe") return toWhere();
+        if (ask === "vibe") return saveWords();
         go();
       }}
       className="mt-4 overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-soft"
@@ -260,18 +319,18 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
           </div>
         </div>
         <p aria-live="polite" className="mt-3 font-display text-[25px] font-medium leading-[1.4] tracking-[-0.01em] md:text-[32px]">
-          {m ? m.before : peekJob ? MADLIB[peekJob].before : "I'd love my"} {slot("job", m ? m.noun : null, "Pick your project", peekJob ? MADLIB[peekJob].noun : null)}
-          {m && (
+          {first ? first.before : "I'd love my"} {slot("n0", live[0] ? first!.noun : null, "Pick your project", () => setAsk("job"), ask === "job", peekPart ? PARTS[peekPart].noun : null)}
+          {live[0] && (
             <>
-              {" "}
-              {m.link} {slot("vibe", said, "How you'd like it", peekVibe ? MADLIB[job!].vibes.find((v) => v.key === peekVibe)?.label : null)}
+              {first!.link ? ` ${first!.link} ` : " "}
+              {slot("g0", goalOf(live[0]), "How you'd like it", () => askGoal(0), ask === "vibe" && cur === 0, peekOf(0))}
             </>
           )}
-          .
+          {clauses}.
           {(ask === "where" || place) && (
             <>
               {" "}
-              It's at {slot("where", place, "Your address")}.
+              It's at {slot("where", place, "Your address", toWhere, ask === "where")}.
             </>
           )}
         </p>
@@ -284,60 +343,91 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
             <motion.div key="job" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
               <p className="text-[16px] font-medium">What are you dreaming about?</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Your project">
-                {JOB_TOKENS.map((j) => {
-                  const Icon = JOB_ICON[j.key];
-                  const on = job === j.key;
+                {PROJECT_TILES.map((k) => {
+                  const Icon = TILE_ICON[k] ?? Wrench;
+                  const on = scope[0]?.key === k;
                   return (
                     <button
-                      key={j.key}
+                      key={k}
                       type="button"
                       aria-pressed={on}
                       onClick={() => {
-                        setPeekJob(null);
-                        pickJob(j.key);
+                        setPeekPart(null);
+                        pickPart(k);
                       }}
-                      onMouseEnter={() => !job && setPeekJob(j.key)}
-                      onMouseLeave={() => setPeekJob(null)}
+                      onMouseEnter={() => !scope.length && setPeekPart(k)}
+                      onMouseLeave={() => setPeekPart(null)}
                       className={`group flex min-h-[88px] flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-smooth active:scale-[0.98] ${
                         on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-soft"
                       }`}
                     >
                       <Icon className={`h-5 w-5 ${on ? "text-accent" : "text-accent-soft-foreground"}`} strokeWidth={1.75} />
                       <span>
-                        <span className="block text-[15.5px] font-medium leading-tight">{j.label}</span>
-                        <span className={`block text-[12.5px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{JOB_SUB[j.key]}</span>
+                        <span className="block text-[15.5px] font-medium leading-tight">{PARTS[k].label}</span>
+                        <span className={`block text-[12.5px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{TILE_SUB[k]}</span>
                       </span>
                     </button>
                   );
                 })}
               </div>
+              {/* The other end of the range: just one part of the work. */}
+              <p className="mt-5 text-[14px] text-muted-foreground">Or just one part of it</p>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Just one trade">
+                {[...TRADE_KEYS, "other" as const].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={scope[0]?.key === k}
+                    onClick={() => {
+                      setPeekPart(null);
+                      pickPart(k);
+                    }}
+                    onMouseEnter={() => !scope.length && setPeekPart(k)}
+                    onMouseLeave={() => setPeekPart(null)}
+                    className={`min-h-[40px] rounded-full border px-3.5 text-[14.5px] transition-colors duration-100 active:scale-[0.98] ${
+                      scope[0]?.key === k ? "border-foreground bg-foreground text-background" : "border-border bg-background/60 text-foreground/85 hover:border-foreground/40"
+                    }`}
+                  >
+                    {k === "other" ? "Something else" : PARTS[k].label}
+                  </button>
+                ))}
+              </div>
             </motion.div>
           )}
 
-          {ask === "vibe" && m && job && (
-            <motion.div key={`vibe-${job}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              <p className="text-[16px] font-medium">{m.ask}</p>
-              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={m.ask}>
-                {m.vibes.map((v) => (
-                  <button
-                    key={v.key}
-                    type="button"
-                    aria-pressed={!writing && vibe === v.key}
-                    onClick={() => {
-                      setPeekVibe(null);
-                      pickVibe(v.key);
-                    }}
-                    onMouseEnter={() => !vibe && !writing && setPeekVibe(v.key)}
-                    onMouseLeave={() => setPeekVibe(null)}
-                    className={`min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${
-                      !writing && vibe === v.key ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"
-                    }`}
-                  >
-                    {v.label}
+          {ask === "vibe" && part && (
+            <motion.div key={`vibe-${cur}-${part.key}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+              <p className="text-[16px] font-medium">{cur > 0 ? `And the ${part.short}?` : part.ask}</p>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={part.ask}>
+                {prevGoal && (
+                  <button type="button" onClick={sameAgain} className={chip(false)}>
+                    {prevGoal}, too
                   </button>
-                ))}
+                )}
+                {part.vibes
+                  .filter((v) => v.label !== prevGoal)
+                  .map((v) => (
+                    <button
+                      key={v.key}
+                      type="button"
+                      aria-pressed={!writing && scope[cur]?.vibe === v.key}
+                      onClick={() => {
+                        setPeekVibe(null);
+                        pickVibe(v.key);
+                      }}
+                      onMouseEnter={() => !scope[cur]?.vibe && !writing && setPeekVibe(v.key)}
+                      onMouseLeave={() => setPeekVibe(null)}
+                      className={chip(!writing && scope[cur]?.vibe === v.key)}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
                 {!writing && (
-                  <button type="button" onClick={ownWay} className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-dashed border-accent/60 bg-accent-soft/40 px-4 text-[15.5px] text-accent-soft-foreground transition-colors hover:bg-accent-soft">
+                  <button
+                    type="button"
+                    onClick={() => setWriting(true)}
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-dashed border-accent/60 bg-accent-soft/40 px-4 text-[15.5px] text-accent-soft-foreground transition-colors hover:bg-accent-soft"
+                  >
                     <PenLine className="h-4 w-4" /> In my own words
                   </button>
                 )}
@@ -348,8 +438,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                     autoFocus
                     value={words}
                     onChange={(e) => setWords(e.target.value.slice(0, 80))}
-                    placeholder={m.hint}
-                    aria-label={m.ask}
+                    placeholder={part.hint}
+                    aria-label={part.ask}
                     enterKeyHint="next"
                     className={`${input} flex-1`}
                   />
@@ -366,6 +456,31 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
 
           {ask === "where" && (
             <motion.div key="where" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+              {/* More than one room: each one tap, each with its own goal. */}
+              {rooms && (
+                <div className="mb-5 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[14px] text-muted-foreground">{scope.length > 1 ? "Also doing" : "Doing more rooms?"}</span>
+                  {scope.slice(1).map((p, j) => (
+                    <span key={p.key} className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-foreground/30 bg-accent-soft/40 pl-3.5 pr-1 text-[14px]">
+                      {PARTS[p.key].label}
+                      <button type="button" onClick={() => removeRoom(j + 1)} aria-label={`Remove the ${PARTS[p.key].short}`} className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                  {canAddRoom(scope)
+                    ? roomsLeft(scope).map((k) => (
+                        <button key={k} type="button" onClick={() => addRoom(k)} className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-dashed border-border px-3.5 text-[14px] text-foreground/80 transition-colors hover:border-foreground/40 hover:text-foreground">
+                          <Plus className="h-3.5 w-3.5" /> {PARTS[k].label}
+                        </button>
+                      ))
+                    : (
+                        <button type="button" onClick={toWhole} className="inline-flex min-h-[38px] items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent-soft-foreground underline-offset-4 hover:underline">
+                          More than that? Make it the whole home <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                </div>
+              )}
               <p className="text-[16px] font-medium">Where's home?</p>
               <p className="text-[13.5px] text-muted-foreground">We match it to who's done this work near you.</p>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_100px] gap-2">

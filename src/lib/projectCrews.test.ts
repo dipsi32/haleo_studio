@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AreaCrew } from "./areaContractors";
 import { crewsForJob, jobOf, JOBS } from "./projectCrews";
+import { scopeJob } from "./projectScope";
+import { leadLine } from "./crewFit";
 
 const crew = (id: string, kindCounts: Record<string, number>, streets: string[] = ["Elm St"], count?: number): AreaCrew => ({
   id,
@@ -67,5 +69,13 @@ describe("crewsForJob", () => {
   it("falls back to everyone when few builders filed nearby", () => {
     const out = crewsForJob([crew("solar", { Solar: 4 }), crew("b1", { Remodel: 1 })], jobOf("other")!, null);
     expect(out.map((c) => c.id)).toEqual(["b1", "solar"]);
+  });
+
+  it("for a few rooms, crews who've done all of them lead, and the line counts each", () => {
+    const job = scopeJob([{ key: "kitchen" }, { key: "bathroom" }]);
+    const out = crewsForJob([crew("k", { Kitchen: 9 }), crew("both", { Kitchen: 2, Bathroom: 1 }), crew("b", { Bathroom: 4 })], job, null);
+    expect(out.map((c) => c.id)).toEqual(["both", "k", "b"]);
+    expect(out[0].breadth).toBe(2);
+    expect(leadLine(out[0], out, job, "95124", { now: new Date("2026-06-01") })).toBe("They have 2 kitchen and 1 bathroom permit in 95124 and pulled one as recently as Jan 2026.");
   });
 });

@@ -8,6 +8,8 @@ import type { MediaAsset } from "@/lib/intake";
 
 type Props = {
   projectLabel: string;
+  /** What their permit records show, when it differs from the project ("remodel" for a flooring job: no permit shows flooring). */
+  recordWork?: string;
   neighborhood: string;
   zip: string | null;
   summary: BriefSnapshot;
@@ -16,7 +18,7 @@ type Props = {
   history?: { permits: number; loose: number; since: number | null; href: string; onOpen?: () => void } | null;
 };
 
-export default function BriefEmailPreview({ projectLabel, neighborhood, zip, summary, media, history }: Props) {
+export default function BriefEmailPreview({ projectLabel, recordWork, neighborhood, zip, summary, media, history }: Props) {
   const record = summary.home_record;
   // The project context is already at a glance and in their words above.
   const scope = summary.trade_groups.filter((g) => g.trade !== "Project context");
@@ -34,7 +36,7 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
       <div className="space-y-4 px-5 py-5 text-sm text-foreground/85">
         <p>Hi —</p>
         <p>
-          I found you through Haleo: your permit records include {projectLabel} work in San Jose. I'm planning
+          I found you through Haleo: your permit records include {recordWork ?? projectLabel} work in San Jose. I'm planning
           the project below and would love to know if it's a fit for you.
         </p>
 
