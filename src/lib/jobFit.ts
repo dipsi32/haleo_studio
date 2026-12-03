@@ -47,6 +47,15 @@ export type JobFit = {
   rank: number;
 };
 
+/** The five questions, worded once: the shortlist, /find and the house page all ask them this way. */
+export const FIT_QUESTION: Record<FitId, string> = {
+  done_it: "Have they done this kind of job?",
+  near_you: "Do they work near you?",
+  active: "Are they active lately?",
+  inspections: "Does their work pass inspection?",
+  license: "Is their license active?",
+};
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 type LicenseRead = "active" | "expiring" | "inactive" | "discipline" | "not_checked";
@@ -78,7 +87,7 @@ export const jobFit = (
   // 1. Done this kind of job
   const same = t.matching?.count ?? 0;
   if (!work) {
-    rows.push({ id: "done_it", question: "Have they done this kind of job?", level: "not_checked", fact: "Tell us the project to check this.", source: "Not checked" });
+    rows.push({ id: "done_it", question: FIT_QUESTION.done_it, level: "not_checked", fact: "Tell us the project to check this.", source: "Not checked" });
   } else {
     rows.push({
       id: "done_it",
@@ -93,13 +102,13 @@ export const jobFit = (
   // 2. Near you
   const zip = data.address && !data.address.skipped ? data.address.zip?.trim() : undefined;
   if (!zip || !/^\d{5}$/.test(zip)) {
-    rows.push({ id: "near_you", question: "Do they work near you?", level: "not_checked", fact: "Add your ZIP to check this.", source: "Not checked" });
+    rows.push({ id: "near_you", question: FIT_QUESTION.near_you, level: "not_checked", fact: "Add your ZIP to check this.", source: "Not checked" });
   } else {
     const n = t.nearby?.count ?? 0;
     const streets = t.nearby?.streets ?? [];
     rows.push({
       id: "near_you",
-      question: "Do they work near you?",
+      question: FIT_QUESTION.near_you,
       level: n >= 2 ? "yes" : n === 1 ? "some" : "no",
       fact: n > 0 ? `${plural(n, "job")} in ${zip}${streets.length ? `, on ${streets.slice(0, 2).join(" and ")}` : ""}` : `No permitted jobs in ${zip} yet`,
       source: "Public record",
@@ -111,7 +120,7 @@ export const jobFit = (
   const recent = permits.filter((p) => p.issued_date && new Date(p.issued_date).getTime() >= yearAgo).length;
   rows.push({
     id: "active",
-    question: "Are they active lately?",
+    question: FIT_QUESTION.active,
     level: recent >= 3 ? "yes" : recent >= 1 ? "some" : "no",
     fact: recent > 0 ? `${plural(recent, "permit")} in the last 12 months` : permits.length ? "No new permits in the last 12 months" : "No San Jose permits on record",
     source: "Public record",
@@ -120,11 +129,11 @@ export const jobFit = (
   // 4. Inspections
   const insp = t.inspections;
   if (!insp) {
-    rows.push({ id: "inspections", question: "Does their work pass inspection?", level: "not_checked", fact: permits.length ? "City sign-offs not checked yet." : "No permits to check.", source: "Not checked" });
+    rows.push({ id: "inspections", question: FIT_QUESTION.inspections, level: "not_checked", fact: permits.length ? "City sign-offs not checked yet." : "No permits to check.", source: "Not checked" });
   } else {
     rows.push({
       id: "inspections",
-      question: "Does their work pass inspection?",
+      question: FIT_QUESTION.inspections,
       level: insp.signoffs >= 3 ? "yes" : insp.signoffs >= 1 ? "some" : "no",
       fact:
         insp.signoffs > 0
@@ -147,7 +156,7 @@ export const jobFit = (
   };
   rows.push({
     id: "license",
-    question: "Is their license active?",
+    question: FIT_QUESTION.license,
     level: lic === "active" ? "yes" : lic === "expiring" ? "some" : lic === "not_checked" ? "not_checked" : "flag",
     fact: licFact[lic],
     source: lic === "not_checked" ? "Not checked" : "Public record",

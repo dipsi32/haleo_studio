@@ -6,12 +6,12 @@
 //     (buyer), "Before you list" (seller), "Before you start" (project). Each
 //     step has its one action: copy a note, open the city's site, or a record.
 import { useState } from "react";
-import { ArrowRight, Check, Copy, ExternalLink, Home as HomeIcon, Loader2, MapPin } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, ExternalLink, HelpCircle, Home as HomeIcon, Loader2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, JOBS, jobOf, type Job, type JobKey, type ProjectCrew } from "@/lib/projectCrews";
-import { crewFacts, leadLine, orderNote, type FactTone, type HomeWork } from "@/lib/crewFit";
+import { crewChecks, leadLine, onThisHome, rankSteps, type CheckMark, type HomeWork } from "@/lib/crewFit";
 import { useInspections } from "@/lib/useContractorRecord";
 import type { Step } from "@/lib/houseReport";
 
@@ -33,6 +33,8 @@ type CrewsProps = {
   onRequest: (picked: { id: string; name: string }[]) => void;
   /** A request they already sent from here: who, and a way to share it. */
   sentSummary?: { names: string[]; onShare: () => void } | null;
+  /** What this home's record means for the job (RecordFinding), under the project picker. */
+  finding?: React.ReactNode;
 };
 
 const TOP = 3;
@@ -45,7 +47,7 @@ const TOP = 3;
  * job. The top three are picked; "Request quotes from these 3" opens a
  * request that's already written (QuoteRequest). Logic in crewFit.ts.
  */
-export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor, onRequest, sentSummary }: CrewsProps) {
+export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor, onRequest, sentSummary, finding }: CrewsProps) {
   const area = useAreaContractors(zip, true);
   const [more, setMore] = useState(false);
   const any = jobOf("other")!;
@@ -102,6 +104,8 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
           </button>
         ))}
       </div>
+
+      {finding}
 
       {sentSummary && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sage-soft px-4 py-3 text-[14px]">
@@ -164,7 +168,7 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
               {more ? "Show the top three" : `See ${ranked.length - TOP} more`}
             </button>
           )}
-          <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{orderNote(job)}</p>
+          <HowRanked job={job} />
 
           <div className="sticky bottom-3 z-10 mt-4">
             <button
@@ -176,20 +180,61 @@ export function ProjectCrews({ zip, street, job, home = [], onJob, onContractor,
               {count ? `Request quotes from ${count === 1 ? "this one" : `these ${count}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-2 text-center text-[12.5px] text-muted-foreground">Permits on file, not ratings. Haleo doesn't vet or rank anyone.</p>
+          <p className="mt-2 text-center text-[12.5px] text-muted-foreground">Ranked by the city's permit records, not reviews. Haleo doesn't vet or endorse anyone.</p>
         </>
       )}
     </section>
   );
 }
 
-const TONE: Record<FactTone, string> = {
-  good: "bg-sage-soft text-foreground",
-  plain: "bg-secondary text-foreground/85",
-  note: "bg-accent-soft text-accent-soft-foreground",
+/** How the list is ordered, and what's left for them to judge. Closed until asked. */
+export function HowRanked({ job }: { job: Job | null }) {
+  const [open, setOpen] = useState(false);
+  const { order, yours } = rankSteps(job);
+  return (
+    <div className="mt-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => {
+          if (!open) track("how_ranked_opened", { job: job?.key ?? "any" });
+          setOpen((x) => !x);
+        }}
+        className="inline-flex min-h-[40px] items-center gap-1 text-[13.5px] font-medium text-foreground/80 underline-offset-4 hover:underline"
+      >
+        How we ranked them <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="mb-2 rounded-2xl border border-border bg-background p-4 text-[14px] leading-relaxed">
+          <p className="text-foreground/80">From the city's permit records, in this order:</p>
+          <ol className="mt-2 space-y-1.5">
+            {order.map((o, i) => (
+              <li key={o} className="flex gap-2.5">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-foreground/50 text-[11px] font-medium">{i + 1}</span>
+                <span>{o}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-foreground/80">{yours}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MARK: Record<CheckMark, React.ReactNode> = {
+  good: <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.75} aria-label="Yes" />,
+  plain: <span className="mx-auto block h-1.5 w-1.5 rounded-full bg-foreground/40" aria-hidden />,
+  note: <span className="mx-auto block h-2 w-2 rounded-full bg-amber-500" aria-label="Worth asking" />,
+  unknown: <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" aria-label="Not checked" />,
+  checking: <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-label="Checking" />,
 };
 
-/** One crew: the pick, the name, the facts that make them fit. The first one leads, under "Start here". */
+/**
+ * One crew: the pick, the name, then the same five checks on every card (this
+ * kind of job, near you, still doing it, city inspections, license), so they
+ * learn what to weigh while they compare. The first one leads, under "Start here".
+ */
 export function CrewCard({
   crew: c,
   lead,
@@ -213,7 +258,8 @@ export function CrewCard({
   onOpen: () => void;
 }) {
   const inspections = useInspections(c.id, check);
-  const facts = crewFacts(c, job, zip, { home, inspections, checking: check && !inspections });
+  const checks = crewChecks(c, job, zip, { inspections, checking: check && !inspections });
+  const here = onThisHome(c, home);
   const box = (
     <button
       type="button"
@@ -226,15 +272,23 @@ export function CrewCard({
       {on && <Check className="h-4 w-4" strokeWidth={2.5} />}
     </button>
   );
-  const chips = (
-    <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`Why ${c.name}`}>
-      {facts.map((f) => (
-        <li key={f.id} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] leading-tight ${TONE[f.tone]}`}>
-          {f.id === "home" ? <HomeIcon className="h-3 w-3 shrink-0" /> : f.id === "street" && c.mine ? <MapPin className="h-3 w-3 shrink-0" /> : f.id === "signoffs" && f.tone === "good" ? <Check className="h-3 w-3 shrink-0 text-sage" strokeWidth={2.5} /> : null}
-          {f.text}
-        </li>
-      ))}
-    </ul>
+  const list = (
+    <>
+      {here && (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[12.5px] font-medium leading-tight">
+          <HomeIcon className="h-3 w-3 shrink-0 text-sage" /> Worked on your home{here.year ? ` in ${here.year}` : ""} ({here.what.toLowerCase()})
+        </p>
+      )}
+      <ul className="mt-2.5 divide-y divide-border/60 rounded-xl border border-border/70" aria-label={`How ${c.name} measures up`}>
+        {checks.map((x) => (
+          <li key={x.id} className="grid grid-cols-[1rem_1fr] items-start gap-x-2.5 px-3 py-2 sm:grid-cols-[1rem_14.5rem_1fr]">
+            <span className="mt-[3px] grid h-3.5 w-4 place-items-center">{MARK[x.mark]}</span>
+            <span className="text-[12px] text-muted-foreground sm:text-[13px]">{x.label}</span>
+            <span className="col-start-2 text-[13.5px] leading-snug text-foreground sm:col-start-3">{x.value}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
   const record = (
     <button type="button" onClick={onOpen} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-medium underline-offset-4 hover:underline">
@@ -249,11 +303,9 @@ export function CrewCard({
         <div className="mt-1.5 flex items-start gap-3">
           {box}
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[21px] font-medium leading-tight md:text-[23px]">
-              {c.name}
-            </p>
+            <p className="font-display text-[21px] font-medium leading-tight md:text-[23px]">{c.name}</p>
             {lead && <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/80">{lead}</p>}
-            {chips}
+            {list}
             {record}
           </div>
         </div>
@@ -266,7 +318,7 @@ export function CrewCard({
         {box}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] font-medium">{c.name}</p>
-          {chips}
+          {list}
           {record}
         </div>
       </div>

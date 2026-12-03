@@ -27,7 +27,10 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 ### 2. The three (`/find?street&zip&job&vibe`)
 - Ranked by `crewsForJob`, explained by `crewFit`. This is the same smart matching as the house page: their street, then crews doing this job lately, then the most permits for it, with city sign-offs.
 - No house card, story or history block, and no job chips. The job was picked in the sentence.
-- One **free finding** from their own home's record, above the list, when the record meets the job (`headsUps` in `crewFit.ts`). For example: "Solar panels were installed in 2015. Replacing the roof means removing and reinstalling them, so ask each roofer whether that's in the quote." It is labelled as the city's record plus our read, and it goes to the contractors with the request. It earns trust before anything is asked of them.
+- The headline names the project: "The three who fit *your whole-home remodel.*", "your kitchen and bathroom remodel", "your plumbing job", "your new roof" (`scopeLabel`). The brief and the request use the same name.
+- **From your home's permit record** (`RecordFinding`, `headsUps` and `recordLead` in `crewFit.ts`), above the list, when the record meets the job. It leads with what we did: "We read all 14 permits on file for 5343 Lenora Ave, back to 1978. One thing matters for your kitchen remodel:". Then up to two findings, each a fact labelled **Public record** ("3 earlier permits were never signed off by the city.") and why it matters labelled **Our read** ("A new permit brings an inspector, who can ask for those to be closed out first. That's real work most quotes leave out…"). It ends with what we'll do: "We'll put this in your request, so each contractor can look and price it in." The house page shows the same card above its list.
+- **Every card asks the same five questions**, the shortlist's own (`FIT_QUESTION` in `jobFit.ts`, `crewChecks` in `crewFit.ts`): Have they done this kind of job? Do they work near you? Are they active lately? Does their work pass inspection? Is their license active? Each answer is a count or a date from the city, marked ✓ (lines up), a dot (neutral), amber (worth asking), or ? (not checked). Sign-offs are asked for the top three; the license reads "Not checked yet. Ask for their license number" until we can match San José permits to CSLB licenses. A crew that worked on this very home gets a highlight above the list. No score.
+- **"How we ranked them"** (closed until tapped, `rankSteps`): the real order (your street; for several rooms, who has done more of them; still doing this work; most permits for it in your ZIP), then what's left to them: check the city's sign-offs and ask for a license number and proof of insurance. "We count permits; we don't review or endorse anyone." Logs `how_ranked_opened`.
 - A few rooms or a whole home rank across every kind of work named (`Job.kinds`): crews who've done all of them first, and the card counts each ("2 kitchen and 1 bathroom permit in 95124").
 - A trade ranks by its own permits (plumbing and water heater, electrical and EV/panel, heating and cooling, windows and doors).
 - **Trades the city rarely permits** (`permitNote`). Flooring, cabinets and painting: "Three remodelers near you, for your flooring", with the plain note that no record shows who specializes in it, and "ask each one whether they'd take on just the flooring". Landscaping and fences: no list at all ("We'd rather show you no one than guess"), and one way forward: paste the names you have and we read each one's city record (`/shortlist`).
@@ -49,7 +52,8 @@ The button reads **Continue**, whether or not they added anything.
 ### 5. Your request (preview)
 - No re-matching. The contractors are the three they picked.
 - The project brief preview, exactly as each contractor will receive it.
-- The line from the home's city record stands out in its own callout. Under it, for the homeowner only (it's never in the email): "We found this in 14 permits on your home, back to 1960. 3 never got a final sign-off. Know what they'll find before they walk in. See it all ↗". This opens `/house/history` (the wall) in a new tab and logs `find_history_peek_clicked`.
+- The line from the home's city record stands out in the email under "Good to know before you quote", with "From the city's permit record for this home." under it.
+- Below the email, outside it, for the homeowner only (`HistoryOffer`): "For you · not sent to contractors. We pulled your home's whole permit history: 14 permits, back to 1978. Every project on record, with the city's inspection notes, including the 3 never signed off. Get all of it in one PDF for $19, one time, without looking up each permit on the city's site. See your home's history ↗". This opens `/house/history` in a new tab and logs `find_history_peek_clicked`.
 - "Open your full brief" is a quiet secondary link. "Request quotes now" is the only primary.
 - The size reads in the terms they picked: a roof is "Medium home, 1,200–2,000 sq ft" (`sizeLine`).
 - If Haleo doesn't know how to reach them, it asks for their name and a phone or email.
@@ -90,7 +94,8 @@ The certificate, the story tiles, the permit and lot sheets and the project chip
 | `find_whole_home_chosen` | "Make it the whole home" after three rooms |
 | `find_no_permit_trade` | A trade with no permits to match on (landscaping, fence): no list shown |
 | `find_crews_viewed` | Results shown |
-| `find_finding_shown` | The free finding shown, by id (solar, panel, roof, open) |
+| `find_finding_shown` | The finding from their home's record shown, by id (solar, panel, roof, open) |
+| `how_ranked_opened` | "How we ranked them" opened, on /find or the house page |
 | `find_details_done` | Slideout completed: size, timing |
 | `find_photos_added` | Photos added |
 | `find_preview_viewed` | Preview reached |

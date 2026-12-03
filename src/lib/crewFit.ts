@@ -3,12 +3,12 @@
 // to start with. Every fact is a count or a date from San José's records
 // (permits, inspection sign-offs), or from this home's own permit history.
 //
-//   crewFacts   the 2 to 4 facts that make a crew fit: their permits for this
-//               job, how recently, your street, related trades, city sign-offs
+//   crewChecks  the same five checks on every crew: this kind of job, near
+//               you, still doing it, city sign-offs, license (not checked yet)
 //   leadLine    "Start with Bay Builders": the reasons, in one sentence
 //   headsUps    where this home's record meets the job (an EV charger and a
 //               kitchen, solar and a new roof), with the question to ask
-//   orderNote   how the list is ordered, said plainly
+//   rankSteps   how the list is ordered, step by step, and what's left to judge
 //
 // Honest by construction: counts, dates and streets, never a score. A check
 // that hasn't come back says so ("Checking…") or is left out, never shown as
@@ -18,6 +18,7 @@ import { isCurrent, type Job, type ProjectCrew } from "./projectCrews";
 import type { Inspection } from "./trackRecord";
 import type { RecordRow } from "./homeRecord";
 import { workKind } from "./houseReport";
+import { FIT_QUESTION } from "./jobFit";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const monthOf = (iso: string | null | undefined) => (iso && /^\d{4}-\d{2}/.test(iso) ? `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null);
@@ -35,8 +36,23 @@ const splitPermits = (c: ProjectCrew, kinds: string[], zip: string) => {
 };
 const yearAgo = (iso: string | null, now: Date) => !!iso && now.getTime() - new Date(iso).getTime() < 365 * 864e5;
 
-export type FactTone = "good" | "plain" | "note";
-export type FitFact = { id: "home" | "job" | "recent" | "street" | "trade" | "signoffs"; text: string; tone: FactTone };
+/**
+ * How to judge a contractor for this job, in the order that matters, the same
+ * five lines on every card: has done this kind of job, near you, still doing
+ * it, passes the city's inspections, licensed. Each line says what the record
+ * shows, or that we haven't checked. A mark is what the line means for this
+ * job, never a score.
+ */
+export type CheckMark = "good" | "plain" | "note" | "unknown" | "checking";
+export type CrewCheck = { id: "job" | "near" | "recent" | "signoffs" | "license"; label: string; value: string; mark: CheckMark };
+
+export const CHECK_LABEL: Record<CrewCheck["id"], string> = {
+  job: FIT_QUESTION.done_it,
+  near: FIT_QUESTION.near_you,
+  recent: FIT_QUESTION.active,
+  signoffs: FIT_QUESTION.inspections,
+  license: FIT_QUESTION.license,
+};
 
 /** A permit on this home's record, reduced to what matching needs. */
 export type HomeWork = { kind: string; what: string; year: number | null; contractor: string | null; open: boolean; words: string };
@@ -90,69 +106,67 @@ export const signoffs = (insp: Inspection[] | null | undefined) => {
   };
 };
 
-export function crewFacts(
+export function crewChecks(
   c: ProjectCrew,
   job: Job | null,
   zip: string,
-  opts: { home?: HomeWork[]; inspections?: Inspection[] | null; checking?: boolean; now?: Date } = {},
-): FitFact[] {
+  opts: { inspections?: Inspection[] | null; checking?: boolean; now?: Date } = {},
+): CrewCheck[] {
   const now = opts.now ?? new Date();
   const named = job && (job.key !== "other" || job.kind || job.kinds?.length) ? job : null;
-  const out: FitFact[] = [];
+  const row = (id: CrewCheck["id"], value: string, mark: CheckMark): CrewCheck => ({ id, label: CHECK_LABEL[id], value, mark });
+  const out: CrewCheck[] = [];
 
-  const here = onThisHome(c, opts.home ?? []);
-  if (here) out.push({ id: "home", text: `Worked on your home${here.year ? ` in ${here.year}` : ""} (${here.what.toLowerCase()})`, tone: "good" });
-
-  // This job, in the city's records.
+  // This job, in the city's records; and a trade it travels with.
   // Several kinds of work (a kitchen and a bathroom): each one, counted.
   const split = !c.general && named?.kinds && named.kinds.length > 1 ? named.kinds.filter((k) => (c.kindCounts?.[k] ?? 0) > 0) : [];
-  out.push({
-    id: "job",
-    text: c.general
-      ? `${plural(c.jobPermits, "remodel permit")} in ${zip}, room not named`
-      : split.length
-        ? splitPermits(c, split, zip)
-        : named
+  const rel = named ? RELATED[named.key] : undefined;
+  const relN = rel ? rel.kinds.reduce((s, k) => s + (c.kindCounts?.[k] ?? 0), 0) : 0;
+  const jobText = c.general
+    ? `${plural(c.jobPermits, "remodel permit")} in ${zip}; the room isn't named`
+    : split.length
+      ? splitPermits(c, split, zip)
+      : named
         ? `${plural(c.jobPermits, named.permits.replace(/s$/, ""))} in ${zip}`
-        : `${plural(c.jobPermits, "building permit")} in ${zip}${c.kinds.length ? `: ${c.kinds.slice(0, 2).map(said).join(", ")}` : ""}`,
-    tone: "plain",
-  });
+        : `${plural(c.jobPermits, "building permit")} in ${zip}${c.kinds.length ? `: ${c.kinds.slice(0, 2).map(said).join(", ")}` : ""}`;
+  out.push(row("job", `${jobText}${relN ? ` · ${relN} ${rel!.said}` : ""}`, c.general ? "plain" : c.jobPermits > 0 ? "good" : "note"));
+
+  // Your street, or the streets near you.
+  out.push(
+    c.mine
+      ? row("near", "On your street", "good")
+      : c.streets.length
+        ? row("near", `In ${zip}: ${c.streets.slice(0, 2).map((s) => s.name).join(", ")}`, "plain")
+        : row("near", `In ${zip}`, "plain"),
+  );
 
   // How recently.
   const latest = c.jobLatest ?? c.latest;
   if (latest) {
-    const busy = c.lastYear >= 3 ? `, ${c.lastYear} permits this past year` : "";
+    const busy = c.lastYear >= 2 ? ` · ${c.lastYear} permits this past year` : "";
     out.push(
       yearAgo(latest, now)
-        ? { id: "recent", text: `Latest ${monthOf(latest)}${busy}`, tone: "good" }
+        ? row("recent", `Latest ${monthOf(latest)}${busy}`, "good")
         : isCurrent(latest, now)
-          ? { id: "recent", text: `Latest ${monthOf(latest)}`, tone: "plain" }
-          : { id: "recent", text: `Last one ${latest.slice(0, 4)}`, tone: "note" },
+          ? row("recent", `Latest ${monthOf(latest)}`, "plain")
+          : row("recent", `Last one in ${latest.slice(0, 4)}`, "note"),
     );
   }
 
-  // Your street, or the streets near you they've worked on.
-  if (c.mine) out.push({ id: "street", text: "Worked on your street", tone: "good" });
-  else if (c.streets.length) out.push({ id: "street", text: `Worked on ${c.streets.slice(0, 2).map((s) => s.name).join(" and ")}`, tone: "plain" });
-
-  // A related trade this job will need.
-  const rel = named ? RELATED[named.key] : undefined;
-  if (rel) {
-    const n = rel.kinds.reduce((s, k) => s + (c.kindCounts?.[k] ?? 0), 0);
-    if (n > 0) out.push({ id: "trade", text: `Also pulls ${rel.said} permits (${n})`, tone: "plain" });
-  }
-
-  // The city's inspection sign-offs, when we've asked.
+  // The city's inspection sign-offs, once we've asked.
   const s = signoffs(opts.inspections);
-  if (s) {
-    out.push(
-      s.signoffs > 0
-        ? { id: "signoffs", text: `${plural(s.signoffs, "city sign-off")} on their latest ${s.checked}${s.finaled ? ` · ${s.finaled} closed out` : ""}`, tone: "good" }
-        : { id: "signoffs", text: `No city sign-offs yet on their latest ${s.checked}; often still underway`, tone: "note" },
-    );
-  } else if (opts.checking) {
-    out.push({ id: "signoffs", text: "Checking city sign-offs…", tone: "plain" });
-  }
+  out.push(
+    s
+      ? s.signoffs > 0
+        ? row("signoffs", `${plural(s.signoffs, "sign-off")} on their latest ${plural(s.checked, "permit")}${s.finaled ? ` · ${s.finaled} closed out` : ""}`, "good")
+        : row("signoffs", `None yet on their latest ${plural(s.checked, "permit")}; often still underway`, "note")
+      : opts.checking
+        ? row("signoffs", "Asking the city…", "checking")
+        : row("signoffs", "Not checked yet. Open their record to see.", "unknown"),
+  );
+
+  // San José's permits don't carry license numbers, so we can't match one yet. Said plainly.
+  out.push(row("license", "Not checked yet. Ask for their license number; it takes them seconds.", "unknown"));
   return out;
 }
 
@@ -187,8 +201,8 @@ export type HeadsUp = {
   id: string;
   /** From this home's record: "An EV charger went in (2021)." */
   fact: string;
-  /** Our read, to the homeowner: the question to ask. */
-  ask: string;
+  /** Our read, to the homeowner: why it matters for this job. */
+  why: string;
   /** The same, to the contractor, for the quote request: "please check panel capacity". */
   forThem: string;
 };
@@ -212,38 +226,53 @@ export function headsUps(job: Job | null, home: HomeWork[]): HeadsUp[] {
       const panel = /panel|service|meter|\bamp/i.test(e.words);
       out.push(
         ev && !panel
-          ? { id: "panel", fact: `An EV charger went in${yr(e)}.`, ask: `Chargers take a big share of a home's electrical panel, and ${thing} adds more. Ask them to check panel capacity before they quote.`, forThem: `an EV charger went in${yr(e)}, so please check panel capacity` }
+          ? { id: "panel", fact: `An EV charger went in${yr(e)}.`, why: `A charger draws a big share of a home's electrical panel, and ${thing} adds new circuits. If the panel can't carry both, an upgrade gets added after the quote.`, forThem: `an EV charger went in${yr(e)}, so please check panel capacity` }
           : panel
-            ? { id: "panel", fact: `The electrical panel was upgraded${yr(e)}.`, ask: `That may leave room for the new circuits. Ask them to confirm it does, so it isn't a surprise line item.`, forThem: `the panel was upgraded${yr(e)}; please confirm it has room` }
-            : { id: "panel", fact: `Electrical service work is on record${yr(e)}.`, ask: `Ask them to check panel capacity before they quote.`, forThem: `there's electrical service work on record${yr(e)}, so please check panel capacity` },
+            ? { id: "panel", fact: `The electrical panel was upgraded${yr(e)}.`, why: `That may leave room for the new circuits. Worth confirming before the quote, so it isn't a line item added later.`, forThem: `the panel was upgraded${yr(e)}; please confirm it has room` }
+            : { id: "panel", fact: `Electrical service work is on record${yr(e)}.`, why: `New circuits need room on the panel. Worth checking before anyone quotes.`, forThem: `there's electrical service work on record${yr(e)}, so please check panel capacity` },
       );
     }
   }
 
   const sun = latest("Solar");
-  if (sun && job.key === "roof") out.push({ id: "solar", fact: `Solar panels were installed${sun.year ? ` in ${sun.year}` : ""}.`, ask: "Replacing the roof means removing and reinstalling them, so ask each roofer whether that's in the quote.", forThem: `there's solar on the roof${yr(sun)}; please include taking it off and back on, or say who would` });
-  if (sun && (job.key === "adu" || job.key === "garage")) out.push({ id: "solar", fact: `Solar panels were installed${sun.year ? ` in ${sun.year}` : ""}.`, ask: "If the work touches the roof or the electrical panel, the solar may need rework. Ask them to plan for it.", forThem: `there's solar on the house${yr(sun)}, in case the work touches the roof or panel` });
+  if (sun && job.key === "roof") out.push({ id: "solar", fact: `Solar panels went on the roof${sun.year ? ` in ${sun.year}` : ""}.`, why: "A new roof means taking them off and putting them back, often by a separate crew. It belongs in the quote, not after it.", forThem: `there's solar on the roof${yr(sun)}; please include taking it off and back on, or say who would` });
+  if (sun && (job.key === "adu" || job.key === "garage")) out.push({ id: "solar", fact: `Solar panels were installed${sun.year ? ` in ${sun.year}` : ""}.`, why: "If the work touches the roof or the electrical panel, the solar may need rework. Better in the plan than in a change order.", forThem: `there's solar on the house${yr(sun)}, in case the work touches the roof or panel` });
 
   if (job.key === "roof") {
     const r = latest("Roof");
-    if (r?.year) out.push({ id: "roof", fact: `A roof permit from ${r.year} is on record.`, ask: "If that roof is still sound, ask whether a repair would do before a full replacement.", forThem: `the roof was last permitted in ${r.year}; if a repair would do, I'd like to know` });
+    if (r?.year) out.push({ id: "roof", fact: `The roof was last permitted in ${r.year}.`, why: "If it's still sound, a repair may do. Worth knowing before paying for a full replacement.", forThem: `the roof was last permitted in ${r.year}; if a repair would do, I'd like to know` });
   }
 
   const open = home.filter((h) => h.open);
   if (open.length && job.key !== "roof") {
     out.push({
       id: "open",
-      fact: `${open.length === 1 ? "An earlier permit" : `${open.length} earlier permits`} never got a final sign-off.`,
-      ask: "A new permit can bring an inspector who asks to close those out. Ask them to look and price it in.",
+      fact: `${open.length === 1 ? "An earlier permit was" : `${open.length} earlier permits were`} never signed off by the city.`,
+      why: "A new permit brings an inspector, who can ask for those to be closed out first. That's real work most quotes leave out, and easier to plan for now than to find mid-job.",
       forThem: `${open.length === 1 ? "an earlier permit" : `${open.length} earlier permits`} never got a final sign-off`,
     });
   }
   return out.slice(0, 2);
 }
 
-/** How the list is ordered, in one line under it. */
-export const orderNote = (job: Job | null) =>
-  `Your street first, then crews doing this lately, then the most ${job && (job.key !== "other" || job.kind || job.kinds?.length) ? job.permits : "building permits"}. Counts from the city, not ratings.`;
+/**
+ * How the list is ordered, step by step, for "How we ranked them". Matches
+ * crewsForJob exactly; then what's left for them to judge, and how.
+ */
+export function rankSteps(job: Job | null): { order: string[]; yours: string } {
+  const named = job && (job.key !== "other" || job.kind || job.kinds?.length) ? job : null;
+  const order = [
+    "Anyone who has worked on your street.",
+    ...(named?.kinds && named.kinds.length > 1 ? ["Who has done more of the kinds of work your project needs."] : []),
+    "Who is still doing this work: a permit in the last three years.",
+    `Who has the most ${named ? named.permits : "building permits"} in your ZIP.`,
+  ];
+  return {
+    order,
+    yours:
+      "Then it's your call. For the ones you like, open their record to see whether the city signed off their recent work, and ask each for their license number and proof of insurance. We count permits; we don't review or endorse anyone.",
+  };
+}
 
 /** For the quote request's "Good to know before you quote:" line, in the contractor's terms. */
 export const forContractor = (h: HeadsUp[]) => {
@@ -251,3 +280,16 @@ export const forContractor = (h: HeadsUp[]) => {
   const t = h.map((x) => x.forThem).join("; ");
   return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 };
+
+/**
+ * Above the heads-ups: that we read the whole record, and how much of it
+ * matters. "We read all 14 permits on file for 5343 Lenora Ave, back to 1978.
+ * One thing matters for your kitchen remodel:"
+ */
+export function recordLead(o: { permits: number; since: number | null; address: string | null; project: string; count: number }): string {
+  const all = o.permits === 1 ? "the one permit" : o.permits > 1 ? `all ${o.permits} permits` : "the permits";
+  const where = o.address ? ` for ${o.address}` : " for your home";
+  const back = o.since && o.permits > 1 ? `, back to ${o.since}` : "";
+  const what = o.count === 1 ? "One thing matters" : `${o.count === 2 ? "Two" : o.count} things matter`;
+  return `We read ${all} on file${where}${back}. ${what} for your ${o.project || "project"}:`;
+}

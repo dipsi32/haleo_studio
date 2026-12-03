@@ -15,6 +15,7 @@ import { SHARE_TEXT } from "@/lib/houseLookup";
 import HouseCard from "@/components/house/HouseCard";
 import HouseWrapped from "@/components/house/HouseWrapped";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
+import RecordFinding from "@/components/find/RecordFinding";
 import { useAuth } from "@/context/AuthContext";
 import { ProjectCrews } from "@/components/house/HouseLead";
 import QuoteRequest from "@/components/house/QuoteRequest";
@@ -24,7 +25,7 @@ import { savePicks } from "@/lib/picks";
 import { JOB_STARTS, jobOf, type JobKey, type JobStart } from "@/lib/projectCrews";
 import type { HouseAs } from "@/lib/homeIntent";
 import { useContractorJump } from "@/components/house/ContractorJump";
-import { streetOf } from "@/lib/areaContractors";
+import { addressOf, streetOf } from "@/lib/areaContractors";
 import { forContractor, headsUps, homeWork } from "@/lib/crewFit";
 
 type Props = {
@@ -133,6 +134,17 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       : null;
     const heads = headsUps(theJob, home);
     const recordLine = heads.length ? forContractor(heads) : unfinishedLine;
+    const onFile = r.rows.filter((x) => x.state !== "cancelled");
+    const finding = heads.length ? (
+      <RecordFinding
+        heads={heads}
+        permits={onFile.length}
+        since={onFile.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null)}
+        address={addressOf(street)}
+        project={theJob?.ask ?? ""}
+        className="mt-4"
+      />
+    ) : null;
     return (
       <div className="space-y-7 lg:space-y-10">
         {jump.element}
@@ -144,6 +156,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
           onJob={(k) => onJob?.(k)}
           onContractor={(name, id) => jump.open(name, id)}
           onRequest={setRequestFor}
+          finding={finding}
           sentSummary={sentReq?.sent.length ? { names: sentReq.sent.map((s) => s.name), onShare: () => shareRequest(sentReq.job, streetName, sentReq.sent) } : null}
         />
         <QuoteRequest

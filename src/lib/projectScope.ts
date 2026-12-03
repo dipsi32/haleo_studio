@@ -356,13 +356,18 @@ export const laterGoal = (p: Pick, prev: Pick): string | null => {
 /** "kitchen and bathroom", "whole home", "flooring". */
 export const scopeShort = (scope: Scope): string => and(scope.map((p) => PARTS[p.key].short));
 
-/** The brief's project, in the contractor's words: "kitchen and bathroom remodel", "plumbing job". */
+/**
+ * The project, by name, wherever it's named (the headline, the brief, the
+ * request): "kitchen remodel", "kitchen and bathroom remodel", "whole-home
+ * remodel", "plumbing job", "new roof". Empty for "something else".
+ */
 export function scopeLabel(scope: Scope): string {
   const first = PARTS[scope[0]?.key ?? "other"];
   if (scope.length > 1) return `${scopeShort(scope)} remodel`;
   if (first.key === "whole") return "whole-home remodel";
-  if (first.group === "trade") return `${first.short} job`;
-  return first.group === "room" && (first.key === "living" || first.key === "bedroom") ? `${first.short} remodel` : "";
+  if (first.group === "trade") return `${first.short.replace(/ work$/, "")} job`;
+  if (first.key === "other") return "";
+  return JOBS.find((j) => j.key === first.key)?.ask ?? `${first.short} remodel`;
 }
 
 /**
@@ -472,8 +477,8 @@ export function scopeSpace(scope: Scope): string {
   return `the ${first.short}`;
 }
 
-/** The headline's last words: "your kitchen and bathroom", "your flooring", "your project". */
-export const scopeTitle = (scope: Scope): string => (scope.length === 1 && scope[0].key === "other" ? "project" : scopeShort(scope));
+/** The headline's last words: "your kitchen and bathroom remodel", "your flooring job", "your project". */
+export const scopeTitle = (scope: Scope): string => scopeLabel(scope) || "project";
 
 /**
  * When the city's records can't show who does this, the page says so plainly,

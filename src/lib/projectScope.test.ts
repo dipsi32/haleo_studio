@@ -110,10 +110,14 @@ describe("who to rank, and what to call it", () => {
     expect(scopeLabel([{ key: "kitchen" }, { key: "bathroom" }])).toBe("kitchen and bathroom remodel");
     expect(scopeLabel([{ key: "whole" }])).toBe("whole-home remodel");
     expect(scopeLabel([{ key: "flooring" }])).toBe("flooring job");
-    expect(scopeLabel([{ key: "kitchen" }])).toBe("");
+    expect(scopeLabel([{ key: "kitchen" }])).toBe("kitchen remodel");
+    expect(scopeLabel([{ key: "electrical" }])).toBe("electrical job");
+    expect(scopeLabel([{ key: "roof" }])).toBe("new roof");
+    expect(scopeLabel([{ key: "other" }])).toBe("");
   });
   it("names the headline and the space", () => {
-    expect(scopeTitle([{ key: "kitchen" }, { key: "bathroom" }, { key: "living" }])).toBe("kitchen, bathroom and living room");
+    expect(scopeTitle([{ key: "kitchen" }, { key: "bathroom" }, { key: "living" }])).toBe("kitchen, bathroom and living room remodel");
+    expect(scopeTitle([{ key: "whole" }])).toBe("whole-home remodel");
     expect(scopeTitle([{ key: "other" }])).toBe("project");
     expect(scopeSpace([{ key: "whole" }])).toBe("the house");
     expect(scopeSpace([{ key: "plumbing" }])).toBe("the area");
