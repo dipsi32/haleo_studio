@@ -534,10 +534,18 @@ const BriefResult = () => {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-            {contractorName ? `Your brief for ${contractorName}` : hasAddress ? `Your brief · ${data.address!.city}` : "Your brief"}
+            {contractorName ? `Your brief for ${contractorName}` : hasAddress ? `${summary.title} · ${data.address!.city}` : summary.title}
           </p>
           <h1 className="mt-3 font-display text-[1.75rem] font-light leading-[1.1] sm:text-[2rem] tracking-tight text-balance md:text-[2.6rem]">
-            {headline.lead} <span className="italic">{headline.turn}</span>
+            {contractorName ? (
+              <>
+                {headline.lead} <span className="italic">{headline.turn}</span>
+              </>
+            ) : (
+              <>
+                Your project brief, <span className="italic">as a contractor sees it.</span>
+              </>
+            )}
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
             {briefIntro(contractorName)}

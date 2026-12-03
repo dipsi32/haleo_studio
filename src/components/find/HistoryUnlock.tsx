@@ -7,12 +7,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Download, FileText, Loader2, Lock, Mail, ScrollText } from "lucide-react";
+import { Check, Download, Loader2, Lock, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthProviders } from "@/lib/useAuthProviders";
 import { HOME_PRICE, startCheckout } from "@/lib/billing";
-import { historyCounts } from "@/lib/findFlow";
 import type { RecordRow } from "@/lib/homeRecord";
 import { track } from "@/lib/analytics";
 
@@ -38,10 +37,20 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
   const permits = rows.length;
   const inspections = rows.reduce((n, r) => n + (r.detail?.inspections?.length ?? 0), 0);
   const docs = rows.reduce((n, r) => n + r.docs.length, 0);
-  const since = rows.reduce<number | null>((m, r) => (r.year && (!m || r.year < m) ? r.year : m), null);
   const loose = rows.filter((r) => LOOSE.has(r.state)).length;
-  const counts = historyCounts({ permits, inspections, docs, since });
-  const back = `/house?${new URLSearchParams({ street, zip, for: "owner" }).toString()}`;
+  // The headline, in this home's numbers: "17 permits. 36 city documents. One click."
+  const big = [
+    permits ? `${permits} permit${permits === 1 ? "" : "s"}.` : null,
+    inspections ? `${inspections} inspection note${inspections === 1 ? "" : "s"}.` : null,
+    docs ? `${docs} city document${docs === 1 ? "" : "s"}.` : null,
+  ]
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" ");
+  // What doing it yourself takes: every permit's page, every document, opened one at a time.
+  const pages = permits + docs;
+  // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
+  const back = `/house/history?${new URLSearchParams({ street, zip, paid: "1" }).toString()}`;
   // Come back here after signing in, and pick up where they left off.
   const here = () => {
     const u = new URL(window.location.href);
@@ -104,22 +113,36 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
       className="overflow-hidden rounded-[28px] bg-foreground text-background shadow-lift"
     >
       <div className="p-6 md:p-8">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">While they quote · your home's history</p>
-        <h2 id="history-title" className="mt-2 font-display text-[27px] font-medium leading-[1.1] tracking-[-0.015em] md:text-[34px]">
-          Every permit on your home, <em className="italic text-accent">finally in one place.</em>
-        </h2>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent">Your home's history</p>
         {reading ? (
-          <p className="mt-3 flex items-center gap-2 text-[14.5px] text-background/70">
+          <p className="mt-3 flex items-center gap-2 text-[15px] text-background/70">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your home's record from the city…
           </p>
         ) : (
-          <p className="mt-3 text-[16px] text-background/80">{counts}.</p>
+          <h2 id="history-title" className="mt-2 font-display text-[28px] font-medium leading-[1.1] tracking-[-0.015em] md:text-[36px]">
+            {big} <em className="italic text-accent">One click.</em>
+          </h2>
         )}
 
-        {/* A peek at the real record: the first few rows, the rest behind the unlock. */}
+        {/* The slog, crossed out. */}
         {!reading && (
-          <div className="relative mt-5 overflow-hidden rounded-2xl bg-background text-foreground">
-            {rows.slice(0, 4).map((r, i) => (
+          <div className="mt-5">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-background/50">Doing it yourself</p>
+            <ul className="mt-2 space-y-1.5 text-[15px] text-background/70">
+              {["Search the city's portal, one permit at a time", "Open each permit to read its inspection notes", docs ? `Download ${docs} scans, one by one` : "Find each scan and download it"].map((t) => (
+                <li key={t} className="line-through decoration-accent/80 decoration-2">
+                  {t}
+                </li>
+              ))}
+            </ul>
+            {pages >= 5 && <p className="mt-2 text-[14px] text-background/60">That's {pages} pages to dig through.</p>}
+          </div>
+        )}
+
+        {/* A peek at the real record. */}
+        {!reading && (
+          <div className="mt-5 overflow-hidden rounded-2xl bg-background text-foreground">
+            {rows.slice(0, 3).map((r, i) => (
               <div key={`${r.permit}-${i}`} className={`flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-[14.5px] last:border-b-0 ${i >= 2 ? "select-none blur-[3px]" : ""}`} aria-hidden={i >= 2}>
                 <span className="min-w-0 truncate">
                   <span className="mr-2 font-semibold tabular-nums">{r.year ?? "—"}</span>
@@ -136,37 +159,14 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
                 )}
               </div>
             ))}
-            {permits > 4 && (
+            {(permits > 2 || loose > 0) && (
               <div className="flex items-center gap-2 bg-secondary/80 px-4 py-2.5 text-[13px] text-muted-foreground">
-                <Lock className="h-3.5 w-3.5" /> {permits - 2} more permits{docs ? `, ${docs} documents` : ""}
+                <Lock className="h-3.5 w-3.5 shrink-0" />
+                {[permits > 2 ? `${permits - 2} more` : null, loose ? `${loose} never signed off` : null].filter(Boolean).join(" · ")}
               </div>
             )}
           </div>
         )}
-
-        {!reading && loose > 0 && (
-          <p className="mt-4 text-[14.5px] leading-snug text-background/85">
-            <span className="font-medium text-background">{loose === 1 ? "One permit here never got" : `${loose} permits here never got`} a final sign-off.</span> Worth knowing before a new permit is pulled on the same house.
-          </p>
-        )}
-
-        <p className="mt-4 text-[14.5px] leading-relaxed text-background/70">
-          Getting this yourself means searching the city's site permit by permit and opening each scanned document one at a time.
-        </p>
-
-        <ul className="mt-5 grid gap-2.5 text-[14.5px] sm:grid-cols-2">
-          {[
-            { Icon: ScrollText, t: "Every permit and inspection note" },
-            { Icon: Download, t: docs ? `All ${docs} city documents, to download` : "Every city document, to download" },
-            { Icon: FileText, t: "What never got signed off, and how to close it" },
-            { Icon: Check, t: "Yours to keep, and to hand a buyer one day" },
-          ].map(({ Icon, t }) => (
-            <li key={t} className="flex items-start gap-2.5">
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="border-t border-background/10 bg-background/[0.04] p-5 md:px-8">
@@ -178,9 +178,9 @@ export default function HistoryUnlock({ street, zip, rows, reading }: Props) {
               disabled={busy || reading}
               className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-[16px] font-semibold text-foreground transition-smooth hover:brightness-105 disabled:opacity-60"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Unlock my home's history · {HOME_PRICE} <ArrowRight className="h-4 w-4" />
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get all of it in one PDF · {HOME_PRICE}
             </button>
-            <p className="mt-2 text-center text-[12.5px] text-background/60">One-time. Not a subscription. From the City of San José's records.</p>
+            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document. One-time, yours to keep.</p>
           </>
         ) : (
           <div>

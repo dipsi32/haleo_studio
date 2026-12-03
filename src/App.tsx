@@ -20,6 +20,7 @@ import ContractorProfile from "./pages/ContractorProfile.tsx";
 import Login from "./pages/Login.tsx";
 import Shortlist from "./pages/Shortlist.tsx";
 import Find from "./pages/Find";
+import HouseHistory from "./pages/HouseHistory";
 import House from "./pages/House";
 import ShareIn from "./pages/ShareIn";
 import ResetPassword from "./pages/ResetPassword.tsx";
@@ -136,6 +137,8 @@ const App = () => (
             {/* House Wrapped's share link: the lookup, then the story plays */}
             <Route path="/wrapped" element={<Navigate to="/house?wrap=1&ref=wrapped" replace />} />
             {/* A house's birth certificate: printable, frameable */}
+            {/* The home's full history, unlocked: one PDF (Homeowner Permit Unlock) */}
+            <Route path="/house/history" element={<HouseHistory />} />
             <Route path="/house/certificate" element={<HouseCertificate />} />
             {/* Outside San José: vote for the next city */}
             <Route path="/next" element={<CityNext />} />
