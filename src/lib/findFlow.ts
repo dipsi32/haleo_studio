@@ -155,6 +155,12 @@ export function sizeOptions(job: JobKey): { question: string; options: SizeOptio
   };
 }
 
+/** The size they picked, in the same terms they picked it in, for the brief: "Medium home, 1,200–2,000 sq ft". */
+export function sizeLine(job: JobKey, bucket: RoomSize["bucket"] | null | undefined): string | null {
+  const o = bucket && bucket !== "unsure" ? sizeOptions(job).options.find((x) => x.value === bucket) : null;
+  return o ? `${o.label}${o.range ? `, ${o.range}` : ""}` : null;
+}
+
 export const START_OPTIONS: { value: Timeline; label: string }[] = [
   { value: "asap", label: "As soon as I can" },
   { value: "1-3", label: "In 1–3 months" },

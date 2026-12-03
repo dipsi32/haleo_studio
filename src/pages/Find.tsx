@@ -31,7 +31,7 @@ import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, jobOf, type JobKey } from "@/lib/projectCrews";
 import { forContractor, headsUps, homeWork, leadLine, orderNote } from "@/lib/crewFit";
 import { streetOf } from "@/lib/areaContractors";
-import { intakeFor, MADLIB, nameList, sentence, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
+import { intakeFor, MADLIB, nameList, sentence, sizeLine, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
 import { painOptionsFor, useIntake, type IntakeData, type Timeline } from "@/lib/intake";
 import type { RoomSize } from "@/lib/roomFacts";
 import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } from "@/lib/spaceAnalysis";
@@ -198,8 +198,25 @@ function Flow({
   const projectLabel = projectTypeLabel(data);
   const homeownerName = (user?.user_metadata?.full_name as string | undefined) ?? undefined;
   const record = recordLine ? recordLine[0].toUpperCase() + recordLine.slice(1) : null;
-  const snapshotOf = (d: IntakeData) => ({ ...buildBriefSnapshot(d, homeownerName), projectType: projectLabel, ...(record ? { home_record: record } : {}) });
+  // The size in the terms they picked it in (a roof is the home's size, not a room's).
+  const snapshotOf = (d: IntakeData) => {
+    const base = buildBriefSnapshot(d, homeownerName);
+    const size = sizeLine(jobKey, d.roomSize?.bucket);
+    return { ...base, room_size: size ?? (d.roomSize?.bucket ? base.room_size : undefined), projectType: projectLabel, ...(record ? { home_record: record } : {}) };
+  };
   const summary = useMemo(() => snapshotOf(data), [data, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Under the record line in the preview: the rest of the home's history, for them only.
+  const realRows = report.rows.filter((x) => x.state !== "cancelled");
+  const historyHook =
+    record && recordReady && realRows.length
+      ? {
+          permits: realRows.length,
+          loose: unfinished.length,
+          since: realRows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null),
+          href: `/house/history?${new URLSearchParams({ street, zip }).toString()}`,
+          onOpen: () => track("find_history_peek_clicked", { job: jobKey, permits: realRows.length }),
+        }
+      : null;
 
   const send = async () => {
     if (!chosenCrews.length) return go("crews");
@@ -401,9 +418,9 @@ function Flow({
                 <h1 className={headline}>
                   Here's what <em className="italic text-accent-soft-foreground">they'll get.</em>
                 </h1>
-                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name))}. Exactly what each one receives.</p>
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one receives.</p>
                 <div className="mt-6">
-                  <BriefEmailPreview projectLabel={projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
+                  <BriefEmailPreview projectLabel={projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} history={historyHook} />
                 </div>
 
                 {!user?.email && (
