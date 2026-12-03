@@ -7,11 +7,13 @@ The homeowner's main path. The goal is fast, real value: contractor names and a 
 ### 1. The ask (`/?for=project`)
 The homepage answer step for a project. It reads like Haleo talking: "Got a project in mind?"
 
-- **Primary, highlighted: "Find me contractors who fit".** A mad-lib sentence the homeowner completes in taps:
-  - "I'd love my **[kitchen ▾]** to feel **[more open ▾]**."
-  - Then the address, written into the sentence: "It's at **[street]**, **[ZIP]**."
-  - Each token opens its own row of chips under the sentence, and picking one moves to the next token.
+- **Primary, highlighted: "Find me contractors who fit".** Their vision, written as they answer. A sentence sits at the top of the card and writes itself as they answer, one question at a time:
+  1. "What are you dreaming about?" Six tiles (Kitchen, Bathroom, ADU or addition, Garage conversion, Roof, Something else).
+  2. The job's own question ("How do you want it to feel?", "What should it become?"). They answer with a chip, or with "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
+  3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 5343 Lenora Ave, 95124").
+  - Any word in the sentence can be tapped to change it. On a computer, hovering an answer previews it in the sentence. Three small dots show where they are.
   - CTA: **"Show me contractors who best fit my project"**.
+  - Their own words travel as `?words=` (tidied, at most 80 characters, `ownWords`). They go into the brief's vision line and the "said" line on the results.
 - **Secondary: "I already have someone in mind".** This opens the older menu:
   - paste a WhatsApp, Nextdoor or Reddit thread (`/shortlist`);
   - or look up one contractor by name (`/shortlist?name=…`).

@@ -20,6 +20,10 @@ export type Madlib = {
   noun: string;
   /** Words between the job and the vibe. */
   link: string;
+  /** The question that fills the vibe, asked the way a friend would. */
+  ask: string;
+  /** "In my own words": the hint in the box. */
+  hint: string;
   vibes: Vibe[];
 };
 
@@ -28,6 +32,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love my",
     noun: "kitchen",
     link: "to feel",
+    ask: "How do you want it to feel?",
+    hint: "like the heart of the house",
     vibes: [
       { key: "open", label: "more open" },
       { key: "cook", label: "easier to cook in" },
@@ -40,6 +46,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love my",
     noun: "bathroom",
     link: "to feel",
+    ask: "How do you want it to feel?",
+    hint: "calm at the end of the day",
     vibes: [
       { key: "spa", label: "like a spa" },
       { key: "clean", label: "easier to keep clean" },
@@ -52,6 +60,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love",
     noun: "an ADU or addition",
     link: "for",
+    ask: "Who or what is it for?",
+    hint: "my parents, close but not too close",
     vibes: [
       { key: "family", label: "family to live in" },
       { key: "rent", label: "rental income" },
@@ -63,6 +73,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love to turn",
     noun: "my garage",
     link: "into",
+    ask: "What should it become?",
+    hint: "a gym and a guest room",
     vibes: [
       { key: "home", label: "a place to live" },
       { key: "rent", label: "a rental" },
@@ -74,6 +86,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love a",
     noun: "roof",
     link: "that's",
+    ask: "What matters most?",
+    hint: "quiet when it rains",
     vibes: [
       { key: "dry", label: "leak-free" },
       { key: "solar", label: "ready for solar" },
@@ -85,6 +99,8 @@ export const MADLIB: Record<JobKey, Madlib> = {
     before: "I'd love",
     noun: "something fixed",
     link: "so it's",
+    ask: "What would done look like?",
+    hint: "finally off my list",
     vibes: [
       { key: "good", label: "done for good" },
       { key: "safe", label: "safe" },
@@ -99,17 +115,28 @@ export const JOB_TOKENS: { key: JobKey; label: string }[] = JOBS.map((j) => ({ k
 
 export const vibeOf = (job: JobKey, key: string | null | undefined): Vibe | null => MADLIB[job].vibes.find((v) => v.key === key) ?? null;
 
+/** Their own words for the vibe, tidied: one line, no closing period, at most 80 characters. */
+export const ownWords = (words: string | null | undefined): string | null => {
+  const w = (words ?? "").replace(/\s+/g, " ").trim().replace(/[.!]+$/, "").slice(0, 80).trim();
+  return w || null;
+};
+
+/** How the vibe reads in the sentence: their own words first, else the chip they picked. */
+export const vibeLabel = (job: JobKey, vibe?: string | null, words?: string | null): string | null => ownWords(words) ?? vibeOf(job, vibe)?.label ?? null;
+
 /** "I'd love my kitchen to feel more open." Without a vibe, the sentence stops at the job. */
-export function sentence(job: JobKey, vibe?: string | null): string {
+export function sentence(job: JobKey, vibe?: string | null, words?: string | null): string {
   const m = MADLIB[job];
-  const v = vibeOf(job, vibe);
-  return v ? `${m.before} ${m.noun} ${m.link} ${v.label}.` : `${m.before} ${m.noun}.`;
+  const v = vibeLabel(job, vibe, words);
+  return v ? `${m.before} ${m.noun} ${m.link} ${v}.` : `${m.before} ${m.noun}.`;
 }
 
 /** Where the sentence lands: /find?street=…&zip=…&job=kitchen&vibe=open */
-export function findUrl(o: { street: string; zip: string; job: JobKey; vibe?: string | null }): string {
+export function findUrl(o: { street: string; zip: string; job: JobKey; vibe?: string | null; words?: string | null }): string {
   const q = new URLSearchParams({ street: o.street.trim().replace(/\s+/g, " "), zip: o.zip.trim(), job: o.job });
-  if (o.vibe) q.set("vibe", o.vibe);
+  const w = ownWords(o.words);
+  if (w) q.set("words", w);
+  else if (o.vibe) q.set("vibe", o.vibe);
   return `/find?${q.toString()}`;
 }
 
@@ -173,6 +200,8 @@ export type FindAnswers = {
   zip: string;
   job: JobKey;
   vibe?: string | null;
+  /** The vibe in their own words, when they wrote it. */
+  words?: string | null;
   size?: RoomSize["bucket"] | null;
   start?: Timeline | null;
   /** "Anything you'd like fixed?" */
@@ -191,7 +220,7 @@ export function intakeFor(a: FindAnswers): Partial<IntakeData> & Pick<IntakeData
     rooms,
     goals,
     room,
-    goalNote: sentence(a.job, a.vibe),
+    goalNote: sentence(a.job, a.vibe, a.words),
     address: houseAddress(a.street, a.zip),
     roomSize: a.size ? { bucket: a.size } : undefined,
     timeline: a.start ?? undefined,

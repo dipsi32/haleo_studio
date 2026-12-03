@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findUrl, historyCounts, intakeFor, MADLIB, nameList, sentence, sizeOptions, sizeLine, vibeOf } from "./findFlow";
+import { findUrl, historyCounts, intakeFor, MADLIB, nameList, ownWords, sentence, sizeOptions, sizeLine, vibeOf } from "./findFlow";
 import { JOBS } from "./projectCrews";
 
 describe("the sentence", () => {
@@ -69,5 +69,21 @@ describe("sizeLine", () => {
   it("says nothing when they weren't sure", () => {
     expect(sizeLine("kitchen", "unsure")).toBeNull();
     expect(sizeLine("kitchen", null)).toBeNull();
+  });
+});
+
+describe("in their own words", () => {
+  it("writes their words into the sentence, tidied", () => {
+    expect(sentence("kitchen", "open", "  like the heart of the house. ")).toBe("I'd love my kitchen to feel like the heart of the house.");
+    expect(ownWords("   ")).toBeNull();
+    expect(ownWords("x".repeat(120))).toHaveLength(80);
+  });
+  it("carries their words in the link instead of a chip", () => {
+    const u = new URL(findUrl({ street: "1553 Ilikai Ave", zip: "95118", job: "bathroom", vibe: "spa", words: "calm at night" }), "https://x");
+    expect(u.searchParams.get("words")).toBe("calm at night");
+    expect(u.searchParams.get("vibe")).toBeNull();
+  });
+  it("puts their words in the brief", () => {
+    expect(intakeFor({ street: "1553 Ilikai Ave", zip: "95118", job: "roof", words: "quiet when it rains" }).goalNote).toBe("I'd love a roof that's quiet when it rains.");
   });
 });

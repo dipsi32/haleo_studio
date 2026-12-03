@@ -31,7 +31,7 @@ import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, jobOf, type JobKey } from "@/lib/projectCrews";
 import { forContractor, headsUps, homeWork, leadLine, orderNote } from "@/lib/crewFit";
 import { streetOf } from "@/lib/areaContractors";
-import { intakeFor, MADLIB, nameList, sentence, sizeLine, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
+import { intakeFor, MADLIB, nameList, ownWords, sentence, sizeLine, sizeOptions, START_OPTIONS, vibeOf } from "@/lib/findFlow";
 import { painOptionsFor, useIntake, type IntakeData, type Timeline } from "@/lib/intake";
 import type { RoomSize } from "@/lib/roomFacts";
 import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } from "@/lib/spaceAnalysis";
@@ -65,10 +65,12 @@ export default function Find() {
   const zip = params.get("zip") ?? "";
   const job = jobOf(params.get("job")) ?? jobOf("other")!;
   const vibe = vibeOf(job.key, params.get("vibe"))?.key ?? null;
+  // Or the vibe in their own words.
+  const words = ownWords(params.get("words"));
   const step: Step = STEPS.includes(params.get("step") as Step) ? (params.get("step") as Step) : "crews";
   const ok = looksLikeStreet(street) && isSanJoseZip(zip);
   if (!ok) return <Navigate to="/?for=project" replace />;
-  return <Flow key={`${street}|${zip}|${job.key}|${vibe}`} street={street} zip={zip} jobKey={job.key} vibe={vibe} step={step} params={params} setParams={setParams} />;
+  return <Flow key={`${street}|${zip}|${job.key}|${vibe}|${words}`} street={street} zip={zip} jobKey={job.key} vibe={vibe} words={words} step={step} params={params} setParams={setParams} />;
 }
 
 function Flow({
@@ -76,6 +78,7 @@ function Flow({
   zip,
   jobKey,
   vibe,
+  words,
   step,
   params,
   setParams,
@@ -84,6 +87,7 @@ function Flow({
   zip: string;
   jobKey: JobKey;
   vibe: string | null;
+  words: string | null;
   step: Step;
   params: URLSearchParams;
   setParams: ReturnType<typeof useSearchParams>[1];
@@ -139,7 +143,7 @@ function Flow({
   useEffect(() => {
     if (fresh.current) return;
     fresh.current = true;
-    const key = `${hk}|${jobKey}|${vibe ?? ""}`;
+    const key = `${hk}|${jobKey}|${vibe ?? ""}|${words ?? ""}`;
     let same = false;
     try {
       same = sessionStorage.getItem("haleo:find:brief") === key;
@@ -147,7 +151,7 @@ function Flow({
     } catch {
       /* fine */
     }
-    if (!same) setData({ ...intakeFor({ street, zip, job: jobKey, vibe }) } as IntakeData);
+    if (!same) setData({ ...intakeFor({ street, zip, job: jobKey, vibe, words }) } as IntakeData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -264,7 +268,7 @@ function Flow({
     if (lost) go("crews");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lost]);
-  const said = sentence(jobKey, vibe);
+  const said = sentence(jobKey, vibe, words);
 
   return (
     <div className="min-h-screen bg-cream">
