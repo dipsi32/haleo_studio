@@ -29,6 +29,8 @@ type Props = {
   message: string;
   /** The phone's pinned "Share card" bar. Off when the page has its own pinned action (a project's "Request quotes"): one per screen. */
   stickyShare?: boolean;
+  /** One small "Share this card" link instead of the share row: the page's own next step stays the main event. */
+  quiet?: boolean;
 };
 
 const MARK = { clear: "✓", zone: "!", unrated: "?", unchecked: "?" } as const;
@@ -54,7 +56,7 @@ const tileLabel: React.CSSProperties = { fontSize: 8.5, fontWeight: 600, letterS
 const tileValue: React.CSSProperties = { fontFamily: '"Outfit", sans-serif', fontSize: 14.5, fontWeight: 500, lineHeight: 1.15, marginTop: 6, letterSpacing: "-0.01em", whiteSpace: "nowrap" };
 const tileDetail: React.CSSProperties = { fontSize: 10, lineHeight: 1.3, color: "#6f6c64", marginTop: 4 };
 
-export default function HouseCard({ report, street, zip, message, stickyShare = true }: Props) {
+export default function HouseCard({ report, street, zip, message, stickyShare = true, quiet = false }: Props) {
   const [hideNumber, setHideNumber] = useState(false);
   const [busy, setBusy] = useState<"share" | "download" | null>(null);
   const [done, setDone] = useState<"shared" | "saved" | "copied" | null>(null);
@@ -268,6 +270,15 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
         </div>
       </div>
 
+      {quiet ? (
+        <div className="mx-auto mt-2 flex justify-center" style={{ maxWidth: WIDTH }}>
+          <button type="button" onClick={share} disabled={!!busy} className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] text-muted-foreground underline-offset-4 transition-smooth hover:text-foreground hover:underline">
+            {busy === "share" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : done === "shared" ? <Check className="h-3.5 w-3.5 text-sage" /> : <Share2 className="h-3.5 w-3.5" />}
+            {done === "shared" ? "Shared" : "Share this card"}
+          </button>
+        </div>
+      ) : (
+      <>
       {/* Share it: one quiet row, so the next steps stay the main event. */}
       <div className="mx-auto mt-3 flex flex-wrap items-center justify-center gap-2" style={{ maxWidth: WIDTH }}>
         <button type="button" onClick={share} disabled={!!busy} className={`${pill} flex-1 bg-foreground text-background hover:opacity-90`}>
@@ -297,6 +308,8 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
         <input type="checkbox" checked={hideNumber} onChange={(e) => setHideNumber(e.target.checked)} className="h-4 w-4 accent-foreground" />
         Hide my house number, to post on Nextdoor
       </label>
+      </>
+      )}
 
       {/* The sticky bar, phones only, once the card is out of view. */}
       {stickyShare && (

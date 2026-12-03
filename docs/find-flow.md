@@ -20,6 +20,7 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 ### 2. The three (`/find?street&zip&job&vibe`)
 - Ranked by `crewsForJob`, explained by `crewFit`. This is the same smart matching as the house page: their street, then crews doing this job lately, then the most permits for it, with city sign-offs.
 - No house card, story or history block, and no job chips. The job was picked in the sentence.
+- One **free finding** from their own home's record, above the list, when the record meets the job (`headsUps` in `crewFit.ts`). For example: "Solar panels were installed in 2015. Replacing the roof means removing and reinstalling them, so ask each roofer whether that's in the quote." It is labelled as the city's record plus our read, and it goes to the contractors with the request. It earns trust before anything is asked of them.
 - Sticky: **"Request quotes from these 3"**.
 
 ### 3. Two quick things (a slideout over the three)
@@ -49,7 +50,14 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.
 - One button: "Get all of it in one PDF · $19". Signing in comes first, because checkout needs a real account.
 - What they get is `/house/history`: every permit and inspection note, with a link to each city document, downloadable as one PDF. It is locked behind `has_home_access`.
-- The house page's project view doesn't show the history block. It stays on the contractors.
+- The house page's project view shows only the contractors.
+
+## The house page (`/house`) for owners, buyers and sellers
+Two things, in one column:
+1. The takeaway card (`HouseCard`), free: the verdict, four permits and the ground. Sharing is one small link under it.
+2. The same wall (`HistoryUnlock`, `from: "house"`). A buyer's copy adds "what to ask the seller"; a seller's adds "what to close out before you list". Those steps appear on `/house/history?as=…` once it's paid. If they already own it, the wall becomes "It's yours. Open it."
+
+The certificate, the story tiles, the permit and lot sheets and the project chips are gone from this page. The whole history lives in one place, `/house/history`. The loops (another house, a neighbor) are one quiet line at the bottom.
 
 ## Honesty rules this flow keeps
 - Every count and date comes from the city's records. Nothing is a rating, and Haleo doesn't vet or rank anyone.
@@ -62,11 +70,12 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 | :--- | :--- |
 | `find_started` | Sentence completed: job, vibe |
 | `find_crews_viewed` | Results shown |
+| `find_finding_shown` | The free finding shown, by id (solar, panel, roof, open) |
 | `find_details_done` | Slideout completed: size, timing |
 | `find_photos_added` | Photos added |
 | `find_preview_viewed` | Preview reached |
 | `find_request_sent` | Quote request sent; also logs `contractor_invited` |
-| `find_history_offer_viewed` | Paywall seen |
+| `find_history_offer_viewed` | Paywall seen; `from` is find, house or history, `as` is buyer or seller |
 | `find_history_unlock_clicked` | Pay clicked; then `checkout_started` |
 | `find_someone_in_mind` | Took the "someone in mind" path: thread or name |
 

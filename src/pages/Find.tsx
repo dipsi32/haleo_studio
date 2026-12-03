@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Loader2, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lightbulb, Loader2, MapPin } from "lucide-react";
 import Logo from "@/components/Logo";
 import DetailSheet from "@/components/house/DetailSheet";
 import { CrewCard } from "@/components/house/HouseLead";
@@ -157,6 +157,13 @@ function Flow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading]);
 
+  // The free finding, counted once: trust earned before anything is asked.
+  const finding = recordReady ? heads[0]?.id ?? null : null;
+  useEffect(() => {
+    if (finding) track("find_finding_shown", { job: jobKey, finding });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finding]);
+
   // The slideout: two quick things.
   const [details, setDetails] = useState(false);
   const size = sizeOptions(jobKey);
@@ -271,6 +278,18 @@ function Flow({
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[17px]">
                   <span className="italic">"{said}"</span> We read every permit in {zip} and matched it to yours.
                 </p>
+
+                {/* One free finding from their own home's record, before anything is asked of them. */}
+                {recordReady && heads[0] && (
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="mt-6 rounded-2xl border border-accent/30 bg-accent-soft/50 p-4 md:p-5">
+                    <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">
+                      <Lightbulb className="h-3.5 w-3.5" /> Free finding
+                    </p>
+                    <p className="mt-1.5 text-[16px] font-medium leading-snug">{heads[0].fact}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-foreground/80">{heads[0].ask}</p>
+                    <p className="mt-2 text-[12px] text-muted-foreground">From your home's city permit record. The advice is our read. We'll pass it on with your request.</p>
+                  </motion.div>
+                )}
 
                 {loading ? (
                   <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-card p-5 text-[14.5px] text-muted-foreground shadow-soft">
