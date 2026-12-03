@@ -14,7 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Outfit"', '"Figtree"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
+        serif: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
         sans: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
       },
       colors: {
@@ -92,6 +93,9 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 4px)",
         sm: "calc(var(--radius) - 8px)",
+        // 12px for cards and photos, 16px for the big panels. Nothing rounder but pills.
+        "2xl": "12px",
+        "3xl": "16px",
       },
       keyframes: {
         "accordion-down": {

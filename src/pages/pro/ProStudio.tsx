@@ -340,7 +340,7 @@ const ProStudio = () => {
         >
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex-1">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 <Sparkles className="h-3 w-3" /> Welcome back
               </p>
               <h1 className="mt-4 font-display text-2xl font-light leading-tight md:text-3xl">

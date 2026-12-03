@@ -116,7 +116,7 @@ export default function CityNext() {
     <main className="min-h-screen bg-background">
       <SiteHeader />
       <div className="container mx-auto max-w-3xl px-4 pb-28 pt-28 sm:px-6 md:pt-32">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Which city next?</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Which city next?</p>
         <h1 className="mt-4 font-display text-[2.2rem] font-light leading-[1.06] tracking-tight md:text-[3rem]">
           San José first. <span className="italic">Where should we go next?</span>
         </h1>
@@ -207,7 +207,7 @@ export default function CityNext() {
           </motion.section>
         ) : (
           <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-7 rounded-3xl border border-accent/30 bg-accent-soft/40 p-5 shadow-soft md:p-6">
-            <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               <Check className="h-4 w-4" /> Vote counted
             </p>
             <h2 className="mt-2 font-display text-[26px] font-light leading-tight">

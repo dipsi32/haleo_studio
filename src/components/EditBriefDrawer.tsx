@@ -96,7 +96,7 @@ const EditBriefDrawer = ({
           >
             <header className="flex items-center justify-between border-b border-border px-6 py-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-accent">Edit brief</p>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Edit brief</p>
                 <p className="font-display text-lg font-medium">Tweak anything — saves as you go.</p>
               </div>
               <button

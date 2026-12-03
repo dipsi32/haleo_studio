@@ -2,86 +2,90 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Haleo design system — warm-confident, editorial, calm.
-   All colors HSL. Soft natural palette: bone, ink, terracotta accent, sage support. */
+/* Haleo design system: content-first, editorial, calm. See docs/design-values.md.
+   The interface is the gallery wall; the facts about the job (the record, their
+   words, their numbers) are the art. White canvas, charcoal type, hairline
+   borders, one warm brand colour used rarely. All colours HSL. */
 
 @layer base {
   :root {
-    /* Surfaces — pure white, Airbnb-meets-Linear */
+    /* Canvas: white, charcoal ink */
     --background: 0 0% 100%;
-    --foreground: 222 14% 11%;       /* near-black ink */
+    --foreground: 0 0% 13%;          /* #222222 */
 
     --card: 0 0% 100%;
-    --card-foreground: 222 14% 11%;
+    --card-foreground: 0 0% 13%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 14% 11%;
+    --popover-foreground: 0 0% 13%;
 
-    /* Brand — ink primary, amber accent */
-    --primary: 222 14% 11%;
+    /* Actions are charcoal. The brand colour is not a button colour. */
+    --primary: 0 0% 13%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 96%;        /* cool linen */
-    --secondary-foreground: 222 14% 11%;
+    --secondary: 0 0% 97%;           /* #F7F7F7 */
+    --secondary-foreground: 0 0% 13%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 0 0% 97%;
+    --muted-foreground: 0 0% 42%;    /* #6A6A6A */
 
-    --accent: 38 92% 50%;            /* warm amber #F59E0B */
-    --accent-foreground: 222 14% 11%;
+    /* Brand: Haleo amber. The mark, a progress tick, the one fact worth a glance. */
+    --accent: 38 92% 50%;            /* #F59E0B */
+    --accent-foreground: 0 0% 13%;
 
-    --accent-soft: 38 100% 96%;
-    --accent-soft-foreground: 30 70% 32%;
+    /* Highlight surfaces and labels: neutral, so the content carries the colour. */
+    --accent-soft: 0 0% 97%;
+    --accent-soft-foreground: 0 0% 13%;
 
-    /* Warm cream: the homepage's ground, so it feels like a home, not a records office. */
-    --cream: 40 45% 97%;
-    --sage: 152 28% 44%;
+    --cream: 0 0% 100%;
+    --sage: 152 40% 32%;
     --sage-foreground: 0 0% 100%;
-    --sage-soft: 152 30% 95%;
+    --sage-soft: 152 30% 96%;
 
     --gold: 38 92% 50%;
 
-    /* Semantic risk colors */
-    --success: 152 35% 42%;
-    --success-bg: 152 30% 95%;
-    --success-foreground: 152 35% 18%;
-    --warning: 38 92% 50%;
-    --warning-bg: 38 100% 96%;
-    --warning-foreground: 30 70% 28%;
-    --danger: 0 72% 55%;
-    --danger-bg: 0 70% 97%;
-    --danger-foreground: 0 60% 30%;
+    /* Meaning colours: only for meaning (good, worth asking, stop). */
+    --success: 152 55% 30%;
+    --success-bg: 152 35% 96%;
+    --success-foreground: 152 55% 22%;
+    --warning: 33 90% 45%;
+    --warning-bg: 38 90% 96%;
+    --warning-foreground: 28 75% 28%;
+    --danger: 9 80% 42%;             /* #C13515 */
+    --danger-bg: 9 70% 97%;
+    --danger-foreground: 9 80% 32%;
 
-    --destructive: 0 72% 55%;
+    --destructive: 9 80% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 93%;
-    --input: 220 13% 93%;
-    --ring: 38 92% 50%;
+    --border: 0 0% 92%;              /* #EBEBEB hairline */
+    --input: 0 0% 80%;               /* inputs read as fields */
+    --ring: 0 0% 13%;                /* focus: a charcoal ring, never a glow */
 
-    --radius: 0.875rem;
+    --radius: 0.75rem;               /* 12px: cards, inputs */
 
-    /* Gradients & shadows — quiet, soft */
-    --gradient-warm: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 14% 98%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(32 95% 56%) 100%);
-    --gradient-hero: radial-gradient(ellipse at 70% -10%, hsl(38 92% 50% / 0.08), transparent 55%),
-                     radial-gradient(ellipse at 0% 80%, hsl(220 14% 92% / 0.5), transparent 60%);
+    /* No decorative gradients. Kept as names so old classes stay flat. */
+    --gradient-warm: linear-gradient(hsl(0 0% 100%), hsl(0 0% 100%));
+    --gradient-accent: linear-gradient(hsl(38 92% 50%), hsl(38 92% 50%));
+    --gradient-hero: none;
 
-    --shadow-soft: 0 1px 2px hsl(222 14% 11% / 0.04), 0 8px 24px -12px hsl(222 14% 11% / 0.08);
-    --shadow-lift: 0 2px 4px hsl(222 14% 11% / 0.04), 0 24px 48px -20px hsl(222 14% 11% / 0.12);
-    --shadow-accent: 0 12px 32px -12px hsl(38 92% 50% / 0.35);
-    --shadow-warm: 0 1px 2px hsl(222 14% 11% / 0.04), 0 12px 28px -16px hsl(38 92% 50% / 0.18);
+    /* Cards sit flat on a hairline. Only what floats (menus, sticky bars, the
+       one card you act on) gets the lift. */
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.04);
+    --shadow-lift: 0 6px 16px hsl(0 0% 0% / 0.12);
+    --shadow-accent: 0 6px 16px hsl(0 0% 0% / 0.12);
+    --shadow-warm: 0 1px 2px hsl(0 0% 0% / 0.04);
 
-    --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: cubic-bezier(0.2, 0, 0, 1);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 14% 11%;
-    --sidebar-primary: 222 14% 11%;
+    --sidebar-foreground: 0 0% 13%;
+    --sidebar-primary: 0 0% 13%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 222 14% 11%;
-    --sidebar-border: 220 13% 93%;
-    --sidebar-ring: 38 92% 50%;
+    --sidebar-accent: 0 0% 97%;
+    --sidebar-accent-foreground: 0 0% 13%;
+    --sidebar-border: 0 0% 92%;
+    --sidebar-ring: 0 0% 13%;
   }
 
   .dark {
@@ -137,15 +141,16 @@
     @apply bg-background text-foreground antialiased;
     font-family: "Figtree", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     font-size: 16px;
-    line-height: 1.6;
-    letter-spacing: -0.005em;
+    line-height: 1.5;
+    letter-spacing: 0;
   }
 
+  /* One typeface. Hierarchy comes from size and weight, never a second font. */
   h1, h2, h3, h4, h5, .font-display {
-    font-family: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
+    font-family: "Figtree", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   /* Restrained, consistent type scale */
@@ -157,15 +162,15 @@
 
 @layer utilities {
   .font-display {
-    font-family: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: "Figtree", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   /* One eyebrow style everywhere */
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     line-height: 1;
   }
@@ -204,6 +209,14 @@
   }
 
   .transition-smooth {
-    transition: all 0.4s var(--transition-smooth);
+    transition: all 0.2s var(--transition-smooth);
   }
+}
+
+/* The headline "turn" ("Got a project in mind? Let's find the three who fit.")
+   is said in a quieter grey, not a second voice: no italics, no colour. Covers
+   every heading, whatever class the turn was given. */
+:is(h1, h2, h3, h4, .font-display) :is(em, .italic) {
+  font-style: normal;
+  color: hsl(var(--muted-foreground));
 }

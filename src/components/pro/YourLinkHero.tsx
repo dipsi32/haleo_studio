@@ -64,7 +64,7 @@ export default function YourLinkHero({ contractorId, companyName, handle: chosen
 
   return (
     <section className="rounded-3xl border border-accent/30 bg-card p-6 shadow-soft md:p-8">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Your link</p>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Your link</p>
       {!url ? (
         <div className="mt-3 h-10 w-2/3 animate-pulse rounded-xl bg-muted/50" />
       ) : (

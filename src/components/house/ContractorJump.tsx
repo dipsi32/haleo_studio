@@ -103,7 +103,7 @@ export function useContractorJump(context: { from: string; zip?: string; street?
             <button type="button" aria-label="Close" onClick={() => setWho(null)} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full hover:bg-secondary">
               <X className="h-4 w-4" />
             </button>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Their record</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Their record</p>
             <h3 className="mt-2 pr-8 font-display text-[24px] font-light leading-tight">
               Pulling everything on <span className="italic">{tidyName(who.name)}</span>
             </h3>

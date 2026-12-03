@@ -60,7 +60,7 @@ const Label = ({ children }: { children: React.ReactNode }) => (
 
 const FitRow = ({ name, levels, line, i, best = false }: { name: string; levels: Level[]; line: string; i: number; best?: boolean }) => (
   <motion.div {...fade(i)} className={cn("rounded-2xl border bg-card p-3.5", best ? "border-foreground/30 shadow-soft" : "border-border")}>
-    {best && <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">Strong match</p>}
+    {best && <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Strong match</p>}
     <p className="font-display text-[15px] leading-tight">{name}</p>
     <div className="mt-2 flex items-center gap-2">
       <Dots levels={levels} />
@@ -459,9 +459,9 @@ export default function PathDemo({ path, onPath, className }: { path: GatewayPat
           </motion.p>
         </AnimatePresence>
 
-        <div className="relative mt-3 h-[420px] overflow-hidden rounded-[30px] border border-border bg-background p-4 shadow-lift">
+        <div className="relative mt-3 h-[420px] overflow-hidden rounded-3xl border border-border bg-background p-4 shadow-lift">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">Haleo</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Haleo</span>
             <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">Example</span>
           </div>
           <AnimatePresence mode="wait">

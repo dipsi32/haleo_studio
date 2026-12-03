@@ -343,7 +343,7 @@ const Contractors = () => {
 
       <main className="container max-w-3xl py-7 md:py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             {homeZip ? `Your ${projectLabel} · ${homeZip}` : `Your ${projectLabel}`}
           </p>
           <h1 className="mt-3 font-display text-2xl font-light leading-tight md:text-3xl text-balance">
@@ -592,7 +592,7 @@ const Contractors = () => {
               <>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Project brief preview</p>
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Project brief preview</p>
                     <h2 className="mt-2 font-display text-2xl font-light">Sending to {selectedList.length} contractor{selectedList.length === 1 ? "" : "s"}</h2>
                     <p className="mt-1 text-xs text-muted-foreground">This is exactly what each contractor will receive.</p>
                   </div>

@@ -104,7 +104,7 @@ const Account = () => {
 
       <main className="container max-w-4xl py-8 md:py-12">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Your account</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Your account</p>
           <h1 className="mt-3 font-display text-2xl font-light leading-tight md:text-3xl">
             {user?.user_metadata?.full_name ? `Welcome back, ${user.user_metadata.full_name.split(" ")[0]}.` : "Your saved projects."}
           </h1>

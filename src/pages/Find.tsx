@@ -317,7 +317,7 @@ function Flow({
                 </p>
                 <h1 className={headline}>
                   {noPermits?.kind === "none" ? "Who fits" : noPermits ? "Three remodelers near you," : "The three who fit"}{" "}
-                  <em className="italic text-accent-soft-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
+                  <em className="not-italic text-muted-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[17px]">
                   <span className="italic">"{said}"</span>
@@ -410,7 +410,7 @@ function Flow({
               <>
                 <p className={eyebrow}>Optional · about a minute</p>
                 <h1 className={headline}>
-                  Add a few photos, <em className="italic text-accent-soft-foreground">get sharper quotes.</em>
+                  Add a few photos, <em className="not-italic text-muted-foreground">get sharper quotes.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Contractors quote closer to the real number when they can see the space. Share only what you're comfortable with.</p>
                 <div className="mt-7">
@@ -453,7 +453,7 @@ function Flow({
               <>
                 <p className={eyebrow}>Your request</p>
                 <h1 className={headline}>
-                  Here's what <em className="italic text-accent-soft-foreground">they'll get.</em>
+                  Here's what <em className="not-italic text-muted-foreground">they'll get.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one receives.</p>
                 <div className="mt-6">
@@ -511,7 +511,7 @@ function Flow({
                   <Check className="h-7 w-7" strokeWidth={2.5} />
                 </motion.span>
                 <h1 className={`${headline} mt-5`}>
-                  Your request is <em className="italic text-accent-soft-foreground">on its way.</em>
+                  Your request is <em className="not-italic text-muted-foreground">on its way.</em>
                 </h1>
                 {sent ? (
                   <>

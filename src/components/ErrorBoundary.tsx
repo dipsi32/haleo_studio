@@ -38,7 +38,7 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, Stat
     return (
       <main className="grid min-h-screen place-items-center bg-background px-6">
         <div className="max-w-md text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Haleo</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Haleo</p>
           <h1 className="mt-4 font-display text-[1.9rem] font-light leading-tight">
             Something went wrong <span className="italic">on our side.</span>
           </h1>

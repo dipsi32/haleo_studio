@@ -211,7 +211,7 @@ const AnnotationBlock = ({
       <div className="mt-4 flex items-start gap-3 rounded-2xl border border-accent/20 bg-accent-soft/40 p-3">
         <StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">Your note</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your note</p>
           <p className="mt-0.5 text-sm leading-relaxed text-foreground/85">{value}</p>
         </div>
         {!locked && (
@@ -230,7 +230,7 @@ const AnnotationBlock = ({
     return (
       <div className="mt-4 rounded-2xl border border-accent/30 bg-accent-soft/30 p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">Add a note for your contractor</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Add a note for your contractor</p>
           <button onClick={() => { setOpen(false); setDraft(value ?? ""); }} aria-label="Close">
             <X className="h-3.5 w-3.5 text-foreground/50 hover:text-foreground" />
           </button>
@@ -533,7 +533,7 @@ const BriefResult = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             {contractorName ? `Your brief for ${contractorName}` : hasAddress ? `${summary.title} · ${data.address!.city}` : summary.title}
           </p>
           <h1 className="mt-3 font-display text-[1.75rem] font-light leading-[1.1] sm:text-[2rem] tracking-tight text-balance md:text-[2.6rem]">
@@ -754,7 +754,7 @@ const BriefResult = () => {
               )}
               {analysisStatus === "ready" && analysis?.summary && (
                 <div className="rounded-2xl border-l-2 border-accent bg-accent-soft/30 px-4 py-3">
-                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     <Eye className="h-3 w-3" /> What we see in your {isAddition ? "plans" : "photos"}
                     <SourceBadge source="read" />
                   </p>

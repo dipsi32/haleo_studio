@@ -34,7 +34,7 @@ export default function ShareIn() {
     <main className="min-h-screen bg-background">
       <SiteHeader />
       <div className="container mx-auto max-w-xl px-5 pb-32 pt-28 sm:px-6 md:pt-32">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Got your link</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Got your link</p>
         <h1 className="mt-4 font-display text-[2rem] font-light leading-[1.08] tracking-tight">
           {site} keeps posts behind a login. <span className="italic">A screenshot works.</span>
         </h1>

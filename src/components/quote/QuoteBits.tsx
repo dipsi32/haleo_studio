@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { QUOTE_SOURCE_LABEL, type QuoteSource } from "@/lib/quoteReview";
 
 export const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{children}</p>
+  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
 );
 
 export const Headline = ({ lead, turn }: { lead: string; turn: string }) => (

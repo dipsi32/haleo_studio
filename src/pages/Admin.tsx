@@ -109,7 +109,7 @@ const Admin = () => {
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo />
-            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent">Admin</span>
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Admin</span>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/account" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
@@ -122,7 +122,7 @@ const Admin = () => {
 
       <main className="container max-w-5xl py-7 md:py-10">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Founder console</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Founder console</p>
           <h1 className="mt-3 font-display text-2xl font-light leading-tight">Mission control</h1>
           <p className="mt-2 text-sm text-muted-foreground">Add pilots, grant early or test access, and triage the waitlist.</p>
           <Link to="/admin/pilot" className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">

@@ -68,7 +68,7 @@ const Waitlist = () => {
         ) : (
           <>
             <div className="mb-8 text-center">
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
+              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                 <Sparkles className="h-3 w-3" /> Private pilot
               </p>
               <h1 className="mt-4 font-display text-2xl font-light leading-tight md:text-3xl">

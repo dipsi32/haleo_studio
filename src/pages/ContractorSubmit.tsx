@@ -200,7 +200,7 @@ export default function ContractorSubmit() {
         </button>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Proposal submission</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Proposal submission</p>
           <h1 className="mt-3 font-display text-2xl font-light leading-tight">
             {batch?.homeowner_name ? `${batch.homeowner_name.split(" ")[0]} is waiting on your bid.` : "Send your bid through Haleo."}
           </h1>
