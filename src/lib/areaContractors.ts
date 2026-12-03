@@ -50,6 +50,13 @@ export const streetOf = (address: string | null | undefined): string | null => {
     .join(" ");
 };
 
+/** "5343 LENORA AV" → "5343 Lenora Ave": the whole address, as the public permit record has it. */
+export const addressOf = (address: string | null | undefined): string | null => {
+  const num = address?.trim().match(/^(\d+[a-z]?(?:-\d+)?)\s+/i)?.[1];
+  const street = streetOf(address);
+  return street ? (num ? `${num.toUpperCase()} ${street}` : street) : null;
+};
+
 /** "BAY BUILDERS & REMODELING" → "Bay Builders & Remodeling". */
 export const tidy = (s: string) => {
   const t = s.trim();
