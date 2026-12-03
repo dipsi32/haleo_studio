@@ -37,6 +37,9 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 ### 5. Your request (preview)
 - No re-matching. The contractors are the three they picked.
 - The project brief preview, exactly as each contractor will receive it.
+- The line from the home's city record stands out in its own callout. Under it, for the homeowner only (it's never in the email): "We found this in 14 permits on your home, back to 1960. 3 never got a final sign-off. Know what they'll find before they walk in. See it all ↗". This opens `/house/history` (the wall) in a new tab and logs `find_history_peek_clicked`.
+- "Open your full brief" is a quiet secondary link. "Request quotes now" is the only primary.
+- The size reads in the terms they picked: a roof is "Medium home, 1,200–2,000 sq ft" (`sizeLine`).
 - If Haleo doesn't know how to reach them, it asks for their name and a phone or email.
 - CTA: **"Request quotes now"**.
 
@@ -75,6 +78,7 @@ The certificate, the story tiles, the permit and lot sheets and the project chip
 | `find_photos_added` | Photos added |
 | `find_preview_viewed` | Preview reached |
 | `find_request_sent` | Quote request sent; also logs `contractor_invited` |
+| `find_history_peek_clicked` | "See it all" under the record line in the preview |
 | `find_history_offer_viewed` | Paywall seen; `from` is find, house or history, `as` is buyer or seller |
 | `find_history_unlock_clicked` | Pay clicked; then `checkout_started` |
 | `find_someone_in_mind` | Took the "someone in mind" path: thread or name |

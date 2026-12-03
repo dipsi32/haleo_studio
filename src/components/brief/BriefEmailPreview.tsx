@@ -2,7 +2,7 @@
 // short note, the project at a glance, the homeowner's words, what they want
 // solved, and the brief itself with their photos. Shown before anything is
 // sent, on /contractors and /find.
-import { ArrowUpRight, Clock, FileText, Home, MapPin, Paperclip, Wallet } from "lucide-react";
+import { ArrowUpRight, Clock, FileText, Home, MapPin, Paperclip, ScrollText, Wallet } from "lucide-react";
 import type { BriefSnapshot } from "@/lib/contractors";
 import type { MediaAsset } from "@/lib/intake";
 
@@ -12,10 +12,14 @@ type Props = {
   zip: string | null;
   summary: BriefSnapshot;
   media: MediaAsset[];
+  /** The rest of the home's history, offered to the homeowner (never in the email) under the record line. */
+  history?: { permits: number; loose: number; since: number | null; href: string; onOpen?: () => void } | null;
 };
 
-export default function BriefEmailPreview({ projectLabel, neighborhood, zip, summary, media }: Props) {
+export default function BriefEmailPreview({ projectLabel, neighborhood, zip, summary, media, history }: Props) {
   const record = summary.home_record;
+  // The project context is already at a glance and in their words above.
+  const scope = summary.trade_groups.filter((g) => g.trade !== "Project context");
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-background">
       {/* Subject line */}
@@ -97,13 +101,13 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
         )}
 
         {/* Scope highlights from contractor layer */}
-        {summary.trade_groups.length > 0 && (
+        {scope.length > 0 && (
           <div>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Scope highlights</p>
             <ul className="mt-1.5 space-y-1">
-              {summary.trade_groups.slice(0, 3).map((g, i) => (
+              {scope.slice(0, 3).map((g, i) => (
                 <li key={i} className="text-sm text-foreground/80">
-                  <strong className="font-medium text-foreground">{g.trade}:</strong> {g.lines.slice(0, 2).join("; ")}
+                  <strong className="font-medium text-foreground">{g.trade}:</strong> {g.lines.slice(0, 2).map((l) => l.replace(/[.;]\s*$/, "")).join("; ")}
                 </li>
               ))}
             </ul>
@@ -112,9 +116,35 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
 
         {/* From the home's own record: what the quote should cover. */}
         {record && (
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">From my home's city record</p>
-            <p className="mt-1 text-sm text-foreground/80">{record}</p>
+          <div className="overflow-hidden rounded-xl border border-accent/40 bg-accent-soft/40">
+            <div className="px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-soft-foreground">From my home's city record</p>
+              <p className="mt-1 text-sm leading-relaxed text-foreground">{record}</p>
+            </div>
+            {/* For the homeowner only: the rest of what the city holds on their home. */}
+            {history && (
+              <a
+                href={history.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={history.onOpen}
+                className="group flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-dashed border-accent/40 bg-background/70 px-4 py-3 transition-smooth hover:bg-background"
+              >
+                <ScrollText className="h-5 w-5 shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Only you see this</span>
+                  <span className="mt-0.5 block text-[14.5px] font-medium leading-snug text-foreground">
+                    We found this in {history.permits} permit{history.permits === 1 ? "" : "s"} on your home{history.since ? `, back to ${history.since}` : ""}.
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
+                    {history.loose ? `${history.loose} never got a final sign-off. ` : ""}Know what they'll find before they walk in.
+                  </span>
+                </span>
+                <span className="ml-8 inline-flex basis-full items-center gap-1 text-[13.5px] font-semibold text-accent-soft-foreground underline-offset-4 group-hover:underline sm:ml-0 sm:basis-auto">
+                  See it all <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </a>
+            )}
           </div>
         )}
 
@@ -140,10 +170,10 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
               href="/brief/result"
               target="_blank"
               rel="noopener noreferrer"
-              className="group block overflow-hidden rounded-2xl border-2 border-foreground/80 bg-card transition-smooth hover:shadow-lift"
+              className="group block overflow-hidden rounded-2xl border border-border bg-card transition-smooth hover:shadow-soft"
             >
               <div className="flex items-center gap-3 px-4 pt-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-foreground">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-foreground/80">
                   <FileText className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
@@ -175,8 +205,8 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
                   {media.length > 6 && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">+{media.length - 6}</div>}
                 </div>
               )}
-              <span className="mt-4 flex min-h-[48px] items-center justify-center gap-2 bg-foreground text-[15px] font-medium text-background transition-smooth group-hover:bg-foreground/90">
-                Open your full brief <ArrowUpRight className="h-4 w-4" />
+              <span className="mt-4 flex min-h-[44px] items-center justify-center gap-1.5 border-t border-border text-[14px] font-medium text-foreground/80 transition-smooth group-hover:bg-secondary/60 group-hover:text-foreground">
+                Open your full brief <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </a>
           );

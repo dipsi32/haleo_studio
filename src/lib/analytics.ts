@@ -173,6 +173,7 @@ export type AnalyticsEvent =
   | "find_someone_in_mind"
   | "find_crews_viewed"
   | "find_finding_shown"
+  | "find_history_peek_clicked"
   | "find_details_done"
   | "find_photos_added"
   | "find_preview_viewed"

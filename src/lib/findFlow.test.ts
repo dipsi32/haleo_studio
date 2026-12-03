@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findUrl, historyCounts, intakeFor, MADLIB, nameList, sentence, sizeOptions, vibeOf } from "./findFlow";
+import { findUrl, historyCounts, intakeFor, MADLIB, nameList, sentence, sizeOptions, sizeLine, vibeOf } from "./findFlow";
 import { JOBS } from "./projectCrews";
 
 describe("the sentence", () => {
@@ -56,4 +56,18 @@ it("historyCounts says only what the record holds", () => {
 it("nameList joins names the way a person would", () => {
   expect(nameList(["A", "B", "C"])).toBe("A, B and C");
   expect(nameList(["A"])).toBe("A");
+});
+
+describe("sizeLine", () => {
+  it("says a roof's size as the home's, not a room's", () => {
+    expect(sizeLine("roof", "medium")).toBe("Medium home, 1,200–2,000 sq ft");
+  });
+  it("uses the ADU and garage terms", () => {
+    expect(sizeLine("garage", "medium")).toBe("Two cars, about 400 sq ft");
+    expect(sizeLine("adu", "small")).toBe("Studio, under 500 sq ft");
+  });
+  it("says nothing when they weren't sure", () => {
+    expect(sizeLine("kitchen", "unsure")).toBeNull();
+    expect(sizeLine("kitchen", null)).toBeNull();
+  });
 });
