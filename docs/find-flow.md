@@ -9,7 +9,7 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 
 - **Primary, highlighted: "Find me contractors who fit".** Their vision, written as they answer. A sentence sits at the top of the card and writes itself as they answer, one question at a time:
   1. "What are you dreaming about?" Six tiles, biggest scope first (Whole home, Kitchen, Bathroom, ADU or addition, Garage conversion, Roof). Under them, quieter: "Or just one part of it", a row of trade chips (Flooring, Cabinets & counters, Painting, Plumbing, Electrical, Heating & cooling, Windows & doors, Landscaping, Fence or deck, Something else).
-  2. The job's own question ("How do you want it to feel?", "What should it become?"). They answer with a chip, or with "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
+  2. The job's own question ("How do you want it to feel?", "What should it become?"). They tap any chips that fit, up to three ("brighter and easier to cook in", `&vibe=bright,cook`), then Next. Or they answer "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
   3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 5343 Lenora Ave, 95124").
   - **More than one room.** After a room's goal, the address step offers "Doing more rooms? + Bathroom + Living room + Bedroom". One tap adds a room and asks just "And the bathroom?", with the room before's goal as the first chip ("brighter, too"). The sentence grows without repeating itself: "I'd love my kitchen to feel more open, my bathroom like a spa, and my bedroom too." Each added room has an ×. Up to three rooms; then "More than that? Make it the whole home".
   - **A whole home**: "I'd love my whole home redone, [down to the studs / with a new layout / room by room / ready to sell]".
@@ -57,6 +57,7 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - Pilot white-glove, said plainly: during the San José pilot, a person at Haleo makes sure each one gets it, and we tell them when one replies.
 
 ### 7. Then, the home's history (the payment wall)
+- "Have you tried getting it from the city?" says plainly that the records are public and well kept, just filed permit by permit (this home's counts), and that here every permit, inspection note and city document comes down in one click. Never knocks the city.
 - Shown only here, after the request is sent. It never appears earlier in this flow.
 - It is built from this home's own counts, e.g. "17 permits · 4 inspections · 36 city documents, back to 1960", with a peek at a few rows.
 - It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.

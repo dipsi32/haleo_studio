@@ -54,8 +54,6 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
     .filter(Boolean)
     .slice(0, 2)
     .join(" ");
-  // What doing it yourself takes: every permit's page, every document, opened one at a time.
-  const pages = permits + docs;
   // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
   const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
   // What's in it, in their words.
@@ -133,18 +131,17 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
           </h2>
         )}
 
-        {/* The slog, crossed out. */}
+        {/* Where it lives today, said kindly: the city keeps it well, permit by permit. One click here. */}
         {!reading && (
           <div className="mt-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-background/50">Doing it yourself</p>
-            <ul className="mt-2 space-y-1.5 text-[15px] text-background/70">
-              {["Search the city's portal, one permit at a time", "Open each permit to read its inspection notes", docs ? `Download ${docs} scans, one by one` : "Find each scan and download it"].map((t) => (
-                <li key={t} className="line-through decoration-accent/80 decoration-2">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            {pages >= 5 && <p className="mt-2 text-[14px] text-background/60">That's {pages} pages to dig through.</p>}
+            <p className="text-[15.5px] font-medium text-background">Have you tried getting it from the city?</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-background/70">
+              It's all public, and San José keeps careful records. They're filed permit by permit, so seeing everything means opening {permits === 1 ? "the permit" : `${permits} permits`}, reading
+              each one's inspection notes{docs ? `, and downloading ${docs} scan${docs === 1 ? "" : "s"} one at a time` : ""}.
+            </p>
+            <p className="mt-3 flex items-start gap-2 text-[15.5px] font-medium text-accent">
+              <Download className="mt-0.5 h-4 w-4 shrink-0" /> Here, every permit, inspection note and city document comes down in one click.
+            </p>
           </div>
         )}
 
@@ -189,7 +186,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get all of it in one PDF · {HOME_PRICE}
             </button>
-            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document{extra}. One-time, yours to keep.</p>
+            <p className="mt-2 text-center text-[12.5px] text-background/60">Every permit, inspection note and city document{extra}, in one download. One-time, yours to keep.</p>
           </>
         ) : (
           <div>

@@ -17,7 +17,7 @@ import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { ownWords } from "@/lib/findFlow";
-import { canAddRoom, goalOf, laterGoal, PARTS, PROJECT_TILES, roomsLeft, scopeUrl, TRADE_KEYS, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
+import { canAddRoom, goalOf, laterGoal, MAX_VIBES, PARTS, toggleVibe, vibesOf, PROJECT_TILES, roomsLeft, scopeUrl, TRADE_KEYS, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
 
 type Props = { answer: string; onBack: () => void; onGo: (to: string) => void };
 
@@ -202,18 +202,20 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
     setNudge(null);
     setAsk("vibe");
   };
+  // Feelings stack: "brighter and easier to cook in". Tap as many as fit (up to three), then Next.
   const pickVibe = (v: string) => {
     if (!part) return;
-    setPick(cur, { key: part.key, vibe: v });
-    toWhere();
+    setWriting(false);
+    setPick(cur, toggleVibe(scope[cur] ?? { key: part.key }, v));
   };
   const sameAgain = () => {
     // "brighter, too": the room before's goal, carried over in one tap.
     const prev = scope[cur - 1];
     const g = prev ? goalOf(prev) : null;
     if (!part || !g) return;
-    const v = part.vibes.find((x) => x.label === g);
-    setPick(cur, v ? { key: part.key, vibe: v.key } : { key: part.key, words: g });
+    const labels = prev.words ? [] : vibesOf(prev).map((k) => PARTS[prev.key].vibes.find((v) => v.key === k)!.label);
+    const keys = labels.map((l) => part.vibes.find((x) => x.label === l)?.key);
+    setPick(cur, labels.length && keys.every(Boolean) ? { key: part.key, vibe: keys.join(",") } : { key: part.key, words: g });
     toWhere();
   };
   const addRoom = (k: PartKey) => {
@@ -254,15 +256,23 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
 
   // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
   const slot = (id: string, text: string | null, blank: string, onTap: () => void, active: boolean, peek?: string | null) => (
-    <button
+    // Inline text, not a <button>: Chrome lays buttons out as blocks, so a long answer would push the period to its own line.
+    <span
       key={id}
-      type="button"
+      role="button"
+      tabIndex={0}
       onClick={onTap}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onTap();
+        }
+      }}
       aria-label={text ? `${text}. Change it` : blank}
-      className={`rounded-md px-0.5 text-left align-baseline transition-colors ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
+      className={`cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/50 px-0.5 text-left align-baseline transition-colors [box-decoration-break:clone] ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
     >
       {text ? (
-        <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }} className="inline">
+        <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }}>
           {text}
         </motion.span>
       ) : peek ? (
@@ -270,7 +280,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
       ) : (
         <span className={`inline-block h-[0.9em] w-[3.2em] translate-y-[0.12em] rounded-md ${active ? "animate-pulse bg-accent/35" : "bg-foreground/10"}`} />
       )}
-    </button>
+    </span>
   );
   const peekOf = (i: number) => (i === cur && peekVibe && part ? part.vibes.find((v) => v.key === peekVibe)?.label ?? null : null);
 
@@ -294,6 +304,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   const input =
     "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[17px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
   const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
+  const chosen = scope[cur] ? vibesOf(scope[cur]) : [];
   const prevGoal = cur > 0 && scope[cur - 1] ? goalOf(scope[cur - 1]) : null;
 
   return (
@@ -398,6 +409,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
           {ask === "vibe" && part && (
             <motion.div key={`vibe-${cur}-${part.key}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
               <p className="text-[16px] font-medium">{cur > 0 ? `And the ${part.short}?` : part.ask}</p>
+              <p className="text-[13.5px] text-muted-foreground">Pick any that fit.</p>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={part.ask}>
                 {prevGoal && (
                   <button type="button" onClick={sameAgain} className={chip(false)}>
@@ -410,14 +422,14 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                     <button
                       key={v.key}
                       type="button"
-                      aria-pressed={!writing && scope[cur]?.vibe === v.key}
+                      aria-pressed={!writing && chosen.includes(v.key)}
                       onClick={() => {
                         setPeekVibe(null);
                         pickVibe(v.key);
                       }}
-                      onMouseEnter={() => !scope[cur]?.vibe && !writing && setPeekVibe(v.key)}
+                      onMouseEnter={() => !chosen.length && !writing && setPeekVibe(v.key)}
                       onMouseLeave={() => setPeekVibe(null)}
-                      className={chip(!writing && scope[cur]?.vibe === v.key)}
+                      className={chip(!writing && chosen.includes(v.key))}
                     >
                       {v.label}
                     </button>
@@ -448,9 +460,23 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   </button>
                 </motion.div>
               )}
-              <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                Skip, I'll explain later
-              </button>
+              {!writing && chosen.length > 0 ? (
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  onClick={toWhere}
+                  className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
+                >
+                  {chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
+                </motion.button>
+              ) : (
+                !writing && (
+                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    Skip, I'll explain later
+                  </button>
+                )
+              )}
             </motion.div>
           )}
 
