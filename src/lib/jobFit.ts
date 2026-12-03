@@ -20,6 +20,7 @@ import type { IntakeData } from "@/lib/intake";
 import type { LicenseStatus } from "@/lib/contractors";
 import { trackRecord, type Inspection, type TrackPermit } from "@/lib/trackRecord";
 import { workFor } from "@/lib/recordHighlights";
+import { workKind } from "@/lib/houseReport";
 
 export type FitLevel = "yes" | "some" | "no" | "not_checked" | "flag";
 export type FitId = "done_it" | "near_you" | "active" | "inspections" | "license";
@@ -192,4 +193,51 @@ export const jobFit = (
   const rank = (flag ? -1000 : 0) + rows.reduce((s, r) => s + weight(r.id, r.level), 0) * 100 + Math.min(same, 99);
 
   return { rows, lined, checked, total: rows.length, headline, flag, rank };
+};
+
+const and2 = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+const topOf = (keys: string[], n: number) =>
+  Object.entries(keys.reduce<Record<string, number>>((acc, k) => ((acc[k] = (acc[k] ?? 0) + 1), acc), {}))
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, n);
+
+/**
+ * The same five questions on a contractor's public profile (/pro/:slug), where
+ * there's no job or address yet. The two that depend on the homeowner stay
+ * "Not checked" and say what the record shows instead, so they can judge it
+ * against their own job. The headline counts answers, never quality.
+ */
+export const profileFit = (
+  permits: TrackPermit[],
+  opts: { inspections?: Inspection[] | null; license?: LicenseStatus | null; now?: Date; licenseNumber?: string | null } = {},
+): JobFit => {
+  const base = jobFit(permits, { painPoints: [], media: [] }, opts);
+  const kinds = topOf(permits.map((p) => workKind({ description: p.description, type: p.work_type })).filter((k) => k !== "Other work"), 3);
+  const zips = topOf(permits.map((p) => p.zip?.trim() ?? "").filter((z) => /^\d{5}$/.test(z)), 2);
+  const rows = base.rows.map((r): FitRow => {
+    if (r.id === "done_it")
+      return {
+        ...r,
+        fact: kinds.length
+          ? `Not checked against your job. Their San Jose permit records: ${and2(kinds.map(([k, n]) => `${n} ${k.toLowerCase().replace(/\b(adu|ev)\b/g, (x) => x.toUpperCase())}`))}.`
+          : permits.length
+            ? "Not checked against your job. Their San Jose permits don't name the kind of work."
+            : "No San Jose permit records to check against your job.",
+      };
+    if (r.id === "near_you")
+      return {
+        ...r,
+        fact: zips.length
+          ? `Not checked against your address. Most of their San Jose permits are in ${and2(zips.map(([z]) => z))}.`
+          : "No San Jose permit records with a ZIP to check against your address.",
+      };
+    return r;
+  });
+  const open = rows.length - base.checked;
+  const headline =
+    base.flag ??
+    (base.checked === 0
+      ? "Not enough on public record to check yet"
+      : `${base.checked} of ${rows.length} answered from public record${open ? ` · ${open} not checked yet` : ""}`);
+  return { ...base, rows, headline };
 };

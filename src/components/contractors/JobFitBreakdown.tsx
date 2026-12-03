@@ -31,9 +31,9 @@ export const FitDots = ({ fit, className }: { fit: JobFit; className?: string })
   </span>
 );
 
-type Props = { fit: JobFit; who: string; defaultOpen?: boolean; className?: string; surface?: string };
+type Props = { fit: JobFit; who: string; defaultOpen?: boolean; className?: string; surface?: string; /** Replaces the footer, where there's no job to line up with. */ note?: string };
 
-export default function JobFitBreakdown({ fit, who, defaultOpen = false, className, surface = "card" }: Props) {
+export default function JobFitBreakdown({ fit, who, defaultOpen = false, className, surface = "card", note }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className={cn("rounded-2xl border border-border bg-secondary/40", className)}>
@@ -72,8 +72,12 @@ export default function JobFitBreakdown({ fit, who, defaultOpen = false, classNa
             ))}
           </ul>
           <p className="mt-4 text-[12px] leading-snug text-muted-foreground">
-            How {who}'s public record lines up with your job, from San Jose permits, the city's inspection sign-offs and the
-            state license board. Haleo doesn't rate people: these are counts, and "Not checked" is never a pass.
+            {note ?? (
+              <>
+                How {who}'s public record lines up with your job, from San Jose permits, the city's inspection sign-offs and the
+                state license board. Haleo doesn't rate people: these are counts, and "Not checked" is never a pass.
+              </>
+            )}
           </p>
         </div>
       )}

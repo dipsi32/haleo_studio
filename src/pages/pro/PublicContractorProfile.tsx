@@ -13,10 +13,12 @@ import {
   type Contractor,
   type Permit,
   type LicenseStatus,
-  computeTrustScore,
   cslbDeepLink,
 } from "@/lib/contractors";
+import { profileFit } from "@/lib/jobFit";
+import { useInspections } from "@/lib/useContractorRecord";
 import CslbSignals from "@/components/CslbSignals";
+import JobFitBreakdown from "@/components/contractors/JobFitBreakdown";
 
 type ContractorRow = Contractor & {
   slug: string;
@@ -129,7 +131,11 @@ const PublicContractorProfile = () => {
     };
   }, [slug]);
 
-  const score = contractor ? computeTrustScore(contractor, permits, license, ["remodel"]) : null;
+  // The city's sign-offs on their latest permits; "Not checked" until the city answers.
+  const inspections = useInspections(contractor?.id, permits.length > 0);
+  // Permit-built profiles carry a placeholder, not a CSLB number: only a real one is named.
+  const realLicense = contractor && /^\d{5,8}$/.test(contractor.license_number?.trim() ?? "") ? contractor.license_number.trim() : null;
+  const fit = contractor ? profileFit(permits, { inspections, license, licenseNumber: realLicense }) : null;
 
   const breakdown = permits.reduce<Record<string, number>>((acc, p) => {
     const key = p.work_type ?? "Other";
@@ -374,50 +380,21 @@ const PublicContractorProfile = () => {
           </section>
         )}
 
-        {/* Trust score */}
-        {score && (
+        {/* The five questions, from public record. Haleo doesn't rate people. */}
+        {fit && (
           <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-light">Trust score</h2>
-              <div>
-                <span className="font-display text-2xl font-light">{score.total}</span>
-                <span className="text-sm text-muted-foreground">/100</span>
-              </div>
-            </div>
-            <div className="mt-5 space-y-4">
-              {score.components.map((c) => {
-                const isPenalty = c.status === 'penalty';
-                const isPending = c.status === 'pending' || c.status === 'coming_soon';
-                const pct = c.weight > 0 ? Math.max(0, Math.min(100, (c.earned / c.weight) * 100)) : 0;
-                const rightLabel = isPenalty
-                  ? `${c.earned > 0 ? '+' : ''}${c.earned} pts`
-                  : c.weight === 0
-                    ? (c.status === 'coming_soon' ? 'Coming soon' : 'Pending')
-                    : `${c.earned}/${c.weight}`;
-                return (
-                  <div key={c.label}>
-                    <div className="flex items-baseline justify-between text-sm">
-                      <span className={isPenalty ? 'text-destructive' : 'text-foreground'}>{c.label}</span>
-                      <span className={isPenalty ? 'text-destructive' : 'text-muted-foreground'}>
-                        {rightLabel}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground/90">{c.what}</p>
-                    {!isPenalty && (
-                      <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                        <div
-                          className={`h-full rounded-full ${isPending ? 'bg-muted-foreground/30' : 'bg-accent'}`}
-                          style={{ width: isPending ? '100%' : `${pct}%` }}
-                        />
-                      </div>
-                    )}
-                    <p className={`mt-1 text-xs font-medium ${isPenalty ? 'text-destructive' : 'text-foreground/70'}`}>
-                      {isPenalty ? '⚠ ' : isPending ? '⏳ ' : '→ '}{c.detail}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">From public record</p>
+            <h2 className="mt-1 font-display text-xl font-light">
+              Five questions, <span className="italic">answered</span>
+            </h2>
+            <JobFitBreakdown
+              fit={fit}
+              who={displayName}
+              defaultOpen
+              surface="public_profile"
+              className="mt-5"
+              note={`From San Jose permits, the city's inspection sign-offs and the state license board. Haleo doesn't rate or endorse anyone: these are counts and dates, and "Not checked" is never a pass.`}
+            />
           </section>
         )}
 
