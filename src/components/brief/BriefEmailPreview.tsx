@@ -2,7 +2,7 @@
 // short note, the project at a glance, the homeowner's words, what they want
 // solved, and the brief itself with their photos. Shown before anything is
 // sent, on /contractors and /find.
-import { ArrowUpRight, Clock, FileText, Home, MapPin, Paperclip, ScrollText, Wallet } from "lucide-react";
+import { ArrowUpRight, Clock, FileText, Home, MapPin, Paperclip, Wallet } from "lucide-react";
 import type { BriefSnapshot } from "@/lib/contractors";
 import type { MediaAsset } from "@/lib/intake";
 
@@ -14,11 +14,9 @@ type Props = {
   zip: string | null;
   summary: BriefSnapshot;
   media: MediaAsset[];
-  /** The rest of the home's history, offered to the homeowner (never in the email) under the record line. */
-  history?: { permits: number; loose: number; since: number | null; href: string; onOpen?: () => void } | null;
 };
 
-export default function BriefEmailPreview({ projectLabel, recordWork, neighborhood, zip, summary, media, history }: Props) {
+export default function BriefEmailPreview({ projectLabel, recordWork, neighborhood, zip, summary, media }: Props) {
   const record = summary.home_record;
   // The project context is already at a glance and in their words above.
   const scope = summary.trade_groups.filter((g) => g.trade !== "Project context");
@@ -48,7 +46,7 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
               <Home className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Project</p>
-                <p className="text-sm font-medium text-foreground">{projectLabel}{summary.scope_label ? ` · ${summary.scope_label}` : ""}</p>
+                <p className="text-sm font-medium text-foreground">{projectLabel.charAt(0).toUpperCase() + projectLabel.slice(1)}{summary.scope_label ? ` · ${summary.scope_label}` : ""}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
@@ -116,37 +114,12 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
           </div>
         )}
 
-        {/* From the home's own record: what the quote should cover. */}
+        {/* From the home's own record: what the quote should cover, in the contractor's terms. */}
         {record && (
-          <div className="overflow-hidden rounded-xl border border-accent/40 bg-accent-soft/40">
-            <div className="px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-soft-foreground">From my home's city record</p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground">{record}</p>
-            </div>
-            {/* For the homeowner only: the rest of what the city holds on their home. */}
-            {history && (
-              <a
-                href={history.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={history.onOpen}
-                className="group flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-dashed border-accent/40 bg-background/70 px-4 py-3 transition-smooth hover:bg-background"
-              >
-                <ScrollText className="h-5 w-5 shrink-0 text-accent" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Only you see this</span>
-                  <span className="mt-0.5 block text-[14.5px] font-medium leading-snug text-foreground">
-                    We found this in {history.permits} permit{history.permits === 1 ? "" : "s"} on your home{history.since ? `, back to ${history.since}` : ""}.
-                  </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
-                    {history.loose ? `${history.loose} never got a final sign-off. ` : ""}Know what they'll find before they walk in.
-                  </span>
-                </span>
-                <span className="ml-8 inline-flex basis-full items-center gap-1 text-[13.5px] font-semibold text-accent-soft-foreground underline-offset-4 group-hover:underline sm:ml-0 sm:basis-auto">
-                  See it all <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-              </a>
-            )}
+          <div className="rounded-xl border border-accent/40 bg-accent-soft/40 px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-soft-foreground">Good to know before you quote</p>
+            <p className="mt-1 text-sm leading-relaxed text-foreground">{record}</p>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">From the city's permit record for this home.</p>
           </div>
         )}
 

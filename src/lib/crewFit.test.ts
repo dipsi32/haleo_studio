@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workKind } from "./houseReport";
-import { bare, crewFacts, forContractor, headsUps, leadLine, onThisHome, orderNote, signoffs, type HomeWork } from "./crewFit";
+import { bare, crewChecks, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordLead, signoffs, type HomeWork } from "./crewFit";
 import { crewsForJob, jobOf } from "./projectCrews";
 import type { AreaCrew } from "./areaContractors";
 
@@ -37,34 +37,43 @@ describe("crewsForJob ordering", () => {
   });
 });
 
-describe("crewFacts", () => {
+describe("crewChecks", () => {
   const [c] = crewsForJob([crew({ name: "Bay Builders & Remodeling", kindCounts: { Kitchen: 7, Electrical: 2 }, lastYear: 4 })], kitchen, null, 6, now);
-  it("says the job count, how recent, the streets and the related trade", () => {
-    const f = crewFacts(c, kitchen, "95124", { now });
-    expect(f.map((x) => x.text)).toEqual(["7 kitchen permits in 95124", "Latest Sep 2026, 4 permits this past year", "Worked on Curtner Ave", "Also pulls electrical permits (2)"]);
+  const value = (id: string, o: Parameters<typeof crewChecks>[3] = { now }) => crewChecks(c, kitchen, "95124", o).find((x) => x.id === id);
+  it("asks the same five things of every crew, in the same order", () => {
+    expect(crewChecks(c, kitchen, "95124", { now }).map((x) => x.label)).toEqual([
+      "Have they done this kind of job?",
+      "Do they work near you?",
+      "Are they active lately?",
+      "Does their work pass inspection?",
+      "Is their license active?",
+    ]);
   });
-  it("notices when they've worked on this very home", () => {
-    expect(crewFacts(c, kitchen, "95124", { now, home })[0]).toMatchObject({ id: "home", text: "Worked on your home in 2016 (new roof)", tone: "good" });
+  it("says the job count with the related trade, the streets and how recent", () => {
+    expect(value("job")).toMatchObject({ value: "7 kitchen permits in 95124 · 2 electrical", mark: "good" });
+    expect(value("near")).toMatchObject({ value: "In 95124: Curtner Ave", mark: "plain" });
+    expect(value("recent")).toMatchObject({ value: "Latest Sep 2026 · 4 permits this past year", mark: "good" });
   });
   it("says a stale crew is stale, not current", () => {
     const [old] = crewsForJob([crew({ kindLatest: { Kitchen: "2019-01-01" }, latest: "2019-01-01" })], kitchen, null, 6, now);
-    expect(crewFacts(old, kitchen, "95124", { now }).find((x) => x.id === "recent")).toMatchObject({ text: "Last one 2019", tone: "note" });
+    expect(crewChecks(old, kitchen, "95124", { now }).find((x) => x.id === "recent")).toMatchObject({ value: "Last one in 2019", mark: "note" });
   });
-  it("shows sign-offs only once the city answers, and never as fine before", () => {
-    expect(crewFacts(c, kitchen, "95124", { now }).some((x) => x.id === "signoffs")).toBe(false);
-    expect(crewFacts(c, kitchen, "95124", { now, checking: true }).find((x) => x.id === "signoffs")?.text).toBe("Checking city sign-offs…");
+  it("never shows sign-offs or a license as fine before anyone has checked", () => {
+    expect(value("signoffs")).toMatchObject({ mark: "unknown" });
+    expect(value("signoffs", { now, checking: true })).toMatchObject({ value: "Asking the city…", mark: "checking" });
+    expect(value("license")).toMatchObject({ value: "Not checked yet. Ask for their license number; it takes them seconds.", mark: "unknown" });
     const insp = [
       { folder_number: "1", found: true, lifecycle: "closed" as const, approvals: [{ code: "b", label: "Building", status: "complete" as const }, { code: "e", label: "Electrical", status: "complete" as const }] },
       { folder_number: "2", found: true, lifecycle: "in_inspection" as const, approvals: [] },
       { folder_number: "3", found: false },
     ];
     expect(signoffs(insp)).toEqual({ checked: 2, signoffs: 2, finaled: 1 });
-    expect(crewFacts(c, kitchen, "95124", { now, inspections: insp }).find((x) => x.id === "signoffs")?.text).toBe("2 city sign-offs on their latest 2 · 1 closed out");
+    expect(value("signoffs", { now, inspections: insp })).toMatchObject({ value: "2 sign-offs on their latest 2 permits · 1 closed out", mark: "good" });
   });
   it("labels a general remodeler as one", () => {
     const [g] = crewsForJob([crew({ name: "Gen", kindCounts: { Remodel: 5 }, kindLatest: { Remodel: "2026-01-01" } })], kitchen, null, 6, now);
     expect(g.general).toBe(true);
-    expect(crewFacts(g, kitchen, "95124", { now })[0].text).toBe("5 remodel permits in 95124, room not named");
+    expect(crewChecks(g, kitchen, "95124", { now })[0]).toMatchObject({ value: "5 remodel permits in 95124; the room isn't named", mark: "plain" });
   });
 });
 
@@ -101,7 +110,7 @@ describe("headsUps", () => {
   it("connects an EV charger to a kitchen's electrical load", () => {
     const h = headsUps(kitchen, home);
     expect(h[0]).toMatchObject({ id: "panel", fact: "An EV charger went in (2021)." });
-    expect(h[0].ask).toContain("panel capacity");
+    expect(h[0].why).toContain("electrical panel");
   });
   it("connects solar to a new roof, and the old roof to a repair question", () => {
     expect(headsUps(jobOf("roof"), home).map((x) => x.id)).toEqual(["solar", "roof"]);
@@ -127,6 +136,27 @@ it("reads the city's catch-all 'Additions/Alterations' as a remodel, not an addi
   expect(bare("Urban Pacific Builders Inc.")).toBe("Urban Pacific Builders Inc");
 });
 
-it("orderNote says how, and that it isn't a rating", () => {
-  expect(orderNote(kitchen)).toBe("Your street first, then crews doing this lately, then the most kitchen permits. Counts from the city, not ratings.");
+describe("how we ranked them", () => {
+  it("matches the real order, and leaves the judging to them", () => {
+    const r = rankSteps(kitchen);
+    expect(r.order).toEqual([
+      "Anyone who has worked on your street.",
+      "Who is still doing this work: a permit in the last three years.",
+      "Who has the most kitchen permits in your ZIP.",
+    ]);
+    expect(r.yours).toMatch(/license number and proof of insurance/);
+    expect(r.yours).toMatch(/don't review or endorse/);
+  });
+  it("adds breadth when they named several rooms", () => {
+    expect(rankSteps({ ...kitchen, kinds: ["Kitchen", "Bathroom"], permits: "kitchen and bathroom permits" }).order[1]).toBe(
+      "Who has done more of the kinds of work your project needs.",
+    );
+  });
+});
+
+it("says we read the whole record before saying what matters", () => {
+  expect(recordLead({ permits: 14, since: 1978, address: "5343 Lenora Ave", project: "kitchen remodel", count: 1 })).toBe(
+    "We read all 14 permits on file for 5343 Lenora Ave, back to 1978. One thing matters for your kitchen remodel:",
+  );
+  expect(recordLead({ permits: 1, since: 2020, address: null, project: "", count: 2 })).toBe("We read the one permit on file for your home. Two things matter for your project:");
 });

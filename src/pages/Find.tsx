@@ -11,15 +11,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Lightbulb, Loader2, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, MapPin } from "lucide-react";
 import Logo from "@/components/Logo";
 import DetailSheet from "@/components/house/DetailSheet";
-import { CrewCard } from "@/components/house/HouseLead";
+import { CrewCard, HowRanked } from "@/components/house/HouseLead";
 import { useContractorJump } from "@/components/house/ContractorJump";
 import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
+import HistoryOffer from "@/components/find/HistoryOffer";
+import RecordFinding from "@/components/find/RecordFinding";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -29,8 +31,8 @@ import { useHomeData } from "@/lib/useHomeData";
 import { houseReport, lower } from "@/lib/houseReport";
 import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, jobOf, type Job } from "@/lib/projectCrews";
-import { forContractor, headsUps, homeWork, leadLine, orderNote, type HeadsUp } from "@/lib/crewFit";
-import { streetOf } from "@/lib/areaContractors";
+import { forContractor, headsUps, homeWork, leadLine, type HeadsUp } from "@/lib/crewFit";
+import { addressOf, streetOf } from "@/lib/areaContractors";
 import { nameList, START_OPTIONS } from "@/lib/findFlow";
 import { headJobs, partSize, PARTS, permitNote, recordWork, scopeBrief, scopeFromParams, scopeJob, scopeLabel, scopeSentence, scopeSpace, scopeTitle, sizesLine, type PartKey, type Scope } from "@/lib/projectScope";
 import { shortlistUrl } from "@/lib/homeGateway";
@@ -129,6 +131,9 @@ function Flow({
     return out.slice(0, 2);
   }, [home, scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const unfinished = report.rows.filter((x) => x.state === "expired" || x.state === "open");
+  // Everything on file for this home, for "We read all 14 permits…" and the history offer.
+  const realRows = report.rows.filter((x) => x.state !== "cancelled");
+  const since = realRows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null);
   const recordLine = heads.length
     ? forContractor(heads)
     : unfinished.length
@@ -228,13 +233,12 @@ function Flow({
   };
   const summary = useMemo(() => snapshotOf(data), [data, sizes, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
   // Under the record line in the preview: the rest of the home's history, for them only.
-  const realRows = report.rows.filter((x) => x.state !== "cancelled");
   const historyHook =
-    record && recordReady && realRows.length
+    recordReady && realRows.length
       ? {
           permits: realRows.length,
           loose: unfinished.length,
-          since: realRows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null),
+          since,
           href: `/house/history?${new URLSearchParams({ street, zip }).toString()}`,
           onOpen: () => track("find_history_peek_clicked", { job: jobKey, permits: realRows.length }),
         }
@@ -320,16 +324,9 @@ function Flow({
                   {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
                 </p>
 
-                {/* One free finding from their own home's record, before anything is asked of them. */}
-                {recordReady && heads[0] && (
-                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="mt-6 rounded-2xl border border-accent/30 bg-accent-soft/50 p-4 md:p-5">
-                    <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">
-                      <Lightbulb className="h-3.5 w-3.5" /> Free finding
-                    </p>
-                    <p className="mt-1.5 text-[16px] font-medium leading-snug">{heads[0].fact}</p>
-                    <p className="mt-1 text-[15px] leading-relaxed text-foreground/80">{heads[0].ask}</p>
-                    <p className="mt-2 text-[12px] text-muted-foreground">From your home's city permit record. The advice is our read. We'll pass it on with your request.</p>
-                  </motion.div>
+                {/* What their own home's record means for this job, before anything is asked of them. */}
+                {recordReady && heads.length > 0 && (
+                  <RecordFinding heads={heads} permits={realRows.length} since={since} address={addressOf(street)} project={projectLabel} className="mt-6" />
                 )}
 
                 {noPermits?.kind === "none" ? (
@@ -391,7 +388,7 @@ function Flow({
                       </p>
                     )}
                     <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <p className="text-[12.5px] leading-snug text-muted-foreground">{orderNote(job)}</p>
+                      <HowRanked job={job} />
                       {ranked.length > TOP && (
                         <button type="button" onClick={() => setMore((x) => !x)} className="min-h-[40px] text-[13.5px] font-medium underline-offset-4 hover:underline">
                           {more ? "Just the top three" : `See ${ranked.length - TOP} more`}
@@ -402,7 +399,7 @@ function Flow({
                       <button type="button" disabled={!chosenCrews.length} onClick={() => setDetails(true)} className={primary}>
                         {chosenCrews.length ? `Request quotes from ${chosenCrews.length === 1 ? "this one" : `these ${chosenCrews.length}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
                       </button>
-                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Free. Permits on file, not ratings. Haleo doesn't vet or rank anyone.</p>
+                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Free. Ranked by the city's permit records, not reviews. Haleo doesn't vet or endorse anyone.</p>
                     </Sticky>
                   </>
                 )}
@@ -459,7 +456,8 @@ function Flow({
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one receives.</p>
                 <div className="mt-6">
-                  <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} history={historyHook} />
+                  <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
+                  {historyHook && <HistoryOffer {...historyHook} />}
                 </div>
 
                 {!user?.email && (
