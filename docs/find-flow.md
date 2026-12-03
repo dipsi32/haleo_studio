@@ -46,7 +46,10 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 ### 7. Then, the home's history (the payment wall)
 - Shown only here, after the request is sent. It never appears earlier in this flow.
 - It is built from this home's own counts, e.g. "17 permits · 4 inspections · 36 city documents, back to 1960", with a peek at a few rows.
-- It names the pain of getting this yourself, then the unlock: `startCheckout({ kind: "home" })`, $19 one-time. Signing in comes first, because checkout needs a real account.
+- It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.
+- One button: "Get all of it in one PDF · $19". Signing in comes first, because checkout needs a real account.
+- What they get is `/house/history`: every permit and inspection note, with a link to each city document, downloadable as one PDF. It is locked behind `has_home_access`.
+- The house page's project view doesn't show the history block. It stays on the contractors.
 
 ## Honesty rules this flow keeps
 - Every count and date comes from the city's records. Nothing is a rating, and Haleo doesn't vet or rank anyone.

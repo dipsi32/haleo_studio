@@ -2,7 +2,7 @@
 // short note, the project at a glance, the homeowner's words, what they want
 // solved, and the brief itself with their photos. Shown before anything is
 // sent, on /contractors and /find.
-import { Clock, FileText, Home, MapPin, Paperclip, Wallet } from "lucide-react";
+import { ArrowUpRight, Clock, FileText, Home, MapPin, Paperclip, Wallet } from "lucide-react";
 import type { BriefSnapshot } from "@/lib/contractors";
 import type { MediaAsset } from "@/lib/intake";
 
@@ -118,78 +118,66 @@ export default function BriefEmailPreview({ projectLabel, neighborhood, zip, sum
           </div>
         )}
 
-        {/* Attachment — clickable, opens full brief */}
+        {/* The brief itself: what's in it, at a glance, and one clear way to open it. */}
         {(() => {
-          const photos = media.filter(m => m.kind === "photo" || m.kind === "inspiration");
-          const videos = media.filter(m => m.kind === "video");
-          const plans = media.filter(m => m.kind === "floorplan");
-          const totalMedia = media.length;
+          const photos = media.filter((m) => m.kind === "photo" || m.kind === "inspiration").length;
+          const videos = media.filter((m) => m.kind === "video").length;
+          const plans = media.filter((m) => m.kind === "floorplan").length;
+          const shared = [
+            photos ? `${photos} photo${photos > 1 ? "s" : ""}` : null,
+            videos ? `${videos} video${videos > 1 ? "s" : ""}` : null,
+            plans ? `${plans} floor plan${plans > 1 ? "s" : ""}` : null,
+          ].filter(Boolean);
+          const rows = [
+            { k: "Project", v: [projectLabel.charAt(0).toUpperCase() + projectLabel.slice(1), summary.room_size].filter(Boolean).join(" · ") },
+            { k: "Start", v: summary.timeline },
+            { k: "Fix", v: summary.frustrations.length ? summary.frustrations.slice(0, 3).join(", ") + (summary.frustrations.length > 3 ? ` +${summary.frustrations.length - 3}` : "") : null },
+            { k: "Photos", v: shared.length ? shared.join(", ") + (summary.haleo_read ? ", with Haleo's read" : "") : null },
+            { k: "Home", v: summary.home_record ? "Its city permit record" : null },
+          ].filter((r) => r.v);
           return (
             <a
               href="/brief/result"
               target="_blank"
               rel="noopener noreferrer"
-              className="group block rounded-xl border border-accent/40 bg-accent-soft/40 p-3 transition-smooth hover:border-accent hover:bg-accent-soft/70 hover:shadow-soft"
+              className="group block overflow-hidden rounded-2xl border-2 border-foreground/80 bg-card transition-smooth hover:shadow-lift"
             >
-              <div className="flex items-start gap-2">
-                <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                  <FileText className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      Haleo_Project_Brief.pdf
-                    </p>
-                    <span className="text-[10px] uppercase tracking-wider text-accent opacity-0 transition-smooth group-hover:opacity-100">
-                      Open ↗
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    Scope, must-haves, dimensions, inspiration & trade-by-trade requirements
-                    {totalMedia > 0 && (
-                      <>
-                        {" · "}
-                        {photos.length > 0 && <>{photos.length} photo{photos.length > 1 ? "s" : ""}</>}
-                        {photos.length > 0 && (videos.length > 0 || plans.length > 0) && ", "}
-                        {videos.length > 0 && <>{videos.length} video{videos.length > 1 ? "s" : ""}</>}
-                        {videos.length > 0 && plans.length > 0 && ", "}
-                        {plans.length > 0 && <>{plans.length} floor plan{plans.length > 1 ? "s" : ""}</>}
-                      </>
-                    )}
-                  </p>
-                </div>
+              <div className="flex items-center gap-3 px-4 pt-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-foreground">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display text-[17px] font-medium leading-tight text-foreground">Your project brief</span>
+                  <span className="block text-[12.5px] text-muted-foreground">Attached for each contractor</span>
+                </span>
               </div>
-
-              {totalMedia > 0 && (
-                <div className="mt-3 flex gap-1.5 overflow-x-auto">
-                  {media.slice(0, 8).map(m => (
-                    <div
-                      key={m.id}
-                      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-card"
-                      title={m.name}
-                    >
+              <dl className="mt-3 space-y-1.5 px-4 text-[13.5px]">
+                {rows.map((r) => (
+                  <div key={r.k} className="flex gap-3">
+                    <dt className="w-14 shrink-0 text-muted-foreground">{r.k}</dt>
+                    <dd className="min-w-0 text-foreground">{r.v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {media.length > 0 && (
+                <div className="mt-3 flex gap-1.5 overflow-x-auto px-4">
+                  {media.slice(0, 6).map((m) => (
+                    <div key={m.id} className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary" title={m.name}>
                       {(m.kind === "photo" || m.kind === "inspiration") && m.url ? (
                         <img src={m.url} alt={m.name} className="h-full w-full object-cover" />
-                      ) : m.kind === "video" ? (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-foreground/90 text-background">
-                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                          <span className="mt-0.5 text-[8px] uppercase tracking-wider">Video</span>
-                        </div>
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-secondary text-foreground/70">
-                          <Paperclip className="h-3 w-3" />
-                          <span className="mt-0.5 text-[8px] uppercase tracking-wider">Plan</span>
-                        </div>
+                        <span className="grid h-full w-full place-items-center text-foreground/60">
+                          <Paperclip className="h-3.5 w-3.5" />
+                        </span>
                       )}
                     </div>
                   ))}
-                  {totalMedia > 8 && (
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-dashed border-border bg-card text-xs font-medium text-muted-foreground">
-                      +{totalMedia - 8}
-                    </div>
-                  )}
+                  {media.length > 6 && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">+{media.length - 6}</div>}
                 </div>
               )}
+              <span className="mt-4 flex min-h-[48px] items-center justify-center gap-2 bg-foreground text-[15px] font-medium text-background transition-smooth group-hover:bg-foreground/90">
+                Open your full brief <ArrowUpRight className="h-4 w-4" />
+              </span>
             </a>
           );
         })()}

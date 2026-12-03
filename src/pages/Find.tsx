@@ -455,11 +455,11 @@ function Flow({
                       ))}
                     </ul>
                     <p className="mt-5 text-[15.5px] leading-relaxed text-foreground/80">
-                      We're piloting in San José, so a real person at Haleo makes sure each of them sees it. When one replies, we'll let you know{sent.reach ? <> at <span className="font-medium text-foreground">{sent.reach}</span></> : null}.
+                      We're piloting in San José, so a real person at Haleo makes sure each of them sees it. We'll notify you as soon as a contractor responds.
                     </p>
                   </>
                 ) : (
-                  <p className="mt-4 text-[15.5px] text-foreground/80">We'll let you know when one replies.</p>
+                  <p className="mt-4 text-[15.5px] text-foreground/80">We'll notify you as soon as a contractor responds.</p>
                 )}
                 <div className="mt-10">
                   <HistoryUnlock street={street} zip={zip} rows={report.rows} reading={!recordReady} />
@@ -482,7 +482,6 @@ function Flow({
         open={details}
         onOpenChange={setDetails}
         title={<>Two quick things</>}
-        sub={`So ${chosenCrews.length === 1 ? "their quote is" : "their quotes are"} real numbers, not ranges.`}
       >
         <div className="space-y-7 pt-1">
           <div>

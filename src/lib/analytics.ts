@@ -179,6 +179,8 @@ export type AnalyticsEvent =
   | "find_history_offer_viewed"
   | "find_history_unlock_clicked"
   | "find_history_signin"
+  // The unlocked history (/house/history): downloaded as one PDF.
+  | "house_history_downloaded"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"
