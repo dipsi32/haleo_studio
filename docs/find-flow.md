@@ -11,10 +11,11 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
   1. "What are you dreaming about?" Six tiles, biggest scope first (Whole home, Kitchen, Bathroom, ADU or addition, Garage conversion, Roof). Under them, quieter: "Or just one part of it", a row of trade chips (Flooring, Cabinets & counters, Painting, Plumbing, Electrical, Heating & cooling, Windows & doors, Landscaping, Fence or deck, Something else).
   2. The job's own question ("How do you want it to feel?", "What should it become?"). They tap any chips that fit, up to three ("brighter and easier to cook in", `&vibe=bright,cook`), then Next. Or they answer "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
   3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 5343 Lenora Ave, 95124").
-  - **More than one room.** After a room's goal, the address step offers "Doing more rooms? + Bathroom + Living room + Bedroom". One tap adds a room and asks just "And the bathroom?", with the room before's goal as the first chip ("brighter, too"). The sentence grows without repeating itself: "I'd love my kitchen to feel more open, my bathroom like a spa, and my bedroom too." Each added room has an ×. Up to three rooms; then "More than that? Make it the whole home".
+  - **More than one room.** Right under a room's feelings (before the address, never after) sits "Doing more rooms too? + Bathroom + Living room + Bedroom". One tap adds a room and asks just "And the bathroom?", with the room before's goal as the first chip ("brighter, too"). The sentence grows without repeating itself: "I'd love my kitchen to feel more open, my bathroom like a spa, and my bedroom too." Each added room has an ×. Up to three rooms; then "More than that? Make it the whole home".
   - **A whole home**: "I'd love my whole home redone, [down to the studs / with a new layout / room by room / ready to sell]".
   - **One trade**: "I just need [new flooring] in [the living areas]", "I just need [a plumber] for [a leak]". Trades, ADUs, garages and roofs don't combine with rooms.
   - The vocabulary for all of it lives in `src/lib/projectScope.ts` (`PARTS`): each part's sentence, the permit kinds that show who does it, and how it lands in the brief. Extra rooms travel as `&also=bathroom:spa` (or `&also=bedroom:~their words`); a single job's link is unchanged.
+  - Under the sentence, a small nudge says what fills the waiting blank ("Fill the blank: pick your project below ↓"), in the blank's own color, and goes away once it's filled.
   - Any word in the sentence can be tapped to change it. On a computer, hovering an answer previews it in the sentence. Three small dots show where they are.
   - CTA: **"Show me contractors who best fit my project"**.
   - Their own words travel as `?words=` (tidied, at most 80 characters, `ownWords`). They go into the brief's vision line and the "said" line on the results.
@@ -42,6 +43,8 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - Haleo's read appears in place as soon as the photos land: a headline, what it noticed, and one-tap questions.
 - "Anything you'd like fixed?": chips for the room, plus their own words. Optional.
 - No scope, budget or timing questions here; step 3 already covered them.
+
+The button reads **Continue**, whether or not they added anything.
 
 ### 5. Your request (preview)
 - No re-matching. The contractors are the three they picked.
