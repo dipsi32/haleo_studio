@@ -8,6 +8,7 @@ import {
   recordWork,
   roomsLeft,
   scopeBrief,
+  toggleVibe,
   scopeFromParams,
   scopeJob,
   scopeLabel,
@@ -158,5 +159,28 @@ describe("the brief", () => {
     expect(d).toMatchObject({ rooms: ["kitchen", "bathroom"], room: "kitchen", goalNote: "I'd love my kitchen to feel more open, and my bathroom like a spa." });
     expect(scopeBrief("5343 Lenora Ave", "95124", [{ key: "whole" }])).toMatchObject({ room: "full-home", goals: ["whole-home"] });
     expect(scopeBrief("5343 Lenora Ave", "95124", [{ key: "plumbing" }])).toMatchObject({ rooms: [], goals: ["plumbing"] });
+  });
+});
+
+describe("several feelings", () => {
+  it("stack in the sentence", () => {
+    expect(scopeSentence([{ key: "kitchen", vibe: "bright,cook" }])).toBe("I'd love my kitchen to feel brighter and easier to cook in.");
+    expect(scopeSentence([{ key: "bathroom", vibe: "spa,clean,safe" }])).toBe("I'd love my bathroom to feel like a spa, easier to keep clean and safe as we get older.");
+  });
+  it("toggle on and off, three at most", () => {
+    let p = toggleVibe({ key: "kitchen" }, "open");
+    p = toggleVibe(p, "bright");
+    expect(p.vibe).toBe("open,bright");
+    expect(toggleVibe(p, "open").vibe).toBe("bright");
+    expect(toggleVibe(toggleVibe(p, "cook"), "ours").vibe).toBe("bright,cook,ours");
+    expect(toggleVibe({ key: "kitchen", vibe: "open" }, "open").vibe).toBeNull();
+  });
+  it("travel in the link, and only this room's", () => {
+    const url = scopeUrl("5343 Lenora Ave", "95124", [{ key: "kitchen", vibe: "open,bright" }, { key: "bathroom", vibe: "spa,clean" }]);
+    expect(scopeFromParams(new URLSearchParams(url.split("?")[1]))).toEqual([
+      { key: "kitchen", vibe: "open,bright", words: null },
+      { key: "bathroom", vibe: "spa,clean" },
+    ]);
+    expect(scopeFromParams(new URLSearchParams("job=kitchen&vibe=open,spa,open"))[0].vibe).toBe("open");
   });
 });

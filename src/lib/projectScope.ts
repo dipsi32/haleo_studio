@@ -294,11 +294,26 @@ export const isPart = (k: string | null | undefined): k is PartKey => !!k && k i
 
 // ───── A scope: what they picked, each with their own goal ─────
 
+/** One part, with its goal: one or more chips ("open,bright", up to three), or their own words. */
 export type Pick = { key: PartKey; vibe?: string | null; words?: string | null };
+export const MAX_VIBES = 3;
 export type Scope = Pick[];
 
 /** How a part's goal reads: their own words first, else the chip. */
-export const goalOf = (p: Pick): string | null => ownWords(p.words) ?? PARTS[p.key].vibes.find((v) => v.key === p.vibe)?.label ?? null;
+export const goalOf = (p: Pick): string | null => ownWords(p.words) ?? (vibesOf(p).length ? and(vibesOf(p).map((k) => PARTS[p.key].vibes.find((v) => v.key === k)!.label)) : null);
+
+/** The chips they picked, in the order they picked them; anything not this part's is dropped. */
+export function vibesOf(p: Pick): string[] {
+  const ok = PARTS[p.key].vibes.map((v) => v.key);
+  return [...new Set((p.vibe ?? "").split(",").filter((k) => ok.includes(k)))].slice(0, MAX_VIBES);
+}
+/** Tapping a chip: on if it was off, off if it was on, at most three. */
+export function toggleVibe(p: Pick, key: string): Pick {
+  const now = vibesOf(p);
+  const next = now.includes(key) ? now.filter((k) => k !== key) : [...now, key].slice(-MAX_VIBES);
+  return { key: p.key, vibe: next.length ? next.join(",") : null };
+}
+const cleanVibe = (key: PartKey, raw: string | null | undefined) => vibesOf({ key, vibe: raw }).join(",") || null;
 
 /** Only rooms combine, up to three. */
 export const canAddRoom = (scope: Scope): boolean => scope.length > 0 && scope.length < MAX_ROOMS && scope.every((p) => PARTS[p.key].group === "room");
@@ -429,13 +444,13 @@ export function scopeParams(scope: Scope): [string, string][] {
 export function scopeFromParams(q: URLSearchParams): Scope {
   const key = q.get("job");
   const first: Pick = isPart(key) ? { key, vibe: q.get("vibe"), words: ownWords(q.get("words")) } : { key: "other" };
-  if (first.vibe && !PARTS[first.key].vibes.some((v) => v.key === first.vibe)) first.vibe = null;
+  if (first.vibe) first.vibe = cleanVibe(first.key, first.vibe);
   const scope: Scope = [first];
   for (const raw of q.getAll("also")) {
     const [k, ...rest] = raw.split(":");
     const v = rest.join(":");
     if (!isPart(k) || !canAddRoom(scope) || PARTS[k].group !== "room" || scope.some((p) => p.key === k)) continue;
-    scope.push(v.startsWith("~") ? { key: k, words: ownWords(v.slice(1)) } : { key: k, vibe: PARTS[k].vibes.some((x) => x.key === v) ? v : null });
+    scope.push(v.startsWith("~") ? { key: k, words: ownWords(v.slice(1)) } : { key: k, vibe: cleanVibe(k, v) });
   }
   return scope;
 }
