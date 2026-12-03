@@ -509,7 +509,7 @@ const Shortlist = () => {
                           type="button"
                           aria-label={`Remove ${s.name}`}
                           onClick={() => setShots((xs) => xs.filter((x) => x.id !== s.id))}
-                          className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5"
+                          className="hit absolute right-1 top-1 rounded-full bg-background/90 p-0.5"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -544,7 +544,7 @@ const Shortlist = () => {
                       {manual.map((m) => (
                         <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm">
                           {m.name}
-                          <button type="button" aria-label={`Remove ${m.name}`} onClick={() => setManual((xs) => xs.filter((x) => x.id !== m.id))}>
+                          <button className="hit" type="button" aria-label={`Remove ${m.name}`} onClick={() => setManual((xs) => xs.filter((x) => x.id !== m.id))}>
                             <X className="h-3 w-3" />
                           </button>
                         </span>
@@ -664,7 +664,7 @@ const Shortlist = () => {
                         type="button"
                         aria-label={`Remove ${c.name}`}
                         onClick={() => setCandidates((cs) => cs.filter((x) => x.id !== c.id))}
-                        className="mt-2 rounded-full p-1 text-muted-foreground hover:bg-secondary"
+                        className="hit mt-2 rounded-full p-1 text-muted-foreground hover:bg-secondary"
                       >
                         <X className="h-4 w-4" />
                       </button>

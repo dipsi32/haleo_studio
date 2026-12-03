@@ -292,7 +292,7 @@ const ProjectScreen = ({
         {!browsing ? (
           <button
             onClick={() => setBrowsing(true)}
-            className="text-sm text-muted-foreground underline-offset-4 transition-smooth hover:text-foreground hover:underline"
+            className="hit text-sm text-muted-foreground underline-offset-4 transition-smooth hover:text-foreground hover:underline"
           >
             Rather pick from a list?
           </button>
@@ -523,7 +523,7 @@ const InsideLookScreen = ({
                 <span className="max-w-[140px] truncate text-xs text-foreground/80">{m.name}</span>
                 <button
                   onClick={() => onRemoveMedia(m.id)}
-                  className="ml-1 grid h-5 w-5 place-items-center rounded-full bg-secondary text-foreground/50 transition-smooth hover:bg-destructive hover:text-destructive-foreground"
+                  className="hit ml-1 grid h-5 w-5 place-items-center rounded-full bg-secondary text-foreground/50 transition-smooth hover:bg-destructive hover:text-destructive-foreground"
                   aria-label={`Remove ${m.name}`}
                 >
                   <X className="h-3 w-3" />

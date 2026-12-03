@@ -184,7 +184,7 @@ const EditBriefDrawer = ({
                         <span className="text-[12px] uppercase tracking-wider text-muted-foreground">{m.kind}</span>
                         <button
                           onClick={() => onRemoveMedia(m.id)}
-                          className="grid h-6 w-6 place-items-center rounded-full text-foreground/50 transition-smooth hover:bg-destructive hover:text-destructive-foreground"
+                          className="hit grid h-6 w-6 place-items-center rounded-full text-foreground/50 transition-smooth hover:bg-destructive hover:text-destructive-foreground"
                           aria-label={`Remove ${m.name}`}
                         >
                           <X className="h-3 w-3" />

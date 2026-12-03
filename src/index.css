@@ -232,3 +232,14 @@
   font-style: normal;
   color: hsl(var(--muted-foreground));
 }
+
+/* A small control (an × or a text link) gets a finger-sized hit area,
+   about 44px, without changing how it looks or moving anything. */
+.hit:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+.hit::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}

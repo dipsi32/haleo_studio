@@ -411,7 +411,7 @@ export default function Roast() {
                   <button
                     type="button"
                     onClick={() => setPasteOpen(true)}
-                    className="text-[14px] font-semibold text-foreground/70 underline underline-offset-4 hover:text-foreground"
+                    className="hit text-[14px] font-semibold text-foreground/70 underline underline-offset-4 hover:text-foreground"
                   >
                     Or paste the quote text instead
                   </button>

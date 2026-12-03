@@ -232,7 +232,7 @@ const Thumb = ({
       )}
       <button
         onClick={onRemove}
-        className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground/70 opacity-0 shadow-sm transition-smooth group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+        className="hit absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground/70 opacity-0 shadow-sm transition-smooth group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
         aria-label={`Remove ${asset.name}`}
       >
         <X className="h-3 w-3" />

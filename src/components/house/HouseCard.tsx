@@ -52,9 +52,9 @@ const tile: React.CSSProperties = {
   flexDirection: "column",
   minWidth: 0,
 };
-const tileLabel: React.CSSProperties = { fontSize: 8.5, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a877f", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+const tileLabel: React.CSSProperties = { fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a877f", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 const tileValue: React.CSSProperties = { fontFamily: '"Outfit", sans-serif', fontSize: 14.5, fontWeight: 500, lineHeight: 1.15, marginTop: 6, letterSpacing: "-0.01em", whiteSpace: "nowrap" };
-const tileDetail: React.CSSProperties = { fontSize: 10, lineHeight: 1.3, color: "#6f6c64", marginTop: 4 };
+const tileDetail: React.CSSProperties = { fontSize: 12, lineHeight: 1.3, color: "#6f6c64", marginTop: 4 };
 
 export default function HouseCard({ report, street, zip, message, stickyShare = true, quiet = false }: Props) {
   const [hideNumber, setHideNumber] = useState(false);
@@ -183,7 +183,7 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
                 <span style={{ width: 22, height: 22, borderRadius: 999, background: "#f59e0b", display: "grid", placeItems: "center", fontFamily: '"Outfit", sans-serif', fontWeight: 600, fontSize: 13 }}>h</span>
                 <span style={{ fontFamily: '"Outfit", sans-serif', fontWeight: 500, fontSize: 15, letterSpacing: "-0.01em" }}>Haleo</span>
               </div>
-              <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a877f" }}>Home record · {card.checkedOn}</span>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a877f" }}>Home record · {card.checkedOn}</span>
             </div>
 
             <div style={{ marginTop: 14, fontFamily: '"Outfit", sans-serif', fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.15 }}>
@@ -197,7 +197,7 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
             <div style={{ marginTop: 14, background: "#ffffff", border: "1px solid #ece9e1", borderRadius: 20, padding: "12px 14px 10px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={tileLabel}>Permit history</span>
-                <span style={{ fontSize: 9.5, color: card.house.tone === "act" ? "#9a2f1f" : "#8a877f", fontWeight: 600 }}>{card.house.value}</span>
+                <span style={{ fontSize: 12, color: card.house.tone === "act" ? "#9a2f1f" : "#8a877f", fontWeight: 600 }}>{card.house.value}</span>
               </div>
               {card.history.length ? (
                 <div style={{ marginTop: 6 }}>
@@ -208,32 +208,32 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
                     >
                       <span style={{ width: 30, color: "#8a877f", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{h.year ?? "—"}</span>
                       <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{h.what}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 9.5, fontWeight: 600, color: HISTORY_MARK[h.mark].color, flexShrink: 0 }}>
-                        <span style={{ width: 14, height: 14, borderRadius: 999, background: HISTORY_MARK[h.mark].color, color: "#fff", fontSize: 8.5, display: "grid", placeItems: "center" }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: HISTORY_MARK[h.mark].color, flexShrink: 0 }}>
+                        <span style={{ width: 14, height: 14, borderRadius: 999, background: HISTORY_MARK[h.mark].color, color: "#fff", fontSize: 9, display: "grid", placeItems: "center" }}>
                           {HISTORY_MARK[h.mark].glyph}
                         </span>
                         {HISTORY_MARK[h.mark].word}
                       </span>
                     </div>
                   ))}
-                  {card.historyMore > 0 && <div style={{ fontSize: 10, color: "#8a877f", marginTop: 3 }}>+ {card.historyMore} more on file</div>}
+                  {card.historyMore > 0 && <div style={{ fontSize: 12, color: "#8a877f", marginTop: 3 }}>+ {card.historyMore} more on file</div>}
                 </div>
               ) : (
                 <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.4 }}>{card.house.detail ?? "No open or expired permits on file."}</div>
               )}
               {card.crew.length > 0 && (
-                <div style={{ marginTop: 7, paddingTop: 7, borderTop: "1px solid #f2efe8", fontSize: 10.5, color: "#6f6c64", lineHeight: 1.35 }}>
+                <div style={{ marginTop: 7, paddingTop: 7, borderTop: "1px solid #f2efe8", fontSize: 12, color: "#6f6c64", lineHeight: 1.35 }}>
                   Work by <span style={{ color: "#1c1b19", fontWeight: 500 }}>{card.crew.join(", ")}</span>
                 </div>
               )}
             </div>
 
             {/* The zones the house sits in. */}
-            <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+            <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
               {card.ground.map((g) => (
-                <div key={g.label} style={{ background: "#ffffff", border: "1px solid #ece9e1", borderRadius: 14, padding: "7px 9px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 11.5 }}>{g.label}</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 9, fontWeight: 600, color: MARK_COLOR[g.status] }}>
+                <div key={g.label} style={{ background: "#ffffff", border: "1px solid #ece9e1", borderRadius: 14, padding: "7px 9px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "2px 6px", minWidth: 0 }}>
+                  <span style={{ fontSize: 12 }}>{g.label}</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: MARK_COLOR[g.status] }}>
                     {ZONE_WORD[g.status]}
                     <span style={{ width: 15, height: 15, borderRadius: 999, background: MARK_COLOR[g.status], color: "#fff", fontSize: 9, fontWeight: 700, display: "grid", placeItems: "center" }}>
                       {MARK[g.status]}
@@ -254,13 +254,13 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
 
             <div style={{ flex: 1 }} />
 
-            <div style={{ marginTop: 8, fontSize: 8, color: "#8a877f", lineHeight: 1.35, padding: "0 2px" }}>From public records: {card.sources}.</div>
+            <div style={{ marginTop: 8, fontSize: 12, color: "#8a877f", lineHeight: 1.35, padding: "0 2px" }}>From public records: {card.sources}.</div>
             <div style={{ marginTop: 7, background: "#1c1b19", color: "#fbfaf6", borderRadius: 22, padding: "10px 10px 10px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
               <div>
                 <div style={{ fontFamily: '"Outfit", sans-serif', fontSize: 14.5, lineHeight: 1.15 }}>
                   What's on file for <span style={{ fontStyle: "italic" }}>your</span> house?
                 </div>
-                <div style={{ fontSize: 10.5, color: "#f5c46b", marginTop: 3 }}>Look yours up free · {cardLinkLabel(origin)}</div>
+                <div style={{ fontSize: 12, color: "#f5c46b", marginTop: 3 }}>Look yours up free · {cardLinkLabel(origin)}</div>
               </div>
               <div style={{ width: 48, height: 48, background: "#ffffff", borderRadius: 12, padding: 5, flexShrink: 0, boxSizing: "border-box" }}>
                 {qr && <img src={qr} alt="" style={{ width: "100%", height: "100%", display: "block" }} />}

@@ -156,7 +156,7 @@ function Tray({ media, label, onPick, onRemove }: { media: MediaAsset[]; label: 
             type="button"
             onClick={() => onRemove(m.id)}
             aria-label={`Remove ${m.name}`}
-            className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground shadow-soft"
+            className="hit absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground shadow-soft"
           >
             <X className="h-3.5 w-3.5" />
           </button>

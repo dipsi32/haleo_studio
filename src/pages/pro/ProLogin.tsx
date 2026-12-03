@@ -248,7 +248,7 @@ const ProLogin = () => {
                 <button
                   type="button"
                   onClick={() => setForgot(true)}
-                  className="mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  className="hit mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -265,7 +265,7 @@ const ProLogin = () => {
             <button
               type="button"
               onClick={() => setMode((m) => (m === "signup" ? "signin" : "signup"))}
-              className="font-semibold text-accent underline-offset-4 hover:underline"
+              className="hit font-semibold text-accent underline-offset-4 hover:underline"
             >
               {mode === "signup" ? "Sign in" : "Create one"}
             </button>

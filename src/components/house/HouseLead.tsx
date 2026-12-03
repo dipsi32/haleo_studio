@@ -269,7 +269,7 @@ export function CrewCard({
       aria-checked={on}
       aria-label={`${on ? "Remove" : "Add"} ${c.name}`}
       onClick={onToggle}
-      className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-smooth ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background"}`}
+      className={`hit mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-smooth ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background"}`}
     >
       {on && <Check className="h-4 w-4" strokeWidth={2.5} />}
     </button>

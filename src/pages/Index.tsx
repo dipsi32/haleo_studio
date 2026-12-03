@@ -138,7 +138,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </div>
         <p className="mt-4 text-[14px] text-muted-foreground">
           Just curious about your house?{" "}
-          <button type="button" onClick={() => onChoose("look")} className="font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
+          <button type="button" onClick={() => onChoose("look")} className="hit font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
             Look it up
           </button>
         </p>

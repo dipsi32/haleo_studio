@@ -162,7 +162,7 @@ function SpecialtiesPicker({ value, onSave }: { value: string; onSave: (next: st
           {selected.map((s) => (
             <span key={s} className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
               {s}
-              <button onClick={() => remove(s)} className="hover:opacity-70" aria-label={`Remove ${s}`}>
+              <button onClick={() => remove(s)} className="hit hover:opacity-70" aria-label={`Remove ${s}`}>
                 <X className="h-3 w-3" />
               </button>
             </span>

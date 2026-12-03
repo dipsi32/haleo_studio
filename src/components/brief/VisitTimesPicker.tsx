@@ -82,7 +82,7 @@ export default function VisitTimesPicker({ name, value, onChange }: Props) {
           {value.map((v) => (
             <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-sm text-foreground">
               {formatVisitTime(v)}
-              <button type="button" aria-label={`Remove ${formatVisitTime(v)}`} onClick={() => onChange(value.filter((x) => x !== v))}>
+              <button className="hit" type="button" aria-label={`Remove ${formatVisitTime(v)}`} onClick={() => onChange(value.filter((x) => x !== v))}>
                 <X className="h-3.5 w-3.5" />
               </button>
             </li>

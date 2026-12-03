@@ -49,7 +49,7 @@ const IntakeShell = ({ step, onBack, exitTo = "/account", companion, children }:
           <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
+              className="hit inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
               aria-label={step > 1 ? "Go back" : "Back to my projects"}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
