@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jobFit, readLicense } from "@/lib/jobFit";
+import { jobFit, profileFit, readLicense } from "@/lib/jobFit";
 import type { LicenseStatus } from "@/lib/contractors";
 import type { TrackPermit } from "@/lib/trackRecord";
 
@@ -69,5 +69,36 @@ describe("job fit", () => {
     const f = jobFit([], kitchen, { now, noRecord: true });
     expect(f.rows.slice(0, 4).every((r) => r.level === "not_checked")).toBe(true);
     expect(f.headline).toBe("Not enough on public record to check yet");
+  });
+});
+
+describe("profile fit (public profile, no job yet)", () => {
+  it("leaves the job and address questions unchecked, but says what the record shows", () => {
+    const permits = [p({}), p({ permit_number: "2" }), p({ permit_number: "3", zip: "95124", description: "Bathroom remodel" })];
+    const f = profileFit(permits, { license: lic(), now });
+    expect(f.rows.map((r) => r.question)).toEqual([
+      "Have they done this kind of job?",
+      "Do they work near you?",
+      "Are they active lately?",
+      "Does their work pass inspection?",
+      "Is their license active?",
+    ]);
+    expect(f.rows[0]).toMatchObject({ level: "not_checked", source: "Not checked" });
+    expect(f.rows[0].fact).toBe("Not checked against your job. Their San Jose permit records: 2 kitchen and 1 bathroom.");
+    expect(f.rows[1]).toMatchObject({ level: "not_checked", fact: "Not checked against your address. Most of their San Jose permits are in 95125 and 95124." });
+    expect(f.headline).toBe("2 of 5 answered from public record · 3 not checked yet");
+  });
+
+  it("never shows an unanswered license as a pass, and leads with a flag", () => {
+    const unanswered = profileFit([p({})], { license: lic({ scrape_succeeded: false }), licenseNumber: "1025687", now });
+    expect(unanswered.rows[4]).toMatchObject({ level: "not_checked", source: "Not checked" });
+    const flagged = profileFit([p({})], { license: lic({ status: "Suspended" }), now });
+    expect(flagged.headline).toBe("License not active on the state record.");
+  });
+
+  it("says when there's nothing on record", () => {
+    const f = profileFit([], { now });
+    expect(f.rows[0].fact).toBe("No San Jose permit records to check against your job.");
+    expect(f.rows[2]).toMatchObject({ level: "no", fact: "No San Jose permits on record" });
   });
 });
