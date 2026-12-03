@@ -137,7 +137,7 @@ export default function BriefEmailPreview({ projectLabel, recordWork, neighborho
             { k: "Project", v: [projectLabel.charAt(0).toUpperCase() + projectLabel.slice(1), summary.room_size].filter(Boolean).join(" · ") },
             { k: "Start", v: summary.timeline },
             { k: "Fix", v: summary.frustrations.length ? summary.frustrations.slice(0, 3).join(", ") + (summary.frustrations.length > 3 ? ` +${summary.frustrations.length - 3}` : "") : null },
-            { k: "Photos", v: shared.length ? shared.join(", ") + (summary.haleo_read ? ", with Haleo's read" : "") : null },
+            { k: "Photos", v: shared.length ? shared.join(", ") + (summary.photo_rooms ? ` (${summary.photo_rooms})` : "") + (summary.haleo_read ? ", with Haleo's read" : "") : null },
             { k: "Home", v: summary.home_record ? "Its city permit record" : null },
           ].filter((r) => r.v);
           return (

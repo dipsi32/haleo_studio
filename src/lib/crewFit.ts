@@ -4,7 +4,7 @@
 // (permits, inspection sign-offs), or from this home's own permit history.
 //
 //   crewChecks  the same five checks on every crew: this kind of job, near
-//               you, still doing it, city sign-offs, license (not checked yet)
+//               you, still doing it, city sign-offs, license (stateLicense.ts)
 //   leadLine    "Start with Bay Builders": the reasons, in one sentence
 //   headsUps    where this home's record meets the job (an EV charger and a
 //               kitchen, solar and a new roof), with the question to ask
@@ -19,6 +19,7 @@ import type { Inspection } from "./trackRecord";
 import type { RecordRow } from "./homeRecord";
 import { workKind } from "./houseReport";
 import { FIT_QUESTION } from "./jobFit";
+import { licenseLine, type StateLicense } from "./stateLicense";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const monthOf = (iso: string | null | undefined) => (iso && /^\d{4}-\d{2}/.test(iso) ? `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null);
@@ -110,7 +111,7 @@ export function crewChecks(
   c: ProjectCrew,
   job: Job | null,
   zip: string,
-  opts: { inspections?: Inspection[] | null; checking?: boolean; now?: Date } = {},
+  opts: { inspections?: Inspection[] | null; checking?: boolean; now?: Date; license?: StateLicense | null } = {},
 ): CrewCheck[] {
   const now = opts.now ?? new Date();
   const named = job && (job.key !== "other" || job.kind || job.kinds?.length) ? job : null;
@@ -165,8 +166,9 @@ export function crewChecks(
         : row("signoffs", "Not checked yet. Open their record to see.", "unknown"),
   );
 
-  // San José's permits don't carry license numbers, so we can't match one yet. Said plainly.
-  out.push(row("license", "Not checked yet. Ask for their license number; it takes them seconds.", "unknown"));
+  // From the state board's list: their own number, or the one license matching their business name.
+  const l = licenseLine("license" in opts ? opts.license : null, now);
+  out.push(row("license", l.value, l.mark));
   return out;
 }
 

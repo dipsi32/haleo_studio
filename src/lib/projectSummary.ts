@@ -29,7 +29,7 @@ export type ProjectSummary = {
   /** Haleo's size, trades and duration estimate from the photos, labelled as an estimate. */
   estimate: string | null;
   wants: string[];
-  today: { headline: string | null; photos: string[]; answers: string[] };
+  today: { headline: string | null; photos: string[]; photoRooms?: string | null; answers: string[] };
   work: { trade: string | null; text: string }[];
   settle: string[];
   logistics: Fact[];
@@ -106,6 +106,8 @@ export const projectSummary = (s: DealSnapshot): ProjectSummary => {
     today: {
       headline: s.haleo_read?.summary?.trim() || null,
       photos: (s.room_photo_urls ?? []).slice(0, 4),
+      /** "2 of the kitchen, 1 of the bathroom" */
+      photoRooms: s.photo_rooms ?? null,
       // Their answers to the questions Haleo asked about the photos.
       answers: sectionItems(s, /^homeowner's answers$/i).slice(0, 4),
     },

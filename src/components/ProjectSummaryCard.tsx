@@ -93,6 +93,7 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
               ))}
             </div>
           )}
+          {p.today.photoRooms && <p className="mb-2 text-[12.5px] text-muted-foreground">Photos: {p.today.photoRooms}.</p>}
           {p.today.headline && <p className="text-sm leading-snug text-foreground/85">{p.today.headline}</p>}
           {p.today.answers.length > 0 && (
             <ul className="mt-2 space-y-1">
