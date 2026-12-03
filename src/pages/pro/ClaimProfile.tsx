@@ -210,7 +210,7 @@ const ClaimProfile = () => {
 
       <main className="container max-w-md py-8 md:py-12 md:py-20">
         {/* progress */}
-        <div className="mb-8 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="mb-8 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {(["license", "notify", "verify-otp", "payoff"] as const).map((s, i) => {
             const idx = (["license", "notify", "verify-otp", "payoff"] as const).indexOf(step);
             return (
@@ -232,7 +232,7 @@ const ClaimProfile = () => {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3 }}
             >
-              <h1 className="font-display text-2xl font-light leading-tight">
+              <h1 className="font-display text-2xl font-semibold leading-tight">
                 Verify this is your business.
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -255,7 +255,7 @@ const ClaimProfile = () => {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="flex items-center justify-center gap-2 rounded-full bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700"
+                    className="flex items-center justify-center gap-2 rounded-full bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700"
                   >
                     <CheckCircle2 className="h-4 w-4" /> License verified
                   </motion.div>
@@ -294,7 +294,7 @@ const ClaimProfile = () => {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3 }}
             >
-              <h1 className="font-display text-2xl font-light leading-tight">
+              <h1 className="font-display text-2xl font-semibold leading-tight">
                 Your email, to sign in.
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -303,7 +303,7 @@ const ClaimProfile = () => {
 
               <form onSubmit={handleSendOtp} className="mt-8 space-y-4">
                 <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-                  <div className="mb-3 flex items-center gap-2 text-sm font-medium">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
                     <Mail className="h-4 w-4 text-accent" /> Email
                   </div>
                   <Input
@@ -315,7 +315,7 @@ const ClaimProfile = () => {
                     placeholder="you@company.com"
                     className="h-12 rounded-xl bg-background"
                   />
-                  <p className="mt-2 text-[11px] text-muted-foreground">
+                  <p className="mt-2 text-[12px] text-muted-foreground">
                     Tap the link in that email and you're in.
                   </p>
                 </div>
@@ -341,7 +341,7 @@ const ClaimProfile = () => {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3 }}
             >
-              <h1 className="font-display text-2xl font-light leading-tight">
+              <h1 className="font-display text-2xl font-semibold leading-tight">
                 Check your email.
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -401,7 +401,7 @@ const ClaimProfile = () => {
 
               {waitingBrief && waitingBrief.count > 0 ? (
                 <>
-                  <h1 className="mt-5 font-display text-2xl font-light leading-tight">
+                  <h1 className="mt-5 font-display text-2xl font-semibold leading-tight">
                     Welcome to Haleo, {displayName}.
                   </h1>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -417,7 +417,7 @@ const ClaimProfile = () => {
                 </>
               ) : (
                 <>
-                  <h1 className="mt-5 font-display text-2xl font-light leading-tight">
+                  <h1 className="mt-5 font-display text-2xl font-semibold leading-tight">
                     You're in, {displayName}.
                   </h1>
                   <p className="mt-2 text-sm text-muted-foreground">

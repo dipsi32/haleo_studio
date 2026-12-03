@@ -34,7 +34,7 @@ const listOf = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -
 
 const Badge = ({ children, tone = "record" }: { children: string; tone?: "record" | "theirs" | "read" }) => (
   <span
-    className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+    className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide ${
       tone === "record" ? "border-sage/30 bg-sage/10 text-sage" : tone === "theirs" ? "border-border bg-secondary text-muted-foreground" : "border-amber-400/40 bg-amber-50 text-amber-700"
     }`}
   >
@@ -155,7 +155,7 @@ const ContractorProfile = () => {
         <button
           type="button"
           onClick={() => (ctx?.from ? navigate(ctx.from) : navigate(-1))}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] text-foreground/70 hover:text-foreground"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-[14px] text-foreground/70 hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {ctx?.from ? "Back to your house" : "Back"}
         </button>
@@ -168,8 +168,8 @@ const ContractorProfile = () => {
 
         {!loading && !contractor && (
           <div className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-soft">
-            <h1 className="font-display text-[26px] font-light">We couldn't find that record.</h1>
-            <Link to="/shortlist" className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent">
+            <h1 className="font-display text-[26px] font-semibold">We couldn't find that record.</h1>
+            <Link to="/shortlist" className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent">
               Check a contractor by name <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -178,16 +178,16 @@ const ContractorProfile = () => {
         {contractor && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             {/* 1. The answer */}
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Their record</p>
-            <h1 className="mt-2 font-display text-[32px] font-light leading-[1.1] md:text-[40px]">
+            <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Their record</p>
+            <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] md:text-[26px]">
               <span className="italic">{name}</span>
             </h1>
             <p className="mt-3 text-[16px] leading-relaxed text-foreground/80">{answer}</p>
             {ctx?.job && (
               <div className="mt-4 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <p className="text-[14.5px] leading-relaxed">
-                  <span className="font-medium">On your house:</span> {ctx.job.what}
+                <p className="text-[14px] leading-relaxed">
+                  <span className="font-semibold">On your house:</span> {ctx.job.what}
                   {ctx.job.year ? `, ${ctx.job.year}` : ""}. {ctx.job.state}.
                 </p>
               </div>
@@ -197,28 +197,28 @@ const ContractorProfile = () => {
             {/* 2. At a glance */}
             <section className="mt-6 grid grid-cols-3 gap-2.5">
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">License</p>
-                <p className={`mt-1 font-display text-[20px] leading-tight ${LICENSE_READ[lic].tone}`}>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">License</p>
+                <p className={`mt-1 font-display text-[22px] leading-tight ${LICENSE_READ[lic].tone}`}>
                   {looking ? <Loader2 className="mt-1 h-4 w-4 animate-spin text-accent" /> : LICENSE_READ[lic].word}
                 </p>
-                <p className="mt-1 text-[11.5px] text-muted-foreground">State board</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">State board</p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Signed off</p>
-                <p className="mt-1 font-display text-[20px] leading-tight">{done ? `${s.finaled} of ${done}` : "—"}</p>
-                <p className="mt-1 text-[11.5px] text-muted-foreground">{done ? "finished permits" : "none finished yet"}</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Signed off</p>
+                <p className="mt-1 font-display text-[22px] leading-tight">{done ? `${s.finaled} of ${done}` : "—"}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">{done ? "finished permits" : "none finished yet"}</p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Latest</p>
-                <p className="mt-1 font-display text-[20px] leading-tight">{monthYear(s.latest)}</p>
-                <p className="mt-1 text-[11.5px] text-muted-foreground">{plural(s.lastYear, "permit")} this year</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Latest</p>
+                <p className="mt-1 font-display text-[22px] leading-tight">{monthYear(s.latest)}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">{plural(s.lastYear, "permit")} this year</p>
               </div>
             </section>
 
             {/* License, said plainly */}
             <section className="mt-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[14.5px] leading-relaxed">
+                <p className="text-[14px] leading-relaxed">
                   {looking ? (
                     "Checking their license with the state board…"
                   ) : named ? (
@@ -239,7 +239,7 @@ const ContractorProfile = () => {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => track("contractor_profile_cslb", { real: realLicense })}
-                className="mt-2 inline-flex min-h-[40px] items-center gap-1 text-[14px] font-medium text-accent"
+                className="mt-2 inline-flex min-h-[40px] items-center gap-1 text-[14px] font-semibold text-accent"
               >
                 {licNumber ? `License #${licNumber} on the state board` : "Look them up on the state board"} <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -255,7 +255,7 @@ const ContractorProfile = () => {
             {s.places.length > 0 && (
               <section className="mt-8">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="font-display text-[22px] font-light">Where they've worked</h2>
+                  <h2 className="font-display text-[22px] font-semibold">Where they've worked</h2>
                   <Badge>Public record</Badge>
                 </div>
                 <p className="mt-1 text-[14px] text-muted-foreground">
@@ -266,28 +266,28 @@ const ContractorProfile = () => {
                   {s.places.slice(0, allPlaces ? 60 : 8).map((pl) => (
                     <li key={`${pl.address}|${pl.zip}`} className={`flex items-start justify-between gap-3 px-4 py-3 ${pl.yours ? "bg-accent/5" : ""}`}>
                       <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 text-[14.5px] font-medium">
+                        <span className="flex items-center gap-1.5 text-[14px] font-semibold">
                           {pl.yours && <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />}
                           <span className="truncate">
                             {pl.address}
                             {pl.zip ? `, ${pl.zip}` : ""}
                           </span>
                         </span>
-                        <span className="block text-[13px] text-muted-foreground">
+                        <span className="block text-[14px] text-muted-foreground">
                           {pl.kind}
                           {pl.year ? ` · ${pl.year}` : ""}
                           {pl.jobs > 1 ? ` · ${pl.jobs} permits` : ""}
                           {pl.yours ? " · your street" : ""}
                         </span>
                       </span>
-                      <span className={`shrink-0 text-[12.5px] font-medium ${pl.state === "finaled" ? "text-sage" : pl.state === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
+                      <span className={`shrink-0 text-[12px] font-semibold ${pl.state === "finaled" ? "text-sage" : pl.state === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
                         {pl.state === "finaled" ? "Signed off" : pl.state === "expired" ? "No final sign-off" : "In progress"}
                       </span>
                     </li>
                   ))}
                 </ul>
                 {s.places.length > 8 && (
-                  <button type="button" onClick={() => setAllPlaces((x) => !x)} className="mt-2 min-h-[40px] text-[14px] font-medium underline-offset-4 hover:underline">
+                  <button type="button" onClick={() => setAllPlaces((x) => !x)} className="mt-2 min-h-[40px] text-[14px] font-semibold underline-offset-4 hover:underline">
                     {allPlaces ? "Show fewer" : `Show all ${s.places.length}`}
                   </button>
                 )}
@@ -297,7 +297,7 @@ const ContractorProfile = () => {
             {/* 4. What they do */}
             {s.kinds.length > 0 && (
               <section className="mt-8">
-                <h2 className="font-display text-[22px] font-light">What they do</h2>
+                <h2 className="font-display text-[22px] font-semibold">What they do</h2>
                 <div className="mt-3 space-y-2">
                   {s.kinds.slice(0, 5).map((k) => (
                     <div key={k.kind} className="flex items-center gap-3">
@@ -305,7 +305,7 @@ const ContractorProfile = () => {
                       <span className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
                         <span className="block h-full rounded-full bg-accent/70" style={{ width: `${Math.max(6, (k.count / s.kinds[0].count) * 100)}%` }} />
                       </span>
-                      <span className="w-8 text-right text-[13px] text-muted-foreground">{k.count}</span>
+                      <span className="w-8 text-right text-[14px] text-muted-foreground">{k.count}</span>
                     </div>
                   ))}
                 </div>
@@ -315,23 +315,23 @@ const ContractorProfile = () => {
             {/* 5. Lately */}
             {s.recent.length > 0 && (
               <section className="mt-8">
-                <h2 className="font-display text-[22px] font-light">Their latest permits</h2>
+                <h2 className="font-display text-[22px] font-semibold">Their latest permits</h2>
                 <ol className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
                   {recent.map((r, i) => (
                     <li key={i} className="flex items-center gap-3 px-4 py-3">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[r.state]}`} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14.5px] font-medium">{r.kind}</p>
-                        <p className="truncate text-[12.5px] text-muted-foreground">
+                        <p className="truncate text-[14px] font-semibold">{r.kind}</p>
+                        <p className="truncate text-[12px] text-muted-foreground">
                           {[r.street, STATE_WORD[r.state]].filter(Boolean).join(" · ")}
                         </p>
                       </div>
-                      <span className="shrink-0 text-[12.5px] text-muted-foreground">{monthYear(r.date)}</span>
+                      <span className="shrink-0 text-[12px] text-muted-foreground">{monthYear(r.date)}</span>
                     </li>
                   ))}
                 </ol>
                 {!showAll && s.total > 5 && (
-                  <button type="button" onClick={() => setShowAll(true)} className="mt-2 min-h-[40px] text-[14px] font-medium text-accent">
+                  <button type="button" onClick={() => setShowAll(true)} className="mt-2 min-h-[40px] text-[14px] font-semibold text-accent">
                     {s.total > 40 ? `Show 40 of their ${s.total} permits` : `Show all ${s.total}`}
                   </button>
                 )}
@@ -342,11 +342,11 @@ const ContractorProfile = () => {
             {(profile?.bio || profile?.years_in_business || profile?.service_areas) && (
               <section className="mt-8 rounded-2xl border border-border bg-card p-4 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-display text-[20px] font-light">In their words</h2>
+                  <h2 className="font-display text-[22px] font-semibold">In their words</h2>
                   <Badge tone="theirs">Their words</Badge>
                 </div>
                 {profile.bio && <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-foreground/85">{profile.bio}</p>}
-                <p className="mt-2 text-[13px] text-muted-foreground">
+                <p className="mt-2 text-[14px] text-muted-foreground">
                   {[profile.years_in_business != null ? `${profile.years_in_business} years in business` : null, profile.service_areas ? `Serves ${profile.service_areas}` : null]
                     .filter(Boolean)
                     .join(" · ")}
@@ -357,7 +357,7 @@ const ContractorProfile = () => {
             {/* 6. Before you call */}
             <section className="mt-8">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-display text-[22px] font-light">
+                <h2 className="font-display text-[22px] font-semibold">
                   Before you <span className="italic">call them</span>
                 </h2>
                 <Badge tone="read">Our read</Badge>
@@ -375,7 +375,7 @@ const ContractorProfile = () => {
                       }
                       track("contractor_profile_question_copied", { index: i });
                     }}
-                    className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left text-[14.5px] leading-relaxed shadow-soft hover:border-accent/40"
+                    className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left text-[14px] leading-relaxed shadow-soft hover:border-accent/40"
                   >
                     <span className="min-w-0 flex-1">"{q}"</span>
                     {copied === i ? <Check className="mt-1 h-4 w-4 shrink-0 text-sage" /> : <Copy className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -397,7 +397,7 @@ const ContractorProfile = () => {
             <Link
               to={checkHref}
               onClick={() => track("contractor_profile_check", { from_house: !!ctx?.from })}
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-[15px] font-medium text-background"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-[15px] font-semibold text-background"
             >
               Check them for my job <ArrowRight className="h-4 w-4" />
             </Link>

@@ -10,7 +10,7 @@ const ProLanding = () => {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Logo />
         <div className="flex items-center gap-4">
-          <Link to="/pro/login?mode=signin" className="text-sm font-medium text-foreground hover:text-accent">
+          <Link to="/pro/login?mode=signin" className="text-sm font-semibold text-foreground hover:text-accent">
             Sign in
           </Link>
           <Button asChild size="sm" variant="outline" className="rounded-full">
@@ -25,11 +25,11 @@ const ProLanding = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             <Sparkles className="h-3 w-3" />
             Haleo for contractors
           </span>
-          <h1 className="mt-6 font-display text-3xl font-light leading-tight md:text-4xl">
+          <h1 className="mt-6 font-display text-3xl font-semibold leading-tight md:text-4xl">
             Know the job <em className="text-accent">before</em> you make the trip.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">

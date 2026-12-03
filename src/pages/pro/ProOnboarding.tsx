@@ -127,11 +127,11 @@ const ProOnboarding = () => {
         className="mx-auto mt-8 md:mt-12 max-w-2xl"
       >
         <div className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             <Sparkles className="h-3 w-3" />
             Build your portal
           </span>
-          <h1 className="mt-5 font-display text-2xl font-light leading-tight">
+          <h1 className="mt-5 font-display text-2xl font-semibold leading-tight">
             Tell us who you are.<br />
             <span className="text-muted-foreground">We'll do the rest.</span>
           </h1>
@@ -140,7 +140,7 @@ const ProOnboarding = () => {
         <div className="mt-8 md:mt-12 space-y-8 rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft md:p-10">
           {/* Company */}
           <div>
-            <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Company name
             </label>
             <Input
@@ -158,7 +158,7 @@ const ProOnboarding = () => {
 
           {/* Logo */}
           <div>
-            <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Logo URL <span className="text-muted-foreground/60">(optional)</span>
             </label>
             <Input
@@ -171,7 +171,7 @@ const ProOnboarding = () => {
 
           {/* Portfolio */}
           <div>
-            <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Show us your work
             </label>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -209,8 +209,8 @@ const ProOnboarding = () => {
                         {linkIcon(link.type)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{link.url}</p>
-                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <p className="truncate text-sm font-semibold">{link.url}</p>
+                        <p className="text-[12px] uppercase tracking-wider text-muted-foreground">
                           {link.type}
                         </p>
                       </div>

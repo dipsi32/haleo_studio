@@ -27,8 +27,8 @@ import {
 
 const Tile = ({ label, big, sub, tone }: { label: string; big: string; sub: string; tone?: "good" | "mid" | "quiet" }) => (
   <div className="rounded-2xl border border-border bg-card p-5">
-    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-    <p className={`mt-2 font-display text-3xl leading-none ${tone === "good" ? "text-sage" : tone === "mid" ? "text-amber-700" : "text-foreground"}`}>
+    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+    <p className={`mt-2 font-display text-3xl leading-[1.15] ${tone === "good" ? "text-sage" : tone === "mid" ? "text-amber-700" : "text-foreground"}`}>
       {big}
     </p>
     <p className="mt-2 text-sm text-muted-foreground">{sub}</p>
@@ -37,7 +37,7 @@ const Tile = ({ label, big, sub, tone }: { label: string; big: string; sub: stri
 
 const Unavailable = ({ title, reason }: { title: string; reason: string }) => (
   <div className="rounded-2xl border border-dashed border-border bg-card/40 p-5">
-    <p className="font-medium">{title}</p>
+    <p className="font-semibold">{title}</p>
     <p className="mt-1 text-sm text-muted-foreground">{reason}</p>
   </div>
 );
@@ -59,7 +59,7 @@ function SearchCard({ title, source, ch }: { title: string; source: { label: str
         {ch.perQuery.map((q) => (
           <li key={q.key} className="flex items-baseline justify-between gap-4 py-2.5">
             <span className="min-w-0 text-sm text-foreground/80">"{q.text}"</span>
-            <span className={`shrink-0 text-sm font-medium ${q.rank == null ? "text-muted-foreground" : q.rank <= 3 ? "text-sage" : ""}`}>
+            <span className={`shrink-0 text-sm font-semibold ${q.rank == null ? "text-muted-foreground" : q.rank <= 3 ? "text-sage" : ""}`}>
               {rankLabel(q)}
             </span>
           </li>
@@ -111,7 +111,7 @@ function AiCard({ results }: { results: ScanResults }) {
           return (
             <div key={m.id}>
               <div className="flex items-baseline justify-between text-sm">
-                <span className="font-medium">{m.label}</span>
+                <span className="font-semibold">{m.label}</span>
                 <span className="text-muted-foreground">
                   named in {mentioned} of {runs} answers
                 </span>
@@ -220,7 +220,7 @@ export default function ProVisibility() {
       <main className="mx-auto max-w-5xl px-6 py-7 md:py-10">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
-            <h1 className="font-display text-2xl font-light">Where homeowners find you</h1>
+            <h1 className="font-display text-2xl font-semibold">Where homeowners find you</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               We run the searches a homeowner planning a big project would run and show you where you land, with the search
               and the listing we matched so you can check us. If we can't measure something, we say so.
@@ -243,7 +243,7 @@ export default function ProVisibility() {
           <div className="mb-5 flex items-start gap-2 rounded-2xl border border-amber-400/40 bg-amber-50 p-4 text-sm text-amber-900" role="status">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              <span className="font-medium">Sample data.</span> This shows what a check looks like once Google, Yelp and the AI check are connected. These
+              <span className="font-semibold">Sample data.</span> This shows what a check looks like once Google, Yelp and the AI check are connected. These
               numbers and company names aren't real and aren't yours.
             </p>
           </div>

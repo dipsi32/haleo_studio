@@ -57,10 +57,10 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
       <div className="grid items-stretch gap-4 md:grid-cols-[1.2fr_1fr]">
         {/* Left — the why */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Why we ask
           </p>
-          <p className="mt-3 font-display text-2xl font-light leading-tight">
+          <p className="mt-3 font-display text-2xl font-normal leading-tight">
             We pull real info from your area — not generic guides.
           </p>
           <ul className="mt-5 space-y-4">
@@ -72,7 +72,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-display text-sm font-medium">{p.title}</p>
+                    <p className="font-display text-sm font-semibold">{p.title}</p>
                     <p className="text-xs leading-relaxed text-muted-foreground">{p.body}</p>
                   </div>
                 </li>
@@ -91,7 +91,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
               >
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   Project address
                 </p>
                 <div className="mt-3 flex items-start gap-3 rounded-2xl bg-secondary/60 p-4">
@@ -99,7 +99,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
                     <MapPin className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-display text-base font-medium leading-tight">
+                    <p className="font-display text-base font-semibold leading-tight">
                       {value.street}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -111,7 +111,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
                 </div>
                 <button
                   onClick={() => setEditing(true)}
-                  className="mt-3 text-xs font-medium text-accent underline-offset-4 hover:underline"
+                  className="mt-3 text-xs font-semibold text-accent underline-offset-4 hover:underline"
                 >
                   Edit address
                 </button>
@@ -124,7 +124,7 @@ const AddressStep = ({ value, onSave, onSkip, onContinue, onDraftZip }: Props) =
                 exit={{ opacity: 0, y: -6 }}
                 className="space-y-3"
               >
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   Project address
                 </p>
                 <div className="space-y-2">

@@ -32,7 +32,7 @@ export default function QuickRead({ read, answers, onAnswer, who, onAddPhoto, no
   const answered = read.questions.filter((q) => answers[q.id]).length;
   return (
     <div>
-      <p className="font-display text-xl font-light leading-snug text-foreground md:text-2xl">{read.headline}</p>
+      <p className="font-display text-xl font-normal leading-snug text-foreground md:text-2xl">{read.headline}</p>
 
       {notes?.length ? (
         <p className="mt-3 rounded-xl border border-border bg-secondary/50 px-3.5 py-2 text-xs text-foreground/75">{notes.join(" ")}</p>
@@ -49,7 +49,7 @@ export default function QuickRead({ read, answers, onAnswer, who, onAddPhoto, no
                   <Icon className="h-3.5 w-3.5" />
                 </span>
                 <span className="min-w-0 flex-1 text-[15px] leading-snug">
-                  <span className="font-medium text-foreground">{n.title}.</span>{" "}
+                  <span className="font-semibold text-foreground">{n.title}.</span>{" "}
                   <span className="text-foreground/70">{n.note}</span>
                 </span>
                 {n.photo_url && <img src={n.photo_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover" />}
@@ -61,7 +61,7 @@ export default function QuickRead({ read, answers, onAnswer, who, onAddPhoto, no
 
       {read.questions.length > 0 && (
         <div className="mt-6 rounded-2xl border border-accent/25 bg-accent-soft/30 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium">
+          <p className="flex items-center gap-2 text-sm font-semibold">
             <MessageCircleQuestion className="h-4 w-4 text-accent" />
             {read.questions.length === 1 ? "One quick question" : `${read.questions.length} quick questions`} from your photo
             <span className="ml-auto text-xs font-normal text-muted-foreground">
@@ -114,7 +114,7 @@ export default function QuickRead({ read, answers, onAnswer, who, onAddPhoto, no
         >
           <Camera className="h-4 w-4 shrink-0 text-accent" />
           <span>
-            A photo of <span className="font-medium">{read.photo_request.replace(/^a photo of\s+/i, "")}</span> would help.{" "}
+            A photo of <span className="font-semibold">{read.photo_request.replace(/^a photo of\s+/i, "")}</span> would help.{" "}
             <span className="text-muted-foreground">Add one</span>
           </span>
         </button>

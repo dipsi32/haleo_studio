@@ -126,12 +126,12 @@ export default function ProofPanel({ contractorId, city, keywords, variant = "fu
   return (
     <section className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-7" aria-label={`${loaded.name} public record`}>
       <div className="flex items-center gap-4">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-medium text-accent-soft-foreground">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-soft-foreground">
           {initials}
         </div>
         <div className="min-w-0">
           <p className="truncate font-display text-lg">{loaded.name}</p>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             {/* Records found only through permits carry a placeholder, not a license number. */}
             {isRealLicense(loaded.licenseNumber) ? `CSLB #${loaded.licenseNumber}` : "City permit record"} · Public record
           </p>
@@ -144,7 +144,7 @@ export default function ProofPanel({ contractorId, city, keywords, variant = "fu
             <li className="flex items-start gap-3">
               <Hammer className="mt-[3px] h-[17px] w-[17px] shrink-0 text-accent" />
               <span>
-                <strong className="font-medium">{summary.inCity}</strong> permit{summary.inCity === 1 ? "" : "s"} in {where}
+                <strong className="font-semibold">{summary.inCity}</strong> permit{summary.inCity === 1 ? "" : "s"} in {where}
                 {summary.firstIssued && summary.lastIssued ? ` between ${monthYear(summary.firstIssued)} and ${monthYear(summary.lastIssued)}` : ""}
               </span>
             </li>
@@ -152,7 +152,7 @@ export default function ProofPanel({ contractorId, city, keywords, variant = "fu
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="mt-[3px] h-[17px] w-[17px] shrink-0 text-sage" />
                 <span>
-                  <strong className="font-medium">{summary.similar}</strong> similar to your kind of project
+                  <strong className="font-semibold">{summary.similar}</strong> similar to your kind of project
                 </span>
               </li>
             )}
@@ -160,7 +160,7 @@ export default function ProofPanel({ contractorId, city, keywords, variant = "fu
               <li className="flex items-start gap-3">
                 <ShieldCheck className="mt-[3px] h-[17px] w-[17px] shrink-0 text-sage" />
                 <span>
-                  <strong className="font-medium">{summary.finaled}</strong> closed out with the city
+                  <strong className="font-semibold">{summary.finaled}</strong> closed out with the city
                 </span>
               </li>
             )}
@@ -199,7 +199,7 @@ export default function ProofPanel({ contractorId, city, keywords, variant = "fu
         </div>
       )}
 
-      <p className="mt-5 text-[12.5px] leading-relaxed text-muted-foreground">
+      <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground">
         From public city permit and state license records, which can lag. Haleo doesn't rate or endorse contractors.
         {loaded.slug && (
           <>

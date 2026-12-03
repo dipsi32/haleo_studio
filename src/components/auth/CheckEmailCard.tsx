@@ -18,7 +18,7 @@ const CheckEmailCard = ({ email, resendIn, busy, onResend, onSignIn }: Props) =>
     </span>
     <h2 className="mt-4 font-display text-xl">Check your email</h2>
     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-      We sent a link to <span className="font-medium text-foreground">{email}</span>. Open it on this device and you'll
+      We sent a link to <span className="font-semibold text-foreground">{email}</span>. Open it on this device and you'll
       land right back here, signed in.
     </p>
     <p className="mt-3 text-xs text-muted-foreground">
@@ -28,7 +28,7 @@ const CheckEmailCard = ({ email, resendIn, busy, onResend, onSignIn }: Props) =>
     <Button type="button" variant="outline" className="mt-6 h-11 w-full rounded-full" disabled={busy || resendIn > 0} onClick={onResend}>
       {resendIn > 0 ? `Send it again in ${resendIn}s` : "Send it again"}
     </Button>
-    <button type="button" onClick={onSignIn} className="mt-4 text-xs font-medium text-accent underline-offset-4 hover:underline">
+    <button type="button" onClick={onSignIn} className="mt-4 text-xs font-semibold text-accent underline-offset-4 hover:underline">
       Already confirmed? Sign in
     </button>
   </div>

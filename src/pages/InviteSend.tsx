@@ -106,7 +106,7 @@ const InviteSend = () => {
   if (invite === null) {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-light">This link isn't valid</h1>
+        <h1 className="font-display text-3xl font-semibold">This link isn't valid</h1>
         <p className="mt-3 text-muted-foreground">{INVITE_ERROR_COPY.invite_not_found}</p>
         <Button asChild className="mt-6 rounded-full">
           <Link to="/brief">Start a brief</Link>
@@ -127,7 +127,7 @@ const InviteSend = () => {
             <span className="grid h-10 w-10 place-items-center rounded-full bg-sage/15 text-sage">
               <CheckCircle2 className="h-5 w-5" />
             </span>
-            <h1 className="font-display text-3xl font-light">Sent to {name}</h1>
+            <h1 className="font-display text-3xl font-semibold">Sent to {name}</h1>
           </div>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">
             {name} now has your photos, what you want, and the questions worth asking, so your first conversation starts
@@ -154,7 +154,7 @@ const InviteSend = () => {
           )}
 
           <div className="mt-8">
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               What the public record shows for {name}{city ? ` in ${city}` : ""}
             </p>
             <ProofPanel contractorId={invite.contractor.id} city={city ?? invite.contractor.city} keywords={keywords} variant="full" />
@@ -181,7 +181,7 @@ const InviteSend = () => {
           : INVITE_ERROR_COPY.invite_revoked;
     return (
       <Shell brand={brand}>
-        <h1 className="font-display text-3xl font-light">This link can't be used</h1>
+        <h1 className="font-display text-3xl font-semibold">This link can't be used</h1>
         <p className="mt-3 max-w-md text-muted-foreground">{msg}</p>
         <Button asChild className="mt-6 rounded-full">
           <Link to="/account">Go to my account</Link>
@@ -194,7 +194,7 @@ const InviteSend = () => {
   if (!data.room) {
     return (
       <Shell brand={brand}>
-        <h1 className="font-display text-3xl font-light">Let's build your brief first</h1>
+        <h1 className="font-display text-3xl font-semibold">Let's build your brief first</h1>
         <p className="mt-3 max-w-md text-muted-foreground">{name} will see it as soon as you send it. It takes about five minutes.</p>
         <Button asChild className="mt-6 rounded-full">
           <Link to={invitePath(token)}>Start my brief</Link>
@@ -275,7 +275,7 @@ const InviteSend = () => {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to my brief
       </button>
 
-      <h1 className="font-display text-3xl font-light leading-tight">Send your brief to {name}</h1>
+      <h1 className="font-display text-3xl font-semibold leading-tight">Send your brief to {name}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">
         This is what {name} will see. It goes to them and no one else.
       </p>
@@ -297,7 +297,7 @@ const InviteSend = () => {
 
       {!data.homeownerName && (
         <div className="mt-8">
-          <label htmlFor="homeowner-name" className="block text-sm font-medium">
+          <label htmlFor="homeowner-name" className="block text-sm font-semibold">
             What should {invite.contractor.personName || name} call you?
           </label>
           <Input
@@ -319,7 +319,7 @@ const InviteSend = () => {
         onChange={(visit_times) => setContext((c) => ({ ...c, visit_times }))}
       />
 
-      <label htmlFor="invite-note" className="mt-8 block text-sm font-medium">
+      <label htmlFor="invite-note" className="mt-8 block text-sm font-semibold">
         Anything you want {name} to know before you meet? <span className="font-normal text-muted-foreground">(optional)</span>
       </label>
       <Textarea

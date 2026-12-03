@@ -45,7 +45,7 @@ export default function HomeownerPathChooser() {
 
   return (
     <section aria-labelledby="paths-heading" className="mt-10">
-      <h2 id="paths-heading" className="font-display text-xl font-medium">
+      <h2 id="paths-heading" className="font-display text-xl font-semibold">
         Where are you in the process?
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -83,10 +83,10 @@ export default function HomeownerPathChooser() {
                 <p.icon className="h-4 w-4 text-accent" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="text-[12px] uppercase tracking-[0.16em] text-muted-foreground">
                   {p.eyebrow}
                 </p>
-                <p className="mt-0.5 font-display text-lg font-light">{p.title}</p>
+                <p className="mt-0.5 font-display text-lg font-normal">{p.title}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">{p.sub}</p>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
@@ -103,7 +103,7 @@ export default function HomeownerPathChooser() {
           <div className="flex items-center gap-2.5">
             <BarChart3 className="h-4 w-4 text-accent" />
             <span className="text-sm">
-              Compare your <span className="font-medium">{analyzedCount} bids</span> side-by-side
+              Compare your <span className="font-semibold">{analyzedCount} bids</span> side-by-side
             </span>
           </div>
           <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />

@@ -200,8 +200,8 @@ export default function ContractorSubmit() {
         </button>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Proposal submission</p>
-          <h1 className="mt-3 font-display text-2xl font-light leading-tight">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Proposal submission</p>
+          <h1 className="mt-3 font-display text-2xl font-semibold leading-tight">
             {batch?.homeowner_name ? `${batch.homeowner_name.split(" ")[0]} is waiting on your bid.` : "Send your bid through Haleo."}
           </h1>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
@@ -215,7 +215,7 @@ export default function ContractorSubmit() {
         {/* Brief recap — so the contractor isn't bidding blind */}
         {batch?.brief_snapshot && (
           <div className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-soft">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">The brief you're bidding on</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">The brief you're bidding on</p>
             <p className="mt-3 font-display text-lg leading-snug">
               {batch.brief_snapshot?.title || batch.brief_snapshot?.room || "Renovation project"}
             </p>
@@ -249,7 +249,7 @@ export default function ContractorSubmit() {
                 }`}
               >
                 <FileUp className="h-5 w-5 text-accent" />
-                <p className="mt-3 font-display text-base font-medium">Upload your PDF</p>
+                <p className="mt-3 font-display text-base font-semibold">Upload your PDF</p>
                 <p className="mt-1 text-xs text-muted-foreground">Send the proposal you'd send anyway.</p>
               </button>
               <button
@@ -259,7 +259,7 @@ export default function ContractorSubmit() {
                 }`}
               >
                 <Hammer className="h-5 w-5 text-accent" />
-                <p className="mt-3 font-display text-base font-medium">Itemize it here</p>
+                <p className="mt-3 font-display text-base font-semibold">Itemize it here</p>
                 <p className="mt-1 text-xs text-muted-foreground">Line-by-line. Fewer flags, faster sign-off.</p>
               </button>
             </div>
@@ -316,7 +316,7 @@ export default function ContractorSubmit() {
                         <Input className="col-span-2" placeholder="Unit $" value={line.unit_price} onChange={(e) => updateLine(i, "unit_price", e.target.value)} />
                         <Input className="col-span-2" placeholder="Total $" value={line.total} onChange={(e) => updateLine(i, "total", e.target.value)} />
                         {lines.length > 1 && (
-                          <button type="button" onClick={() => removeLine(i)} className="col-span-12 text-right text-[11px] text-muted-foreground hover:text-destructive">
+                          <button type="button" onClick={() => removeLine(i)} className="col-span-12 text-right text-[12px] text-muted-foreground hover:text-destructive">
                             Remove
                           </button>
                         )}

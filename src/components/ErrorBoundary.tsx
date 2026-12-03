@@ -38,8 +38,8 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, Stat
     return (
       <main className="grid min-h-screen place-items-center bg-background px-6">
         <div className="max-w-md text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Haleo</p>
-          <h1 className="mt-4 font-display text-[1.9rem] font-light leading-tight">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Haleo</p>
+          <h1 className="mt-4 font-display text-[26px] font-semibold leading-tight">
             Something went wrong <span className="italic">on our side.</span>
           </h1>
           <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">
@@ -50,18 +50,18 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, Stat
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex h-12 items-center rounded-full bg-foreground px-7 text-[15px] font-medium text-background transition-smooth hover:opacity-90"
+              className="inline-flex h-12 items-center rounded-full bg-foreground px-7 text-[15px] font-semibold text-background transition-smooth hover:opacity-90"
             >
               Reload this page
             </button>
-            <a href="/" className="inline-flex h-12 items-center rounded-full border border-border px-7 text-[15px] font-medium transition-smooth hover:bg-secondary">
+            <a href="/" className="inline-flex h-12 items-center rounded-full border border-border px-7 text-[15px] font-semibold transition-smooth hover:bg-secondary">
               Go to the homepage
             </a>
           </div>
           {/* What broke, in words someone can paste to us: the exact error, page and screen. */}
           <details className="mx-auto mt-8 max-w-md text-left">
-            <summary className="cursor-pointer text-center text-[13px] text-muted-foreground underline-offset-4 hover:underline">Details for the Haleo team</summary>
-            <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-secondary p-3 text-[11.5px] leading-relaxed">{[
+            <summary className="cursor-pointer text-center text-[14px] text-muted-foreground underline-offset-4 hover:underline">Details for the Haleo team</summary>
+            <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-secondary p-3 text-[12px] leading-relaxed">{[
       `Error: ${this.state.error.message}`,
       `Page: ${window.location.pathname}${window.location.search}`,
       `Where: ${this.state.where || "unknown"}`,
@@ -80,7 +80,7 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, Stat
     ].join("\n");
                 if (copyText(text)) this.setState({ copied: true });
               }}
-              className="mt-2 w-full rounded-full border border-border py-2 text-[13px] font-medium hover:bg-secondary"
+              className="mt-2 w-full rounded-full border border-border py-2 text-[14px] font-semibold hover:bg-secondary"
             >
               {this.state.copied ? "Copied" : "Copy details"}
             </button>

@@ -15,7 +15,7 @@ export default function BasisPill({ basis, section, className }: { basis: Analys
   const tag = basisTag(basis, section);
   if (!tag) return null;
   return (
-    <span className={cn("ml-1.5 inline-flex whitespace-nowrap rounded-full border px-1.5 py-px align-middle text-[10px] font-medium", TONE[tag.tone], className)}>
+    <span className={cn("ml-1.5 inline-flex whitespace-nowrap rounded-full border px-1.5 py-px align-middle text-[12px] font-semibold", TONE[tag.tone], className)}>
       {tag.label}
     </span>
   );

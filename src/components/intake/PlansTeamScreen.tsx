@@ -18,8 +18,8 @@ const ANSWERS: { value: TeamAnswer; label: string }[] = [
 
 const Ask = ({ q, hint, value, onPick }: { q: string; hint: string; value?: TeamAnswer; onPick: (v: TeamAnswer) => void }) => (
   <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-    <p className="text-[16px] font-medium">{q}</p>
-    <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p>
+    <p className="text-[16px] font-semibold">{q}</p>
+    <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>
     <div className="mt-3 flex flex-wrap gap-2">
       {ANSWERS.map((a) => (
         <button
@@ -57,7 +57,7 @@ export default function PlansTeamScreen({ data, onUpdate, onAddMedia, onContinue
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-6 pb-28">
       {stepDots}
       <div className="text-center">
-        <h1 className="mt-3 font-display text-2xl font-light leading-tight text-balance md:text-3xl">Plans and your team</h1>
+        <h1 className="mt-3 font-display text-2xl font-semibold leading-tight text-balance md:text-3xl">Plans and your team</h1>
         <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">
           Bigger jobs go faster when contractors can see what's planned. This is what lets them give you a real number.
         </p>
@@ -77,8 +77,8 @@ export default function PlansTeamScreen({ data, onUpdate, onAddMedia, onContinue
       />
 
       <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <p className="text-[16px] font-medium">Your floor plans</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="text-[16px] font-semibold">Your floor plans</p>
+        <p className="mt-1 text-[14px] text-muted-foreground">
           Architect's drawings, an old permit set, or a phone photo of a sketch. Whatever you have is a big help.
         </p>
         <input
@@ -114,7 +114,7 @@ export default function PlansTeamScreen({ data, onUpdate, onAddMedia, onContinue
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/25 px-4 py-5 text-[15px] font-medium transition-smooth hover:border-foreground/50"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/25 px-4 py-5 text-[15px] font-semibold transition-smooth hover:border-foreground/50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {plans.length ? "Add more plans" : "Add floor plans"}
@@ -126,7 +126,7 @@ export default function PlansTeamScreen({ data, onUpdate, onAddMedia, onContinue
               onUpdate({ plansSkipped: !data.plansSkipped });
               if (!data.plansSkipped) track("plans_skipped", {});
             }}
-            className={cn("mt-3 text-[13px] underline-offset-4 hover:underline", data.plansSkipped ? "text-foreground" : "text-muted-foreground")}
+            className={cn("mt-3 text-[14px] underline-offset-4 hover:underline", data.plansSkipped ? "text-foreground" : "text-muted-foreground")}
           >
             {data.plansSkipped ? "✓ I'd rather not share plans right now" : "I'd rather not share plans right now"}
           </button>

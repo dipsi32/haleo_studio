@@ -40,8 +40,8 @@ const CHIP: Record<RecordState, string> = {
   unknown: "border-border bg-secondary text-muted-foreground",
 };
 
-const sectionTitle = "font-display text-[19px] leading-tight";
-const kicker = "text-[11px] uppercase tracking-wide text-muted-foreground";
+const sectionTitle = "font-display text-[16px] leading-tight";
+const kicker = "text-[12px] uppercase tracking-wide text-muted-foreground";
 
 /** What to do about this one permit, in a sentence. */
 const actionFor = (row: RecordRow): { text: string; tone: "act" | "watch" | "done" | "quiet" } => {
@@ -125,7 +125,7 @@ export function PermitList({
         {rows.length === 0 ? (
           <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
             {read ? "No permits on file with the city for this address." : "The city's permit records didn't answer just now. Try again in a minute."}{" "}
-            <a href={CITY_PERMIT_SEARCH} target="_blank" rel="noreferrer" className="whitespace-nowrap font-medium text-foreground underline underline-offset-4">
+            <a href={CITY_PERMIT_SEARCH} target="_blank" rel="noreferrer" className="whitespace-nowrap font-semibold text-foreground underline underline-offset-4">
               Search the city's records <ExternalLink className="inline h-3 w-3" />
             </a>
           </p>
@@ -150,7 +150,7 @@ export function PermitList({
                     <span className="w-10 shrink-0 font-display text-[14px] text-muted-foreground">{row.year ?? "—"}</span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[15px] ${row.state === "cancelled" ? "text-muted-foreground" : ""}`}>{row.what}</span>
-                      <span className="block truncate text-[12.5px] text-muted-foreground">
+                      <span className="block truncate text-[12px] text-muted-foreground">
                         {row.stateLabel}
                         {row.contractor ? ` · ${tidyName(row.contractor)}` : ""}
                         {row.docs.length ? ` · ${row.docs.length} doc${row.docs.length === 1 ? "" : "s"}` : ""}
@@ -175,7 +175,7 @@ export function PermitList({
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={() => track("house_permit_file", { kind: first.kind })}
-                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-foreground px-4 text-[14px] font-medium text-background transition-smooth hover:opacity-90"
+                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-foreground px-4 text-[14px] font-semibold text-background transition-smooth hover:opacity-90"
                                   >
                                     <FileText className="h-4 w-4" /> Open the {/plans/i.test(first.kind) ? "plans" : /inspection/i.test(first.kind) ? "inspection notice" : "permit"}
                                   </a>
@@ -185,7 +185,7 @@ export function PermitList({
                                     type="button"
                                     onClick={() => copy(row.permit!)}
                                     aria-label={`Copy permit number ${row.permit}`}
-                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[13.5px] transition-smooth hover:bg-secondary"
+                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[14px] transition-smooth hover:bg-secondary"
                                   >
                                     {copied === row.permit ? <Check className="h-4 w-4 text-sage" /> : <Copy className="h-4 w-4" />}
                                     {copied === row.permit ? "Copied" : row.permit}
@@ -200,7 +200,7 @@ export function PermitList({
                                       target="_blank"
                                       rel="noreferrer"
                                       onClick={() => track("house_permit_file", { kind: d.kind })}
-                                      className="flex min-h-[44px] items-center justify-between gap-3 text-[13.5px] hover:underline"
+                                      className="flex min-h-[44px] items-center justify-between gap-3 text-[14px] hover:underline"
                                     >
                                       <span className="min-w-0 truncate">{d.kind}</span>
                                       <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
@@ -214,13 +214,13 @@ export function PermitList({
                             </div>
                           ) : (
                             row.permit && (
-                              <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                              <div className="flex flex-wrap items-center gap-2 text-[14px] text-muted-foreground">
                                 No scanned documents for this one.
                                 <button
                                   type="button"
                                   onClick={() => copy(row.permit!)}
                                   aria-label={`Copy permit number ${row.permit}`}
-                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border px-3 text-[13px] text-foreground hover:bg-secondary"
+                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border px-3 text-[14px] text-foreground hover:bg-secondary"
                                 >
                                   {copied === row.permit ? <Check className="h-3.5 w-3.5 text-sage" /> : <Copy className="h-3.5 w-3.5" />}
                                   {copied === row.permit ? "Copied" : row.permit}
@@ -244,9 +244,9 @@ export function PermitList({
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-[12px] text-muted-foreground">Done by</span>
-                                    <span className="block truncate text-[15px] font-medium">{tidyName(c)}</span>
+                                    <span className="block truncate text-[15px] font-semibold">{tidyName(c)}</span>
                                   </span>
-                                  <span className="shrink-0 text-[13px] font-medium text-accent">
+                                  <span className="shrink-0 text-[14px] font-semibold text-accent">
                                     Their record <ArrowRight className="inline h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
                                   </span>
                                 </button>
@@ -255,8 +255,8 @@ export function PermitList({
                           )}
 
                           {/* The permit's own words and dates */}
-                          {row.detail.description && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-muted-foreground">{row.detail.description}</p>}
-                          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-4">
+                          {row.detail.description && <p className="whitespace-pre-line text-[14px] leading-relaxed text-muted-foreground">{row.detail.description}</p>}
+                          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[14px] sm:grid-cols-4">
                             {row.detail.applied && (
                               <div>
                                 <dt className="text-muted-foreground">Applied</dt>
@@ -308,7 +308,7 @@ export function PermitList({
           </ol>
         )}
         {(real.length > 8 || cancelled > 0) && (
-          <button type="button" onClick={() => setShowAll((x) => !x)} className="mt-2 min-h-[40px] text-[13.5px] font-medium underline-offset-4 hover:underline">
+          <button type="button" onClick={() => setShowAll((x) => !x)} className="mt-2 min-h-[40px] text-[14px] font-semibold underline-offset-4 hover:underline">
             {showAll ? "Show fewer" : `Show all ${rows.length}${cancelled ? `, with ${cancelled} cancelled or never issued` : ""}`}
           </button>
         )}
@@ -344,8 +344,8 @@ export function AreaDrilldown({ zip, street, onContractor }: { zip: string; stre
           className="mt-3 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border border-border bg-background px-4 text-left transition-smooth hover:border-foreground/30"
         >
           <span>
-            <span className="block text-[15px] font-medium">See every contractor working near you</span>
-            <span className="block text-[12.5px] text-muted-foreground">What they do, and the streets they've worked on</span>
+            <span className="block text-[15px] font-semibold">See every contractor working near you</span>
+            <span className="block text-[12px] text-muted-foreground">What they do, and the streets they've worked on</span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0" />
         </button>
@@ -358,11 +358,11 @@ export function AreaDrilldown({ zip, street, onContractor }: { zip: string; stre
         <p className="mt-3 text-[14px] text-muted-foreground">We couldn't read {zip}'s permits just now. Try again in a minute.</p>
       ) : (
         <>
-          <p className="mt-2 text-[13.5px] text-muted-foreground">
+          <p className="mt-2 text-[14px] text-muted-foreground">
             {area.crews.length} contractors across {area.permits} permits in {zip}, most active first.
           </p>
           {area.status === "growing" && (
-            <p className="mt-1.5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+            <p className="mt-1.5 flex items-center gap-2 text-[12px] text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Reading the rest of {zip} from the city. This list fills in when it lands.
             </p>
           )}
@@ -380,16 +380,16 @@ export function AreaDrilldown({ zip, street, onContractor }: { zip: string; stre
                     className="group w-full rounded-2xl border border-border bg-background p-3.5 text-left transition-smooth hover:border-foreground/30"
                   >
                     <span className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 truncate text-[15px] font-medium">{c.name}</span>
-                      <span className="shrink-0 text-[12.5px] text-muted-foreground">
+                      <span className="min-w-0 truncate text-[15px] font-semibold">{c.name}</span>
+                      <span className="shrink-0 text-[12px] text-muted-foreground">
                         {c.count} permit{c.count === 1 ? "" : "s"}
                       </span>
                     </span>
-                    {c.kinds.length > 0 && <span className="mt-0.5 block text-[13px]">{c.kinds.slice(0, 3).join(" · ")}</span>}
-                    <span className="mt-1 flex items-start gap-1.5 text-[12.5px] leading-snug text-muted-foreground">
+                    {c.kinds.length > 0 && <span className="mt-0.5 block text-[14px]">{c.kinds.slice(0, 3).join(" · ")}</span>}
+                    <span className="mt-1 flex items-start gap-1.5 text-[12px] leading-snug text-muted-foreground">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span>
-                        {mine && <span className="mr-1 rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent-soft-foreground">Your street</span>}
+                        {mine && <span className="mr-1 rounded-full bg-accent-soft px-1.5 py-0.5 text-[12px] font-semibold text-accent-soft-foreground">Your street</span>}
                         {c.streets
                           .slice(0, 3)
                           .map((s) => s.name)
@@ -404,7 +404,7 @@ export function AreaDrilldown({ zip, street, onContractor }: { zip: string; stre
             })}
           </ul>
           {area.crews.length > 8 && (
-            <button type="button" onClick={() => setAll((x) => !x)} className="mt-2 min-h-[40px] text-[13.5px] font-medium underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setAll((x) => !x)} className="mt-2 min-h-[40px] text-[14px] font-semibold underline-offset-4 hover:underline">
               {all ? "Show fewer" : `Show all ${area.crews.length}`}
             </button>
           )}

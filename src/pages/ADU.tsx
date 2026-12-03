@@ -310,7 +310,7 @@ export default function ADU() {
       <SiteHeader />
       <main className="container max-w-xl px-4 pb-24 pt-28">
         <header className="mb-6">
-          <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <Building2 className="h-3.5 w-3.5" /> {NAV.adu.label}
           </p>
           <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight">
@@ -335,7 +335,7 @@ export default function ADU() {
             >
               <form onSubmit={handleAddressSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-5">
                 <div className="space-y-2">
-                  <label htmlFor="adu-street" className="text-sm font-medium">Property address</label>
+                  <label htmlFor="adu-street" className="text-sm font-semibold">Property address</label>
                   <Input
                     id="adu-street"
                     placeholder="1234 Main St"
@@ -345,7 +345,7 @@ export default function ADU() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="adu-zip" className="text-sm font-medium">
+                  <label htmlFor="adu-zip" className="text-sm font-semibold">
                     ZIP code <span className="text-muted-foreground">(optional)</span>
                   </label>
                   <Input
@@ -357,7 +357,7 @@ export default function ADU() {
                   />
                 </div>
                 {error ? (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[13px] text-rose-900">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[14px] text-rose-900">
                     {error}{" "}
                     <Link to="/waitlist" className="underline" onClick={() => track("adu_waitlist_joined", { reason: "no_coverage" })}>
                       Join the waitlist
@@ -368,7 +368,7 @@ export default function ADU() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-smooth disabled:opacity-60"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-smooth disabled:opacity-60"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                   {loading ? "Checking parcel records…" : "Check feasibility"}
@@ -468,7 +468,7 @@ export default function ADU() {
               </p>
               {(annotation?.base_plan_url || annotation?.annotation_image_url || brief) ? (
                 <div className="rounded-2xl border border-border bg-card p-4">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Contractor-ready snapshot</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contractor-ready snapshot</p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {annotation?.base_plan_url ? (
                       <figure className="overflow-hidden rounded-xl border border-border bg-background">
@@ -487,8 +487,8 @@ export default function ADU() {
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       {brief.sections.slice(0, 4).map((section, index) => (
                         <div key={`${section.heading}-${index}`} className="rounded-xl border border-border bg-background p-3">
-                          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Section {index + 1}</p>
-                          <p className="mt-1 text-sm font-medium text-foreground">{section.heading}</p>
+                          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Section {index + 1}</p>
+                          <p className="mt-1 text-sm font-semibold text-foreground">{section.heading}</p>
                         </div>
                       ))}
                     </div>
@@ -555,7 +555,7 @@ function FeasibilityView({
       <AduDisclaimer />
 
       <div className="rounded-2xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Verdict</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Verdict</p>
         <p className="mt-1 font-display text-2xl tracking-tight">
           {result.confidence === "low"
             ? "An ADU is likely allowed — but we need more data to confirm."
@@ -594,11 +594,11 @@ function FeasibilityView({
         <ul className="mt-3 space-y-3 text-sm">
           {result.adu_types_allowed.map((a) => (
             <li key={a.type} className="border-l-2 border-amber-400 pl-3">
-              <p className="font-medium capitalize">
+              <p className="font-semibold capitalize">
                 {a.type.replace("_", " ")}{" "}
                 {a.max_size_sqft ? <span className="text-muted-foreground">— up to {a.max_size_sqft} sqft</span> : null}
               </p>
-              <p className="text-[13px] text-muted-foreground">{a.note}</p>
+              <p className="text-[14px] text-muted-foreground">{a.note}</p>
             </li>
           ))}
         </ul>
@@ -633,7 +633,7 @@ function FeasibilityView({
       {result.flags.length > 0 ? (
         <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4">
           <p className="text-sm font-semibold text-amber-950">Things to know</p>
-          <ul className="mt-2 space-y-2 text-[13px] text-amber-950">
+          <ul className="mt-2 space-y-2 text-[14px] text-amber-950">
             {result.flags.map((f, i) => (
               <li key={i} className="list-disc pl-1 marker:text-amber-600">{f}</li>
             ))}
@@ -654,7 +654,7 @@ function FeasibilityView({
 function Tile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
       <div className="mt-1.5 text-sm">{children}</div>
     </div>
   );
@@ -676,7 +676,7 @@ function NavRow({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-smooth hover:bg-secondary"
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-smooth hover:bg-secondary"
       >
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
@@ -684,7 +684,7 @@ function NavRow({
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-smooth"
+          className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-smooth"
         >
           {nextIcon ?? <ArrowRight className="h-4 w-4" />} {nextLabel}
         </button>

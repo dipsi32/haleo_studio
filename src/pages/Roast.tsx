@@ -319,11 +319,11 @@ export default function Roast() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <div className="inline-flex items-center gap-2 rounded-full bg-orange-100 px-3.5 py-1.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-700 mb-6 whitespace-nowrap">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-[12px] sm:text-[12px] font-semibold uppercase tracking-[0.08em] text-foreground mb-6 whitespace-nowrap">
                       <Flame className="w-3.5 h-3.5 shrink-0" /> {NAV.quote.label} · Free · No signup
                     </div>
-                    <h1 className="font-serif text-[2.1rem] md:text-[3.4rem] font-medium leading-[1.02] tracking-tight text-foreground">
-                      Got a quote? <span className="italic">Check it before you sign.</span>
+                    <h1 className="font-serif text-[26px] md:text-[26px] font-semibold leading-[1.15] tracking-tight text-foreground">
+                      Got a quote? <span className="text-muted-foreground">Check it before you sign.</span>
                     </h1>
                     <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-md leading-relaxed">
                       Drop in your contractor's estimate. We line it up against real local costs and prior proposals, then tell you straight where you stand.
@@ -331,7 +331,7 @@ export default function Roast() {
                     <div className="mt-8 flex flex-wrap items-center gap-4">
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background shadow-lg shadow-orange-200/50 hover:bg-foreground/90 transition"
+                        className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background hover:bg-foreground/90 transition"
                       >
                         Roast my quote <ArrowRight className="w-4 h-4" />
                       </button>
@@ -341,33 +341,33 @@ export default function Roast() {
 
                   {/* Sample verdict card */}
                   <motion.div
-                    initial={{ opacity: 0, y: 20, rotate: -2 }}
-                    animate={{ opacity: 1, y: 0, rotate: -2 }}
+                    initial={{ opacity: 0, y: 20, rotate: 0 }}
+                    animate={{ opacity: 1, y: 0, rotate: 0 }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
                     className="relative"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-200 to-rose-200 blur-3xl opacity-60 -z-10" />
-                    <div className="rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 p-7 text-white shadow-2xl">
-                      <p className="text-[10px] uppercase tracking-widest opacity-90">Remodel Roast</p>
+                    
+                    <div className="rounded-3xl border border-border bg-card p-7 text-foreground shadow-lift">
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Remodel Roast</p>
                       <div className="mt-2 flex items-baseline gap-2">
-                        <span className="text-6xl font-serif font-bold leading-none">34</span>
+                        <span className="text-6xl font-serif font-semibold leading-[1.15]">34</span>
                         <span className="text-sm opacity-90">/ 100</span>
                       </div>
                       <p className="mt-2 text-xl font-serif">Yikes Territory</p>
                       <p className="mt-3 text-sm italic leading-snug opacity-95">
                         "$12,000 for a backsplash? Are they tiling it with 24k gold?"
                       </p>
-                      <div className="mt-5 flex flex-wrap gap-2 text-[10px]">
-                        <span className="px-2 py-0.5 rounded-full bg-white/20">Cabinets · HIGH</span>
-                        <span className="px-2 py-0.5 rounded-full bg-white/20">Labor · FAIR</span>
+                      <div className="mt-5 flex flex-wrap gap-2 text-[12px]">
+                        <span className="px-2 py-0.5 rounded-full bg-secondary">Cabinets · HIGH</span>
+                        <span className="px-2 py-0.5 rounded-full bg-secondary">Labor · FAIR</span>
                       </div>
                     </div>
                   </motion.div>
                 </div>
 
-                <p className="mt-10 text-center text-[13.5px] text-muted-foreground">
+                <p className="mt-10 text-center text-[14px] text-muted-foreground">
                   No quote yet?{" "}
-                  <Link to="/brief" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  <Link to="/brief" className="font-semibold text-foreground underline-offset-4 hover:underline">
                     Find your contractor →
                   </Link>
                 </p>
@@ -377,7 +377,7 @@ export default function Roast() {
             {/* Upload card */}
             <div className="max-w-3xl mx-auto px-5 sm:px-6 pb-12 md:pb-20">
               <Card
-                className="border-2 border-dashed border-orange-300/60 bg-white/70 backdrop-blur p-6 md:p-10 sm:p-14 text-center hover:border-orange-400 transition cursor-pointer rounded-3xl"
+                className="border-2 border-dashed border-input bg-card p-6 md:p-10 sm:p-14 text-center hover:border-foreground transition cursor-pointer rounded-3xl"
                 onDrop={handleDrop}
                 onDragOver={(e) => e.preventDefault()}
                 onClick={() => fileInputRef.current?.click()}
@@ -389,7 +389,7 @@ export default function Roast() {
                   className="hidden"
                   onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
                 />
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-400 flex items-center justify-center mb-5 shadow-lg shadow-orange-200">
+                <div className="mx-auto w-16 h-16 rounded-2xl bg-foreground text-background flex items-center justify-center mb-5">
                   <Upload className="w-7 h-7 text-white" />
                 </div>
                 <p className="text-lg font-semibold text-foreground mb-1">Drop your quote here</p>
@@ -398,8 +398,8 @@ export default function Roast() {
                   Choose a file
                 </Button>
                 <div className="mt-5 mx-auto max-w-sm rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Your privacy</p>
-                  <p className="mt-1 text-[12.5px] leading-snug text-foreground/80">
+                  <p className="text-[12px] font-semibold uppercase tracking-wider text-emerald-700">Your privacy</p>
+                  <p className="mt-1 text-[12px] leading-snug text-foreground/80">
                     Black out the contractor name if you want — we don't keep it. We only save anonymized prices, so the next homeowner's check gets sharper.
                   </p>
                 </div>
@@ -411,14 +411,14 @@ export default function Roast() {
                   <button
                     type="button"
                     onClick={() => setPasteOpen(true)}
-                    className="text-[13.5px] font-medium text-foreground/70 underline underline-offset-4 hover:text-foreground"
+                    className="hit text-[14px] font-semibold text-foreground/70 underline underline-offset-4 hover:text-foreground"
                   >
                     Or paste the quote text instead
                   </button>
                 ) : (
                   <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-5 text-left sm:p-6">
                     <p className="text-sm font-semibold text-foreground">Paste the quote</p>
-                    <p className="mt-1 text-[12.5px] text-foreground/60">
+                    <p className="mt-1 text-[12px] text-foreground/60">
                       Copy it straight out of the email or text. Line items and the total are what matter.
                     </p>
                     <Textarea
@@ -426,7 +426,7 @@ export default function Roast() {
                       onChange={(e) => setPasteText(e.target.value)}
                       rows={9}
                       placeholder={"Kitchen remodel\nDemo and haul away — $4,800\nCabinets — $28,500\n...\nTotal: $78,200"}
-                      className="mt-3 rounded-2xl text-[13.5px]"
+                      className="mt-3 rounded-2xl text-[14px]"
                     />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Button
@@ -466,7 +466,7 @@ export default function Roast() {
                   { n: "3", t: "See where you stand", d: "Fair range, line-by-line, what to do next." },
                 ].map((s) => (
                   <div key={s.n} className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold flex items-center justify-center shrink-0">{s.n}</div>
+                    <div className="w-7 h-7 rounded-full bg-foreground text-background text-xs font-semibold flex items-center justify-center shrink-0">{s.n}</div>
                     <div>
                       <p className="font-semibold text-foreground">{s.t}</p>
                       <p className="text-foreground/60 text-xs">{s.d}</p>
@@ -484,7 +484,7 @@ export default function Roast() {
               <motion.div
                 animate={{ scale: [1, 1.04, 1] }}
                 transition={{ duration: 1.8, repeat: Infinity }}
-                className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center mb-6 shadow-xl shadow-orange-200"
+                className="w-20 h-20 mx-auto rounded-3xl bg-foreground text-background flex items-center justify-center mb-6"
               >
                 <BarChart3 className="w-9 h-9 text-white" />
               </motion.div>
@@ -510,11 +510,11 @@ export default function Roast() {
               {/* Verdict card — lead with the call, not a numeric score */}
               <Card className={`relative overflow-hidden rounded-3xl border-0 shadow-2xl p-7 sm:p-9 md:p-10 text-white bg-gradient-to-br ${tierGradient(result.tier.color)}`}>
                 <div className="relative z-10 flex flex-col gap-4">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] backdrop-blur">
                     The verdict
                   </span>
                   <div>
-                    <p className="font-serif text-[2.5rem] sm:text-5xl font-semibold leading-[1.02] tracking-tight">
+                    <p className="font-serif text-[26px] sm:text-5xl font-semibold leading-[1.15] tracking-tight">
                       {result.tier.label}.
                     </p>
                     <p className="mt-3 text-[15px] sm:text-lg leading-snug max-w-xl opacity-95 text-pretty">
@@ -577,20 +577,20 @@ export default function Roast() {
                         </div>
 
                         {/* Zone labels */}
-                        <div className="relative mt-2 h-4 text-[11px] text-foreground/60">
+                        <div className="relative mt-2 h-4 text-[12px] text-foreground/60">
                           <div className="absolute text-center" style={{ left: 0, width: `${fairLeft}%` }}>Below market</div>
                           <div className="absolute text-center font-semibold text-emerald-700" style={{ left: `${fairLeft}%`, width: `${fairRight - fairLeft}%` }}>Fair range</div>
                           <div className="absolute text-center" style={{ left: `${fairRight}%`, width: `${100 - fairRight}%` }}>Above market</div>
                         </div>
 
                         {/* Fair range bounds */}
-                        <div className="relative mt-4 h-4 text-[11px] text-foreground/70 font-medium tabular-nums">
+                        <div className="relative mt-4 h-4 text-[12px] text-foreground/70 font-semibold tabular-nums">
                           <div className="absolute" style={{ left: `${fairLeft}%`, transform: "translateX(-50%)" }}>{fmt(lo)}</div>
                           <div className="absolute" style={{ left: `${fairRight}%`, transform: "translateX(-50%)" }}>{fmt(hi)}</div>
                         </div>
                       </div>
 
-                      <div className={`rounded-2xl px-4 py-3 text-sm font-medium ${within ? "bg-emerald-50 text-emerald-800" : above ? "bg-rose-50 text-rose-800" : "bg-sky-50 text-sky-800"}`}>
+                      <div className={`rounded-2xl px-4 py-3 text-sm font-semibold ${within ? "bg-emerald-50 text-emerald-800" : above ? "bg-rose-50 text-rose-800" : "bg-sky-50 text-sky-800"}`}>
                         {within
                           ? `Your ${fmt(total)} quote sits inside the local fair range of ${fmt(lo)}–${fmt(hi)}.`
                           : above
@@ -647,7 +647,7 @@ export default function Roast() {
                                   <li key={i} className="flex items-start gap-3">
                                     <Icon className="w-4 h-4 mt-0.5 text-foreground/60 shrink-0" />
                                     <span className="text-foreground/85">
-                                      {detail ? <><span className="font-medium text-foreground">{detail}</span> from </> : null}
+                                      {detail ? <><span className="font-semibold text-foreground">{detail}</span> from </> : null}
                                       {cleanName}
                                     </span>
                                   </li>
@@ -661,21 +661,21 @@ export default function Roast() {
 
                         {result.comparableProjects && result.comparableProjects.length > 0 && (
                           <div className="pt-5 border-t border-foreground/10">
-                            <p className="text-[11px] uppercase tracking-wide text-foreground/50 mb-2">Nearby permit comps</p>
+                            <p className="text-[12px] uppercase tracking-wide text-foreground/50 mb-2">Nearby permit comps</p>
                             <div className="space-y-2">
                               {result.comparableProjects.slice(0, 3).map((c, i) => (
                                 <div key={i} className="flex items-baseline justify-between gap-3 text-sm">
                                   <div className="text-foreground/80 truncate">
                                     {c.address} <span className="text-foreground/50">· {c.type}</span>
                                   </div>
-                                  <div className="font-medium text-foreground tabular-nums">{fmt(c.cost)}</div>
+                                  <div className="font-semibold text-foreground tabular-nums">{fmt(c.cost)}</div>
                                 </div>
                               ))}
                             </div>
                           </div>
                         )}
 
-                        <p className="text-[11px] text-foreground/50 leading-relaxed">
+                        <p className="text-[12px] text-foreground/50 leading-relaxed">
                           This is an estimate, not an appraisal. Always confirm with at least two bids before you sign.
                         </p>
                       </div>
@@ -697,7 +697,7 @@ export default function Roast() {
                             <p className="font-semibold text-foreground text-sm">{lr.item}</p>
                             <div className="flex items-center gap-2">
                               <span className="text-sm text-foreground/70 tabular-nums">{fmt(lr.cost)}</span>
-                              <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${v.bg} ${v.text}`}>{v.label}</span>
+                              <span className={`text-[12px] uppercase font-semibold px-2 py-0.5 rounded-full ${v.bg} ${v.text}`}>{v.label}</span>
                             </div>
                           </div>
                           <p className="text-sm text-foreground/70">{lr.burn}</p>
@@ -709,13 +709,13 @@ export default function Roast() {
               )}
 
               {/* What to do next — warm advice card */}
-              <Card className="relative overflow-hidden p-6 sm:p-7 rounded-3xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-orange-50/60 to-white">
+              <Card className="relative overflow-hidden p-6 sm:p-7 rounded-3xl border border-border bg-secondary">
                 <div className="flex items-start gap-4">
                   <div className="shrink-0 w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-xl" aria-hidden>
                     💡
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-amber-700 mb-1.5">
+                    <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-amber-700 mb-1.5">
                       What to do next
                     </p>
                     <p className="text-base sm:text-lg font-serif leading-snug text-foreground">
@@ -756,7 +756,7 @@ export default function Roast() {
                       🫶
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-foreground/50 mb-1">
+                      <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-foreground/50 mb-1">
                         A small ask
                       </p>
                       <AnimatePresence mode="wait">
@@ -825,14 +825,14 @@ export default function Roast() {
                   <div className="flex items-center gap-2 flex-wrap pt-1 border-t border-foreground/5 mt-1">
                     <button
                       onClick={() => share("copy")}
-                      className="mt-3 flex items-center gap-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 px-3.5 py-2 text-xs font-medium text-foreground/75 transition-colors"
+                      className="mt-3 flex items-center gap-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 px-3.5 py-2 text-xs font-semibold text-foreground/75 transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" /> Copy link
                     </button>
                     <button
                       onClick={downloadShareCard}
                       disabled={downloading}
-                      className="mt-3 flex items-center gap-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 px-3.5 py-2 text-xs font-medium text-foreground/75 transition-colors disabled:opacity-60"
+                      className="mt-3 flex items-center gap-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 px-3.5 py-2 text-xs font-semibold text-foreground/75 transition-colors disabled:opacity-60"
                     >
                       <Download className="w-3.5 h-3.5" />
                       {downloading ? "Saving…" : "Save image card"}
@@ -900,7 +900,7 @@ export default function Roast() {
                   borderRadius: 32,
                   padding: 56,
                   boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
-                  color: "#1a1a1a",
+                  color: "#222222",
                   display: "flex",
                   flexDirection: "column",
                   gap: 36,
@@ -957,7 +957,7 @@ export default function Roast() {
                       display: "flex", flexDirection: "column", alignItems: "center",
                     }}>
                       <div style={{
-                        background: "#1a1a1a", color: "#fff",
+                        background: "#222222", color: "#fff",
                         padding: "8px 14px", borderRadius: 10,
                         fontSize: 18, fontWeight: 700, whiteSpace: "nowrap",
                       }}>
@@ -967,14 +967,14 @@ export default function Roast() {
                         width: 0, height: 0,
                         borderLeft: "8px solid transparent",
                         borderRight: "8px solid transparent",
-                        borderTop: "8px solid #1a1a1a",
+                        borderTop: "8px solid #222222",
                       }} />
                     </div>
                     {/* The bar */}
                     <div style={{ position: "relative", height: 44, borderRadius: 14, background: "#FECACA", overflow: "hidden" }}>
                       <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${fairLeftPct}%`, background: "#E0F2FE" }} />
                       <div style={{ position: "absolute", top: 0, bottom: 0, left: `${fairLeftPct}%`, width: `${fairRightPct - fairLeftPct}%`, background: "#BBF7D0" }} />
-                      <div style={{ position: "absolute", top: -6, bottom: -6, left: `calc(${quotePct}% - 2px)`, width: 4, background: "#1a1a1a", borderRadius: 3 }} />
+                      <div style={{ position: "absolute", top: -6, bottom: -6, left: `calc(${quotePct}% - 2px)`, width: 4, background: "#222222", borderRadius: 3 }} />
                     </div>
                     {/* Range labels */}
                     <div style={{ position: "relative", marginTop: 10, height: 18, fontSize: 14, color: "#6b7280", fontWeight: 600 }}>
@@ -998,7 +998,7 @@ export default function Roast() {
                         return (
                           <div key={i} style={{ borderLeft: "3px solid #F5C36A", paddingLeft: 16 }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 4 }}>
-                              <div style={{ fontSize: 18, fontWeight: 700, color: "#1a1a1a" }}>{lr.item}</div>
+                              <div style={{ fontSize: 18, fontWeight: 700, color: "#222222" }}>{lr.item}</div>
                               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                 <span style={{ fontSize: 16, color: "#4b5563", fontVariantNumeric: "tabular-nums" }}>{fmt(lr.cost)}</span>
                                 <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1, padding: "3px 10px", borderRadius: 999, background: badgeBg, color: badgeFg }}>
@@ -1029,7 +1029,7 @@ export default function Roast() {
                     <div style={{ fontSize: 12, letterSpacing: 3, textTransform: "uppercase", color: "#92400E", marginBottom: 6, fontWeight: 700 }}>
                       What to do next
                     </div>
-                    <div style={{ fontSize: 20, lineHeight: 1.4, color: "#1a1a1a", fontWeight: 500, fontFamily: "Georgia, serif" }}>
+                    <div style={{ fontSize: 20, lineHeight: 1.4, color: "#222222", fontWeight: 500, fontFamily: "Georgia, serif" }}>
                       {result.roast.advice}
                     </div>
                   </div>
@@ -1044,16 +1044,16 @@ export default function Roast() {
                   <div style={{ display: "flex", gap: 32 }}>
                     <div>
                       <div style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "#9CA3AF", fontWeight: 600 }}>Your quote</div>
-                      <div style={{ fontSize: 22, fontWeight: 800, color: "#1a1a1a", marginTop: 2 }}>{fmt(total)}</div>
+                      <div style={{ fontSize: 22, fontWeight: 800, color: "#222222", marginTop: 2 }}>{fmt(total)}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "#9CA3AF", fontWeight: 600 }}>Local fair range</div>
-                      <div style={{ fontSize: 22, fontWeight: 800, color: "#1a1a1a", marginTop: 2 }}>{fmt(lo)}–{fmt(hi)}</div>
+                      <div style={{ fontSize: 22, fontWeight: 800, color: "#222222", marginTop: 2 }}>{fmt(lo)}–{fmt(hi)}</div>
                     </div>
                   </div>
                   <div style={{ textAlign: "right", fontWeight: 600 }}>
                     Roast yours free →<br />
-                    <span style={{ color: "#1a1a1a" }}>haleo.studio</span>
+                    <span style={{ color: "#222222" }}>haleo.studio</span>
                   </div>
                 </div>
               </div>

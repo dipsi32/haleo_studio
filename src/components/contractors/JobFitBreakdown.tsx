@@ -47,7 +47,7 @@ export default function JobFitBreakdown({ fit, who, defaultOpen = false, classNa
         aria-expanded={open}
       >
         {fit.flag ? <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" /> : <FitDots fit={fit} />}
-        <span className={cn("min-w-0 flex-1 text-[14px] leading-snug", fit.flag ? "font-medium text-destructive" : "text-foreground")}>{fit.headline}</span>
+        <span className={cn("min-w-0 flex-1 text-[14px] leading-snug", fit.flag ? "font-semibold text-destructive" : "text-foreground")}>{fit.headline}</span>
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
       {open && (
@@ -57,13 +57,13 @@ export default function JobFitBreakdown({ fit, who, defaultOpen = false, classNa
               <li key={r.id} className="flex gap-3">
                 <span className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border", DOT[r.level])} />
                 <div className="min-w-0">
-                  <p className="text-[14px] font-medium leading-snug">
+                  <p className="text-[14px] font-semibold leading-snug">
                     {r.question}{" "}
                     <span className={cn("font-normal", r.level === "flag" ? "text-destructive" : "text-muted-foreground")}>{ANSWER[r.level]}</span>
                   </p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+                  <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">
                     {r.fact}
-                    <span className="ml-2 rounded bg-background px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="ml-2 rounded bg-background px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                       {r.source}
                     </span>
                   </p>

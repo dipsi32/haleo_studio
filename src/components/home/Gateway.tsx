@@ -20,11 +20,11 @@ type Props = { selected: GatewayPath | null; onSelect: (p: GatewayPath | null) =
 
 const Next = ({ steps }: { steps: readonly string[] }) => (
   <div className="mt-5 rounded-2xl bg-secondary/60 p-4">
-    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">What happens next</p>
+    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">What happens next</p>
     <ol className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
       {steps.map((step, i) => (
-        <li key={step} className="flex gap-2.5 text-[13.5px] leading-snug">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[12px] font-medium text-background">{i + 1}</span>
+        <li key={step} className="flex gap-2.5 text-[14px] leading-snug">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[12px] font-semibold text-background">{i + 1}</span>
           <span className="pt-0.5">{step}</span>
         </li>
       ))}
@@ -36,7 +36,7 @@ const Go = ({ children, onClick }: { children: React.ReactNode; onClick: () => v
   <button
     type="button"
     onClick={onClick}
-    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-foreground px-8 text-[16px] font-medium text-background shadow-lift transition-smooth hover:-translate-y-0.5 hover:opacity-95 sm:w-auto"
+    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-foreground px-8 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:-translate-y-0.5 hover:opacity-95 sm:w-auto"
   >
     {children} <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2} />
   </button>
@@ -88,7 +88,7 @@ const AboutJob = ({
   fromPost?: boolean;
 }) => (
   <div className="mt-4">
-    <p className="text-[12.5px] text-muted-foreground">
+    <p className="text-[12px] text-muted-foreground">
       Your ZIP, and the job{" "}
       <span className="opacity-70">· {fromPost ? "we'll read the job from your post if it's there" : "the job is optional, it sharpens the match"}</span>
     </p>
@@ -100,7 +100,7 @@ const AboutJob = ({
           aria-pressed={project === p.id}
           onClick={() => setProject(project === p.id ? null : p.id)}
           className={cn(
-            "rounded-full border px-3 py-1.5 text-[13px] transition-smooth",
+            "rounded-full border px-3 py-1.5 text-[14px] transition-smooth",
             project === p.id ? "border-foreground bg-foreground text-background" : "border-border hover:bg-secondary",
           )}
         >
@@ -116,10 +116,10 @@ const AboutJob = ({
         onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
         aria-invalid={zipMissing}
         placeholder="ZIP"
-        className={cn("h-[34px] w-20 rounded-full text-[13px]", zipMissing && "border-accent ring-1 ring-accent")}
+        className={cn("h-[34px] w-20 rounded-full text-[14px]", zipMissing && "border-accent ring-1 ring-accent")}
       />
     </div>
-    {zipMissing && <p className="mt-2 text-[13px] text-accent">Add your ZIP so we can see who works near you.</p>}
+    {zipMissing && <p className="mt-2 text-[14px] text-accent">Add your ZIP so we can see who works near you.</p>}
   </div>
 );
 
@@ -190,8 +190,8 @@ export default function Gateway({ selected, onSelect, where }: Props) {
   return (
     <div className="w-full">
       <div className="px-1">
-        <p className="font-display text-[22px] leading-snug md:text-[24px]">Where are you in your search?</p>
-        <p className="mt-1 text-[14.5px] text-muted-foreground">Pick the one that sounds like you. We'll take it from there.</p>
+        <p className="font-display text-[22px] leading-snug md:text-[22px]">Where are you in your search?</p>
+        <p className="mt-1 text-[14px] text-muted-foreground">Pick the one that sounds like you. We'll take it from there.</p>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -231,9 +231,9 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                 </span>
               )}
               <span className="min-w-0 pr-6 sm:pr-0">
-                <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:mt-4">{navForGateway(g.id)?.label}</span>
-                <span className="mt-0.5 block font-display text-[17px] leading-snug sm:text-[18px]">{g.title}</span>
-                <span className="mt-1 block text-[13.5px] leading-snug text-muted-foreground sm:mt-1.5">{look.promise}</span>
+                <span className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:mt-4">{navForGateway(g.id)?.label}</span>
+                <span className="mt-0.5 block font-display text-[16px] leading-snug sm:text-[16px]">{g.title}</span>
+                <span className="mt-1 block text-[14px] leading-snug text-muted-foreground sm:mt-1.5">{look.promise}</span>
               </span>
             </button>
           );
@@ -252,7 +252,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
             className="mt-4 scroll-mt-6 rounded-3xl border border-border bg-card p-5 shadow-lift md:p-6"
           >
             <p className="font-display text-[22px] leading-snug">{LOOK[chosen.id].reply}</p>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{chosen.sub}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{chosen.sub}</p>
             <div className="mt-5">
               {[chosen].map((g) => (
                 <div key={g.id}>
@@ -277,7 +277,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                               placeholder="Your ZIP"
                               className="h-10 w-28 rounded-full bg-card text-[14px]"
                             />
-                            <span className="text-[12.5px] text-muted-foreground">So we can show who has done this near you</span>
+                            <span className="text-[12px] text-muted-foreground">So we can show who has done this near you</span>
                           </div>
                           <Next steps={g.next} />
                           <Go onClick={startScratch}>{canMatchFrom(note, zip) ? "Show me who's done this nearby" : "Start my project"}</Go>
@@ -286,10 +286,10 @@ export default function Gateway({ selected, onSelect, where }: Props) {
 
                       {g.id === "thread" && (
                         <>
-                          <p className="mb-2.5 flex items-start gap-2 rounded-2xl bg-secondary/60 px-3.5 py-2.5 text-[13px] leading-snug text-muted-foreground">
+                          <p className="mb-2.5 flex items-start gap-2 rounded-2xl bg-secondary/60 px-3.5 py-2.5 text-[14px] leading-snug text-muted-foreground">
                             <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             <span>
-                              <span className="font-medium text-foreground">Screenshot the whole thread, your question at the top included.</span> We'll
+                              <span className="font-semibold text-foreground">Screenshot the whole thread, your question at the top included.</span> We'll
                               read your project from it, and tell neighbors' picks apart from contractors posting their own ads.
                             </span>
                           </p>
@@ -308,7 +308,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                             <button
                               type="button"
                               onClick={() => shotRef.current?.click()}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] transition-smooth hover:bg-secondary"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[14px] transition-smooth hover:bg-secondary"
                             >
                               <ImagePlus className="h-3.5 w-3.5" /> {shots.length ? "Add more screenshots" : "Or add screenshots"}
                             </button>
@@ -341,7 +341,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                           </div>
                           <AboutJob project={project} setProject={setProject} zip={zip} setZip={setZipAndClear} zipMissing={zipMissing} fromPost />
                           <Next steps={g.next} />
-                          {nudge && <p className="mt-3 text-[13px] text-accent">Paste the replies or add a screenshot, and we'll take it from there.</p>}
+                          {nudge && <p className="mt-3 text-[14px] text-accent">Paste the replies or add a screenshot, and we'll take it from there.</p>}
                           <Go onClick={startThread}>Find my best fit</Go>
                         </>
                       )}
@@ -361,7 +361,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                           />
                           <AboutJob project={project} setProject={setProject} zip={zip} setZip={setZipAndClear} zipMissing={zipMissing} />
                           <Next steps={g.next} />
-                          {nudge && <p className="mt-3 text-[13px] text-accent">Type their name or license number first.</p>}
+                          {nudge && <p className="mt-3 text-[14px] text-accent">Type their name or license number first.</p>}
                           <Go onClick={startOne}>{classifyHomeEntry(who) === "quote" ? "Check their quote" : "Look them up"}</Go>
                         </>
                       )}
@@ -389,10 +389,10 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                                 className="flex w-full flex-col items-center gap-1.5 rounded-2xl border border-dashed border-foreground/25 bg-card px-4 py-6 text-center transition-smooth hover:border-foreground/50"
                               >
                                 <Upload className="h-5 w-5" strokeWidth={1.8} />
-                                <span className="text-[15px] font-medium">Upload your quote</span>
-                                <span className="text-[12.5px] text-muted-foreground">PDF, photo or screenshot</span>
+                                <span className="text-[15px] font-semibold">Upload your quote</span>
+                                <span className="text-[12px] text-muted-foreground">PDF, photo or screenshot</span>
                               </button>
-                              <button type="button" onClick={() => setPasteQuote(true)} className="mt-2 text-[13px] text-muted-foreground underline-offset-4 hover:underline">
+                              <button type="button" onClick={() => setPasteQuote(true)} className="mt-2 text-[14px] text-muted-foreground underline-offset-4 hover:underline">
                                 Or paste the text
                               </button>
                               <Next steps={g.next} />
@@ -411,7 +411,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
                                 className="resize-none rounded-2xl bg-card text-[14px]"
                               />
                               <Next steps={g.next} />
-                              {nudge && <p className="mt-3 text-[13px] text-accent">Paste the whole quote, line items and total.</p>}
+                              {nudge && <p className="mt-3 text-[14px] text-accent">Paste the whole quote, line items and total.</p>}
                               <Go onClick={startQuoteText}>Check my quote</Go>
                             </>
                           )}
@@ -424,7 +424,7 @@ export default function Gateway({ selected, onSelect, where }: Props) {
         )}
       </AnimatePresence>
 
-      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 px-1 text-[13px] text-muted-foreground">
+      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 px-1 text-[14px] text-muted-foreground">
         {["Free to use", "No sign-up to start", "Public records, not ads or ratings"].map((t) => (
           <li key={t} className="inline-flex items-center gap-1.5">
             <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.5} /> {t}

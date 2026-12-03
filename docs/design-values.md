@@ -1,0 +1,81 @@
+# Haleo's design values
+
+**Make the software invisible so the job, the home and the people take centre stage.**
+
+We borrow Airbnb's discipline, content-first editorial minimalism, because we have its problem. We don't borrow its brand: no Rausch pink, no Cereal, no Bélo. Haleo looks like Haleo, built the way Airbnb builds.
+
+## Why this style, for us
+
+**Trust a stranger with your house.** Airbnb asks you to sleep in a stranger's home. We ask you to let a stranger tear yours open. A loud, salesy or cluttered screen feels like a lead-gen site, and homeowners have learned to distrust those. A calm, white, magazine-like page makes a permit record read like a reference, not an ad.
+
+**Our inventory is facts, not photos.** Airbnb's colour comes from the listings, and the UI stays white so the photos can speak. Haleo's listings are the city's permit record, the homeowner's words, the contractor's numbers and the state's license list. Those are the art. So the UI stays neutral, and the one thing in colour on a screen should be a fact worth a glance ("3 earlier permits were never signed off"), never decoration.
+
+**High stakes, many variables.** Choosing a contractor means scope, budget, timing, permits, license and inspection history. Strict type hierarchy and generous space let people scan dense records without feeling they're doing homework. One decision per screen.
+
+**Two sides, one product.** Homeowners and contractors move between `/find`, `/shortlist`, `/brief`, `/i/:token`, `/roast` and `/pro`. Without decorative chrome there's nothing to drift. Every flow uses the same canvas, type and components, so nobody feels they changed apps.
+
+## The values
+
+1. **Content is the colour.** White canvas (`#FFFFFF`), charcoal ink (`#222222`), grey for the second voice (`#6A6A6A`), hairlines (`#EBEBEB`). If a screen needs colour to be interesting, the content isn't working yet.
+2. **One warm brand colour, used rarely.** Haleo amber (`#F59E0B`) belongs to the mark, progress and the single most important fact on a screen. It is never a button colour, a label colour or a background wash.
+3. **Actions are charcoal.** Primary buttons are `#222` with white text. Secondary actions are white with a hairline border. Each screen has one primary action, usually a sticky bar at the bottom.
+4. **One typeface, a tight scale, two weights.** Figtree for everything, almost all of it between 12px and 26px. Hierarchy comes from weight (400 and 600, nothing else) and colour (charcoal against grey), not from size jumps. Oversized headings feel shouty and push the facts below the fold. A headline's "turn" ("Got a project in mind? Let's find the three who fit.") is said in the quieter grey. See the type scale below.
+5. **Flat until it floats.** Cards sit on a 1px hairline with no shadow. Only things that float (menus, sticky bars, the one card you act on) get the lift (`0 6px 16px rgba(0,0,0,.12)`). No glows, gradients or tilts.
+6. **Calm corners.** 12px for cards, inputs and photos; 16px for big panels; pills only for chips and toggles.
+7. **Meaning colours mean something.** Green for a good sign, amber for "worth asking", red (`#C13515`) for stop. They're never used to decorate.
+8. **Choices look like choices.** A question with options shows a radio dot, and the chosen card gets a charcoal border on a light grey (`#F7F7F7`) fill. A filled block reads as "go", so only real actions look like buttons.
+9. **Motion confirms, never performs.** 200ms, ease-out, small distances. Things settle into place; nothing bounces, tilts or loops.
+10. **Honest by construction.** Source badges (Public record, Their words, Their numbers, Our read) are part of the type system, not an afterthought. "Not checked" is styled as unknown (a grey ?), never as fine.
+
+## Type scale
+
+| Role | Size | Weight | Line height | Tracking | Colour | Class |
+|---|---|---|---|---|---|---|
+| Page title (h1) | 26px | 600 | 1.15 | -0.02em | `#222` | `text-h1`, `text-3xl` |
+| Section heading (h2) | 22px | 600 | 1.2 | -0.015em | `#222` | `text-h2`, `text-xl` / `text-2xl` |
+| Card title (h3) | 16px | 600 | 1.25 | -0.01em | `#222` | `text-card-title`, `text-lg` |
+| Body | 15px | 400 (600 for the line that matters) | 1.45 | 0 | `#222` | `text-body`, `text-base` |
+| Metadata | 14px | 400 | 1.35 | 0 | `#6A6A6A` | `text-meta`, `text-sm` |
+| Micro-labels, badges | 12px | 600 | 1.33 | +0.01em | `#222` | `text-micro`, `text-xs` |
+
+- **Weight and colour, not size.** On a contractor card, the name (16px, 600, charcoal) and "Latest Sep 2026" (14px, 400, grey) are nearly the same size. Contrast does the work.
+- **Bold the anchor.** In "12 sign-offs on their latest 4 permits", the number is what people scan for. When a line leads with a number, set the number in 600 and the rest in 400.
+- **Line height runs opposite to size.** 1.15 on 26px titles, so a two-line title reads as one block. 1.45 on 15px body, so the eye finds the next line.
+- **Cap reading width** at 60–68ch (about 600px) for any paragraph.
+- **Numbers line up.** `tabular-nums` is on by default, so permit counts, dates and prices stay aligned in lists and don't jitter when they change.
+- **No 500, no 700.** Semibold is the only emphasis. Bold reads as heavy on high-DPI screens; save it for an alarm, and we don't have one.
+- Body paragraphs never go above 16px. Display numbers (a stat, a price) may use 22–26px in `font-display`.
+
+## Tokens (`src/index.css`, `tailwind.config.ts`)
+
+| Token | Value | Use |
+|---|---|---|
+| `--background`, `--card` | `#FFFFFF` | Every page and card |
+| `--foreground`, `--primary` | `#222222` | Text, primary buttons |
+| `--muted-foreground` | `#6A6A6A` | Secondary text, headline turns |
+| `--secondary`, `--muted`, `--accent-soft` | `#F7F7F7` | Selected cards, chips, quiet panels |
+| `--border` | `#EBEBEB` | Hairlines |
+| `--input` | `#CCCCCC` | Field borders |
+| `--accent` | `#F59E0B` | Brand mark, progress, the one key fact |
+| `--danger` | `#C13515` | Stop |
+| `--ring` | `#222222` | Focus |
+| `--radius`, `rounded-2xl` | 12px | Cards, inputs |
+| `rounded-3xl` | 16px | Large panels |
+| `shadow-soft` | near-flat | Default cards |
+| `shadow-lift` | `0 6px 16px rgba(0,0,0,.12)` | Floating things only |
+
+`--cream`, `--gradient-*` and `shadow-warm` still exist so old classes keep working. They now render flat and white. Don't use them in new work.
+
+## Before you add a screen
+
+- Is the most important fact the first thing you see, in plain words?
+- Is there exactly one primary action, in charcoal?
+- Is amber used at most once, and on something that matters?
+- Does every fact carry its source badge?
+- Would it sit beside `/find`, `/shortlist` and `/pro` without looking like another app?
+
+## Known gaps
+
+- `/roast`'s result card still uses coloured gradients per score tier. It should become a white card with a large number, with the tier said in words.
+- Share images and keepsakes (`HouseCard`, `HouseWrapped`, `BirthCertificate`, `shareImage.ts`) keep their own serif look on purpose: they're objects people post, not screens.
+- The homepage hero story (`hero-story.css`) has its own stylesheet; fold it into the tokens.

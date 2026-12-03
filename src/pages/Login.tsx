@@ -153,7 +153,7 @@ const Login = () => {
       >
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           {isInviteIntent ? <CobrandLogo brand={inviteCobrand(getActiveInvite())} /> : <Logo />}
-          <h1 className="font-display text-2xl font-light">
+          <h1 className="font-display text-2xl font-semibold">
             {isInviteIntent && mode === "signup"
               ? `Your brief is ready. Create an account to send it${inviteName ? ` to ${inviteName}` : ""}.`
               : isMatchIntent && mode === "signup"
@@ -179,7 +179,7 @@ const Login = () => {
 
         {isMatchIntent && (
           <div className="mb-4 rounded-2xl border border-border bg-card/60 p-4 text-left text-xs leading-relaxed text-muted-foreground">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Free while we're small
             </p>
             <p className="mt-1.5">
@@ -224,7 +224,7 @@ const Login = () => {
             Continue with Google
           </Button>
 
-          <div className="my-5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="my-5 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
             or
             <span className="h-px flex-1 bg-border" />
@@ -236,7 +236,7 @@ const Login = () => {
           <form onSubmit={handleEmail} className="space-y-3">
             {mode === "signup" && (
               <div>
-                <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Full name
                 </label>
                 <Input
@@ -248,7 +248,7 @@ const Login = () => {
               </div>
             )}
             <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Email
               </label>
               <div className="relative mt-1">
@@ -264,7 +264,7 @@ const Login = () => {
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Password
               </label>
               <div className="relative mt-1">
@@ -283,7 +283,7 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setForgot(true)}
-                  className="mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  className="hit mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -300,7 +300,7 @@ const Login = () => {
             <button
               type="button"
               onClick={() => setMode((m) => (m === "signup" ? "signin" : "signup"))}
-              className="font-medium text-accent underline-offset-4 hover:underline"
+              className="hit font-semibold text-accent underline-offset-4 hover:underline"
             >
               {mode === "signup" ? "Sign in" : "Create one"}
             </button>

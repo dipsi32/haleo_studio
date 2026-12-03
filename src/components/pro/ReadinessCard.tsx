@@ -55,8 +55,8 @@ export default function ReadinessCard({ readiness: r, compact = false }: { readi
 
   return (
     <section className={cn("rounded-2xl border", lv.ring, compact ? "p-4" : "p-5")} aria-label="Lead readiness">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Lead readiness</p>
-      <p className={cn("mt-1 flex items-center gap-2 font-display font-light", compact ? "text-lg" : "text-2xl")}>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Lead readiness</p>
+      <p className={cn("mt-1 flex items-center gap-2 font-display font-normal", compact ? "text-lg" : "text-2xl")}>
         <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", lv.dot)} />
         {r.title}
       </p>
@@ -65,27 +65,27 @@ export default function ReadinessCard({ readiness: r, compact = false }: { readi
       <ul className={cn("mt-4 grid gap-3", !compact && "sm:grid-cols-2")}>
         {r.dimensions.map((d) => (
           <li key={d.key} className="rounded-xl border border-border/70 bg-background/70 p-3">
-            <p className="flex items-center justify-between gap-2 text-xs font-medium">
+            <p className="flex items-center justify-between gap-2 text-xs font-semibold">
               <span>{d.label}</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-normal text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-normal text-muted-foreground">
                 {STRENGTH[d.strength].label} <Bars s={d.strength} />
               </span>
             </p>
             {d.signals.length > 0 ? (
               <ul className="mt-2 space-y-1.5">
                 {d.signals.slice(0, compact ? 2 : 4).map((s) => (
-                  <li key={s.text} className="flex items-start gap-1.5 text-[13px] leading-snug text-foreground/85">
+                  <li key={s.text} className="flex items-start gap-1.5 text-[14px] leading-snug text-foreground/85">
                     <EffectIcon effect={s.effect} />
                     <span className="min-w-0">
                       {s.text}
-                      {!compact && <span className="ml-1.5 text-[10px] text-muted-foreground">{SIGNAL_SOURCE_LABEL[s.source]}</span>}
+                      {!compact && <span className="ml-1.5 text-[12px] text-muted-foreground">{SIGNAL_SOURCE_LABEL[s.source]}</span>}
                       {s.note && !compact && <span className="block text-xs text-muted-foreground">{s.note}</span>}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-[13px] text-muted-foreground">They didn't say. Worth asking, not a bad sign.</p>
+              <p className="mt-2 text-[14px] text-muted-foreground">They didn't say. Worth asking, not a bad sign.</p>
             )}
           </li>
         ))}
@@ -95,14 +95,14 @@ export default function ReadinessCard({ readiness: r, compact = false }: { readi
         <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-background/80 p-3">
           <MessageCircleQuestion className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <p className="text-sm leading-snug">
-            <span className="font-medium">Ask first: </span>“{r.ask.question}”
+            <span className="font-semibold">Ask first: </span>“{r.ask.question}”
             <span className="block text-xs text-muted-foreground">{r.ask.why}</span>
           </p>
         </div>
       )}
 
       {!compact && (
-        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">
           Our read of how ready the project is, from their answers and what they did in the brief. It isn't a rating of
           anyone. Haleo gathers the context; you make the call.
         </p>

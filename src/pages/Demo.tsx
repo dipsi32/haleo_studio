@@ -141,7 +141,7 @@ const NoDemo = () => (
       <Logo />
     </header>
     <main className="mx-auto max-w-3xl px-6 pb-24 pt-6">
-      <h1 className="font-display text-3xl font-light">This demo link is missing a name</h1>
+      <h1 className="font-display text-3xl font-semibold">This demo link is missing a name</h1>
       <p className="mt-3 max-w-md text-muted-foreground">Ask for a fresh link, or see how Haleo works for contractors.</p>
       <Button asChild className="mt-6 rounded-full">
         <Link to="/pro">Haleo for contractors</Link>
@@ -174,17 +174,17 @@ const TextDoor = ({ demo }: { demo: DemoConfig }) => {
     <Page demo={demo} side="homeowner">
       <div className="grid items-center gap-8 md:grid-cols-[1fr_minmax(0,360px)]">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             For {demo.brand}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] text-balance md:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.15] text-balance md:text-6xl">
             Know the job <span className="italic">before you make the trip.</span>
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Photos, scope, budget and timing in one brief, before the first visit. Spot the fit, raise the right questions, make the visit count.
           </p>
           <p className="mt-6 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">See it with {DEMO_LEAD.name}, a homeowner. Tap the link.</span> Nothing is sent.
+            <span className="font-semibold text-foreground">See it with {DEMO_LEAD.name}, a homeowner. Tap the link.</span> Nothing is sent.
           </p>
         </motion.div>
 
@@ -195,7 +195,7 @@ const TextDoor = ({ demo }: { demo: DemoConfig }) => {
               <span className="grid h-10 w-10 place-items-center rounded-full text-sm font-semibold text-white" style={{ background: color }}>
                 {(demo.person ?? demo.brand).slice(0, 1)}
               </span>
-              <span className="mt-1 text-xs font-medium">{demo.person ? `${demo.person} · ${demo.brand}` : demo.brand}</span>
+              <span className="mt-1 text-xs font-semibold">{demo.person ? `${demo.person} · ${demo.brand}` : demo.brand}</span>
             </div>
             <div className="space-y-3 px-3 py-4">
               <motion.p
@@ -208,7 +208,7 @@ const TextDoor = ({ demo }: { demo: DemoConfig }) => {
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }} className="w-fit max-w-[88%]">
                 <p className="rounded-2xl rounded-bl-md bg-secondary px-3.5 py-2 text-[14px] leading-snug text-foreground/90">
-                  {reply} <span className="font-medium text-[#0A84FF] underline">{link}</span>
+                  {reply} <span className="font-semibold text-[#0A84FF] underline">{link}</span>
                 </p>
                 <button
                   type="button"
@@ -218,11 +218,11 @@ const TextDoor = ({ demo }: { demo: DemoConfig }) => {
                 >
                   <span className="absolute -inset-1 animate-pulse rounded-2xl ring-2 ring-offset-2" style={{ ["--tw-ring-color" as string]: color }} aria-hidden />
                   <span className="relative block px-4 py-5 text-white" style={{ background: `linear-gradient(135deg, ${color}, #1f1f1f)` }}>
-                    <span className="block text-[11px] uppercase tracking-[0.16em] opacity-80">{demo.brand}</span>
+                    <span className="block text-[12px] uppercase tracking-[0.16em] opacity-80">{demo.brand}</span>
                     <span className="mt-1 block font-display text-lg leading-snug">Tell {who(demo)} about your project</span>
                   </span>
                   <span className="relative block px-4 py-2.5">
-                    <span className="block truncate text-[12px] font-medium">{link}</span>
+                    <span className="block truncate text-[12px] font-semibold">{link}</span>
                   </span>
                 </button>
                 <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -261,10 +261,10 @@ const SiteDoor = ({ demo }: { demo: DemoConfig }) => {
       {/* Their nav */}
       <nav className="bg-neutral-950 text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <span className="text-lg font-extrabold uppercase tracking-tight" style={{ color }}>
+          <span className="text-lg font-semibold uppercase tracking-tight" style={{ color }}>
             {demo.brand}
           </span>
-          <span className="hidden items-center gap-7 text-[13px] font-medium uppercase tracking-wide text-white/85 lg:flex">
+          <span className="hidden items-center gap-7 text-[14px] font-semibold uppercase tracking-wide text-white/85 lg:flex">
             <span>Home</span>
             <span>Gallery</span>
             <span>Services</span>
@@ -283,7 +283,7 @@ const SiteDoor = ({ demo }: { demo: DemoConfig }) => {
       <header className="relative overflow-hidden" style={{ background: `linear-gradient(120deg, #141414 0%, #262626 45%, ${color} 140%)` }}>
         <div className="mx-auto max-w-6xl px-5 py-14 md:py-24">
           <div className="max-w-2xl rounded-md border border-dashed border-white/40 bg-white/5 p-6 backdrop-blur-sm md:p-10">
-            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
+            <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-white md:text-6xl">
               {demo.headline ?? "Build the home you've been picturing"}
             </h1>
             <span className="mt-5 block h-1 w-24 rounded-full" style={{ background: color }} />
@@ -295,7 +295,7 @@ const SiteDoor = ({ demo }: { demo: DemoConfig }) => {
               <button
                 type="button"
                 onClick={tap}
-                className="relative inline-flex items-center gap-3 rounded-md px-8 py-4 text-lg font-bold uppercase tracking-wide text-white shadow-2xl transition-transform hover:-translate-y-0.5"
+                className="relative inline-flex items-center gap-3 rounded-md px-8 py-4 text-lg font-semibold uppercase tracking-wide text-white shadow-2xl transition-transform hover:-translate-y-0.5"
                 style={{ background: color }}
               >
                 <span className="absolute inset-0 animate-ping rounded-md opacity-25" style={{ background: color }} aria-hidden />
@@ -315,7 +315,7 @@ const SiteDoor = ({ demo }: { demo: DemoConfig }) => {
           return (
             <div key={s} className="border border-neutral-200 p-6">
               <Icon className="h-9 w-9" style={{ color }} />
-              <p className="mt-4 text-xl font-bold">{s}</p>
+              <p className="mt-4 text-[16px] font-semibold">{s}</p>
             </div>
           );
         })}
@@ -376,7 +376,7 @@ const Phone = ({ children }: { children: ReactNode }) => (
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="rounded-2xl border border-border bg-card p-4">
-    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
+    <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
     <div className="mt-2">{children}</div>
   </section>
 );
@@ -396,7 +396,7 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
   if (!saved) {
     return (
       <Page demo={demo} side="contractor">
-        <h1 className="font-display text-3xl font-light">Nothing has landed yet</h1>
+        <h1 className="font-display text-3xl font-semibold">Nothing has landed yet</h1>
         <p className="mt-3 max-w-md text-muted-foreground">
           Send {DEMO_LEAD.name}'s brief from the homeowner's side first.
         </p>
@@ -423,7 +423,7 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
   return (
     <Page demo={demo} side="contractor">
       <div className="text-center">
-        <h1 className="font-display text-3xl font-light leading-tight text-balance md:text-4xl">
+        <h1 className="font-display text-3xl font-semibold leading-tight text-balance md:text-4xl">
           {opened ? (
             <>
               {name}'s brief, <span className="italic">before the first call.</span>
@@ -443,10 +443,10 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
               <motion.div key="text" exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }} className="min-h-full bg-background">
                 <div className="flex flex-col items-center border-b border-border px-4 pb-3 pt-4">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-display text-base font-semibold text-accent-foreground">h</span>
-                  <span className="mt-1 text-xs font-medium">Haleo · for {demo.brand}</span>
+                  <span className="mt-1 text-xs font-semibold">Haleo · for {demo.brand}</span>
                 </div>
                 <div className="px-3 py-4">
-                  <p className="mb-2 text-center text-[11px] text-muted-foreground">Today {new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</p>
+                  <p className="mb-2 text-center text-[12px] text-muted-foreground">Today {new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</p>
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -482,7 +482,7 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft font-display text-lg text-accent-soft-foreground">{name[0]}</span>
                       <span className="min-w-0">
                         <span className="block font-display text-[16px] leading-snug">{name}'s project brief</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">{siteHost()}/b/{name.toLowerCase()}-{(project.split(" ")[0] ?? "project").toLowerCase()}</span>
+                        <span className="block truncate text-[12px] text-muted-foreground">{siteHost()}/b/{name.toLowerCase()}-{(project.split(" ")[0] ?? "project").toLowerCase()}</span>
                       </span>
                     </span>
                   </motion.button>
@@ -494,10 +494,10 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
             ) : (
               <motion.div key="brief" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="min-h-full bg-gradient-warm">
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur">
-                  <button type="button" onClick={() => setOpened(false)} className="text-xs font-medium text-accent">
+                  <button type="button" onClick={() => setOpened(false)} className="text-xs font-semibold text-accent">
                     ‹ Messages
                   </button>
-                  <span className="text-[13px] font-semibold">{name}'s brief</span>
+                  <span className="text-[14px] font-semibold">{name}'s brief</span>
                   <span className="w-14" />
                 </div>
                 <div className="space-y-3 px-3 pb-6 pt-3">
@@ -531,7 +531,7 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
                               type="button"
                               onClick={() => setConfirmed(t)}
                               className={cn(
-                                "rounded-full border px-3 py-1.5 text-[13px] transition-colors",
+                                "rounded-full border px-3 py-1.5 text-[14px] transition-colors",
                                 on ? "border-sage bg-sage text-white" : "border-border bg-background hover:border-accent/50",
                               )}
                             >

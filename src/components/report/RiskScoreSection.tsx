@@ -47,11 +47,11 @@ const RiskScoreSection = () => {
       {/* Overall score */}
       <div className="flex items-center gap-6 mb-8 p-4 bg-background rounded-lg border border-border">
         <div className="text-center">
-          <div className={`text-5xl font-bold ${getScoreColor(overallScore)}`}>{overallScore}</div>
+          <div className={`text-5xl font-semibold ${getScoreColor(overallScore)}`}>{overallScore}</div>
           <div className="text-xs text-muted-foreground mt-1">out of 100</div>
         </div>
         <div className="flex-1">
-          <p className={`font-medium ${getScoreColor(overallScore)}`}>{getOverallLabel(overallScore)}</p>
+          <p className={`font-semibold ${getScoreColor(overallScore)}`}>{getOverallLabel(overallScore)}</p>
           <p className="text-sm text-muted-foreground">
             {overallScore >= 55
               ? "Some things to address, but nothing that can't be fixed with a conversation."
@@ -65,10 +65,10 @@ const RiskScoreSection = () => {
         {categories.map((cat) => (
           <div key={cat.name}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-medium text-foreground">{cat.name}</span>
+              <span className="text-sm font-semibold text-foreground">{cat.name}</span>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">({cat.weight})</span>
-                <span className={`text-sm font-bold ${getScoreColor(cat.score)}`}>{cat.score}</span>
+                <span className={`text-sm font-semibold ${getScoreColor(cat.score)}`}>{cat.score}</span>
               </div>
             </div>
             <div className="w-full h-2 bg-secondary rounded-full overflow-hidden mb-1">

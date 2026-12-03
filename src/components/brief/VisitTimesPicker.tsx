@@ -48,9 +48,9 @@ export default function VisitTimesPicker({ name, value, onChange }: Props) {
                 on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"
               }`}
             >
-              <span className={`text-[11px] uppercase tracking-wide ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.weekday}</span>
+              <span className={`text-[12px] uppercase tracking-wide ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.weekday}</span>
               <span className="font-display text-lg leading-tight">{d.day}</span>
-              <span className={`text-[10px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.month}</span>
+              <span className={`text-[12px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{d.month}</span>
               {n > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-background" aria-hidden />}
             </button>
           );
@@ -82,7 +82,7 @@ export default function VisitTimesPicker({ name, value, onChange }: Props) {
           {value.map((v) => (
             <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-sm text-foreground">
               {formatVisitTime(v)}
-              <button type="button" aria-label={`Remove ${formatVisitTime(v)}`} onClick={() => onChange(value.filter((x) => x !== v))}>
+              <button className="hit" type="button" aria-label={`Remove ${formatVisitTime(v)}`} onClick={() => onChange(value.filter((x) => x !== v))}>
                 <X className="h-3.5 w-3.5" />
               </button>
             </li>

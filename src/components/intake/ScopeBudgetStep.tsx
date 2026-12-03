@@ -103,7 +103,7 @@ const ScopeBudgetStep = ({
         {!hideScope && (
         <section>
           <div className="mb-4">
-            <p className="font-display text-2xl font-light leading-tight">
+            <p className="font-display text-2xl font-normal leading-tight">
               {scopeSet.prompt}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -125,7 +125,7 @@ const ScopeBudgetStep = ({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-lg font-medium leading-tight">{o.label}</p>
+                      <p className="font-display text-lg font-semibold leading-tight">{o.label}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{o.oneLiner}</p>
                     </div>
                     <Tooltip>
@@ -163,7 +163,7 @@ const ScopeBudgetStep = ({
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                     <Clock className="h-3.5 w-3.5 text-accent" />
                     <span>
-                      Typically <span className="font-medium text-foreground">{o.typicalDuration}</span>
+                      Typically <span className="font-semibold text-foreground">{o.typicalDuration}</span>
                     </span>
                   </div>
                 </button>
@@ -177,7 +177,7 @@ const ScopeBudgetStep = ({
         {/* ── Budget (optional) ── */}
         <section className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
           <div>
-            <p className="font-display text-xl font-light leading-tight">
+            <p className="font-display text-xl font-normal leading-tight">
               Have a budget in mind?
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -196,7 +196,7 @@ const ScopeBudgetStep = ({
                   // Re-enable the input by clearing the skipped flag via a 0,0 reset.
                   onBudgetChange(0, 0);
                 }}
-                className="text-xs font-medium text-accent underline-offset-4 hover:underline"
+                className="text-xs font-semibold text-accent underline-offset-4 hover:underline"
               >
                 Change my mind
               </button>
@@ -228,7 +228,7 @@ const ScopeBudgetStep = ({
                   setBudgetText("");
                   onSkipBudget();
                 }}
-                className="w-full rounded-2xl border-2 border-dashed border-border bg-secondary/40 px-5 py-4 text-center font-display text-base font-medium text-foreground/80 transition-smooth hover:border-accent/60 hover:bg-accent-soft/40 hover:text-foreground"
+                className="w-full rounded-2xl border-2 border-dashed border-border bg-secondary/40 px-5 py-4 text-center font-display text-base font-semibold text-foreground/80 transition-smooth hover:border-accent/60 hover:bg-accent-soft/40 hover:text-foreground"
               >
                 Not sure yet
               </button>
@@ -246,7 +246,7 @@ const ScopeBudgetStep = ({
                 <MapPin className="h-3.5 w-3.5" />
               </span>
               <p>
-                <span className="font-medium">{address?.city}:</span>{" "}
+                <span className="font-semibold">{address?.city}:</span>{" "}
                 we'll surface what neighbors recently did for this kind of project.
               </p>
             </motion.div>
@@ -255,7 +255,7 @@ const ScopeBudgetStep = ({
 
         {/* ── Timeline ── */}
         <section className="mx-auto max-w-2xl space-y-4">
-          <p className="text-center font-display text-2xl font-light text-foreground/90">
+          <p className="text-center font-display text-2xl font-normal text-foreground/90">
             When do you want to start?
           </p>
           <p className="text-center text-sm text-muted-foreground">
@@ -273,7 +273,7 @@ const ScopeBudgetStep = ({
                     : "border-border hover:border-accent/40",
                 )}
               >
-                <p className="font-display text-xl font-medium">{o.label}</p>
+                <p className="font-display text-xl font-semibold">{o.label}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{o.sub}</p>
               </button>
             ))}

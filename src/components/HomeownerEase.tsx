@@ -38,7 +38,7 @@ export default function HomeownerEase({ sendId, contractorId }: { sendId: string
 
   return (
     <div className="mt-6 rounded-2xl border border-border bg-card/70 p-4">
-      <p className="text-sm font-medium">How easy was that?</p>
+      <p className="text-sm font-semibold">How easy was that?</p>
       <div className="mt-2 flex gap-2">
         {OPTIONS.map((o) => (
           <button

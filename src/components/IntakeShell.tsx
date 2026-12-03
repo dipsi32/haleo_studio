@@ -49,7 +49,7 @@ const IntakeShell = ({ step, onBack, exitTo = "/account", companion, children }:
           <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
+              className="hit inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
               aria-label={step > 1 ? "Go back" : "Back to my projects"}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -61,7 +61,7 @@ const IntakeShell = ({ step, onBack, exitTo = "/account", companion, children }:
           <div className="flex items-center gap-2">
             {user && (
               <span
-                className="hidden items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[11px] font-medium text-sage sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[12px] font-semibold text-sage sm:inline-flex"
                 title="Your progress saves automatically. Come back anytime."
               >
                 <Check className="h-3 w-3" /> Saved
@@ -70,7 +70,7 @@ const IntakeShell = ({ step, onBack, exitTo = "/account", companion, children }:
 
             {user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium transition-smooth hover:bg-secondary">
+                <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold transition-smooth hover:bg-secondary">
                   <UserRound className="h-3.5 w-3.5" />
                   <span className="hidden max-w-[120px] truncate sm:inline">
                     {user.user_metadata?.full_name?.split(" ")[0] ?? "Account"}
@@ -93,7 +93,7 @@ const IntakeShell = ({ step, onBack, exitTo = "/account", companion, children }:
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-secondary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary"
               >
                 <LogIn className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Sign in</span>
               </Link>

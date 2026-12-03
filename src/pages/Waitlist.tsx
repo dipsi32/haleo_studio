@@ -57,7 +57,7 @@ const Waitlist = () => {
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sage-soft text-sage">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-6 font-display text-2xl font-light">You're on the list 🙏</h1>
+            <h1 className="mt-6 font-display text-2xl font-semibold">You're on the list 🙏</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               We read every submission personally and will reach out within 24 hours. If you already have a contractor proposal in hand, reply to your confirmation email and we'll prioritize it.
             </p>
@@ -68,10 +68,10 @@ const Waitlist = () => {
         ) : (
           <>
             <div className="mb-8 text-center">
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
+              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 <Sparkles className="h-3 w-3" /> Private pilot
               </p>
-              <h1 className="mt-4 font-display text-2xl font-light leading-tight md:text-3xl">
+              <h1 className="mt-4 font-display text-2xl font-semibold leading-tight md:text-3xl">
                 Haleo is invite-only.
               </h1>
               <p className="mt-3 text-sm text-muted-foreground">
@@ -81,19 +81,19 @@ const Waitlist = () => {
 
             <form onSubmit={submit} className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
               <div>
-                <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Your name</label>
+                <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Your name</label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} required className="mt-1 h-11 rounded-xl bg-background" />
               </div>
               <div>
-                <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Email</label>
+                <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1 h-11 rounded-xl bg-background" />
               </div>
               <div>
-                <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">What are you remodeling?</label>
+                <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">What are you remodeling?</label>
                 <Input value={projectType} onChange={(e) => setProjectType(e.target.value)} placeholder="e.g. Kitchen, primary bath, full home" className="mt-1 h-11 rounded-xl bg-background" />
               </div>
               <div>
-                <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Anything we should know? <span className="opacity-60">(optional)</span>
                 </label>
                 <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} className="mt-1 rounded-xl bg-background" />

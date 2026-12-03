@@ -60,7 +60,7 @@ const Invite = () => {
   if (state.kind === "missing") {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-light">This link isn't valid</h1>
+        <h1 className="font-display text-3xl font-semibold">This link isn't valid</h1>
         <p className="mt-3 max-w-md text-muted-foreground">
           It may have been copied incompletely. Ask the contractor to send it again, or start your own brief.
         </p>
@@ -85,7 +85,7 @@ const Invite = () => {
           : `${name} turned this link off.`;
     return (
       <Shell brand={brand}>
-        <h1 className="font-display text-3xl font-light">{why}</h1>
+        <h1 className="font-display text-3xl font-semibold">{why}</h1>
         <p className="mt-3 max-w-md text-muted-foreground">
           {invite.status === "completed"
             ? "If that was you, you'll find it in your account. If not, ask the contractor for a new link."

@@ -37,7 +37,7 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
     <section className="rounded-2xl border border-foreground/15 bg-card p-5" aria-label="Deal read">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Deal read</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deal read</p>
           <p className="mt-1 font-display text-lg leading-snug">{read.headline}</p>
         </div>
         <span className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold ${FIT_STYLE[fit.level]}`}>
@@ -64,10 +64,10 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-border bg-background p-3">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <Ruler className="h-3 w-3" /> Size and budget
           </div>
-          <p className="mt-1 text-sm font-medium">
+          <p className="mt-1 text-sm font-semibold">
             {size.sqft ? `${size.sqft.toLocaleString("en-US")} sq ft` : "Size not given"}
           </p>
           <p className="text-sm">{size.budgetLabel ?? "Budget not shared"}</p>
@@ -76,25 +76,25 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
               <Wallet className="h-3 w-3" /> {size.perSqft}
             </p>
           )}
-          <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{size.note}</p>
+          <p className="mt-1.5 text-[12px] leading-snug text-muted-foreground">{size.note}</p>
         </div>
 
         <div className="rounded-xl border border-border bg-background p-3">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <ShieldCheck className="h-3 w-3" /> Permit path
           </div>
-          <p className="mt-1 text-sm font-medium">{permit.label}</p>
-          <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{permit.note}</p>
+          <p className="mt-1 text-sm font-semibold">{permit.label}</p>
+          <p className="mt-1.5 text-[12px] leading-snug text-muted-foreground">{permit.note}</p>
         </div>
 
         <div className="rounded-xl border border-border bg-background p-3">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <ListChecks className="h-3 w-3" /> Brief completeness
           </div>
-          <p className={`mt-1 text-sm font-medium ${COMPLETE_STYLE[completeness.level]}`}>
+          <p className={`mt-1 text-sm font-semibold ${COMPLETE_STYLE[completeness.level]}`}>
             {completeness.score} of {completeness.total} shared
           </p>
-          <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-1.5 text-[12px] leading-snug text-muted-foreground">
             {completeness.missing.length ? `Missing: ${completeness.missing.join(", ")}` : "Everything we ask for is here."}
           </p>
         </div>
@@ -102,7 +102,7 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
 
       {flags.length > 0 && (
         <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Flags from public records</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Flags from public records</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {flags.map((f) => (
               <li
@@ -121,7 +121,7 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
 
       {!hideOpen && unknowns.length > 0 && (
         <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Still open</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Still open</p>
           <ul className="mt-2 space-y-1.5">
             {unknowns.map((q) => (
               <li key={q} className="flex items-start gap-2 text-sm text-foreground/85">
@@ -131,7 +131,7 @@ export default function DealReadCard({ snapshot, buyBox, onAsk, hideOpen }: Prop
                   <button
                     type="button"
                     onClick={() => onAsk(q)}
-                    className="shrink-0 text-xs font-medium text-foreground underline underline-offset-4 hover:text-accent"
+                    className="shrink-0 text-xs font-semibold text-foreground underline underline-offset-4 hover:text-accent"
                   >
                     Ask
                   </button>

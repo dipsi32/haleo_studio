@@ -66,7 +66,7 @@ export default function BuyBoxCard({ accountId, initial, onSaved }: Props) {
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Smallest budget, in $K</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Smallest budget, in $K</span>
           <Input
             inputMode="numeric"
             value={minBudget}
@@ -76,7 +76,7 @@ export default function BuyBoxCard({ accountId, initial, onSaved }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Smallest addition, in sq ft</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Smallest addition, in sq ft</span>
           <Input
             inputMode="numeric"
             value={minSqft}
@@ -88,7 +88,7 @@ export default function BuyBoxCard({ accountId, initial, onSaved }: Props) {
       </div>
 
       <fieldset className="mt-5">
-        <legend className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Project types</legend>
+        <legend className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Project types</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {KINDS.map((k) => {
             const on = kinds.includes(k);

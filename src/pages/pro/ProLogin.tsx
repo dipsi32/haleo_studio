@@ -120,10 +120,10 @@ const ProLogin = () => {
       >
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Logo />
-          <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Pro Workspace
           </span>
-          <h1 className="font-display text-2xl font-light">
+          <h1 className="font-display text-2xl font-semibold">
             {signedInNotContractor
               ? "One step from your workspace"
               : sentTo
@@ -147,7 +147,7 @@ const ProLogin = () => {
           <div className="rounded-3xl border border-border bg-card p-6 text-center shadow-soft md:p-8">
             <h2 className="font-display text-xl">You're signed in</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              As <span className="font-medium text-foreground">{user?.email}</span>. This email isn't linked to a
+              As <span className="font-semibold text-foreground">{user?.email}</span>. This email isn't linked to a
               contractor profile yet. Haleo links it when your business shows up in San Jose's permit records and you
               claim it.
             </p>
@@ -193,7 +193,7 @@ const ProLogin = () => {
             <button
               type="button"
               onClick={() => setMode("signup")}
-              className={`h-9 rounded-full text-xs font-medium uppercase tracking-[0.18em] transition ${
+              className={`h-9 rounded-full text-xs font-semibold uppercase tracking-[0.18em] transition ${
                 mode === "signup" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -202,7 +202,7 @@ const ProLogin = () => {
             <button
               type="button"
               onClick={() => setMode("signin")}
-              className={`h-9 rounded-full text-xs font-medium uppercase tracking-[0.18em] transition ${
+              className={`h-9 rounded-full text-xs font-semibold uppercase tracking-[0.18em] transition ${
                 mode === "signin" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -212,7 +212,7 @@ const ProLogin = () => {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Email
               </label>
               <div className="relative mt-1">
@@ -229,7 +229,7 @@ const ProLogin = () => {
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Password
               </label>
               <div className="relative mt-1">
@@ -248,7 +248,7 @@ const ProLogin = () => {
                 <button
                   type="button"
                   onClick={() => setForgot(true)}
-                  className="mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  className="hit mt-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -265,7 +265,7 @@ const ProLogin = () => {
             <button
               type="button"
               onClick={() => setMode((m) => (m === "signup" ? "signin" : "signup"))}
-              className="font-medium text-accent underline-offset-4 hover:underline"
+              className="hit font-semibold text-accent underline-offset-4 hover:underline"
             >
               {mode === "signup" ? "Sign in" : "Create one"}
             </button>

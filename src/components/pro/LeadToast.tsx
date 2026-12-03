@@ -55,7 +55,7 @@ export default function LeadToast({ readiness: r }: { readiness: LeadReadiness }
                 />
               )}
             </div>
-            <div className="mt-1.5 flex justify-between text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="mt-1.5 flex justify-between text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <span>Early</span>
               <span>Serious</span>
               <span>Ready</span>
@@ -66,25 +66,25 @@ export default function LeadToast({ readiness: r }: { readiness: LeadReadiness }
           {reasons.length > 0 ? (
             <ul className="mt-2.5 space-y-1">
               {reasons.map((s) => (
-                <li key={s.text} className="flex items-start gap-1.5 text-[12.5px] leading-snug text-foreground/85">
+                <li key={s.text} className="flex items-start gap-1.5 text-[12px] leading-snug text-foreground/85">
                   {s.effect === "up" ? <ArrowUp className="mt-0.5 h-3 w-3 shrink-0 text-sage" /> : <ArrowDown className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />}
                   {s.text}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2.5 text-[12.5px] text-foreground/75">They skipped most of the questions. One short call will tell you more.</p>
+            <p className="mt-2.5 text-[12px] text-foreground/75">They skipped most of the questions. One short call will tell you more.</p>
           )}
 
           {r.ask && (
             <>
-              <button type="button" onClick={() => setMore((m) => !m)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-accent">
+              <button type="button" onClick={() => setMore((m) => !m)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-accent">
                 What to ask first <ChevronDown className={`h-3 w-3 transition-transform ${more ? "rotate-180" : ""}`} />
               </button>
-              {more && <p className="mt-1 text-[12.5px] leading-snug text-foreground/80">“{r.ask.question}” {r.ask.why}</p>}
+              {more && <p className="mt-1 text-[12px] leading-snug text-foreground/80">“{r.ask.question}” {r.ask.why}</p>}
             </>
           )}
-          <p className="mt-2 text-[10.5px] text-muted-foreground">From their answers and the brief. Haleo gathers the context; you make the call.</p>
+          <p className="mt-2 text-[12px] text-muted-foreground">From their answers and the brief. Haleo gathers the context; you make the call.</p>
         </motion.div>
       )}
     </AnimatePresence>

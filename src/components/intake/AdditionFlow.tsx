@@ -38,7 +38,7 @@ type Sub = "kind" | "permit" | "plans" | "vision" | "inspiration";
 const SUB_ORDER: Sub[] = ["kind", "permit", "plans", "vision", "inspiration"];
 
 const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">{children}</p>
+  <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{children}</p>
 );
 
 const SubStepDots = ({ sub }: { sub: Sub }) => {
@@ -104,7 +104,7 @@ const KindStep = ({
     <Card>
       <div className="text-center">
         <Eyebrow>Additions · 1 of 5</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           What are we building?
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -145,7 +145,7 @@ const KindStep = ({
                     </Tooltip>
                   )}
                 </div>
-                <p className="font-display text-xl font-medium">{o.label}</p>
+                <p className="font-display text-xl font-semibold">{o.label}</p>
                 <p className="text-sm text-muted-foreground">{o.sub}</p>
               </button>
             );
@@ -173,7 +173,7 @@ const PermitStep = ({
     <Card>
       <div className="text-center">
         <Eyebrow>Additions · 2 of 5</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           Great choice.
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -192,7 +192,7 @@ const PermitStep = ({
                 active ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-accent/40"
               }`}
             >
-              <p className="font-display text-2xl font-medium">{o.label}</p>
+              <p className="font-display text-2xl font-semibold">{o.label}</p>
               <p className="text-sm text-muted-foreground">{o.sub}</p>
             </button>
           );
@@ -225,14 +225,14 @@ const Thumb = ({
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
           <FileText className="h-7 w-7 text-accent" />
-          <span className="line-clamp-2 text-[11px] font-medium text-foreground/80">
+          <span className="line-clamp-2 text-[12px] font-semibold text-foreground/80">
             {asset.name}
           </span>
         </div>
       )}
       <button
         onClick={onRemove}
-        className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground/70 opacity-0 shadow-sm transition-smooth group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
+        className="hit absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-background/90 text-foreground/70 opacity-0 shadow-sm transition-smooth group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground"
         aria-label={`Remove ${asset.name}`}
       >
         <X className="h-3 w-3" />
@@ -267,7 +267,7 @@ const PlansStep = ({
     <Card>
       <div className="text-center">
         <Eyebrow>Additions · 3 of 5</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           Got plans yet?
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -309,7 +309,7 @@ const PlansStep = ({
           <div className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent">
             <Upload className="h-6 w-6" />
           </div>
-          <p className="font-display text-lg font-medium">Drop plans here</p>
+          <p className="font-display text-lg font-semibold">Drop plans here</p>
           <p className="text-xs text-muted-foreground">PDF or JPG · up to a few MBs each</p>
         </div>
 
@@ -370,7 +370,7 @@ const VisionStep = ({
     <Card>
       <div className="text-center">
         <Eyebrow>Additions · 4 of 5</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           What are you envisioning?
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -381,7 +381,7 @@ const VisionStep = ({
       <div className="mx-auto max-w-2xl space-y-6">
         {/* Editable square footage */}
         <div className="rounded-3xl border border-border bg-card p-6 md:p-8 text-center shadow-soft">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Square footage
           </p>
           <div className="mt-3 flex items-center justify-center gap-2">
@@ -400,7 +400,7 @@ const VisionStep = ({
                     setEditing(false);
                   }
                 }}
-                className="w-40 border-b-2 border-accent bg-transparent text-center font-display text-6xl font-medium outline-none"
+                className="w-40 border-b-2 border-accent bg-transparent text-center font-display text-6xl font-semibold outline-none"
               />
             ) : (
               <button
@@ -408,7 +408,7 @@ const VisionStep = ({
                   setDraft(String(display));
                   setEditing(true);
                 }}
-                className="font-display text-6xl font-medium text-foreground transition-smooth hover:text-accent"
+                className="font-display text-6xl font-semibold text-foreground transition-smooth hover:text-accent"
                 aria-label="Edit square footage"
               >
                 {display.toLocaleString()}
@@ -425,7 +425,7 @@ const VisionStep = ({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-medium text-amber-800"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[12px] font-semibold text-amber-800"
               >
                 <Info className="h-3 w-3" /> JADUs typically stay under 500 sq ft.
               </motion.p>
@@ -435,7 +435,7 @@ const VisionStep = ({
 
         {/* Vision textarea */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-          <label className="flex items-center gap-2 font-display text-sm font-medium">
+          <label className="flex items-center gap-2 font-display text-sm font-semibold">
             <Sparkles className="h-4 w-4 text-accent" /> The vision
           </label>
           <Textarea
@@ -474,7 +474,7 @@ const InspirationStep = ({
     <Card>
       <div className="text-center">
         <Eyebrow>Additions · 5 of 5</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           Vibe check.
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -514,7 +514,7 @@ const InspirationStep = ({
           }`}
         >
           <ImageIcon className="h-6 w-6 text-accent" />
-          <p className="font-display text-base font-medium">Drag images or click to upload</p>
+          <p className="font-display text-base font-semibold">Drag images or click to upload</p>
           <p className="text-xs text-muted-foreground">JPG, PNG, HEIC</p>
         </div>
 

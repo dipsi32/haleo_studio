@@ -32,11 +32,11 @@ const DimensionsInput = ({ value, onChange }: Props) => {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 font-display text-sm font-medium">
+        <label className="flex items-center gap-2 font-display text-sm font-semibold">
           <Ruler className="h-4 w-4 text-accent" /> Measurements
         </label>
         {/* unit toggle */}
-        <div className="flex items-center rounded-full border border-border bg-background p-0.5 text-[11px] font-medium">
+        <div className="flex items-center rounded-full border border-border bg-background p-0.5 text-[12px] font-semibold">
           {(["ft", "m"] as LengthUnit[]).map((u) => (
             <button
               key={u}
@@ -64,7 +64,7 @@ const DimensionsInput = ({ value, onChange }: Props) => {
           ] as const
         ).map(({ key, label }) => (
           <div key={key}>
-            <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               {label}
             </label>
             <div className="relative mt-1">
@@ -78,7 +78,7 @@ const DimensionsInput = ({ value, onChange }: Props) => {
                 onChange={(e) => set({ [key]: num(e.target.value) } as Partial<Dimensions>)}
                 className="rounded-xl bg-background pr-9 text-sm tabular-nums"
               />
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium uppercase text-muted-foreground">
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] font-semibold uppercase text-muted-foreground">
                 {dim.unit}
               </span>
             </div>
@@ -89,7 +89,7 @@ const DimensionsInput = ({ value, onChange }: Props) => {
       {area != null && (
         <p className="mt-3 text-xs text-muted-foreground">
           Approx floor area:{" "}
-          <span className="font-medium text-foreground">{area} sq ft</span>
+          <span className="font-semibold text-foreground">{area} sq ft</span>
         </p>
       )}
     </div>

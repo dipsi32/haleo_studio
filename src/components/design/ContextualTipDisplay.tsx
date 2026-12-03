@@ -55,7 +55,7 @@ function ContextualTipCard({ tip, onDismiss, onReact, reaction }: ContextualTipC
             <Icon className="w-3.5 h-3.5" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-[13px] leading-tight text-foreground mb-1">{tip.title}</h4>
+            <h4 className="font-semibold text-[14px] leading-tight text-foreground mb-1">{tip.title}</h4>
             <p className="text-[12px] leading-relaxed text-muted-foreground">{tip.message}</p>
 
             <div className="flex items-center gap-1 mt-2.5">
@@ -68,7 +68,7 @@ function ContextualTipCard({ tip, onDismiss, onReact, reaction }: ContextualTipC
                   key={r.key}
                   onClick={() => onReact(tip.id, r.key)}
                   className={cn(
-                    'flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium transition-all duration-200',
+                    'flex items-center gap-1 px-2 py-1 rounded-full text-[12px] font-semibold transition-all duration-200',
                     'hover:scale-105 active:scale-95',
                     reaction === r.key
                       ? 'bg-primary/20 text-primary ring-1 ring-primary/30'
@@ -156,7 +156,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
             className="rounded-full shadow-lg gap-1.5 bg-card border-border hover:shadow-xl transition-shadow"
           >
             <Lightbulb className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-medium">{tips.length} tip{tips.length !== 1 ? 's' : ''}</span>
+            <span className="text-xs font-semibold">{tips.length} tip{tips.length !== 1 ? 's' : ''}</span>
           </Button>
         </motion.div>
 
@@ -166,7 +166,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
               <DrawerTitle className="flex items-center gap-2 text-sm">
                 <Lightbulb className="w-4 h-4 text-primary" />
                 Haleo's Tips
-                <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-medium ml-1">
+                <span className="text-[12px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-semibold ml-1">
                   {tips.length}
                 </span>
               </DrawerTitle>
@@ -175,7 +175,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
               <TipsList tips={tips} onDismiss={onDismiss} reactions={reactions} onReact={handleReact} />
             </ScrollArea>
             <div className="px-4 py-2.5 border-t border-border">
-              <p className="text-[10px] text-muted-foreground/70 text-center leading-tight">
+              <p className="text-[12px] text-muted-foreground/70 text-center leading-tight">
                 Tips update as you progress through your project
               </p>
             </div>
@@ -203,7 +203,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
             className="rounded-full shadow-lg gap-1.5 bg-card border-border hover:shadow-xl transition-shadow"
           >
             <Lightbulb className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-medium">{tips.length} tip{tips.length !== 1 ? 's' : ''}</span>
+            <span className="text-xs font-semibold">{tips.length} tip{tips.length !== 1 ? 's' : ''}</span>
             <ChevronRight className="w-3 h-3 text-muted-foreground rotate-180" />
           </Button>
         </motion.div>
@@ -221,7 +221,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
               <Lightbulb className="w-3.5 h-3.5 text-primary" />
             </div>
             <span className="text-xs font-semibold text-foreground flex-1">Haleo's Tips</span>
-            <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-medium">
+            <span className="text-[12px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-semibold">
               {tips.length}
             </span>
             <button
@@ -240,7 +240,7 @@ export function TipsContainer({ tips, onDismiss }: TipsContainerProps) {
           </ScrollArea>
 
           <div className="px-3.5 py-2.5 border-t border-border">
-            <p className="text-[10px] text-muted-foreground/70 text-center leading-tight">
+            <p className="text-[12px] text-muted-foreground/70 text-center leading-tight">
               Tips update as you progress through your project
             </p>
           </div>

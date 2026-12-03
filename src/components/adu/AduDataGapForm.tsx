@@ -58,7 +58,7 @@ export default function AduDataGapForm({ gaps, initial, submitting, onSubmit }: 
         <Sparkles className="mt-0.5 h-4 w-4 text-amber-700" />
         <div>
           <p className="text-sm font-semibold text-amber-950">Help us sharpen this estimate</p>
-          <p className="mt-1 text-[13px] text-amber-900/90">
+          <p className="mt-1 text-[14px] text-amber-900/90">
             We couldn't pull a few fields from public records. Fill what you know — even one value
             bumps confidence. You can find lot size and dwelling sqft on Zillow, Redfin, or your
             property tax bill.
@@ -109,7 +109,7 @@ export default function AduDataGapForm({ gaps, initial, submitting, onSubmit }: 
                   key={v}
                   type="button"
                   onClick={() => setFhsz(v)}
-                  className={`flex-1 rounded-full border px-3 py-2 text-[13px] capitalize transition-smooth ${
+                  className={`flex-1 rounded-full border px-3 py-2 text-[14px] capitalize transition-smooth ${
                     fhsz === v
                       ? "border-amber-600 bg-amber-600 text-white"
                       : "border-amber-300 bg-white text-amber-950 hover:bg-amber-100"
@@ -119,7 +119,7 @@ export default function AduDataGapForm({ gaps, initial, submitting, onSubmit }: 
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-[11px] text-amber-900/70">
+            <p className="mt-1 text-[12px] text-amber-900/70">
               Check{" "}
               <a
                 href="https://egis.fire.ca.gov/FHSZ/"
@@ -138,7 +138,7 @@ export default function AduDataGapForm({ gaps, initial, submitting, onSubmit }: 
       <button
         type="submit"
         disabled={submitting}
-        className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-amber-700 px-5 text-sm font-medium text-white transition-smooth disabled:opacity-60"
+        className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-amber-700 px-5 text-sm font-semibold text-white transition-smooth disabled:opacity-60"
       >
         {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {submitting ? "Rechecking…" : "Recheck feasibility"}
@@ -150,7 +150,7 @@ export default function AduDataGapForm({ gaps, initial, submitting, onSubmit }: 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[12px] font-medium text-amber-950">{label}</span>
+      <span className="text-[12px] font-semibold text-amber-950">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

@@ -41,7 +41,7 @@ const ViolationPreventionSection = () => {
 
   const renderGroup = (title: string, items: CheckItem[]) => (
     <div className="mb-5">
-      <h3 className="font-medium text-foreground text-sm mb-3 uppercase tracking-wide">{title}</h3>
+      <h3 className="font-semibold text-foreground text-sm mb-3 uppercase tracking-wide">{title}</h3>
       <div className="space-y-2">
         {items.map((item) => (
           <button
@@ -59,7 +59,7 @@ const ViolationPreventionSection = () => {
               {checked.has(item.text) && <CheckCircle2 className="h-3.5 w-3.5 text-success-foreground" />}
             </div>
             <div>
-              <p className={`text-sm font-medium ${checked.has(item.text) ? "line-through text-muted-foreground" : "text-foreground"}`}>
+              <p className={`text-sm font-semibold ${checked.has(item.text) ? "line-through text-muted-foreground" : "text-foreground"}`}>
                 {item.text}
               </p>
               <p className="text-xs text-muted-foreground">{item.note}</p>
@@ -85,7 +85,7 @@ const ViolationPreventionSection = () => {
             Based on common violations in your area, here's how to stay compliant:
           </p>
         </div>
-        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium shrink-0">
+        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-semibold shrink-0">
           {completed}/{total}
         </span>
       </div>

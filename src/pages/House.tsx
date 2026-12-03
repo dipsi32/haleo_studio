@@ -117,7 +117,7 @@ export default function House() {
                 setFormOpen(true);
                 setTimeout(() => streetRef.current?.focus(), 50);
               }}
-              className="shrink-0 rounded-full border border-border px-3.5 py-2 text-[13px] font-medium transition-smooth hover:bg-secondary"
+              className="shrink-0 rounded-full border border-border px-3.5 py-2 text-[14px] font-semibold transition-smooth hover:bg-secondary"
             >
               Look up another
             </button>
@@ -126,7 +126,7 @@ export default function House() {
         {showForm && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className={`max-w-3xl ${address ? "mb-8" : ""}`}>
           {!address && (
-            <h1 className="font-display text-[2.2rem] font-light leading-[1.06] tracking-tight md:text-[3.2rem]">
+            <h1 className="font-display text-[26px] font-semibold leading-[1.15] tracking-tight md:text-[26px]">
               {wrap ? (
                 <>
                   Your house, <span className="italic">wrapped.</span>
@@ -138,7 +138,7 @@ export default function House() {
               )}
             </h1>
           )}
-          <p className={`mt-5 max-w-xl text-[17px] leading-relaxed text-muted-foreground ${address ? "hidden" : ""}`}>
+          <p className={`mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground ${address ? "hidden" : ""}`}>
             {wrap
               ? "Every permit the city has on file for your home, told as a story in 30 seconds: the big moments, the busiest decade, and what kind of house it is. Then share it."
               : "The permits the city has on file for your home, who did the work, and whether the city signed it off. Unfinished permits follow a house to the next job and to the sale. Better to know now."}
@@ -170,13 +170,13 @@ export default function House() {
               <button
                 type="button"
                 onClick={lookUp}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-medium text-background transition-smooth hover:opacity-90"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-smooth hover:opacity-90"
               >
                 Look it up <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            {nudge && <p className="mt-3 px-2 text-[13px] text-accent">{nudge}</p>}
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 px-2 text-[12.5px] text-muted-foreground">
+            {nudge && <p className="mt-3 px-2 text-[14px] text-accent">{nudge}</p>}
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 px-2 text-[12px] text-muted-foreground">
               {["No sign-up", "City records, read for you", "We don't share your address"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.5} /> {t}

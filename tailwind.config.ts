@@ -13,8 +13,24 @@ export default {
       },
     },
     extend: {
+      // The type scale (docs/design-values.md): almost everything between 12px
+      // and 26px; hierarchy from weight (400/600) and colour, not size jumps.
+      fontSize: {
+        xs: ["0.75rem", { lineHeight: "1.33" }], // 12 micro-labels
+        sm: ["0.875rem", { lineHeight: "1.35" }], // 14 metadata
+        base: ["0.9375rem", { lineHeight: "1.45" }], // 15 body
+        lg: ["1rem", { lineHeight: "1.25" }], // 16 card titles
+        xl: ["1.375rem", { lineHeight: "1.2", letterSpacing: "-0.015em" }], // 22 sections
+        "2xl": ["1.375rem", { lineHeight: "1.2", letterSpacing: "-0.015em" }],
+        "3xl": ["1.625rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }], // 26 page titles
+        "4xl": ["1.625rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        "5xl": ["1.625rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        "6xl": ["1.625rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        "7xl": ["1.625rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+      },
       fontFamily: {
-        display: ['"Outfit"', '"Figtree"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
+        serif: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
         sans: ['"Figtree"', 'ui-sans-serif', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
       },
       colors: {
@@ -92,6 +108,9 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 4px)",
         sm: "calc(var(--radius) - 8px)",
+        // 12px for cards and photos, 16px for the big panels. Nothing rounder but pills.
+        "2xl": "12px",
+        "3xl": "16px",
       },
       keyframes: {
         "accordion-down": {

@@ -17,7 +17,7 @@ const PillGroup = ({ options, selected, onToggle, multi = true }: Props) => {
             key={o.value}
             onClick={() => onToggle(o.value)}
             className={cn(
-              "rounded-full border px-5 py-2.5 text-sm font-medium transition-smooth",
+              "rounded-full border px-5 py-2.5 text-sm font-semibold transition-smooth",
               active
                 ? "border-accent bg-accent text-accent-foreground shadow-soft"
                 : "border-border bg-card text-foreground/80 hover:border-foreground/30 hover:bg-secondary",

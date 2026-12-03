@@ -70,7 +70,7 @@ const CoveragePill = ({
     <Tooltip delayDuration={120}>
       <TooltipTrigger asChild>
         <span
-          className={`inline-flex cursor-help items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${classes}`}
+          className={`inline-flex cursor-help items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${classes}`}
         >
           <Icon className="h-3 w-3" /> {label}
         </span>
@@ -104,7 +104,7 @@ const CslbSignals = ({
   if (verifying && !license) {
     return (
       <div className={variant === "card" ? "space-y-2.5" : "space-y-4"}>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-semibold text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           Verifying license with CSLB…
         </span>
@@ -157,9 +157,9 @@ const CslbSignals = ({
             )}
             {lic.expirationLabel && (
               <p
-                className={`mt-1 text-[11px] ${
-                  lic.tone === "expiring" ? "text-accent font-medium"
-                  : lic.tone === "expired" || lic.tone === "suspended" ? "text-destructive font-medium"
+                className={`mt-1 text-[12px] ${
+                  lic.tone === "expiring" ? "text-accent font-semibold"
+                  : lic.tone === "expired" || lic.tone === "suspended" ? "text-destructive font-semibold"
                   : "text-muted-foreground"
                 }`}
               >
@@ -211,7 +211,7 @@ const CslbSignals = ({
         ) : discipline.known ? (
           <Tooltip delayDuration={120}>
             <TooltipTrigger asChild>
-              <span className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-sage/30 bg-sage/15 px-2.5 py-0.5 text-[11px] font-medium text-sage">
+              <span className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-sage/30 bg-sage/15 px-2.5 py-0.5 text-[12px] font-semibold text-sage">
                 <CheckCircle2 className="h-3 w-3" /> No complaints on record ✓
               </span>
             </TooltipTrigger>
@@ -223,7 +223,7 @@ const CslbSignals = ({
 
         {/* 4. Tenure + business name match */}
         {(lic.yearsLicensed !== null || nameMatch.status !== "unknown") && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
             {lic.yearsLicensed !== null && (
               <span className="inline-flex items-center gap-1">
                 <Link2 className="h-3 w-3" />
@@ -245,7 +245,7 @@ const CslbSignals = ({
             {nameMatch.status === "mismatch" && (
               <Tooltip delayDuration={120}>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex cursor-help items-center gap-1 text-accent font-medium">
+                  <span className="inline-flex cursor-help items-center gap-1 text-accent font-semibold">
                     <AlertTriangle className="h-3 w-3" /> Business name mismatch — verify before hiring
                     <InfoTip>{EXPLAIN.nameMatch}</InfoTip>
                   </span>

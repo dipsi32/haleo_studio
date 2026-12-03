@@ -139,7 +139,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
         <>
           {/* The link they share: their name, nothing else. */}
           <div className="mt-5 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Your link</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your link</p>
             <p className="mt-1 break-all font-display text-xl">
               <span className="text-muted-foreground">{host}/</span>
               {handle}
@@ -165,7 +165,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
             </div>
             {editing && (
               <div className="mt-4">
-                <label htmlFor="front-door-handle" className="text-sm font-medium">
+                <label htmlFor="front-door-handle" className="text-sm font-semibold">
                   Pick a short name your clients will recognize
                 </label>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -198,7 +198,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
             {FRONT_DOOR_SOURCES.filter((s) => s.id !== "text").map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-background/60 px-4 py-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{s.label}</p>
+                  <p className="text-sm font-semibold">{s.label}</p>
                   <p className="text-xs text-muted-foreground">{s.where}</p>
                 </div>
                 <Button size="sm" variant="outline" className="rounded-full" onClick={() => copy(s.id, url(s.id), "Link")}>
@@ -211,7 +211,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
 
           {/* Their color */}
           <div className="mt-6 rounded-2xl border border-border bg-background/60 p-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-semibold">
               <Palette className="h-4 w-4 text-accent" /> Your color
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -240,7 +240,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
 
           {/* The button for their site */}
           <div className="mt-6 rounded-2xl border border-border bg-background/60 p-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-semibold">
               <Code2 className="h-4 w-4 text-accent" /> Put it on your website
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -259,7 +259,7 @@ export default function FrontDoorCard({ accountId, contractorId, branding, compa
               <ul className="mt-3 space-y-2 text-sm">
                 {HOW_TO.map((h) => (
                   <li key={h.site} className="rounded-xl bg-secondary/50 px-3 py-2">
-                    <span className="font-medium">{h.site}:</span> <span className="text-foreground/80">{h.steps}</span>
+                    <span className="font-semibold">{h.site}:</span> <span className="text-foreground/80">{h.steps}</span>
                   </li>
                 ))}
               </ul>

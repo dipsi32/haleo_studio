@@ -23,7 +23,7 @@ const SOURCE_STYLE: Record<Source, string> = {
 };
 
 const SourceBadge = ({ source }: { source: Source }) => (
-  <span className={`ml-2 inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium ${SOURCE_STYLE[source]}`}>
+  <span className={`ml-2 inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 align-middle text-[12px] font-semibold ${SOURCE_STYLE[source]}`}>
     {SOURCE_LABEL[source]}
   </span>
 );
@@ -34,7 +34,7 @@ function ItemList({ items, empty }: { items: PrepItem[]; empty: string }) {
     <ul className="mt-2 space-y-2">
       {items.map((i) => (
         <li key={i.text} className="text-sm leading-snug text-foreground/90">
-          <span className={i.tone === "watch" ? "font-medium" : undefined}>{i.text}</span>
+          <span className={i.tone === "watch" ? "font-semibold" : undefined}>{i.text}</span>
           <SourceBadge source={i.source} />
           {i.note && <span className="mt-0.5 block text-[12px] text-muted-foreground">{i.note}</span>}
         </li>
@@ -80,7 +80,7 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
     <section className="rounded-2xl border border-foreground/15 bg-card p-5" aria-label="Visit prep">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             <Compass className="h-3.5 w-3.5" /> Visit prep
           </p>
           <p className="mt-1 font-display text-lg leading-snug">Know the job before you drive out.</p>
@@ -100,16 +100,16 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
 
       {prep.surprises.length > 0 ? (
         <div className="mt-5">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Worth knowing before you knock</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Worth knowing before you knock</p>
           <ol className="mt-2 space-y-3">
             {prep.surprises.map((s) => (
               <li key={s.text} className="rounded-xl border border-border bg-background p-3.5">
-                <p className="text-sm font-medium leading-snug">
+                <p className="text-sm font-semibold leading-snug">
                   {s.text}
                   <SourceBadge source={s.source} />
                 </p>
                 {s.note && <p className="mt-1 text-[12px] leading-snug text-muted-foreground">{s.note}</p>}
-                <p className="mt-2 flex items-start gap-1.5 text-[13px] italic leading-snug text-foreground/80">
+                <p className="mt-2 flex items-start gap-1.5 text-[14px] italic leading-snug text-foreground/80">
                   <Quote className="mt-0.5 h-3 w-3 shrink-0 text-accent" />
                   <span>{s.opener}</span>
                 </p>
@@ -127,19 +127,19 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
 
       <div className={`mt-5 grid gap-3 ${demo ? "" : "sm:grid-cols-3"}`}>
         <div className="rounded-xl border border-border bg-background p-3.5">
-          <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <Home className="h-3 w-3" /> Home and lot
           </p>
           <ItemList items={prep.home} empty="Nothing came through from public records for this address." />
         </div>
         <div className="rounded-xl border border-border bg-background p-3.5">
-          <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <Wrench className="h-3 w-3" /> The work
           </p>
           <ItemList items={prep.work} empty="" />
         </div>
         <div className="rounded-xl border border-border bg-background p-3.5">
-          <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
             <Users className="h-3 w-3" /> The people
           </p>
           <ItemList items={prep.people} empty="They haven't shared more yet. Good questions below." />
@@ -149,10 +149,10 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
       {prep.history.length > 0 && (
         <details className="group mt-4 rounded-xl border border-border bg-background p-3.5" open={prep.history.length <= 6}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <History className="h-3 w-3" /> House history · {prep.history.length} permit{prep.history.length === 1 ? "" : "s"}
             </span>
-            <span className="text-[11px] text-muted-foreground">City of San José file</span>
+            <span className="text-[12px] text-muted-foreground">City of San José file</span>
           </summary>
           <ol className="mt-2.5 space-y-1.5">
             {prep.history.map((h, i) => (
@@ -170,7 +170,7 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
 
       {prep.confirm.length > 0 && (
         <div className="mt-5">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Confirm on site</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Confirm on site</p>
           <p className="mt-1 text-[12px] text-muted-foreground">
             Nobody knows these until someone is standing there. Naming them out loud reads as craft.
           </p>
@@ -187,7 +187,7 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
 
       {prep.asks.length > 0 && (
         <div className="mt-5">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Good questions to ask</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Good questions to ask</p>
           <ul className="mt-2 space-y-2">
             {prep.asks.map((a) => (
               <li key={a.question} className="flex items-start gap-2 text-sm text-foreground/90">
@@ -203,7 +203,7 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
                       onAsk(a.question);
                       track("visit_prep_question_added", {});
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground underline underline-offset-4 hover:text-accent"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-4 hover:text-accent"
                   >
                     <MessageCircle className="h-3 w-3" /> Ask
                   </button>
@@ -215,13 +215,13 @@ export default function VisitPrepCard({ snapshot, buyBox, homeownerName, onAsk, 
       )}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <p className="max-w-md text-[11px] leading-snug text-muted-foreground">
+        <p className="max-w-md text-[12px] leading-snug text-muted-foreground">
           Built from public records and the homeowner's brief. Codes and setbacks change, so confirm anything that matters with the city.
         </p>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium hover:border-foreground/40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-semibold hover:border-foreground/40"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-sage" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
           {copied ? "Copied. Paste it anywhere." : "Copy cheat sheet"}

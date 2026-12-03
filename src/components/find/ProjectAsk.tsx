@@ -33,12 +33,12 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
       >
         <ArrowLeft className="h-3.5 w-3.5" /> {answer}
       </button>
-      <h1 className="mt-5 font-display text-[32px] font-medium leading-[1.06] tracking-[-0.02em] min-[390px]:text-[35px] md:text-[50px]">
-        Got a project in mind? <em className="italic text-accent-soft-foreground">Let's find the three who fit.</em>
+      <h1 className="mt-5 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] min-[390px]:text-[26px] md:text-[26px]">
+        Got a project in mind? <em className="not-italic text-muted-foreground">Let's find the three who fit.</em>
       </h1>
 
       {/* The two answers, asked as a question: picking one isn't a submit. */}
-      <p id="start-q" className="mt-7 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Where are you starting?</p>
+      <p id="start-q" className="mt-7 text-[14px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Where are you starting?</p>
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-labelledby="start-q">
         {(
           [
@@ -65,8 +65,8 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
                 {on && <span className="h-2.5 w-2.5 rounded-full bg-accent-soft-foreground" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-medium text-foreground">{o.t}</span>
-                <span className="block text-[13px] text-muted-foreground">{o.d}</span>
+                <span className="block text-[16px] font-semibold text-foreground">{o.t}</span>
+                <span className="block text-[14px] text-muted-foreground">{o.d}</span>
               </span>
               <o.Icon aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${on ? "text-accent-soft-foreground" : "text-muted-foreground/60"}`} />
             </button>
@@ -93,7 +93,7 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
   useEffect(() => {
     if (window.matchMedia?.("(pointer: fine)").matches) area.current?.focus({ preventScroll: true });
   }, []);
-  const box = "rounded-[24px] border border-[#ebe4d6] bg-card p-5 shadow-soft md:p-6";
+  const box = "rounded-3xl border border-[#EBEBEB] bg-card p-5 shadow-soft md:p-6";
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 grid gap-3">
       <form
@@ -105,10 +105,10 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
           onGo(shortlistUrl({ text }));
         }}
       >
-        <p className="flex items-center gap-2 text-[16px] font-medium">
+        <p className="flex items-center gap-2 text-[16px] font-semibold">
           <ClipboardPaste className="h-4 w-4 text-accent-soft-foreground" /> Paste the thread
         </p>
-        <p className="mt-0.5 text-[13.5px] text-muted-foreground">From WhatsApp, Nextdoor or Reddit. We'll pull out every name and read each one's city record.</p>
+        <p className="mt-0.5 text-[14px] text-muted-foreground">From WhatsApp, Nextdoor or Reddit. We'll pull out every name and read each one's city record.</p>
         <textarea
           ref={area}
           value={text}
@@ -118,7 +118,7 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
           aria-label="The thread"
           className="mt-3 w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-[16px] outline-none transition-smooth focus:border-foreground"
         />
-        <button type="submit" className="mt-3 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90">
+        <button type="submit" className="mt-3 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[15px] font-semibold text-background transition-smooth hover:bg-foreground/90">
           Read these names <ArrowRight className="h-4 w-4" />
         </button>
       </form>
@@ -131,7 +131,7 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
           onGo(shortlistUrl({ name }));
         }}
       >
-        <p className="flex items-center gap-2 text-[16px] font-medium">
+        <p className="flex items-center gap-2 text-[16px] font-semibold">
           <Search className="h-4 w-4 text-accent-soft-foreground" /> Or look up one contractor
         </p>
         <div className="mt-3 flex gap-2">
@@ -142,7 +142,7 @@ function SomeoneInMind({ onGo }: { onGo: (to: string) => void }) {
             aria-label="Contractor's name or company"
             className="h-[50px] min-w-0 flex-1 rounded-xl border border-border bg-background px-4 text-[16px] outline-none transition-smooth focus:border-foreground"
           />
-          <button type="submit" className="inline-flex h-[50px] shrink-0 items-center gap-1.5 rounded-xl border border-foreground px-4 text-[15px] font-medium transition-smooth hover:bg-foreground hover:text-background">
+          <button type="submit" className="inline-flex h-[50px] shrink-0 items-center gap-1.5 rounded-xl border border-foreground px-4 text-[15px] font-semibold transition-smooth hover:bg-foreground hover:text-background">
             Look up
           </button>
         </div>
@@ -323,8 +323,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
   const steps: Ask[] = ["job", "vibe", "where"];
   const input =
-    "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[17px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
-  const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15.5px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
+    "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[16px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
+  const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
   const chosen = scope[cur] ? vibesOf(scope[cur]) : [];
   const answered = !writing && (chosen.length > 0 || !!ownWords(scope[cur]?.words));
   const prevGoal = cur > 0 && scope[cur - 1] ? goalOf(scope[cur - 1]) : null;
@@ -339,19 +339,19 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         if (ask === "vibe") return saveWords();
         go();
       }}
-      className="mt-4 overflow-hidden rounded-[24px] border border-[#ebe4d6] bg-card shadow-soft"
+      className="mt-4 overflow-hidden rounded-3xl border border-[#EBEBEB] bg-card shadow-soft"
     >
       {/* Their vision, writing itself. */}
       <div className="bg-gradient-to-b from-accent-soft/50 to-transparent px-5 pb-4 pt-5 md:px-7 md:pt-6">
         <div className="flex items-center justify-between">
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your project, in your words</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your project, in your words</p>
           <div className="flex gap-1.5" aria-hidden>
             {steps.map((x, i) => (
               <span key={x} className={`h-1.5 rounded-full transition-all duration-300 ${i <= steps.indexOf(ask) ? "w-5 bg-accent" : "w-1.5 bg-foreground/15"}`} />
             ))}
           </div>
         </div>
-        <p aria-live="polite" className="mt-3 font-display text-[25px] font-medium leading-[1.4] tracking-[-0.01em] md:text-[32px]">
+        <p aria-live="polite" className="mt-3 font-display text-[26px] font-semibold leading-[1.4] tracking-[-0.01em] md:text-[26px]">
           {first ? first.before : "I'd love my"} {slot("n0", live[0] ? first!.noun : null, "Pick your project", () => setAsk("job"), ask === "job", peekPart ? PARTS[peekPart].noun : null)}
           {live[0] && (
             <>
@@ -376,7 +376,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, delay: 0.15 }}
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-background/80 py-1 pl-1.5 pr-3 text-[13px] font-medium text-accent-soft-foreground shadow-soft"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-background/80 py-1 pl-1.5 pr-3 text-[14px] font-semibold text-accent-soft-foreground shadow-soft"
             >
               <span aria-hidden className="inline-block h-3 w-6 animate-pulse rounded bg-accent/35" />
               {hint}
@@ -391,7 +391,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         <AnimatePresence mode="wait">
           {ask === "job" && (
             <motion.div key="job" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              <p className="text-[16px] font-medium">What are you dreaming about?</p>
+              <p className="text-[16px] font-semibold">What are you dreaming about?</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Your project">
                 {PROJECT_TILES.map((k) => {
                   const Icon = TILE_ICON[k] ?? Wrench;
@@ -413,8 +413,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                     >
                       <Icon className={`h-5 w-5 ${on ? "text-accent" : "text-accent-soft-foreground"}`} strokeWidth={1.75} />
                       <span>
-                        <span className="block text-[15.5px] font-medium leading-tight">{PARTS[k].label}</span>
-                        <span className={`block text-[12.5px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{TILE_SUB[k]}</span>
+                        <span className="block text-[15px] font-semibold leading-tight">{PARTS[k].label}</span>
+                        <span className={`block text-[12px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{TILE_SUB[k]}</span>
                       </span>
                     </button>
                   );
@@ -434,7 +434,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                     }}
                     onMouseEnter={() => !scope.length && setPeekPart(k)}
                     onMouseLeave={() => setPeekPart(null)}
-                    className={`min-h-[40px] rounded-full border px-3.5 text-[14.5px] transition-colors duration-100 active:scale-[0.98] ${
+                    className={`min-h-[40px] rounded-full border px-3.5 text-[14px] transition-colors duration-100 active:scale-[0.98] ${
                       scope[0]?.key === k ? "border-foreground bg-foreground text-background" : "border-border bg-background/60 text-foreground/85 hover:border-foreground/40"
                     }`}
                   >
@@ -447,8 +447,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
 
           {ask === "vibe" && part && (
             <motion.div key={`vibe-${cur}-${part.key}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              <p className="text-[16px] font-medium">{cur > 0 ? `And the ${part.short}?` : part.ask}</p>
-              <p className="text-[13.5px] text-muted-foreground">Pick any that fit.</p>
+              <p className="text-[16px] font-semibold">{cur > 0 ? `And the ${part.short}?` : part.ask}</p>
+              <p className="text-[14px] text-muted-foreground">Pick any that fit.</p>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={part.ask}>
                 {prevGoal && (
                   <button type="button" onClick={sameAgain} aria-pressed={!writing && !!scope[cur] && goalOf(scope[cur]) === prevGoal} className={chip(!writing && !!scope[cur] && goalOf(scope[cur]) === prevGoal)}>
@@ -477,7 +477,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   <button
                     type="button"
                     onClick={() => setWriting(true)}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-dashed border-accent/60 bg-accent-soft/40 px-4 text-[15.5px] text-accent-soft-foreground transition-colors hover:bg-accent-soft"
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-dashed border-accent/60 bg-accent-soft/40 px-4 text-[15px] text-accent-soft-foreground transition-colors hover:bg-accent-soft"
                   >
                     <PenLine className="h-4 w-4" /> In my own words
                   </button>
@@ -494,7 +494,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                     enterKeyHint="next"
                     className={`${input} flex-1`}
                   />
-                  <button type="submit" disabled={!ownWords(words)} className="inline-flex h-[54px] shrink-0 items-center gap-1.5 rounded-2xl bg-foreground px-5 text-[15px] font-medium text-background transition-smooth hover:bg-foreground/90 disabled:opacity-40">
+                  <button type="submit" disabled={!ownWords(words)} className="inline-flex h-[54px] shrink-0 items-center gap-1.5 rounded-2xl bg-foreground px-5 text-[15px] font-semibold text-background transition-smooth hover:bg-foreground/90 disabled:opacity-40">
                     Next <ArrowRight className="h-4 w-4" />
                   </button>
                 </motion.div>
@@ -518,7 +518,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                         </button>
                       ))
                     : (
-                        <button type="button" onClick={toWhole} className="inline-flex min-h-[38px] items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent-soft-foreground underline-offset-4 hover:underline">
+                        <button type="button" onClick={toWhole} className="inline-flex min-h-[38px] items-center gap-1 rounded-full px-2 text-[14px] font-semibold text-accent-soft-foreground underline-offset-4 hover:underline">
                           More than that? Make it the whole home <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -530,13 +530,13 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   onClick={toWhere}
-                  className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15.5px] font-medium text-background transition-smooth hover:bg-foreground/90"
+                  className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15px] font-semibold text-background transition-smooth hover:bg-foreground/90"
                 >
                   {chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
                 </motion.button>
               ) : (
                 !writing && (
-                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[13.5px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[14px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                     Skip, I'll explain later
                   </button>
                 )
@@ -546,8 +546,8 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
 
           {ask === "where" && (
             <motion.div key="where" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              <p className="text-[16px] font-medium">Where's home?</p>
-              <p className="text-[13.5px] text-muted-foreground">We match it to who's done this work near you.</p>
+              <p className="text-[16px] font-semibold">Where's home?</p>
+              <p className="text-[14px] text-muted-foreground">We match it to who's done this work near you.</p>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_100px] gap-2">
                 <input
                   ref={streetRef}
@@ -576,14 +576,14 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   className={input}
                 />
               </div>
-              {nudge && <p className="mt-2.5 text-[13.5px] text-destructive">{nudge}</p>}
+              {nudge && <p className="mt-2.5 text-[14px] text-destructive">{nudge}</p>}
               <button
                 type="submit"
-                className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-center text-[16px] font-medium leading-tight text-background shadow-lift transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
+                className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-center text-[16px] font-semibold leading-tight text-background shadow-lift transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
               >
                 Show me contractors who best fit my project <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
-              <p className="mt-3 text-center text-[13px] text-muted-foreground">Free. From San José's permit records. No ads, no ratings.</p>
+              <p className="mt-3 text-center text-[14px] text-muted-foreground">Free. From San José's permit records. No ads, no ratings.</p>
             </motion.div>
           )}
         </AnimatePresence>

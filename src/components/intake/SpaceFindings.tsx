@@ -59,11 +59,11 @@ const FindingCard = ({ f }: { f: Finding }) => {
         </a>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-snug text-foreground">
+        <p className="text-sm font-semibold leading-snug text-foreground">
           {f.title}
           <span
             className={cn(
-              "ml-2 inline-flex items-center rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium",
+              "ml-2 inline-flex items-center rounded-full border px-2 py-0.5 align-middle text-[12px] font-semibold",
               source.cls,
             )}
           >
@@ -72,13 +72,13 @@ const FindingCard = ({ f }: { f: Finding }) => {
         </p>
         {f.detail && <p className="mt-1 text-sm leading-relaxed text-foreground/75">{f.detail}</p>}
         {f.why && (
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground/70">Why it matters: </span>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+            <span className="font-semibold text-foreground/70">Why it matters: </span>
             {f.why}
           </p>
         )}
         {f.next_step && (
-          <p className="mt-1.5 inline-flex items-start gap-1.5 text-[13px] leading-relaxed text-foreground/85">
+          <p className="mt-1.5 inline-flex items-start gap-1.5 text-[14px] leading-relaxed text-foreground/85">
             <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
             <span>{f.next_step}</span>
           </p>
@@ -98,7 +98,7 @@ export const SpaceFindings = ({ findings }: { findings: Finding[] }) => {
         const Icon = g.icon;
         return (
           <section key={g.key}>
-            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/60">
+            <h3 className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground/60">
               <span className={cn("grid h-6 w-6 place-items-center rounded-full", g.iconCls)}>
                 <Icon className="h-3.5 w-3.5" />
               </span>
@@ -184,23 +184,23 @@ export const DesignIdeasTeaser = ({ room, compact = false }: { room?: string; co
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="text-[15px] font-medium leading-snug text-foreground">
+          <span className="text-[15px] font-semibold leading-snug text-foreground">
             {asked ? "You're on the list" : `Picture ${where}, redesigned`}
           </span>
           {!asked && (
-            <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Soon
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-foreground/70">
+        <span className="mt-0.5 block text-[14px] leading-snug text-foreground/70">
           {asked
             ? `We'll show you design ideas for ${where} as soon as they're ready.`
             : "Layouts, colors and finishes, made from your own photos."}
         </span>
       </span>
       {!asked && (
-        <span className="hidden shrink-0 items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background sm:inline-flex">
           Get early access <ArrowRight className="h-3.5 w-3.5" />
         </span>
       )}

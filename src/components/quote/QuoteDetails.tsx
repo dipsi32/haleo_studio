@@ -69,7 +69,7 @@ export default function QuoteDetails({ section, onClose, pricing, contract, cont
   );
 }
 
-const Note = ({ children }: { children: React.ReactNode }) => <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">{children}</p>;
+const Note = ({ children }: { children: React.ReactNode }) => <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">{children}</p>;
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-sm text-muted-foreground">{children}</p>;
 
 function Body({ section, pricing, contract, contractorName, questions }: Omit<Props, "onClose" | "section"> & { section: Section }) {
@@ -90,7 +90,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
           </div>
           {ep.lineItems?.length > 0 && (
             <>
-              <p className="mt-5 text-[13px] font-medium text-muted-foreground">Line items</p>
+              <p className="mt-5 text-[14px] font-semibold text-muted-foreground">Line items</p>
               <div className="mt-1">
                 {ep.lineItems.map((li, i) => (
                   <Field
@@ -99,7 +99,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
                     value={
                       <>
                         {fmtMoney(li.cost)}
-                        {/allowance/i.test(li.item) && <span className="block text-[11px] font-normal text-amber-700">Allowance: the final cost depends on what you pick</span>}
+                        {/allowance/i.test(li.item) && <span className="block text-[12px] font-normal text-amber-700">Allowance: the final cost depends on what you pick</span>}
                       </>
                     }
                   />
@@ -131,14 +131,14 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
               aria-label={`Your quote, ${fmtMoney(cost)}`}
             />
           </div>
-          <p className="mt-2 text-[13px] text-foreground">Your quote: {fmtMoney(cost)}</p>
-          <p className="mt-5 text-[13px] font-medium text-foreground">
+          <p className="mt-2 text-[14px] text-foreground">Your quote: {fmtMoney(cost)}</p>
+          <p className="mt-5 text-[14px] font-semibold text-foreground">
             Built from {srcs.length} source{srcs.length === 1 ? "" : "s"}
           </p>
-          <ul className="mt-2 space-y-1.5 text-[13px] text-muted-foreground">
+          <ul className="mt-2 space-y-1.5 text-[14px] text-muted-foreground">
             {srcs.map((s) => (
               <li key={s.name}>
-                {s.detail ? <span className="font-medium text-foreground">{s.detail}</span> : null}
+                {s.detail ? <span className="font-semibold text-foreground">{s.detail}</span> : null}
                 {s.detail ? " from " : ""}
                 {s.name}
               </li>
@@ -203,10 +203,10 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
           {list.map((ins, i) => (
             <li key={i} className="rounded-xl border border-border p-4">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[15px] font-medium text-foreground">{ins.title}</p>
+                <p className="text-[15px] font-semibold text-foreground">{ins.title}</p>
                 <SourceBadge source={sourceOf(ins.source)} />
               </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{ins.detail}</p>
+              <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{ins.detail}</p>
             </li>
           ))}
         </ul>
@@ -266,9 +266,9 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
           {list.length > 0 && (
             <ul className="mt-4 space-y-2">
               {list.map((p, i) => (
-                <li key={i} className="rounded-xl border border-border p-3 text-[13px]">
+                <li key={i} className="rounded-xl border border-border p-3 text-[14px]">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-medium text-foreground">{p.permit_number}</span>
+                    <span className="font-semibold text-foreground">{p.permit_number}</span>
                     <span className={cn("text-[12px]", p.status === "Finaled" ? "text-sage" : "text-muted-foreground")}>{p.status === "Finaled" ? "Signed off" : p.status}</span>
                   </div>
                   <p className="mt-0.5 text-muted-foreground">{p.description}</p>
@@ -285,7 +285,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
       const roadmap = contract?.roadmap || [];
       return (
         <div>
-          <p className="text-[13px] font-medium text-muted-foreground">Payment</p>
+          <p className="text-[14px] font-semibold text-muted-foreground">Payment</p>
           {pay.text ? (
             <div className="mt-2 rounded-xl border border-border p-4">
               <div className="flex items-start justify-between gap-2">
@@ -293,7 +293,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
                 <SourceBadge source="theirs" />
               </div>
               {pay.frontLoaded && (
-                <p className="mt-2 text-[13px] leading-relaxed text-amber-700">A big share is due before work starts. Ask to tie payments to finished work instead.</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-amber-700">A big share is due before work starts. Ask to tie payments to finished work instead.</p>
               )}
             </div>
           ) : (
@@ -309,19 +309,19 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
           {roadmap.length > 0 && (
             <>
               <div className="mt-6 flex items-center justify-between gap-2">
-                <p className="text-[13px] font-medium text-muted-foreground">Typical phases for a job like this</p>
+                <p className="text-[14px] font-semibold text-muted-foreground">Typical phases for a job like this</p>
                 <SourceBadge source="ours" />
               </div>
               <ol className="mt-2 space-y-3">
                 {roadmap.map((s, i) => (
                   <li key={s.stage} className="flex gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-medium">{i + 1}</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-medium text-foreground">{s.stage}</span>
+                        <span className="text-sm font-semibold text-foreground">{s.stage}</span>
                         <span className="shrink-0 text-[12px] text-muted-foreground">{s.duration}</span>
                       </div>
-                      <p className="text-[13px] text-muted-foreground">
+                      <p className="text-[14px] text-muted-foreground">
                         {s.description}
                         {s.inspections > 0 ? ` ${s.inspections} inspection${s.inspections > 1 ? "s" : ""}.` : ""}
                       </p>
@@ -343,12 +343,12 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
           {list.map((a, i) => (
             <li key={i} className="rounded-xl border border-border p-4">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[15px] font-medium text-foreground">{a.action}</p>
+                <p className="text-[15px] font-semibold text-foreground">{a.action}</p>
                 <span className="shrink-0 text-[12px] text-muted-foreground">{a.deadline}</span>
               </div>
-              <p className="mt-1 text-[13px] text-muted-foreground">{a.detail}</p>
+              <p className="mt-1 text-[14px] text-muted-foreground">{a.detail}</p>
               {a.url && (
-                <a href={a.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] text-accent hover:underline">
+                <a href={a.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[14px] text-accent hover:underline">
                   Open <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -393,7 +393,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
       return (
         <div>
           <SourceBadge source="ours" />
-          <p className="mt-3 font-display text-3xl font-light">
+          <p className="mt-3 font-display text-3xl font-normal">
             {rs.overall}
             <span className="text-base text-muted-foreground"> / 100</span>
           </p>
@@ -402,7 +402,7 @@ function Body({ section, pricing, contract, contractorName, questions }: Omit<Pr
             <ul className="mt-5 space-y-3">
               {rs.categories.map((c) => (
                 <li key={c.name}>
-                  <div className="flex justify-between text-[13px]">
+                  <div className="flex justify-between text-[14px]">
                     <span className="text-foreground">{c.name}</span>
                     <span className="text-muted-foreground">{c.score}</span>
                   </div>
@@ -432,15 +432,15 @@ function FlagCard({ flag }: { flag: RedFlag }) {
   const s = SEVERITY[flag.severity] || SEVERITY.notice;
   return (
     <div className="rounded-xl border border-border p-4">
-      <p className={cn("text-[11px] font-semibold uppercase tracking-[0.12em]", s.cls)}>{s.label}</p>
-      <p className="mt-1 text-[15px] font-medium text-foreground">{flag.title}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{flag.detail}</p>
+      <p className={cn("text-[12px] font-semibold uppercase tracking-[0.12em]", s.cls)}>{s.label}</p>
+      <p className="mt-1 text-[15px] font-semibold text-foreground">{flag.title}</p>
+      <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{flag.detail}</p>
       {flag.evidence && (
-        <p className="mt-2 text-[13px] leading-relaxed text-foreground/80">
+        <p className="mt-2 text-[14px] leading-relaxed text-foreground/80">
           {flag.evidence} <SourceBadge source={sourceOf(flag.source)} />
         </p>
       )}
-      {flag.whatToDo && <p className="mt-2 rounded-lg bg-secondary px-3 py-2 text-[13px] text-foreground">{flag.whatToDo}</p>}
+      {flag.whatToDo && <p className="mt-2 rounded-lg bg-secondary px-3 py-2 text-[14px] text-foreground">{flag.whatToDo}</p>}
     </div>
   );
 }
@@ -462,7 +462,7 @@ function MessageBody({ contractorName, questions }: { contractorName: string; qu
   };
   return (
     <div>
-      <p className="text-[13px] text-muted-foreground">Edit anything you like. Nothing is sent until you send it.</p>
+      <p className="text-[14px] text-muted-foreground">Edit anything you like. Nothing is sent until you send it.</p>
       <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="mt-3 min-h-[260px] text-[15px] leading-relaxed" aria-label="Message to the contractor" />
       <Button onClick={copy} className="mt-4 w-full rounded-full" size="lg">
         {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}

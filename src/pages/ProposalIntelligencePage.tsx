@@ -338,8 +338,8 @@ export default function ProposalIntelligencePage() {
                         <FileText className="h-5 w-5 text-accent" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium text-foreground">{file.name}</span>
-                        <span className="block text-[13px] text-muted-foreground">{(file.size / 1024).toFixed(0)} KB · tap to change</span>
+                        <span className="block truncate text-[15px] font-semibold text-foreground">{file.name}</span>
+                        <span className="block text-[14px] text-muted-foreground">{(file.size / 1024).toFixed(0)} KB · tap to change</span>
                       </span>
                       <button
                         type="button"
@@ -356,8 +356,8 @@ export default function ProposalIntelligencePage() {
                         <Upload className="h-6 w-6 text-muted-foreground" />
                       </span>
                       <span>
-                        <span className="block text-[15px] font-medium text-foreground">Choose the quote</span>
-                        <span className="mt-1 block text-[13px] text-muted-foreground">One PDF or a clear photo, up to 20 MB.</span>
+                        <span className="block text-[15px] font-semibold text-foreground">Choose the quote</span>
+                        <span className="mt-1 block text-[14px] text-muted-foreground">One PDF or a clear photo, up to 20 MB.</span>
                       </span>
                     </div>
                   )}
@@ -368,7 +368,7 @@ export default function ProposalIntelligencePage() {
                 <Button onClick={handleAnalyze} disabled={!file} size="lg" className="mt-4 w-full rounded-full py-6 text-base">
                   Check this quote
                 </Button>
-                <p className="mt-3 text-center text-[13px] text-muted-foreground">No sign-up. About 30 seconds.</p>
+                <p className="mt-3 text-center text-[14px] text-muted-foreground">No sign-up. About 30 seconds.</p>
               </motion.div>
             )}
 
@@ -435,7 +435,7 @@ function AnalyzingPhase({ stage }: { stage: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-[13px] text-muted-foreground">Usually 15 to 30 seconds.</p>
+      <p className="mt-8 text-[14px] text-muted-foreground">Usually 15 to 30 seconds.</p>
     </div>
   );
 }

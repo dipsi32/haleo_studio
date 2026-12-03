@@ -39,20 +39,20 @@ const NeighborhoodViolationsSection = () => {
         {commonViolations.map((v, i) => (
           <div key={v.type} className="flex items-center justify-between bg-background rounded-lg px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-muted-foreground w-4">{i + 1}.</span>
+              <span className="text-sm font-semibold text-muted-foreground w-4">{i + 1}.</span>
               <div>
-                <p className="text-sm font-medium text-foreground">{v.type}</p>
+                <p className="text-sm font-semibold text-foreground">{v.type}</p>
                 <p className="text-xs text-muted-foreground">{v.note}</p>
               </div>
             </div>
-            <span className="text-sm font-medium text-foreground">{v.count}</span>
+            <span className="text-sm font-semibold text-foreground">{v.count}</span>
           </div>
         ))}
       </div>
 
       <div className="bg-background rounded-lg p-4 border border-border">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Why this matters: </span>
+          <span className="font-semibold text-foreground">Why this matters: </span>
           Unpermitted additions are common in your neighborhood (built in 1970s–80s when rules were lax). City is cracking down now using aerial imagery and GIS data. If you're not alone — other neighbors dealing with same issue — there might be a pattern of contractors who did unpermitted work in the 80s.
         </p>
         <p className="text-sm text-primary mt-2 italic">

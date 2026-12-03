@@ -23,7 +23,7 @@ type Props = {
 
 const Section = ({ icon: Icon, title, children }: { icon: typeof Hammer; title: string; children: React.ReactNode }) => (
   <section className="border-t border-border px-5 py-4 md:px-6">
-    <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
       <Icon className="h-3.5 w-3.5 text-accent" /> {title}
     </p>
     <div className="mt-2">{children}</div>
@@ -43,10 +43,10 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
   return (
     <article className={cn("overflow-hidden rounded-3xl border border-border bg-card shadow-soft", className)}>
       <header className="px-5 pb-4 pt-5 md:px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
           {forHomeowner ? `What ${contractorName ?? "your contractor"} gets` : `The job${homeownerName ? ` · ${homeownerName}` : ""}`}
         </p>
-        <h2 className={cn("mt-1 font-display font-light leading-tight", compact ? "text-[24px]" : "text-2xl md:text-3xl")}>
+        <h2 className={cn("mt-1 font-display font-normal leading-tight", compact ? "text-[22px]" : "text-2xl md:text-3xl")}>
           {p.title}
           {p.where && <span className="text-muted-foreground"> · {p.where}</span>}
         </h2>
@@ -60,14 +60,14 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
         {p.facts.map((f, i) => (
           // An odd last tile spans the row, so no empty cell shows on phones.
           <div key={f.label} className={cn("bg-card px-4 py-3", p.facts.length % 2 === 1 && i === p.facts.length - 1 && "col-span-2 sm:col-span-1")}>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{f.label}</dt>
-            <dd className={cn("mt-0.5 text-sm leading-snug", f.open ? "italic text-muted-foreground" : "font-medium text-foreground")}>{f.value}</dd>
+            <dt className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{f.label}</dt>
+            <dd className={cn("mt-0.5 text-sm leading-snug", f.open ? "italic text-muted-foreground" : "font-semibold text-foreground")}>{f.value}</dd>
           </div>
         ))}
       </dl>
 
       {p.estimate && (
-        <p className="border-t border-border px-5 py-2.5 text-[13px] text-foreground/80 md:px-6">
+        <p className="border-t border-border px-5 py-2.5 text-[14px] text-foreground/80 md:px-6">
           <span className="text-muted-foreground">Haleo's estimate from the photos: </span>
           {p.estimate}
           <BasisPill basis="inferred" section="Job summary" />
@@ -78,7 +78,7 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
         <Section icon={Wrench} title={forHomeowner ? "What you want fixed" : "What they want fixed"}>
           <div className="flex flex-wrap gap-1.5">
             {p.wants.map((w) => (
-              <span key={w} className="rounded-full bg-secondary px-2.5 py-1 text-[13px]">{w}</span>
+              <span key={w} className="rounded-full bg-secondary px-2.5 py-1 text-[14px]">{w}</span>
             ))}
           </div>
         </Section>
@@ -93,12 +93,12 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
               ))}
             </div>
           )}
-          {p.today.photoRooms && <p className="mb-2 text-[12.5px] text-muted-foreground">Photos: {p.today.photoRooms}.</p>}
+          {p.today.photoRooms && <p className="mb-2 text-[12px] text-muted-foreground">Photos: {p.today.photoRooms}.</p>}
           {p.today.headline && <p className="text-sm leading-snug text-foreground/85">{p.today.headline}</p>}
           {p.today.answers.length > 0 && (
             <ul className="mt-2 space-y-1">
               {p.today.answers.map((a) => (
-                <li key={a} className="text-[13px] leading-snug text-foreground/80">
+                <li key={a} className="text-[14px] leading-snug text-foreground/80">
                   <span className="text-muted-foreground">{forHomeowner ? "You said: " : "They said: "}</span>
                   {a}
                 </li>
@@ -115,7 +115,7 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
               <li key={i} className="flex gap-2 text-sm leading-snug">
                 <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
                 <span>
-                  {w.trade && <span className="font-medium">{w.trade}: </span>}
+                  {w.trade && <span className="font-semibold">{w.trade}: </span>}
                   {w.text}
                 </span>
               </li>
@@ -150,7 +150,7 @@ export default function ProjectSummaryCard({ snapshot, audience, contractorName,
         </Section>
       )}
 
-      <p className="border-t border-border px-5 py-3 text-[11px] text-muted-foreground md:px-6">
+      <p className="border-t border-border px-5 py-3 text-[12px] text-muted-foreground md:px-6">
         {forHomeowner
           ? "Anything marked “Not shared yet” is fine. It's a question for your first conversation."
           : "From the homeowner's answers and photos. Haleo gathers the context; you make the call."}

@@ -209,15 +209,15 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
             )}
             <div>
               {!bare && (
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Your home's record
                 </p>
               )}
-              <p className="mt-0.5 font-display text-xl font-light leading-tight text-foreground md:text-2xl">{headline}</p>
+              <p className="mt-0.5 font-display text-xl font-normal leading-tight text-foreground md:text-2xl">{headline}</p>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{subline}</p>
             </div>
           </div>
-          <span className="hidden shrink-0 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground md:inline-block">
+          <span className="hidden shrink-0 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground md:inline-block">
             From public records
           </span>
         </div>
@@ -231,8 +231,8 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                   <Check className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <p className="text-sm font-medium text-foreground">{c.label}</p>
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">{c.means}</p>
+                  <p className="text-sm font-semibold text-foreground">{c.label}</p>
+                  <p className="text-[14px] leading-relaxed text-muted-foreground">{c.means}</p>
                 </div>
               </li>
             ))}
@@ -242,16 +242,16 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
         {(approximate || notChecked.length > 0) && (
           <div className="mt-3 flex items-start gap-3 rounded-2xl border border-border bg-background/60 p-4">
             <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-[14px] leading-relaxed text-muted-foreground">
               {approximate ? (
                 <>
-                  <span className="font-medium text-foreground">We couldn't place your exact address,</span> so we
+                  <span className="font-semibold text-foreground">We couldn't place your exact address,</span> so we
                   only looked around your ZIP code. Treat this as a rough read and ask your contractor to confirm
                   hazard zones for the lot itself.
                 </>
               ) : (
                 <>
-                  <span className="font-medium text-foreground">We couldn't check {notChecked.join(" or ")} just now.</span>{" "}
+                  <span className="font-semibold text-foreground">We couldn't check {notChecked.join(" or ")} just now.</span>{" "}
                   That's not a clean result. You can look your address up on the official maps in a minute:
                   <span className="mt-2 flex flex-wrap gap-2">
                     {HAZARD_MAPS.filter((m) => !ran || !ran[m.id]).map((m) => (
@@ -260,7 +260,7 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                         href={m.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-full border border-border bg-card px-3 py-1 text-[12px] font-medium text-foreground transition-smooth hover:bg-secondary"
+                        className="rounded-full border border-border bg-card px-3 py-1 text-[12px] font-semibold text-foreground transition-smooth hover:bg-secondary"
                       >
                         {m.label} ↗
                       </a>
@@ -276,22 +276,22 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
         {!hasParcel && (
           <div className="mt-3 flex items-start gap-3 rounded-2xl border border-border bg-background/60 p-4">
             <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-[14px] leading-relaxed text-muted-foreground">
               {parcel?.lookup_succeeded ? (
                 <>
-                  <span className="font-medium text-foreground">No current permits on file for this address.</span> San
+                  <span className="font-semibold text-foreground">No current permits on file for this address.</span> San
                   Jose's open records show no active, in-progress or expired permits here, so nothing unfinished turns
                   up there. Permits the city finished in past years sit in its archive:{" "}
-                  <a href={CITY_PERMIT_ARCHIVE} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-4">
+                  <a href={CITY_PERMIT_ARCHIVE} target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">
                     see the full history on sjpermits.org
                   </a>
                   .
                 </>
               ) : (
                 <>
-                  <span className="font-medium text-foreground">The city's permit records didn't answer just now.</span>{" "}
+                  <span className="font-semibold text-foreground">The city's permit records didn't answer just now.</span>{" "}
                   Try again in a minute, or{" "}
-                  <a href={CITY_PERMIT_ARCHIVE} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-4">
+                  <a href={CITY_PERMIT_ARCHIVE} target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">
                     look the address up on sjpermits.org
                   </a>
                   .
@@ -321,8 +321,8 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <p className="font-display text-[15px] font-medium leading-snug">{item.title}</p>
-                        <span className="rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <p className="font-display text-[15px] font-semibold leading-snug">{item.title}</p>
+                        <span className="rounded-full border border-border bg-background/80 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                           {item.chip}
                         </span>
                       </div>
@@ -344,7 +344,7 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                   <History className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="font-display text-[15px] font-medium leading-snug">
+                  <p className="font-display text-[15px] font-semibold leading-snug">
                     {parcel!.permit_count} permit{parcel!.permit_count === 1 ? "" : "s"} on file for this parcel
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -355,14 +355,14 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="rounded-full border border-border bg-background/80 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 San José
               </span>
             </div>
 
             {parcel!.contractors.length > 0 && (
               <div className="mt-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Contractors who've worked here
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -393,10 +393,10 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
                       <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="text-sm font-medium text-foreground">{row?.what ?? p.type ?? "Building permit"}</span>
+                          <span className="text-sm font-semibold text-foreground">{row?.what ?? p.type ?? "Building permit"}</span>
                           <span className="text-xs text-muted-foreground">{p.issued_date ? p.issued_date.slice(0, 4) : "date unknown"}</span>
                           <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                            className={`rounded-full px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wider ${
                               state === "finaled"
                                 ? "bg-sage/15 text-sage"
                                 : state === "unknown" || state === "in_progress"
@@ -428,7 +428,7 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
               <button
                 type="button"
                 onClick={() => setShowAllPermits((s) => !s)}
-                className="mt-3 text-xs font-medium text-foreground/70 underline-offset-4 hover:text-foreground hover:underline"
+                className="mt-3 text-xs font-semibold text-foreground/70 underline-offset-4 hover:text-foreground hover:underline"
               >
                 {showAllPermits ? "Show fewer" : `Show all ${recentPermits.length} permits`}
               </button>
@@ -436,7 +436,7 @@ export default function AddressIntelligenceCard({ address, loadingFallback = nul
           </div>
         )}
 
-        <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground">
           Pulled from public records. Worth confirming with the city before you sign.
         </p>
       </div>

@@ -157,7 +157,7 @@ const PublicContractorProfile = () => {
     return (
       <div className="grid min-h-screen place-items-center bg-background px-6 text-center">
         <div>
-          <h1 className="font-display text-2xl font-light">Profile not found</h1>
+          <h1 className="font-display text-2xl font-semibold">Profile not found</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             This contractor isn't on Haleo yet — or the link is wrong.
           </p>
@@ -187,7 +187,7 @@ const PublicContractorProfile = () => {
       <header className="border-b border-border/60 bg-background/70 backdrop-blur">
         <div className="container flex h-16 items-center justify-between">
           <Logo />
-          <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Public profile
           </span>
         </div>
@@ -202,7 +202,7 @@ const PublicContractorProfile = () => {
           <div className="container max-w-5xl py-5">
             <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   {fromHomeowner ? "A homeowner wants to send you a brief" : "This is your public record on Haleo"}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-foreground">
@@ -224,7 +224,7 @@ const PublicContractorProfile = () => {
                 </Button>
                 <a
                   href="mailto:hello@haleo.studio?subject=Not%20my%20business%20-%20Haleo%20profile"
-                  className="text-[11px] text-muted-foreground underline-offset-4 hover:underline"
+                  className="text-[12px] text-muted-foreground underline-offset-4 hover:underline"
                 >
                   Not your business? Let us know →
                 </a>
@@ -237,7 +237,7 @@ const PublicContractorProfile = () => {
       <main className="container max-w-5xl py-7 md:py-10">
         {/* Hero */}
         <div className="mb-10">
-          <h1 className="font-display text-2xl font-light tracking-tight md:text-5xl">{displayName}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight md:text-5xl">{displayName}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {contractor.specialty && <span>{contractor.specialty}</span>}
             {contractor.city && (
@@ -254,13 +254,13 @@ const PublicContractorProfile = () => {
               </span>
             )}
             {contractor.claimed && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                 <ShieldCheck className="h-3 w-3" /> Claimed
               </span>
             )}
           </div>
           {profile?.tagline && (
-            <p className="mt-5 max-w-2xl font-display text-xl font-light italic text-foreground/80 md:text-2xl">
+            <p className="mt-5 max-w-2xl font-display text-xl font-normal italic text-foreground/80 md:text-2xl">
               "{profile.tagline}"
             </p>
           )}
@@ -270,14 +270,14 @@ const PublicContractorProfile = () => {
         {profile?.promo_text && (
           <section className="mb-8 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-5">
             <Star className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-            <p className="text-sm font-medium text-foreground">{profile.promo_text}</p>
+            <p className="text-sm font-semibold text-foreground">{profile.promo_text}</p>
           </section>
         )}
 
         {/* About + meta */}
         {(profile?.bio || profile?.years_in_business || profile?.service_areas) && (
           <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-            <h2 className="font-display text-xl font-light">About</h2>
+            <h2 className="font-display text-xl font-semibold">About</h2>
             {profile?.bio && (
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{profile.bio}</p>
             )}
@@ -299,10 +299,10 @@ const PublicContractorProfile = () => {
         {/* Specialties */}
         {specialtyList.length > 0 && (
           <section className="mb-10">
-            <h2 className="mb-3 font-display text-xl font-light">Specialties</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">Specialties</h2>
             <div className="flex flex-wrap gap-2">
               {specialtyList.map((s) => (
-                <span key={s} className="rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-foreground">
+                <span key={s} className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-foreground">
                   {s}
                 </span>
               ))}
@@ -313,7 +313,7 @@ const PublicContractorProfile = () => {
         {/* Gallery */}
         {gallery.length > 0 && (
           <section className="mb-10">
-            <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-light">
+            <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold">
               <ImageIcon className="h-4 w-4 text-accent" /> Recent work
             </h2>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -334,7 +334,7 @@ const PublicContractorProfile = () => {
           if (!email && !phone && !addressLine) return null;
           return (
             <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft">
-              <h2 className="font-display text-xl font-light">Contact</h2>
+              <h2 className="font-display text-xl font-semibold">Contact</h2>
               <p className="mt-1 text-xs text-muted-foreground">From their CSLB record and Haleo profile.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {email && (
@@ -360,7 +360,7 @@ const PublicContractorProfile = () => {
         {/* Socials */}
         {socials.length > 0 && (
           <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft">
-            <h2 className="font-display text-xl font-light">Find them online</h2>
+            <h2 className="font-display text-xl font-semibold">Find them online</h2>
             <div className="mt-4 flex flex-wrap gap-2">
               {socials.map((s) => {
                 const Icon = s.icon;
@@ -370,7 +370,7 @@ const PublicContractorProfile = () => {
                     href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground/80 transition hover:border-accent/50 hover:text-foreground"
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground/80 transition hover:border-accent/50 hover:text-foreground"
                   >
                     <Icon className="h-3.5 w-3.5" /> {s.label}
                   </a>
@@ -383,8 +383,8 @@ const PublicContractorProfile = () => {
         {/* The five questions, from public record. Haleo doesn't rate people. */}
         {fit && (
           <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">From public record</p>
-            <h2 className="mt-1 font-display text-xl font-light">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">From public record</p>
+            <h2 className="mt-1 font-display text-xl font-semibold">
               Five questions, <span className="italic">answered</span>
             </h2>
             <JobFitBreakdown
@@ -401,7 +401,7 @@ const PublicContractorProfile = () => {
         {/* CSLB signals */}
         {license && (
           <section className="mb-10">
-            <h2 className="mb-3 font-display text-xl font-light">License standing</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">License standing</h2>
             <CslbSignals
               license={license}
               licenseNumber={contractor.license_number}
@@ -414,7 +414,7 @@ const PublicContractorProfile = () => {
         {/* Project mix */}
         {Object.keys(breakdown).length > 0 && (
           <section className="mb-10 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
-            <h2 className="font-display text-xl font-light">Project mix</h2>
+            <h2 className="font-display text-xl font-semibold">Project mix</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               From {permits.length} permits on file with the City.
             </p>
@@ -424,7 +424,7 @@ const PublicContractorProfile = () => {
                 .slice(0, 6)
                 .map(([type, count]) => (
                   <div key={type} className="rounded-2xl border border-border bg-background/50 p-4">
-                    <div className="font-display text-2xl font-light">{count}</div>
+                    <div className="font-display text-2xl font-normal">{count}</div>
                     <div className="text-xs uppercase tracking-wider text-muted-foreground">{type}</div>
                   </div>
                 ))}
@@ -435,7 +435,7 @@ const PublicContractorProfile = () => {
         {/* Recent permits */}
         {permits.length > 0 && (
           <section className="mb-10">
-            <h2 className="mb-3 font-display text-xl font-light">Recent permits</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">Recent permits</h2>
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
               {permits.slice(0, 8).map((p) => (
                 <div
@@ -443,7 +443,7 @@ const PublicContractorProfile = () => {
                   className="flex flex-col gap-1 border-b border-border/60 px-5 py-3 text-sm last:border-b-0 md:flex-row md:items-center md:justify-between"
                 >
                   <div>
-                    <div className="font-medium text-foreground">{p.work_type ?? "Permit"}</div>
+                    <div className="font-semibold text-foreground">{p.work_type ?? "Permit"}</div>
                     <div className="text-xs text-muted-foreground">
                       {p.address ?? "—"} · {p.city ?? ""}
                     </div>
@@ -462,7 +462,7 @@ const PublicContractorProfile = () => {
         {showBanner && (
           <section className="rounded-3xl border border-accent/30 bg-accent/5 p-6 md:p-8 text-center">
             <Sparkles className="mx-auto h-6 w-6 text-accent" />
-            <h2 className="mt-3 font-display text-2xl font-light">
+            <h2 className="mt-3 font-display text-2xl font-semibold">
               Everything above already exists. We just made it visible.
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">

@@ -32,8 +32,8 @@ export const Shell = ({ children, brand, style }: { children: ReactNode; brand?:
     </header>
     <main className="mx-auto w-full max-w-xl flex-1 px-6 pb-16 pt-2">{children}</main>
     {brand && (
-      <footer className="pb-6 text-center text-[11px] text-muted-foreground/70">
-        Powered by <span className="font-medium">Haleo</span>
+      <footer className="pb-6 text-center text-[12px] text-muted-foreground/70">
+        Powered by <span className="font-semibold">Haleo</span>
       </footer>
     )}
   </div>
@@ -90,10 +90,10 @@ export default function InviteWelcome({
   return (
     <Shell brand={brand} style={style}>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           {door === "personal" ? `A personal note from ${short}` : "Start your project"}
         </p>
-        <h1 className="mt-3 font-display text-[2.1rem] font-light leading-[1.12] md:text-[2.6rem]">
+        <h1 className="mt-3 font-display text-[26px] font-semibold leading-[1.15] md:text-[26px]">
           {short} would love to hear <span className="italic">about your project.</span>
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
@@ -105,14 +105,14 @@ export default function InviteWelcome({
         <div className="mt-4 flex items-start gap-3 rounded-2xl bg-accent-soft/50 px-4 py-3">
           <FileText className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <p className="text-sm leading-relaxed text-foreground/85">
-            <span className="font-medium">You'll leave with a clear project brief:</span> what you want, what's there
+            <span className="font-semibold">You'll leave with a clear project brief:</span> what you want, what's there
             today, and the questions worth asking. It's yours to keep and share with anyone.
           </p>
         </div>
 
         {/* Two easy questions, one at a time. */}
         <form onSubmit={submit} className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-soft">
-          <label htmlFor="homeowner-name" className="block text-[15px] font-medium">
+          <label htmlFor="homeowner-name" className="block text-[15px] font-semibold">
             First, what should {short} call you?
           </label>
           <Input
@@ -135,7 +135,7 @@ export default function InviteWelcome({
                 transition={{ duration: 0.3 }}
                 className="overflow-hidden"
               >
-                <label htmlFor="homeowner-phone" className="mt-5 flex items-baseline justify-between gap-3 text-[15px] font-medium">
+                <label htmlFor="homeowner-phone" className="mt-5 flex items-baseline justify-between gap-3 text-[15px] font-semibold">
                   <span>
                     Nice to meet you, {first}. What's the best number for {short} to reach you?
                   </span>
@@ -211,10 +211,10 @@ const RecordGlance = ({ contractor: c, short, name }: { contractor: InviteContra
       >
         <BadgeCheck className="h-5 w-5 shrink-0 text-sage" />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">About {short}</span>
+          <span className="block text-sm font-semibold">About {short}</span>
           <span className="block truncate text-xs text-muted-foreground">{bits.length ? bits.join(" · ") : c.tagline}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center text-xs font-medium text-muted-foreground">
+        <span className="inline-flex shrink-0 items-center text-xs font-semibold text-muted-foreground">
           See record <ChevronRight className="h-3.5 w-3.5" />
         </span>
       </button>
@@ -223,7 +223,7 @@ const RecordGlance = ({ contractor: c, short, name }: { contractor: InviteContra
         <DrawerContent className="max-h-[88vh]">
           <div className="mx-auto w-full max-w-lg overflow-y-auto px-5 pb-8">
             <DrawerHeader className="px-0 text-left">
-              <DrawerTitle className="font-display text-2xl font-light">
+              <DrawerTitle className="font-display text-2xl font-normal">
                 About <span className="italic">{short}</span>
               </DrawerTitle>
               <DrawerDescription>From public records. Haleo doesn't rate or endorse contractors.</DrawerDescription>

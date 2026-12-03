@@ -91,7 +91,7 @@ const HaleoSeesPreview = ({
           <Eye className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-medium leading-tight">
+          <p className="font-display text-base font-semibold leading-tight">
             Here's what Haleo sees
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -99,7 +99,7 @@ const HaleoSeesPreview = ({
           </p>
         </div>
         {status === "ready" && (
-          <span className="hidden items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-sage sm:inline-flex">
+          <span className="hidden items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-sage sm:inline-flex">
             <Sparkles className="h-3 w-3" /> Ready
           </span>
         )}
@@ -123,7 +123,7 @@ const HaleoSeesPreview = ({
         {status === "ready" && analysis && (
           <>
             {/* One-line summary, big and friendly */}
-            <p className="font-display text-lg font-light leading-snug text-foreground/90 md:text-xl">
+            <p className="font-display text-lg font-normal leading-snug text-foreground/90 md:text-xl">
               {analysis.summary}
             </p>
             <ReadNotes notes={analysis.notes} />
@@ -142,7 +142,7 @@ const HaleoSeesPreview = ({
                     >
                       <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", meta.cls)} />
                       <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+                        <p className="text-[12px] font-semibold uppercase tracking-wider text-foreground/50">
                           {it.section}
                         </p>
                         <p className="mt-0.5 text-sm leading-relaxed text-foreground/85">
@@ -160,7 +160,7 @@ const HaleoSeesPreview = ({
             {(hiddenCount > 0 || expanded) && (
               <button
                 onClick={() => setExpanded((v) => !v)}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent transition-smooth hover:text-foreground"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-smooth hover:text-foreground"
               >
                 <ChevronDown
                   className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")}
@@ -197,13 +197,13 @@ const HaleoSeesPreview = ({
                             });
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage-soft px-4 py-2 text-sm font-medium text-sage transition-smooth hover:bg-sage hover:text-background"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage-soft px-4 py-2 text-sm font-semibold text-sage transition-smooth hover:bg-sage hover:text-background"
                       >
                         <ThumbsUp className="h-3.5 w-3.5" /> Looks right
                       </button>
                       <button
                         onClick={() => setConfirmed("off")}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-2 text-sm font-medium text-foreground/80 transition-smooth hover:border-accent/50 hover:text-foreground"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-2 text-sm font-semibold text-foreground/80 transition-smooth hover:border-accent/50 hover:text-foreground"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Something's off
                       </button>
@@ -211,7 +211,7 @@ const HaleoSeesPreview = ({
                   </>
                 )}
                 {confirmed === "ok" && (
-                  <p className="inline-flex items-center gap-2 text-sm font-medium text-sage">
+                  <p className="inline-flex items-center gap-2 text-sm font-semibold text-sage">
                     <Check className="h-4 w-4" /> Locked in. Continue when you're ready.
                   </p>
                 )}

@@ -88,7 +88,7 @@ export default function AduContractorMatch({ zip }: { zip: string | null }) {
   if (contractors.length === 0) {
     return (
       <div className="space-y-3 rounded-2xl border border-border bg-card p-5 text-sm">
-        <p className="font-medium">No verified ADU contractors in your area yet</p>
+        <p className="font-semibold">No verified ADU contractors in your area yet</p>
         <p className="text-muted-foreground">
           We're still building our ADU contractor network in your zip code. Join the waitlist and
           we'll notify you when verified ADU contractors are available nearby.
@@ -96,7 +96,7 @@ export default function AduContractorMatch({ zip }: { zip: string | null }) {
         <Link
           to="/waitlist"
           onClick={() => track("adu_waitlist_joined", { zip })}
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+          className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
         >
           Join the waitlist
         </Link>
@@ -116,7 +116,7 @@ export default function AduContractorMatch({ zip }: { zip: string | null }) {
             <Hammer className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{c.company || c.name}</p>
+            <p className="truncate text-sm font-semibold">{c.company || c.name}</p>
             <p className="flex items-center gap-1 truncate text-[12px] text-muted-foreground">
               <MapPin className="h-3 w-3" />
               {c.city || "San Jose"} · {c.adu_permit_count} ADU permit

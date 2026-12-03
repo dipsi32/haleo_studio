@@ -59,7 +59,7 @@ export default function LicenseRefresh() {
 
   return (
     <section className="mt-10 rounded-2xl border border-border bg-card p-5">
-      <h2 className="flex items-center gap-2 font-display text-xl font-light">
+      <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
         <ShieldCheck className="h-5 w-5 text-sage" /> State licenses
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

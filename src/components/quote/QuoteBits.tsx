@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 import { QUOTE_SOURCE_LABEL, type QuoteSource } from "@/lib/quoteReview";
 
 export const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{children}</p>
+  <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>
 );
 
 export const Headline = ({ lead, turn }: { lead: string; turn: string }) => (
-  <h1 className="mt-3 font-display text-[1.9rem] font-light leading-[1.1] tracking-tight md:text-[2.4rem]">
+  <h1 className="mt-3 font-display text-[26px] font-semibold leading-[1.15] tracking-tight md:text-[26px]">
     {lead} <span className="italic">{turn}</span>
   </h1>
 );
@@ -25,7 +25,7 @@ const SOURCE_STYLE: Record<QuoteSource, string> = {
 export const SourceBadge = ({ source, className }: { source: QuoteSource; className?: string }) => (
   <span
     className={cn(
-      "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium",
+      "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[12px] font-semibold",
       SOURCE_STYLE[source],
       className,
     )}
@@ -46,7 +46,7 @@ export const Dot = ({ tone }: { tone: Tone }) => <span className={cn("mt-[7px] h
 /** A list of rows; each opens one detail. */
 export const RowList = ({ title, children }: { title?: string; children: ReactNode }) => (
   <section>
-    {title && <p className="mb-2 px-1 text-[13px] font-medium text-muted-foreground">{title}</p>}
+    {title && <p className="mb-2 px-1 text-[14px] font-semibold text-muted-foreground">{title}</p>}
     <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-soft">{children}</div>
   </section>
 );
@@ -67,8 +67,8 @@ export const Row = ({
   <button type="button" onClick={onClick} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40">
     {tone && <Dot tone={tone} />}
     <span className="min-w-0 flex-1">
-      <span className="block text-[15px] font-medium text-foreground">{title}</span>
-      {sub && <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{sub}</span>}
+      <span className="block text-[15px] font-semibold text-foreground">{title}</span>
+      {sub && <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">{sub}</span>}
     </span>
     {badge && <SourceBadge source={badge} className="mt-0.5" />}
     <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -92,6 +92,6 @@ export const Card = ({ className, children }: { className?: string; children: Re
 export const Field = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="flex items-start justify-between gap-4 border-b border-border/60 py-2.5 text-sm last:border-0">
     <span className="shrink-0 text-muted-foreground">{label}</span>
-    <span className="min-w-0 break-words text-right font-medium text-foreground">{value}</span>
+    <span className="min-w-0 break-words text-right font-semibold text-foreground">{value}</span>
   </div>
 );

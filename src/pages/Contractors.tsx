@@ -56,7 +56,7 @@ const ContractorCard = ({
           <Check className="h-4 w-4" />
         </div>
       )}
-      <h3 className="pr-8 font-display text-lg font-medium leading-tight text-foreground">{name}</h3>
+      <h3 className="pr-8 font-display text-lg font-semibold leading-tight text-foreground">{name}</h3>
       <p className="mt-0.5 text-xs text-muted-foreground">
         {contractor.specialty ?? "General"} · {contractor.city ?? "San Jose"}
       </p>
@@ -68,7 +68,7 @@ const ContractorCard = ({
         <button
           type="button"
           onClick={() => navigate(`/contractors/${contractor.id}`)}
-          className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+          className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
         >
           See every permit →
         </button>
@@ -100,7 +100,7 @@ const MatchingProgress = ({ note }: { note?: string | null }) => {
     <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-amber-600" />
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-700">Reading the records</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Reading the records</p>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary">
         <motion.div
@@ -128,14 +128,14 @@ const MatchingProgress = ({ note }: { note?: string | null }) => {
               }`}>
                 {done ? <Check className="h-3 w-3" /> : active ? <Sparkles className="h-3 w-3 animate-pulse" /> : <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" />}
               </span>
-              <span className={done ? "text-foreground/75" : active ? "font-medium text-foreground" : "text-muted-foreground"}>
+              <span className={done ? "text-foreground/75" : active ? "font-semibold text-foreground" : "text-muted-foreground"}>
                 {p.label}
               </span>
             </motion.li>
           );
         })}
       </ul>
-      {note && <p className="mt-4 text-[11px] italic text-muted-foreground">{note}</p>}
+      {note && <p className="mt-4 text-[12px] italic text-muted-foreground">{note}</p>}
     </div>
   );
 };
@@ -343,10 +343,10 @@ const Contractors = () => {
 
       <main className="container max-w-3xl py-7 md:py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             {homeZip ? `Your ${projectLabel} · ${homeZip}` : `Your ${projectLabel}`}
           </p>
-          <h1 className="mt-3 font-display text-2xl font-light leading-tight md:text-3xl text-balance">
+          <h1 className="mt-3 font-display text-2xl font-semibold leading-tight md:text-3xl text-balance">
             Contractors with relevant experience, <span className="italic">and why they're worth a call.</span>
           </h1>
           <p className="mt-4 text-base text-muted-foreground">
@@ -373,21 +373,21 @@ const Contractors = () => {
             {/* The quick read: what similar jobs declared nearby */}
             {cost && (
               <div className="mt-8 rounded-3xl border border-border bg-card p-5 shadow-soft md:p-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What similar jobs declared nearby</p>
-                <p className="mt-2 font-display text-[28px] leading-none tracking-tight">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">What similar jobs declared nearby</p>
+                <p className="mt-2 font-display text-[26px] leading-[1.15] tracking-tight">
                   {money(cost.low)} – {money(cost.high)}
                 </p>
-                <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+                <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
                   The middle half of {cost.n} {work}-related permits filed in {homeZip} in the last three years. That's what was
                   declared to the city, usually below the final price, so treat it as a floor, not a quote.
-                  <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Public record</span>
+                  <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide">Public record</span>
                 </p>
               </div>
             )}
 
             {light && (
               <div className="mt-6 rounded-2xl border border-accent/30 bg-accent/5 p-4 text-[14px] leading-relaxed">
-                <p className="font-medium">Jobs like this often don't need a permit.</p>
+                <p className="font-semibold">Jobs like this often don't need a permit.</p>
                 <p className="mt-1 text-muted-foreground">
                   So the city's records can't show who has done them. We've put contractors who've worked in your neighborhood
                   first. Ask each one for photos of a similar job they finished.
@@ -408,7 +408,7 @@ const Contractors = () => {
               .filter((g) => g.items.length > 0)
               .map((g) => (
                 <section key={g.id} className="mt-10">
-                  <h2 className="font-display text-xl font-light md:text-2xl">
+                  <h2 className="font-display text-xl font-semibold md:text-2xl">
                     {g.id === "experienced"
                       ? light
                         ? "Most permitted work in San Jose"
@@ -456,7 +456,7 @@ const Contractors = () => {
                 className="mt-8 w-full rounded-2xl border border-dashed border-border px-5 py-4 text-left text-[15px] transition-smooth hover:bg-secondary/50"
               >
                 See everyone else we found ({groups.rest.length})
-                <span className="block text-[13px] text-muted-foreground">Same records, same five questions. Fewer matches with your job.</span>
+                <span className="block text-[14px] text-muted-foreground">Same records, same five questions. Fewer matches with your job.</span>
               </button>
             )}
             {showAll && groups.rest.length > 0 && (
@@ -479,7 +479,7 @@ const Contractors = () => {
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 h-4 w-4 text-accent" />
             <div>
-              <p className="font-display text-lg font-medium">How we read each record</p>
+              <p className="font-display text-lg font-semibold">How we read each record</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Haleo doesn't vet, endorse or rate contractors. For each one we answer five questions about your job from
                 public records: San Jose permits, the city's inspection sign-offs and the state license board. No paid
@@ -488,8 +488,8 @@ const Contractors = () => {
               <ol className="mt-4 grid gap-2 text-sm md:grid-cols-5">
                 {["Have they done this kind of job?", "Do they work near you?", "Are they active lately?", "Does their work pass inspection?", "Is their license active?"].map((q, i) => (
                   <li key={q} className="rounded-xl border border-border bg-secondary/40 p-3">
-                    <p className="text-[11px] text-muted-foreground">{i + 1}</p>
-                    <p className="text-xs font-medium text-foreground">{q}</p>
+                    <p className="text-[12px] text-muted-foreground">{i + 1}</p>
+                    <p className="text-xs font-semibold text-foreground">{q}</p>
                   </li>
                 ))}
               </ol>
@@ -510,7 +510,7 @@ const Contractors = () => {
         >
           <div className="container flex max-w-6xl items-center justify-between gap-4 py-4">
             <div>
-              <p className="font-display text-base font-medium">
+              <p className="font-display text-base font-semibold">
                 Ask {selected.size} contractor{selected.size === 1 ? "" : "s"} if they're interested
               </p>
               <p className="text-xs text-muted-foreground">
@@ -552,12 +552,12 @@ const Contractors = () => {
                 >
                   <CheckCircle2 className="h-8 w-8" />
                 </motion.div>
-                <h2 className="mt-5 font-display text-2xl font-light">Your brief is saved for them</h2>
+                <h2 className="mt-5 font-display text-2xl font-semibold">Your brief is saved for them</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Contractors on Haleo see it in their inbox now. Anyone not on Haleo yet sees it when they claim their profile, so for a faster answer, text them yourself.
                 </p>
                 <div className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-background p-4 text-left">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Saved for</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Saved for</p>
                   <ul className="mt-2 space-y-1.5">
                     {sentInfo.people.map((person, i) => {
                       const reach = reachFor(
@@ -571,7 +571,7 @@ const Contractors = () => {
                             <Check className="h-3.5 w-3.5 shrink-0 text-sage" /> <span className="truncate">{person.name}</span>
                           </span>
                           {reach.sms && (
-                            <a href={reach.sms} onClick={() => track("quote_request_sent", { via: "sms", from: "contractors" })} className="shrink-0 text-xs font-medium underline underline-offset-4">
+                            <a href={reach.sms} onClick={() => track("quote_request_sent", { via: "sms", from: "contractors" })} className="shrink-0 text-xs font-semibold underline underline-offset-4">
                               Text them
                             </a>
                           )}
@@ -592,8 +592,8 @@ const Contractors = () => {
               <>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Project brief preview</p>
-                    <h2 className="mt-2 font-display text-2xl font-light">Sending to {selectedList.length} contractor{selectedList.length === 1 ? "" : "s"}</h2>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Project brief preview</p>
+                    <h2 className="mt-2 font-display text-2xl font-semibold">Sending to {selectedList.length} contractor{selectedList.length === 1 ? "" : "s"}</h2>
                     <p className="mt-1 text-xs text-muted-foreground">This is exactly what each contractor will receive.</p>
                   </div>
                   <button onClick={closeOutreach} className="text-muted-foreground hover:text-foreground"><X className="h-5 w-5" /></button>
@@ -606,8 +606,8 @@ const Contractors = () => {
                 {/* Personal notes */}
                 <div className="mt-6 space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Add a personal note (optional)</p>
-                    <p className="text-[10px] text-muted-foreground">Appears at the top of each email</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Add a personal note (optional)</p>
+                    <p className="text-[12px] text-muted-foreground">Appears at the top of each email</p>
                   </div>
                   {selectedList.map(rc => {
                     const jobs = rc.matchCount || rc.permits.length;
@@ -618,7 +618,7 @@ const Contractors = () => {
                       : `e.g. Mine is a ${projectLabel} project in ${neighborhood}. Are you taking work right now?`;
                     return (
                       <div key={rc.contractor.id} className="rounded-2xl border border-border p-3">
-                        <p className="text-sm font-medium">{rc.contractor.company ?? rc.contractor.name}</p>
+                        <p className="text-sm font-semibold">{rc.contractor.company ?? rc.contractor.name}</p>
                         <Textarea
                           placeholder={hint}
                           value={notes[rc.contractor.id] ?? ""}
@@ -635,7 +635,7 @@ const Contractors = () => {
                 {/* Not signed in: how contractors can reach them. No account, no confirmation email. */}
                 {!authUser?.email && (
                   <div className="mt-6 rounded-2xl border border-border bg-background p-4">
-                    <p className="text-sm font-medium">How should they reach you?</p>
+                    <p className="text-sm font-semibold">How should they reach you?</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">A phone or an email. No account needed; it only goes to the contractors you picked.</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       <Input aria-label="Your first name" placeholder="First name" autoComplete="given-name" value={guestName} onChange={(e) => setGuestName(e.target.value)} />
@@ -667,7 +667,7 @@ const Contractors = () => {
                 )}
 
                 {data.address?.street && !data.address.skipped && (
-                  <p className="mt-5 flex items-start gap-2 rounded-xl bg-secondary/60 p-3 text-[13px] leading-relaxed text-foreground/80">
+                  <p className="mt-5 flex items-start gap-2 rounded-xl bg-secondary/60 p-3 text-[14px] leading-relaxed text-foreground/80">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                     <span>Your home's permit history from the city goes with it: what was done, when, and what was signed off. They arrive knowing the house.</span>
                   </p>

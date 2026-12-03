@@ -77,7 +77,7 @@ import { briefDetails, briefHeadline, briefIntro, heroFacts, mediaLine, permitLi
 // ───── Media tile ─────
 const MediaTile = ({ m, onOpen }: { m: MediaAsset; onOpen: (m: MediaAsset) => void }) => {
   const Badge = ({ icon: Icon, label }: { icon: typeof Camera; label: string }) => (
-    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-foreground/80 backdrop-blur">
+    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-foreground/80 backdrop-blur">
       <Icon className="h-3 w-3" />
       {label}
     </span>
@@ -180,7 +180,7 @@ const BasisChip = ({ basis }: { basis: ContractorLine["basis"] }) => {
         : { label: "Open question", icon: HelpCircle, cls: "bg-secondary text-foreground/70" };
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${cfg.cls}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider ${cfg.cls}`}>
       <Icon className="h-3 w-3" /> {cfg.label}
     </span>
   );
@@ -211,7 +211,7 @@ const AnnotationBlock = ({
       <div className="mt-4 flex items-start gap-3 rounded-2xl border border-accent/20 bg-accent-soft/40 p-3">
         <StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">Your note</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Your note</p>
           <p className="mt-0.5 text-sm leading-relaxed text-foreground/85">{value}</p>
         </div>
         {!locked && (
@@ -230,7 +230,7 @@ const AnnotationBlock = ({
     return (
       <div className="mt-4 rounded-2xl border border-accent/30 bg-accent-soft/30 p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">Add a note for your contractor</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Add a note for your contractor</p>
           <button onClick={() => { setOpen(false); setDraft(value ?? ""); }} aria-label="Close">
             <X className="h-3.5 w-3.5 text-foreground/50 hover:text-foreground" />
           </button>
@@ -266,7 +266,7 @@ const AnnotationBlock = ({
   return (
     <button
       onClick={() => setOpen(true)}
-      className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/55 transition-smooth hover:text-accent"
+      className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground/55 transition-smooth hover:text-accent"
     >
       <MessageSquarePlus className="h-3.5 w-3.5" />
       Add a note for your contractor
@@ -283,7 +283,7 @@ const SOURCE: Record<Source, { label: string; cls: string }> = {
   read: { label: "Our read", cls: "border-amber-400/40 bg-amber-50 text-amber-700" },
 };
 const SourceBadge = ({ source, className = "" }: { source: Source; className?: string }) => (
-  <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium ${SOURCE[source].cls} ${className}`}>
+  <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[12px] font-semibold ${SOURCE[source].cls} ${className}`}>
     {SOURCE[source].label}
   </span>
 );
@@ -313,10 +313,10 @@ const DetailRow = ({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[15px] font-medium leading-tight text-foreground">{title}</span>
+          <span className="text-[15px] font-semibold leading-tight text-foreground">{title}</span>
           <SourceBadge source={source} />
         </span>
-        {sub && <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{sub}</span>}
+        {sub && <span className="mt-0.5 block truncate text-[14px] text-muted-foreground">{sub}</span>}
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-foreground/40 transition-smooth group-hover:translate-x-0.5 group-hover:text-accent" />
     </button>
@@ -476,7 +476,7 @@ const BriefResult = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(cobrand ? cobrand.href : brUser ? "/account" : "/")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-smooth hover:border-accent/40 hover:text-foreground"
               aria-label="Back to my projects"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -486,7 +486,7 @@ const BriefResult = () => {
           </div>
           <div className="flex items-center gap-2">
             {brUser && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[11px] font-medium text-sage sm:inline-flex" title="Saved automatically">
+              <span className="hidden items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[12px] font-semibold text-sage sm:inline-flex" title="Saved automatically">
                 <Check className="h-3 w-3" /> Saved
               </span>
             )}
@@ -495,13 +495,13 @@ const BriefResult = () => {
             )}
             <button
               onClick={() => setEditOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-smooth hover:border-accent hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-smooth hover:border-accent hover:text-foreground"
             >
               <Edit3 className="h-3.5 w-3.5" /> Edit brief
             </button>
             {brUser && (
               <DropdownMenu>
-                <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium transition-smooth hover:bg-secondary">
+                <DropdownMenuTrigger className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold transition-smooth hover:bg-secondary">
                   <UserRound className="h-3.5 w-3.5" />
                   <span className="hidden max-w-[120px] truncate sm:inline">
                     {brUser.user_metadata?.full_name?.split(" ")[0] ?? "Account"}
@@ -533,10 +533,10 @@ const BriefResult = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             {contractorName ? `Your brief for ${contractorName}` : hasAddress ? `${summary.title} · ${data.address!.city}` : summary.title}
           </p>
-          <h1 className="mt-3 font-display text-[1.75rem] font-light leading-[1.1] sm:text-[2rem] tracking-tight text-balance md:text-[2.6rem]">
+          <h1 className="mt-3 font-display text-[26px] font-semibold leading-[1.15] sm:text-[26px] tracking-tight text-balance md:text-[26px]">
             {contractorName ? (
               <>
                 {headline.lead} <span className="italic">{headline.turn}</span>
@@ -561,10 +561,10 @@ const BriefResult = () => {
           aria-label={`What ${contractorName ?? "your contractor"} gets`}
         >
           <div className="px-5 pb-4 pt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               What {contractorName ?? "they"} get{contractorName ? "s" : ""}
             </p>
-            <h2 className="mt-1 font-display text-[22px] font-light leading-tight">
+            <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight">
               {summary.title}
               {summary.where && !hasAddress && <span className="text-muted-foreground"> · {summary.where}</span>}
             </h2>
@@ -579,8 +579,8 @@ const BriefResult = () => {
           <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
             {facts.map((f, i) => (
               <div key={f.label} className={`bg-card px-5 py-3 ${facts.length % 2 === 1 && i === facts.length - 1 ? "col-span-2" : ""}`}>
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{f.label}</dt>
-                <dd className={`mt-0.5 text-sm leading-snug ${f.open ? "italic text-muted-foreground" : "font-medium text-foreground"}`}>{f.value}</dd>
+                <dt className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{f.label}</dt>
+                <dd className={`mt-0.5 text-sm leading-snug ${f.open ? "italic text-muted-foreground" : "font-semibold text-foreground"}`}>{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -607,7 +607,7 @@ const BriefResult = () => {
           <button
             type="button"
             onClick={() => openSheet("preview")}
-            className="group flex w-full items-center justify-between gap-3 border-t border-border px-5 py-3.5 text-left text-sm font-medium text-foreground transition-smooth hover:bg-secondary/40"
+            className="group flex w-full items-center justify-between gap-3 border-t border-border px-5 py-3.5 text-left text-sm font-semibold text-foreground transition-smooth hover:bg-secondary/40"
           >
             See the whole page {contractorName ?? "they"} open{contractorName ? "s" : ""}
             <ChevronRight className="h-4 w-4 shrink-0 text-accent transition-smooth group-hover:translate-x-0.5" />
@@ -625,7 +625,7 @@ const BriefResult = () => {
           className="mt-8"
           aria-label="The detail"
         >
-          <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="px-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             The detail, if you want it
           </p>
           <ul className="mt-3 divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
@@ -663,9 +663,9 @@ const BriefResult = () => {
             />
           </ul>
 
-          <p className="mt-5 text-center text-[13px] text-muted-foreground">
+          <p className="mt-5 text-center text-[14px] text-muted-foreground">
             Something not right?{" "}
-            <button type="button" onClick={() => setEditOpen(true)} className="font-medium text-foreground underline underline-offset-4 hover:text-accent">
+            <button type="button" onClick={() => setEditOpen(true)} className="font-semibold text-foreground underline underline-offset-4 hover:text-accent">
               Edit brief
             </button>
           </p>
@@ -754,7 +754,7 @@ const BriefResult = () => {
               )}
               {analysisStatus === "ready" && analysis?.summary && (
                 <div className="rounded-2xl border-l-2 border-accent bg-accent-soft/30 px-4 py-3">
-                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                     <Eye className="h-3 w-3" /> What we see in your {isAddition ? "plans" : "photos"}
                     <SourceBadge source="read" />
                   </p>
@@ -776,7 +776,7 @@ const BriefResult = () => {
 
           {spaceMedia.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{isAddition ? "Plans and photos" : "The space today"}</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{isAddition ? "Plans and photos" : "The space today"}</p>
               <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {spaceMedia.map((m) => (
                   <MediaTile key={m.id} m={m} onOpen={openMedia} />
@@ -795,7 +795,7 @@ const BriefResult = () => {
 
           {inspirationMedia.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">The look you're after</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">The look you're after</p>
               <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {inspirationMedia.map((m) => (
                   <MediaTile key={m.id} m={m} onOpen={openMedia} />
@@ -826,7 +826,7 @@ const BriefResult = () => {
             <ShieldCheck className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-semibold text-foreground">
               {permitLine(permit)} <SourceBadge source="read" className="ml-1" />
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{permit.reason}</p>
@@ -834,7 +834,7 @@ const BriefResult = () => {
         </div>
         <AnnotationBlock sectionId="permit" value={annotations.permit} onSave={saveAnnotation} locked={approved} />
 
-        <div className="mb-3 mt-6 flex flex-wrap items-center gap-3 text-[11px] text-foreground/60">
+        <div className="mb-3 mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground/60">
           <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-sage" /> From you</span>
           <span className="inline-flex items-center gap-1"><AlertCircle className="h-3 w-3 text-accent" /> Inferred, verify on site</span>
           <span className="inline-flex items-center gap-1"><HelpCircle className="h-3 w-3 text-foreground/50" /> Open question</span>
@@ -873,10 +873,10 @@ const BriefResult = () => {
         )}
         {data.painPoints.length > 0 && (
           <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">What's bugging you</p>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">What's bugging you</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {data.painPoints.map((p) => (
-                <span key={p} className="rounded-full bg-secondary px-2.5 py-1 text-[13px]">{p}</span>
+                <span key={p} className="rounded-full bg-secondary px-2.5 py-1 text-[14px]">{p}</span>
               ))}
             </div>
           </div>
@@ -884,7 +884,7 @@ const BriefResult = () => {
         <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3">
           {details.map((d) => (
             <div key={d.label} className="min-w-0">
-              <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{d.label}</dt>
+              <dt className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{d.label}</dt>
               <dd className={`mt-0.5 text-sm leading-snug ${d.open ? "italic text-muted-foreground" : "text-foreground"}`}>{d.value}</dd>
             </div>
           ))}
@@ -961,11 +961,11 @@ const AddressPromptDialog = ({
           <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-sage-soft text-sage">
             <Lock className="h-5 w-5" />
           </div>
-          <DialogTitle className="font-display text-xl font-medium leading-tight">
+          <DialogTitle className="font-display text-xl font-semibold leading-tight">
             One last thing — your address
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">Your address is never shared with contractors.</span>{" "}
+            <span className="font-semibold text-foreground">Your address is never shared with contractors.</span>{" "}
             We only use it to pull verified permit history and real project costs
             from your neighborhood — so we can match you with contractors who have
             actually worked nearby.
@@ -1074,18 +1074,18 @@ const TradeGroupCard = ({
         aria-expanded={open}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-semibold tabular-nums text-accent">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold tabular-nums text-accent">
             {count}
           </span>
           <div className="min-w-0">
             <p className="font-display text-sm font-semibold leading-tight text-foreground">
               {group.meta.label}
             </p>
-            <p className="truncate text-[11px] text-muted-foreground">{group.meta.blurb}</p>
+            <p className="truncate text-[12px] text-muted-foreground">{group.meta.blurb}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden items-center gap-1.5 text-[10px] uppercase tracking-wider text-foreground/55 sm:inline-flex">
+          <span className="hidden items-center gap-1.5 text-[12px] uppercase tracking-wider text-foreground/55 sm:inline-flex">
             {grounded > 0 && <span className="inline-flex items-center gap-0.5"><Check className="h-3 w-3 text-sage" />{grounded}</span>}
             {inferred > 0 && <span className="inline-flex items-center gap-0.5"><AlertCircle className="h-3 w-3 text-accent" />{inferred}</span>}
             {questions > 0 && <span className="inline-flex items-center gap-0.5"><HelpCircle className="h-3 w-3 text-foreground/50" />{questions}</span>}
@@ -1126,13 +1126,13 @@ const TradeGroupCard = ({
                       onChange={(e) => setLineEdits((s) => ({ ...s, [i]: e.target.value }))}
                       onBlur={() => setEditingIdx(null)}
                       rows={2}
-                      className="mt-2 rounded-lg bg-background font-mono text-[13px]"
+                      className="mt-2 rounded-lg bg-background font-mono text-[14px]"
                     />
                   ) : (
                     <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">{text}</p>
                   )}
                   {line.source && (
-                    <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <p className="mt-1 text-[12px] uppercase tracking-wider text-muted-foreground">
                       Source: {line.source}
                     </p>
                   )}
@@ -1179,10 +1179,10 @@ const ReadinessNudge = ({
       />
       <span className="min-w-0 flex-1 truncate text-foreground/85">
         <span className="text-muted-foreground">One quick add — </span>
-        <span className="font-medium text-foreground">{topMissing.label.toLowerCase()}</span>
+        <span className="font-semibold text-foreground">{topMissing.label.toLowerCase()}</span>
         <span className="hidden text-muted-foreground sm:inline"> · {topMissing.nudge}</span>
       </span>
-      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent transition-smooth group-hover:gap-1.5">
+      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-accent transition-smooth group-hover:gap-1.5">
         Add <ArrowRight className="h-3.5 w-3.5" />
       </span>
     </motion.button>

@@ -88,14 +88,14 @@ export default function BriefOutcomePanel({ sendId, contractorId, homeowner }: P
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-soft" aria-label="Your call">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your call</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Your call</p>
         {summary && !editing && (
           <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <Pencil className="h-3 w-3" /> Change
           </button>
         )}
       </div>
-      {summary && step !== "decision" && <p className="mt-1 text-sm font-medium">{summary}</p>}
+      {summary && step !== "decision" && <p className="mt-1 text-sm font-semibold">{summary}</p>}
 
       {step === "decision" && (
         <div className="mt-2">
@@ -116,8 +116,8 @@ export default function BriefOutcomePanel({ sendId, contractorId, homeowner }: P
                   o.decision === d.value ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40",
                 )}
               >
-                <span className="block text-sm font-medium">{d.label}</span>
-                <span className={cn("block text-[11px]", o.decision === d.value ? "text-background/70" : "text-muted-foreground")}>{d.hint}</span>
+                <span className="block text-sm font-semibold">{d.label}</span>
+                <span className={cn("block text-[12px]", o.decision === d.value ? "text-background/70" : "text-muted-foreground")}>{d.hint}</span>
               </button>
             ))}
           </div>

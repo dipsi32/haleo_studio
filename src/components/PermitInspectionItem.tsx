@@ -145,9 +145,9 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
       <div className="flex items-start gap-3">
         <Hammer className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium leading-tight">{permit.work_type ?? "Permit"}</p>
+          <p className="text-sm font-semibold leading-tight">{permit.work_type ?? "Permit"}</p>
           {permit.description && <p className="mt-0.5 text-xs text-muted-foreground">{permit.description}</p>}
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
             {permit.address && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {permit.address}</span>}
             {permit.issued_date && <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" /> {formatDate(permit.issued_date)}</span>}
             {permit.status && <span className="rounded-full bg-secondary px-2 py-0.5">{permit.status}</span>}
@@ -159,7 +159,7 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
               type="button"
               onClick={handleCheck}
               disabled={loading}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-foreground transition hover:bg-secondary disabled:opacity-60"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[12px] font-semibold text-foreground transition hover:bg-secondary disabled:opacity-60"
             >
               {loading ? (
                 <><Loader2 className="h-3 w-3 animate-spin" /> Checking City of San José…</>
@@ -185,7 +185,7 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
             <div className="text-xs text-muted-foreground">
               <p>The City of San José open-data feeds (Active / Under Inspection / Expired) don't currently list this permit. Most often that means it was finaled and dropped off the open list — confirm on the city portal:</p>
               {result.accela_search_url && (
-                <a href={result.accela_search_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-foreground hover:bg-secondary">
+                <a href={result.accela_search_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[12px] text-foreground hover:bg-secondary">
                   Search permit #{result.folder_number} on city portal <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -195,14 +195,14 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
             <>
               <div className="flex flex-wrap items-center gap-2">
                 {chip && Chip && (
-                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${chip.tone}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${chip.tone}`}>
                     <Chip className="h-3 w-3" /> {chip.label}
                   </span>
                 )}
                 {result.owner_builder && (
                   <Tooltip delayDuration={120}>
                     <TooltipTrigger asChild>
-                      <span className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
+                      <span className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/10 px-2.5 py-0.5 text-[12px] font-semibold text-destructive">
                         <ShieldAlert className="h-3 w-3" /> Owner-Builder permit
                       </span>
                     </TooltipTrigger>
@@ -216,12 +216,12 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
 
               {/* Plain-English explanation of the lifecycle chip */}
               {chip?.explanation && (
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{chip.explanation}</p>
+                <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{chip.explanation}</p>
               )}
 
               {/* Trade-by-trade approvals OR a clear "not published" message */}
               <div className="mt-3">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Inspection progress by trade
                 </p>
                 {result.approvals && result.approvals.length > 0 ? (
@@ -230,7 +230,7 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
                       {result.approvals.map((a, i) => (
                         <Tooltip key={i} delayDuration={120}>
                           <TooltipTrigger asChild>
-                            <span className={`inline-flex cursor-help items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${approvalClasses(a.status)}`}>
+                            <span className={`inline-flex cursor-help items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${approvalClasses(a.status)}`}>
                               {a.status === 'complete' ? <CheckCircle2 className="h-3 w-3" /> : <Hourglass className="h-3 w-3" />}
                               {a.label} · {a.status === 'complete' ? 'Passed' : a.status === 'in_progress' ? 'In progress' : a.status === 'pending' ? 'Not started' : a.raw}
                             </span>
@@ -250,7 +250,7 @@ export const PermitInspectionItem = ({ permit, contractorId }: { permit: Permit;
                         'trades_passed' lifecycle chip + its explanation above. */}
                   </>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  <p className="mt-1.5 text-[12px] text-muted-foreground">
                     The city hasn't published a per-trade breakdown for this permit.
                   </p>
                 )}

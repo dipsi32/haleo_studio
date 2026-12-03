@@ -99,7 +99,7 @@ const SkeletonRead = ({
             {hasPlans ? <FileText className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </span>
         </span>
-        <p className="text-sm font-medium text-foreground/85">{headline}</p>
+        <p className="text-sm font-semibold text-foreground/85">{headline}</p>
       </div>
       <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-accent/15">
         <motion.div
@@ -109,7 +109,7 @@ const SkeletonRead = ({
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">
+      <p className="mt-2 text-[12px] text-muted-foreground">
         {hasPlans
           ? "Pulling out the things that matter for your remodel."
           : "Usually about 10–15 seconds."}
@@ -123,7 +123,7 @@ const SkeletonRead = ({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.08, duration: 0.35 }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-foreground/75"
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-background/70 px-2.5 py-1 text-[12px] font-semibold text-foreground/75"
           >
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             {g}
@@ -163,7 +163,7 @@ const PlansStrip = ({ plans }: { plans: MediaAsset[] }) => {
   if (!plans.length) return null;
   return (
     <div className="border-b border-border bg-secondary/20 px-5 py-4 md:px-6">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-foreground/60">
         <Map className="h-3.5 w-3.5 text-accent" />
         Plans Haleo is reading · {plans.length}
       </div>
@@ -191,7 +191,7 @@ const PlansStrip = ({ plans }: { plans: MediaAsset[] }) => {
               title={p.name}
             >
               <FileText className="h-6 w-6 text-accent" />
-              <span className="line-clamp-2 text-[10px] font-medium text-foreground/75">
+              <span className="line-clamp-2 text-[12px] font-semibold text-foreground/75">
                 {p.name}
               </span>
             </a>
@@ -330,8 +330,8 @@ const ConfirmReadScreen = ({
     <div className="space-y-10">
       {stepDots}
       <div className="text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Step 3 of 5</p>
-        <h1 className="mt-3 font-display text-4xl font-light leading-tight text-balance md:text-5xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Step 3 of 5</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-balance md:text-5xl">
           Here's what Haleo sees.
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-base text-muted-foreground">
@@ -355,7 +355,7 @@ const ConfirmReadScreen = ({
             {hasPlans ? <FileText className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-base font-medium leading-tight">
+            <p className="font-display text-base font-semibold leading-tight">
               {hasPlans ? "Haleo's read of your plans" : "Haleo's read"}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -369,7 +369,7 @@ const ConfirmReadScreen = ({
             </p>
           </div>
           {status === "ready" && (
-            <span className="hidden items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-sage sm:inline-flex">
+            <span className="hidden items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-sage sm:inline-flex">
               <Sparkles className="h-3 w-3" /> Ready
             </span>
           )}
@@ -402,7 +402,7 @@ const ConfirmReadScreen = ({
 
           {status === "ready" && analysis && !quick && (
             <>
-              <p className="font-display text-lg font-light leading-snug text-foreground/90 md:text-xl">
+              <p className="font-display text-lg font-normal leading-snug text-foreground/90 md:text-xl">
                 {analysis.summary}
               </p>
 
@@ -421,7 +421,7 @@ const ConfirmReadScreen = ({
                       >
                         <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", meta.cls)} />
                         <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+                          <p className="text-[12px] font-semibold uppercase tracking-wider text-foreground/50">
                             {it.section}
                           </p>
                           <p className="mt-0.5 text-sm leading-relaxed text-foreground/85">
@@ -438,7 +438,7 @@ const ConfirmReadScreen = ({
               {(hiddenCount > 0 || expanded) && (
                 <button
                   onClick={() => setExpanded((v) => !v)}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent transition-smooth hover:text-foreground"
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-smooth hover:text-foreground"
                 >
                   <ChevronDown
                     className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")}
@@ -492,13 +492,13 @@ const ConfirmReadScreen = ({
               </>
             )}
             {confirmed === "ok" && justConfirmedThisSession && (
-              <p className="inline-flex items-center gap-2 text-sm font-medium text-sage">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-sage">
                 <Check className="h-4 w-4" /> Locked in. Taking you to the next step…
               </p>
             )}
             {confirmed === "ok" && !justConfirmedThisSession && (
               <>
-                <p className="inline-flex items-center gap-2 text-center text-sm font-medium text-sage">
+                <p className="inline-flex items-center gap-2 text-center text-sm font-semibold text-sage">
                   <Check className="h-4 w-4" /> You already confirmed this read.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">

@@ -34,11 +34,11 @@ export default function ShareIn() {
     <main className="min-h-screen bg-background">
       <SiteHeader />
       <div className="container mx-auto max-w-xl px-5 pb-32 pt-28 sm:px-6 md:pt-32">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Got your link</p>
-        <h1 className="mt-4 font-display text-[2rem] font-light leading-[1.08] tracking-tight">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Got your link</p>
+        <h1 className="mt-4 font-display text-[26px] font-semibold leading-[1.15] tracking-tight">
           {site} keeps posts behind a login. <span className="italic">A screenshot works.</span>
         </h1>
-        <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
+        <p className="mt-5 text-[16px] leading-relaxed text-muted-foreground">
           Screenshot the replies, then drop them in. We'll pull out every contractor and check each one against your job.
         </p>
         <Button asChild size="lg" className="mt-8 rounded-full px-7">
