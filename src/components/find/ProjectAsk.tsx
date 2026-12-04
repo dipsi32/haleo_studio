@@ -17,7 +17,7 @@ import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { ownWords } from "@/lib/findFlow";
-import { canAddRoom, goalOf, laterGoal, MAX_VIBES, PARTS, toggleVibe, vibesOf, PROJECT_TILES, roomsLeft, scopeUrl, TRADE_KEYS, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
+import { canAddRoom, goalOf, laterGoal, MAX_VIBES, PARTS, toggleVibe, vibesOf, PROJECT_TILES, roomsLeft, scopeUrl, MATCHED_TRADES, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
 
 type Props = { answer: string; onBack: () => void; onGo: (to: string) => void };
 
@@ -423,7 +423,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
               {/* The other end of the range: just one part of the work. */}
               <p className="mt-5 text-[14px] text-muted-foreground">Or just one part of it</p>
               <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Just one trade">
-                {[...TRADE_KEYS, "other" as const].map((k) => (
+                {[...MATCHED_TRADES, "other" as const].map((k) => (
                   <button
                     key={k}
                     type="button"

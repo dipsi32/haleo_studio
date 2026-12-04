@@ -286,6 +286,8 @@ export const PARTS: Record<PartKey, Part> = {
 export const PROJECT_TILES: PartKey[] = ["whole", "kitchen", "bathroom", "adu", "garage", "roof"];
 /** "Just one part of it": the trades, as chips. */
 export const TRADE_KEYS: TradeKey[] = ["flooring", "cabinets", "painting", "plumbing", "electrical", "hvac", "windows", "landscaping", "fence"];
+/** The trades we can match from the city's permits: the ones offered as "just one part of it". Old links to the others still work. */
+export const MATCHED_TRADES: TradeKey[] = TRADE_KEYS.filter((k) => !PARTS[k].permitless);
 /** Rooms that combine into one remodel. */
 export const ROOM_KEYS: PartKey[] = ["kitchen", "bathroom", "living", "bedroom"];
 export const MAX_ROOMS = 3;

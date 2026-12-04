@@ -79,3 +79,4 @@ We borrow Airbnb's discipline, content-first editorial minimalism, because we ha
 - `/roast`'s result card still uses coloured gradients per score tier. It should become a white card with a large number, with the tier said in words.
 - Share images and keepsakes (`HouseCard`, `HouseWrapped`, `BirthCertificate`, `shareImage.ts`) keep their own serif look on purpose: they're objects people post, not screens.
 - The homepage hero story (`hero-story.css`) has its own stylesheet; fold it into the tokens.
+- **On purpose:** the home-history card (`HistoryUnlock`) is the one dark panel with an amber button. It's the paid step, so it's allowed to stand apart, but it still earns attention with this home's own facts (its counts, its unfinished permits in red) and never with "issues found" or blurred teasers.

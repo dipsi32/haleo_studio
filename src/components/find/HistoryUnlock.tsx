@@ -7,12 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Check, Download, Loader2, Lock, Mail } from "lucide-react";
+import { AlertCircle, Check, Download, Loader2, Lock, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthProviders } from "@/lib/useAuthProviders";
 import { HOME_PRICE, startCheckout } from "@/lib/billing";
 import type { RecordRow } from "@/lib/homeRecord";
+import { historyPeek, isLoose } from "@/lib/historyPeek";
 import { track } from "@/lib/analytics";
 import type { HouseAs } from "@/lib/homeIntent";
 
@@ -28,9 +29,6 @@ type Props = {
   from?: "find" | "house" | "history";
 };
 
-const DONE = new Set(["finaled"]);
-const LOOSE = new Set(["expired", "open"]);
-
 export default function HistoryUnlock({ street, zip, rows, reading, as = null, from = "find" }: Props) {
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
@@ -39,21 +37,9 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
   const [askSignIn, setAskSignIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Cancelled applications aren't work on the house: counted the way the takeaway card counts.
-  const real = rows.filter((r) => r.state !== "cancelled");
-  const permits = real.length;
-  const inspections = rows.reduce((n, r) => n + (r.detail?.inspections?.length ?? 0), 0);
-  const docs = rows.reduce((n, r) => n + r.docs.length, 0);
-  const loose = real.filter((r) => LOOSE.has(r.state)).length;
-  // The headline, in this home's numbers: "17 permits. 36 city documents. One click."
-  const big = [
-    permits ? `${permits} permit${permits === 1 ? "" : "s"}.` : null,
-    inspections ? `${inspections} inspection note${inspections === 1 ? "" : "s"}.` : null,
-    docs ? `${docs} city document${docs === 1 ? "" : "s"}.` : null,
-  ]
-    .filter(Boolean)
-    .slice(0, 2)
-    .join(" ");
+  // This home's own counts and rows: the reason to want it, in its own numbers.
+  const peek = historyPeek(rows);
+  const { permits, notes, scans: docs, loose } = peek;
   // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
   const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
   // What's in it, in their words.
@@ -120,58 +106,67 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
       className="overflow-hidden rounded-3xl bg-foreground text-background shadow-lift"
     >
       <div className="p-6 md:p-8">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</p>
+        <p className="truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">
+          {as === "buyer" ? "This home's history" : "Your home's history"} · {street}
+        </p>
         {reading ? (
           <p className="mt-3 flex items-center gap-2 text-[15px] text-background/70">
             <Loader2 className="h-4 w-4 animate-spin" /> Reading your home's record from the city…
           </p>
         ) : (
-          <h2 id="history-title" className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.015em] md:text-[26px]">
-            {big} <em className="not-italic text-muted-foreground">One click.</em>
-          </h2>
-        )}
-
-        {/* Where it lives today, said kindly: the city keeps it well, permit by permit. One click here. */}
-        {!reading && (
-          <div className="mt-5">
-            <p className="text-[15px] font-semibold text-background">Have you tried getting it from the city?</p>
-            <p className="mt-1 text-[15px] leading-relaxed text-background/70">
-              It's all public, and San José keeps careful records. They're filed permit by permit, so seeing everything means opening {permits === 1 ? "the permit" : `${permits} permits`}, reading
-              each one's inspection notes{docs ? `, and downloading ${docs} scan${docs === 1 ? "" : "s"} one at a time` : ""}.
+          <>
+            {/* The counts, then the one fact that matters, in red: the city's own record, never "issues found". */}
+            <h2 id="history-title" className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
+              {peek.counts}
+              {peek.finding && <span className="mt-1 block text-[#F2876B]">{peek.finding}</span>}
+            </h2>
+            <p className="mt-4 max-w-[60ch] text-[15px] leading-[1.45] text-background/70">
+              It's all public, but San José files it permit by permit. Seeing everything means{" "}
+              {[
+                permits === 1 ? "opening the permit" : `opening ${permits} permits`,
+                notes ? `reading ${notes === 1 ? "its inspection note" : `${notes} inspection notes`}` : null,
+                docs ? `downloading ${docs} scan${docs === 1 ? "" : "s"}` : null,
+              ]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " and $1")}
+              , one at a time. Here, it's one report.
             </p>
-            <p className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-accent">
-              <Download className="mt-0.5 h-4 w-4 shrink-0" /> Here, every permit, inspection note and city document comes down in one click.
-            </p>
-          </div>
-        )}
 
-        {/* A peek at the real record. */}
-        {!reading && (
-          <div className="mt-5 overflow-hidden rounded-2xl bg-background text-foreground">
-            {real.slice(0, 3).map((r, i) => (
-              <div key={`${r.permit}-${i}`} className={`flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-[14px] last:border-b-0 ${i >= 2 ? "select-none blur-[3px]" : ""}`} aria-hidden={i >= 2}>
-                <span className="min-w-0 truncate">
-                  <span className="mr-2 font-semibold tabular-nums">{r.year ?? "—"}</span>
-                  {r.what}
-                </span>
-                {DONE.has(r.state) ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-sage">
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> Signed off
+            {/* The real record, not a teaser: newest first, the unfinished ones always in view. */}
+            <ul className="mt-5 border-t border-background/15">
+              {peek.rows.map((r, i) => (
+                <li key={`${r.permit}-${i}`} className="flex items-center justify-between gap-3 border-b border-background/15 py-3.5 text-[15px]">
+                  <span className="min-w-0 truncate">
+                    <span className="font-semibold tabular-nums">{r.year ?? "—"}</span>
+                    <span className="text-background/50"> · </span>
+                    {r.what}
                   </span>
-                ) : LOOSE.has(r.state) ? (
-                  <span className="shrink-0 text-[14px] font-semibold text-[#b4532a]">No final sign-off</span>
-                ) : (
-                  <span className="shrink-0 text-[14px] text-muted-foreground">{r.stateLabel}</span>
-                )}
-              </div>
-            ))}
-            {(permits > 2 || loose > 0) && (
-              <div className="flex items-center gap-2 bg-secondary/80 px-4 py-2.5 text-[14px] text-muted-foreground">
-                <Lock className="h-3.5 w-3.5 shrink-0" />
-                {[permits > 2 ? `${permits - 2} more` : null, loose ? `${loose} never signed off` : null].filter(Boolean).join(" · ")}
-              </div>
+                  {r.state === "finaled" ? (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#7CC79B]">
+                      <Check className="h-4 w-4" strokeWidth={2.5} /> Signed off
+                    </span>
+                  ) : isLoose(r) ? (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-accent">
+                      <AlertCircle className="h-4 w-4" strokeWidth={2.5} /> No final sign-off
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-background/60">{r.stateLabel}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {peek.rest && (
+              <p className="mt-3 flex items-center gap-2 text-[14px] text-background/60">
+                <Lock className="h-3.5 w-3.5 shrink-0" /> {peek.rest}, in the packet
+              </p>
             )}
-          </div>
+            {loose > 0 && (
+              <p className="mt-4 text-[15px] leading-[1.45] text-background">
+                For each one never signed off: who pulled it, which inspections it passed, and the city's own scans. What you'd want in hand before a buyer, an inspector or the next contractor asks.
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -182,11 +177,20 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
               type="button"
               onClick={unlock}
               disabled={busy || reading}
-              className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-[16px] font-semibold text-foreground transition-smooth hover:brightness-105 disabled:opacity-60"
+              className="flex min-h-[64px] w-full flex-col items-center justify-center rounded-2xl bg-accent px-6 py-3 text-foreground transition-smooth hover:brightness-105 disabled:opacity-60"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get all of it in one PDF · {HOME_PRICE}
+              <span className="inline-flex items-center gap-2 text-[16px] font-semibold">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get the full permit packet
+              </span>
+              <span className="mt-0.5 text-[14px]">One-time {HOME_PRICE} · PDF</span>
             </button>
-            <p className="mt-2 text-center text-[12px] text-background/60">Every permit, inspection note and city document{extra}, in one download. One-time, yours to keep.</p>
+            <p className="mt-2.5 text-center text-[14px] leading-[1.4] text-background/60">
+              {[permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " and $1")}
+              {extra} in one download. Yours to keep.
+            </p>
           </>
         ) : (
           <div>
