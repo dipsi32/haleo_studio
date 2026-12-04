@@ -1,8 +1,8 @@
 // The homepage is a short conversation. First the value, in as few words as it
-// takes: "Hiring a contractor? Skip the asking around." / "We dig through the
-// city's permit records. You get the three with proof." The picture does the
-// rest (components/home/UsualSearch): the usual mess piles up, then steps back
-// for one calm card. Once, never looping. Then the one question,
+// takes: "Hiring a contractor" / "Skip the asking around." / "We do the digging.
+// You choose from the few who fit your home." The picture does the rest
+// (components/home/TwoWays): two neighbors, one asking around for weeks, one
+// using Haleo, done in seconds. Once, never looping. Then the one question,
 // "What's the plan?", as three tiles (the project tile leads), with the
 // picture beside it and the three public sources under it.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
@@ -22,7 +22,7 @@ import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import ChoiceTile from "@/components/ChoiceTile";
-import UsualSearch from "@/components/home/UsualSearch";
+import TwoWays from "@/components/home/TwoWays";
 import { HOME_PRICE } from "@/lib/billing";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
@@ -93,14 +93,16 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   return (
     <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-4 sm:px-6 md:pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-20 lg:pt-14">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <h1 className="font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] md:text-[26px]">
-          Hiring a contractor?
-          <br />
-          <span className="text-muted-foreground">Skip the asking around.</span>
-        </h1>
-        <p className="mt-3 text-[16px] leading-snug text-foreground/75">We dig through the city's permit records. You get the three with proof.</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Hiring a contractor</p>
+        <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">Skip the asking around.</h1>
+        <p className="mt-2 max-w-[34rem] text-[16px] leading-[1.45] text-muted-foreground">We do the digging. You choose from the few who fit your home.</p>
 
-        <h2 className="mt-8 text-[14px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:mt-10">What's the plan?</h2>
+        {/* On a phone the picture sits right under the promise, so the story lands before the choice. */}
+        <div className="mt-6 lg:hidden">
+          <TwoWays />
+        </div>
+
+        <h2 className="mt-10 text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">What's the plan?</h2>
         <div className="mt-3 grid gap-2.5">
           {tile(primary, true)}
           <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
@@ -125,7 +127,9 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </p>
       </motion.div>
 
-      <UsualSearch />
+      <div className="hidden lg:block">
+        <TwoWays />
+      </div>
 
       {/* Proof: where every line comes from. */}
       <div className="lg:col-span-2">
