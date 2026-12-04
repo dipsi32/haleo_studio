@@ -22,6 +22,7 @@ import Shortlist from "./pages/Shortlist.tsx";
 import Find from "./pages/Find";
 import HouseHistory from "./pages/HouseHistory";
 import House from "./pages/House";
+import PermitWatch from "./pages/PermitWatch";
 import ShareIn from "./pages/ShareIn";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Waitlist from "./pages/Waitlist.tsx";
@@ -140,6 +141,8 @@ const App = () => (
             {/* The home's full history, unlocked: one PDF (Homeowner Permit Unlock) */}
             <Route path="/house/history" element={<HouseHistory />} />
             <Route path="/house/certificate" element={<HouseCertificate />} />
+            {/* The links in a permit email: confirm or stop "Keep me posted" (docs/permit-watch.md) */}
+            <Route path="/watch" element={<PermitWatch />} />
             {/* Outside San José: vote for the next city */}
             <Route path="/next" element={<CityNext />} />
             {/* The phone's share sheet lands here (public/manifest.webmanifest share_target) */}

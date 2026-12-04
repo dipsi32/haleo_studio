@@ -17,12 +17,12 @@ Effort is listed separately, because a cheap vitamin is still a vitamin.
 | Rank | Feature | Urgency | Reliability | Synergy | Total | Effort | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Address lookup and risk audit: open and expired permits, what's on file | 5 | 4 | 4* | **13** | Low (mostly built) | Live: `/house`, `/house/history`, the house card |
-| 2 | Active remodel status and inspection alerts | 4 | 3 | 3 | **10** | Medium | Not built |
-| 3 | Bottleneck and timeline forecaster | 2 | 4 | 3 | **9** | Low | Not built |
+| 2 | Active remodel status and inspection alerts | 4 | 3 | 3 | **10** | Medium | Built: "Keep me posted" on `/house` (`docs/permit-watch.md`) |
+| 3 | Bottleneck and timeline forecaster | 2 | 4 | 3 | **9** | Low | Built: one line on `/find` (`docs/permit-watch.md`) |
 | 4 | Inspection sequence roadmap | 3 | 2 | 2 | **7** | Medium–high | Not built |
 | 5 | Pre-submission permit readiness checklists | 2 | 1 | 1 | **4** | High | Not built; don't |
 
-\* Synergy is 4 only if we build the close-out bridge described below. Without it, the audit is a one-time lookup and scores 2.
+\* Synergy is 4 only with the close-out bridge described below, now built (`docs/permit-watch.md`). Without it, the audit is a one-time lookup and scores 2.
 
 ## What the ranking really says
 
@@ -55,7 +55,7 @@ Start with the version that needs no address-to-APN work: the homeowner already 
 
 1. **"Tell me when this changes."** One tap on an active permit. We check it daily and email in plain words: "Your framing inspection passed on Tuesday" or "This permit expires in 30 days with no final."
 2. **The contractor gets it too, if they're on Haleo.** Accountability that doesn't feel like surveillance is a contractor-side loop as well.
-3. **Before building, verify** how fresh San José's permit and inspection data is (`fetch-sj-permits`, `fetch-permit-inspections`). If the city lags by days, an alert that arrives after the contractor already told them is noise. Measure the lag on 20 active permits first.
+3. **Freshness, measured (Dec 3, 2026):** the open-data feeds refresh once a day, but the city's permit portal is effectively live (6 of 40 sampled permits had inspections closed that same day). Alerts read the portal every three hours.
 
 **Measures:** permits watched, alert emails opened, repeat visits, alerts that lead to `/find` (expiring with no final).
 

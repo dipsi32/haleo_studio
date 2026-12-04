@@ -1,0 +1,34 @@
+# "Keep me posted" on a permit: every three hours, ask each environment's
+# backend to check the permits people are watching against the city's record,
+# and email anyone whose permit moved. See docs/permit-watch.md.
+#
+# The function is idempotent (it skips anything checked in the last two
+# hours), so a late or doubled run sends nothing twice. Only public settings
+# from deploy/<environment>.env are used; no secrets.
+name: Permit watch
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check watched permits
+        run: |
+          for f in deploy/production.env deploy/demo.env deploy/dev.env; do
+            url=$(grep -E '^SUPABASE_URL=' "$f" | cut -d= -f2-)
+            key=$(grep -E '^SUPABASE_PUBLISHABLE_KEY=' "$f" | cut -d= -f2-)
+            [ -n "$url" ] && [ -n "$key" ] || { echo "$(basename "$f" .env): not set up, skipping"; continue; }
+            echo "$(basename "$f" .env):"
+            curl -sS --max-time 240 -X POST "${url%/}/functions/v1/check-permit-watches" \
+              -H "apikey: $key" -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d '{}' || echo "  call failed"
+            echo
+          done

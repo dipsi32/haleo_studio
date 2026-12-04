@@ -48,3 +48,16 @@ verify_jwt = false
 # Stripe calls this; its signature is the authentication (STRIPE_WEBHOOK_SECRET).
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Public reads of the city's permit records, for /find's timeline line.
+[functions.permit-timeline]
+verify_jwt = false
+
+# "Keep me posted" on a permit. Guests can use it; the first email confirms.
+[functions.watch-permit]
+verify_jwt = false
+
+# Run on a schedule (.github/workflows/permit-watch.yml). Idempotent: skips
+# anything checked in the last two hours, so a stray call sends nothing.
+[functions.check-permit-watches]
+verify_jwt = false

@@ -19,6 +19,8 @@ import RecordFinding from "@/components/find/RecordFinding";
 import { useAuth } from "@/context/AuthContext";
 import { ProjectCrews } from "@/components/house/HouseLead";
 import QuoteRequest from "@/components/house/QuoteRequest";
+import CloseOut from "@/components/house/CloseOut";
+import KeepPosted from "@/components/house/KeepPosted";
 import { loadRequest, shareRequest, type Picked, type SavedRequest } from "@/lib/quoteRequest";
 import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { savePicks } from "@/lib/picks";
@@ -203,6 +205,10 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       {jump.element}
       {/* The takeaway, free: the answer at a glance. */}
       <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
+
+      {/* Only when the record calls for it: an unfinished permit gets who closes it; an open one, updates. */}
+      <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} />
+      <KeepPosted rows={r.rows} street={street} zip={zip} />
 
       {/* Then the whole history, in one click. */}
       {owned ? (

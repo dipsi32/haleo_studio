@@ -1,0 +1,81 @@
+# Permit close-out, "Keep me posted", and the timeline line
+
+Three small additions that only appear when a home's record calls for them. None of them competes with the main thing on the screen.
+
+## 1. Close-out (`/house`)
+
+**When:** a permit on the house never got its final inspection (expired, or open over two years).
+**Where:** right under the home's card, before the history offer.
+**What:** the newest one, in plain words. Then:
+
+- What it means for this reader, labelled Our read. It's a reason to act, never a code rule.
+- A message already written:
+  - **Owner or seller:** a text to the contractor who pulled the permit, sent as an SMS on a phone or copied on a computer.
+  - **Buyer:** a note for the seller.
+- "Find someone to close it out": `/find?street…&zip…&job=<kind>&from=closeout`, where `/find` says it's a close-out.
+
+Permits older than five years lead with finding someone. The contractor may be long gone, so the ready text becomes a quiet fallback.
+
+**Logic:** `src/lib/closeOut.ts`, tested.
+**Events:** `house_closeout_shown`, `house_closeout_ask`, `house_closeout_find`, then `find_crews_viewed` and `find_request_sent` with `from: "closeout"`.
+**The YC number:** lookups that become bid requests.
+
+## 2. "Keep me posted" (`/house`)
+
+**When:** a permit is still open and work is underway.
+**What:** one quiet line, "Email me when it changes". Tapping it opens a single email field.
+
+**How we know something changed.** San José doesn't push updates; there's no webhook. We poll.
+
+- The city's public permit portal (`permits.sanjoseca.gov`) lists every step on a permit with dates: reviews, each inspection, and the final.
+- On Dec 3, 2026, across 40 recent permits, it showed 6 inspections closed that same day. It's effectively live.
+- The open-data feeds refresh once a day (about 13:00), so we don't use them for this.
+- `check-permit-watches` runs every three hours (`.github/workflows/permit-watch.yml`). It compares each permit with what it saw last time and emails only when something moved:
+  - an inspection marked done,
+  - the final,
+  - an expiry date within 30 days (said once),
+  - an expiry.
+- So an email arrives within about three hours of the inspector logging it. We can go hourly if people want it faster; the function skips anything checked in the last two hours, so extra runs cost nothing.
+
+**Honest by construction:**
+
+- The portal says a step is "Closed", and we say "marked done", never "passed".
+- Every email says Haleo reads public records and doesn't inspect or vouch for anyone.
+- Watching stops by itself at the final, at expiry, or at "Stop these emails".
+
+**Consent:**
+
+- A signed-in member whose email matches is set straight away.
+- Anyone else gets a first email ("where it stands today") with one "Keep me posted" tap. Nobody can sign up a stranger.
+- At most 10 live watches per email.
+- Links land on `/watch`.
+
+**Needs:** `RESEND_API_KEY` and `RESEND_FROM` (`docs/environments.md`). Without them the page says email updates aren't on yet.
+
+**Events:** `permit_watch_opened`, `permit_watch_started`, `permit_watch_confirmed`, `permit_watch_stopped`.
+
+**Code:**
+
+- `supabase/functions/watch-permit` (start, confirm, stop) and `check-permit-watches`.
+- Logic in `_shared/permitWatch.ts`, tested in `src/lib/permitWatch.test.ts`.
+- Table `permit_watches`: row-level security on, service role only.
+
+## 3. The timeline line (`/find`)
+
+**What:** one sentence under the contractor list, for a single job:
+
+> In 95124, 8 in 10 kitchen permits were approved the day they were applied for. The ones that went through plan review took about 8 weeks. *(Our read)*
+> From the city's application and approval dates on 41 recent permits issued since Feb 2025.
+
+**Where the numbers come from:**
+
+- The open feeds have no application date. `permit-timeline` finds up to 60 recent residential permits of this kind in the ZIP, then reads each one's dates on the city's portal.
+- It counts from the earliest intake step, because the portal's "in" date can start weeks late for e-submissions.
+- Results are cached for two weeks in `permit_timelines`.
+
+**Why two numbers:** small jobs are often approved over the counter and big ones go through plan review, so one median would mislead both. When most are same-day, we say so. When almost none are, we give one number.
+
+**When it's hidden:** under 20 permits, for whole-home or multi-room jobs, and for trades the city rarely permits.
+
+**Code:** `src/lib/permitTimeline.ts` (words, tested) and `_shared/permitTimeline.ts`.
+**Event:** `find_timeline_shown`.

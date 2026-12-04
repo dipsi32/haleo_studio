@@ -227,6 +227,18 @@ export type AnalyticsEvent =
   | "city_vote_shared"
   | "house_shared"
   | "house_next"
+  // Close-out (/house, an unfinished permit): seen, the ready message used, /find opened from it.
+  // The YC number: lookups that become bid requests (house_closeout_find → find_request_sent with from=closeout).
+  | "house_closeout_shown"
+  | "house_closeout_ask"
+  | "house_closeout_find"
+  // "Keep me posted" on an open permit (/house), and the email links (/watch).
+  | "permit_watch_opened"
+  | "permit_watch_started"
+  | "permit_watch_confirmed"
+  | "permit_watch_stopped"
+  // /find: the "how long permits took here" line was shown.
+  | "find_timeline_shown"
   // Match page: asked contractors if they're interested (before or after the brief)
   | "match_interest_requested"
   // Bigger jobs: floor plans shared or declined
