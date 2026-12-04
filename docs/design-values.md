@@ -66,6 +66,15 @@ We borrow Airbnb's discipline, content-first editorial minimalism, because we ha
 
 `--cream`, `--gradient-*` and `shadow-warm` still exist so old classes keep working. They now render flat and white. Don't use them in new work.
 
+## Spacing
+
+Choice tiles (any grid of "pick one" cards with an icon) use `src/components/ChoiceTile.tsx`, so they look the same in every flow:
+
+- 16px inside the tile (20px from `sm` up).
+- The icon sits in a 40px rounded square (48px, amber, on the one lead tile).
+- 12px from the icon to the title, 4px from the title to the hint. Title 16px semibold, hint 14px grey.
+- Content sits at the top of the tile. Never push the icon and the words to opposite ends: the gap then changes with the hint's length.
+
 ## Before you add a screen
 
 - Is the most important fact the first thing you see, in plain words?
