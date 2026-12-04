@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BadgeCheck, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Signpost } from "lucide-react";
+import { Bell, ArrowLeft, ArrowRight, BadgeCheck, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -83,6 +83,7 @@ const TILES: { intent: Intent; Icon: typeof Hammer }[] = [
 
 /** Step one: the promise in two lines, the one question as the hero, and the product beside it. */
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
+  const navigate = useNavigate();
   const [primary, ...rest] = TILES;
   const tile = (t: (typeof TILES)[number], big: boolean) => {
     const c = INTENT_COPY[t.intent];
@@ -103,6 +104,18 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <div className="mt-3 grid gap-2.5">
           {tile(primary, true)}
           <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
+        </div>
+        <div className="mt-2.5">
+          <ChoiceTile
+            Icon={Bell}
+            layout="row"
+            title="Permit underway?"
+            hint="Stop checking the city's site. We'll email you when it moves."
+            onClick={() => {
+              track("permit_watch_door", { from: "home" });
+              navigate("/watch");
+            }}
+          />
         </div>
         <p className="mt-4 text-[14px] text-muted-foreground">
           Just curious about your house?{" "}

@@ -20,7 +20,16 @@ Permits older than five years lead with finding someone. The contractor may be l
 **Events:** `house_closeout_shown`, `house_closeout_ask`, `house_closeout_find`, then `find_crews_viewed` and `find_request_sent` with `from: "closeout"`.
 **The YC number:** lookups that become bid requests.
 
-## 2. "Keep me posted" (`/house`)
+## 2. "Keep me posted" (`/house`, `/watch`)
+
+Where people find it (it's a painkiller, so it isn't buried):
+- The homepage: a "Permit underway?" tile under the plan tiles, to `/watch`.
+- The menu: "Your home → Permit alerts" (`/watch`).
+- `/watch`: an address in, every permit underway there, each with the email field open (`WatchStart`). No permit underway says so, with a link to the full record.
+- `/house`: when a permit is underway, this card leads the page, above the home record.
+
+Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /watch, with how many were open), `permit_watch_started` with `from` (house or watch).
+
 
 **When:** a permit is still open and work is underway.
 **What:** one quiet line, "Email me when it changes". Tapping it opens a single email field.
@@ -61,6 +70,13 @@ Permits older than five years lead with finding someone. The contractor may be l
 - Table `permit_watches`: row-level security on, service role only.
 
 ## 3. The timeline line (`/find`)
+
+Also shown inside the permit card on the sharper-quotes step (below), when the work likely needs a permit.
+
+## 4. "Will this need a permit?" (`/find`, sharper quotes)
+
+At the top of the photos step, from what they've told us: the parts, what they want fixed, their note (`src/lib/permitRead.ts`). Likely, may, or probably not, with why in their words and what to ask the contractor. Our read; never a code rule. "Probably not" leans on the records (that work rarely shows up in them). Event: `find_permit_read_shown`.
+
 
 **What:** one sentence under the contractor list, for a single job:
 

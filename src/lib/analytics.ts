@@ -237,8 +237,14 @@ export type AnalyticsEvent =
   | "permit_watch_started"
   | "permit_watch_confirmed"
   | "permit_watch_stopped"
+  // The front door to permit alerts: the homepage tile / menu opened /watch, an address was looked up there,
+  // and what it found (open permits or none). Moves: permit_watch_started from=watch.
+  | "permit_watch_door"
+  | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.
   | "find_timeline_shown"
+  // /find, sharper quotes: "Likely needs a city permit" (or maybe / probably not) was shown.
+  | "find_permit_read_shown"
   // Match page: asked contractors if they're interested (before or after the brief)
   | "match_interest_requested"
   // Bigger jobs: floor plans shared or declined

@@ -8,9 +8,9 @@ import { track } from "@/lib/analytics";
 import { timelineLine, type TimelineLine } from "@/lib/permitTimeline";
 import { SourceBadge } from "@/components/quote/QuoteBits";
 
-type Props = { zip: string; job: string; permits: string };
+type Props = { zip: string; job: string; permits: string; className?: string };
 
-export default function PermitTimeline({ zip, job, permits }: Props) {
+export default function PermitTimeline({ zip, job, permits, className }: Props) {
   const [line, setLine] = useState<TimelineLine | null>(null);
   useEffect(() => {
     let alive = true;
@@ -29,7 +29,7 @@ export default function PermitTimeline({ zip, job, permits }: Props) {
   }, [zip, job, permits]);
   if (!line) return null;
   return (
-    <p className="mt-5 border-t border-border pt-4 text-[15px] leading-[1.45]">
+    <p className={className ?? "mt-5 border-t border-border pt-4 text-[15px] leading-[1.45]"}>
       {line.text} <SourceBadge source="ours" className="ml-0.5" />
       <span className="mt-1 block text-[14px] text-muted-foreground">{line.detail}</span>
     </p>
