@@ -1,7 +1,9 @@
-// The homepage is a short conversation. First the value, in two lines:
-// "Hiring a contractor? Skip the asking around." / "No collecting names from
-// neighbors, calling around or chasing bids. We find the 3 who fit and reach
-// out for you." (The grunt work we take away, not how we do it.) Then the one question,
+// The homepage is a short conversation. First the value, in as few words as it
+// takes: "Hiring a contractor? Skip the asking around." / "We find the three who
+// fit. You make the call." The picture does the rest: the usual mess (a thread
+// of 40 names, calls nobody returns, quotes that don't match) piles up around
+// the example answer, then quietly steps back as the answer comes forward. Once,
+// never looping. Then the one question,
 // "What's the plan?", as three tiles (the project tile leads), with an example
 // of the answer beside it and the three public sources under it.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
@@ -11,7 +13,7 @@
 // the question and a link can open straight at one answer (?for=buy).
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Lightbulb, MapPin, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
@@ -72,8 +74,20 @@ const Index = () => {
   );
 };
 
-// The old way, struck through one at a time: the pain, in three beats.
-const OLD_WAY = ["A dozen calls.", "A few site visits.", "A gut feeling."];
+// How it usually goes: the scraps of a search, as they pile up. Generic on
+// purpose (no real names, numbers or businesses). Where each sits, and its tilt.
+const THE_USUAL: { text: string; at: string; tilt: number }[] = [
+  { text: "Anyone know a good contractor? · 43 replies", at: "left-0 top-0", tilt: -3 },
+  { text: "Called 6. Two called back.", at: "right-0 top-[9%]", tilt: 3 },
+  { text: "Who did your kitchen?", at: "left-[8%] top-[19%]", tilt: 2 },
+  { text: "Voicemail full.", at: "right-[10%] top-[28%]", tilt: -4 },
+  { text: "Is their license still active?", at: "left-0 top-[39%]", tilt: 2 },
+  { text: "“My guy is great, DM me”", at: "right-[3%] top-[49%]", tilt: -2 },
+  { text: "3 bids, 3 different scopes", at: "left-[12%] top-[60%]", tilt: -3 },
+  { text: "Quotes: $18k · $41k · $26k", at: "right-[6%] top-[70%]", tilt: 2 },
+  { text: "Site visit: Tue, 8 to 12. Again.", at: "left-[3%] top-[81%]", tilt: -2 },
+  { text: "Still waiting on that estimate", at: "right-0 bottom-0", tilt: 3 },
+];
 
 const TILES: { intent: Intent; Icon: typeof Hammer }[] = [
   { intent: "project", Icon: Hammer },
@@ -111,25 +125,12 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   return (
     <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-4 sm:px-6 md:pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-20 lg:pt-14">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        {/* The hook: how it usually goes, crossed out. */}
-        <p className="flex flex-wrap gap-x-2.5 gap-y-1 text-[14px] text-muted-foreground md:text-[14px]" aria-label="The usual way: a dozen calls, a few site visits, a gut feeling.">
-          {OLD_WAY.map((w, i) => (
-            <motion.span
-              key={w}
-              aria-hidden
-              initial={{ textDecorationColor: "hsla(38, 92%, 50%, 0)" }}
-              animate={{ textDecorationColor: "hsla(38, 92%, 50%, 1)" }}
-              transition={{ delay: 0.5 + i * 0.35, duration: 0.3 }}
-              className="line-through decoration-2"
-            >
-              {w}
-            </motion.span>
-          ))}
-        </p>
-        <h1 className="mt-3 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] min-[390px]:text-[26px] md:text-[26px]">
-          Hiring a contractor? Skip the <em className="not-italic text-muted-foreground">asking around.</em>
+        <h1 className="font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] md:text-[26px]">
+          Hiring a contractor?
+          <br />
+          <span className="text-muted-foreground">Skip the asking around.</span>
         </h1>
-        <p className="mt-3 max-w-[30rem] text-[16px] leading-snug text-foreground/75 md:mt-4 md:text-[16px]">No collecting names from neighbors, calling around or chasing bids. We find the 3 who fit and reach out for you.</p>
+        <p className="mt-3 text-[16px] leading-snug text-foreground/75">We find the three who fit. You make the call.</p>
 
         <h2 className="mt-8 text-[14px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:mt-10">What's the plan?</h2>
         <div className="mt-3 grid gap-2.5">
@@ -144,9 +145,9 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </p>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
+      <FromNoise>
         <ShortlistSample onOpen={() => onChoose("project")} />
-      </motion.div>
+      </FromNoise>
 
       {/* Proof: where every line comes from. */}
       <div className="lg:col-span-2">
@@ -169,6 +170,47 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <p className="mt-3 text-[14px] text-muted-foreground">Free. No ads, no ratings. Your call, always.</p>
       </div>
     </section>
+  );
+}
+
+/**
+ * The picture: the scraps of a search pile up around the answer, then step back
+ * and the answer comes forward. Plays once. With reduced motion, the end state.
+ */
+function FromNoise({ children }: { children: React.ReactNode }) {
+  const still = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  // Plays when it comes into view: on a computer that's at load, on a phone when they scroll to it.
+  const seen = useInView(ref, { once: true, amount: 0.4 });
+  const play = !still && seen;
+  const gap = 0.16;
+  const settle = 0.2 + THE_USUAL.length * gap + 0.45;
+  return (
+    <figure ref={ref} className="relative isolate px-1 py-16 sm:px-4" aria-label="The usual search: a neighborhood thread, calls nobody returns, quotes that don't match, site visits. Then three who fit.">
+      {THE_USUAL.map((n, i) => (
+        <motion.span
+          key={n.text}
+          aria-hidden
+          initial={still ? false : { opacity: 0, y: 6 }}
+          animate={still ? { opacity: 0.4 } : play ? { opacity: [0, 1, 1, 0.4], y: 0 } : { opacity: 0, y: 6 }}
+          transition={{
+            opacity: { duration: settle + 0.6 - (0.2 + i * gap), times: [0, 0.1, 0.72, 1], ease: "easeOut", delay: 0.2 + i * gap },
+            y: { duration: 0.25, delay: 0.2 + i * gap },
+          }}
+          style={{ rotate: n.tilt }}
+          className={`absolute ${n.at} -z-10 whitespace-nowrap rounded-xl border border-[#E2E2E2] bg-card px-3 py-2 text-[12px] text-foreground/80 sm:text-[13px]`}
+        >
+          {n.text}
+        </motion.span>
+      ))}
+      <motion.div
+        initial={still ? false : { opacity: 0, y: 16 }}
+        animate={still || play ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.5, ease: "easeOut", delay: still ? 0 : settle }}
+      >
+        {children}
+      </motion.div>
+    </figure>
   );
 }
 
