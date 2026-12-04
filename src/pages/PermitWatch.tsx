@@ -1,9 +1,12 @@
-// /watch: where the links in a permit email land. "Keep me posted" confirms a
-// guest's watch; "Stop these emails" ends it. One answer, one way back.
+// /watch: permit alerts. With no email link, the front door (WatchStart: an
+// address in, every permit underway there, one tap to get updates). From an
+// email, "Keep me posted" confirms a guest's watch; "Stop these emails" ends it.
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
+import SiteHeader from "@/components/SiteHeader";
+import WatchStart from "@/components/house/WatchStart";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 
@@ -38,6 +41,16 @@ export default function PermitWatch() {
           : r.reason === "finaled"
             ? ["Finaled.", "Nothing left to watch.", `The city closed out the ${what}, so we stopped writing.`]
             : ["Done.", "No more emails about it.", `We've stopped watching the ${what}. You can start again from the house page any time.`];
+
+  if (!action)
+    return (
+      <div className="flex min-h-screen flex-col bg-background">
+        <SiteHeader floating={false} />
+        <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-16 pt-6 md:pt-12">
+          <WatchStart />
+        </main>
+      </div>
+    );
 
   const house = r?.street && r?.zip ? `/house?${new URLSearchParams({ street: r.street, zip: r.zip })}` : "/house";
   return (

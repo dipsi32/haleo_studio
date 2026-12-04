@@ -22,6 +22,7 @@ import SharperQuotes from "@/components/find/SharperQuotes";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import HistoryOffer from "@/components/find/HistoryOffer";
 import PermitTimeline from "@/components/find/PermitTimeline";
+import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
 import { TIMELINE_WORDS } from "../../supabase/functions/_shared/permitTimeline";
 import RecordFinding from "@/components/find/RecordFinding";
@@ -100,6 +101,7 @@ function Flow({
   // For the events: the first thing they named ("kitchen", "whole", "flooring") and how many rooms.
   const jobKey = scope[0].key;
   const rooms = scope.length;
+  const scopeParts = useMemo(() => scope.map((x) => x.key), [scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Arrived from /house to close out an unfinished permit: keep that reason in view.
   const from = params.get("from") === "closeout" ? "closeout" : null;
   // A trade the city rarely permits: said plainly, never guessed at.
@@ -426,6 +428,14 @@ function Flow({
                   Add a few photos, <em className="not-italic text-muted-foreground">get sharper quotes.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Contractors quote closer to the real number when they can see the space. Share only what you're comfortable with.</p>
+                <div className="mt-5">
+                  <PermitReadCard
+                    parts={scopeParts}
+                    fixes={data.painPoints}
+                    note={[data.notes ?? "", ...scope.map((x) => x.words ?? "")].join(" ")}
+                    timeline={rooms === 1 && TIMELINE_WORDS[jobKey] && job ? { zip, job: jobKey, permits: job.permits } : null}
+                  />
+                </div>
                 <div className="mt-7">
                   <SharperQuotes
                     media={data.media}

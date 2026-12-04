@@ -11,7 +11,19 @@ import { track } from "@/lib/analytics";
 import { lower } from "@/lib/houseReport";
 import type { RecordRow } from "@/lib/homeRecord";
 
-type Props = { rows: RecordRow[]; street: string; zip: string };
+type Props = {
+  rows: RecordRow[];
+  street: string;
+  zip: string;
+  /** Watch this one (on /watch, one card per open permit). Default: the first permit underway. */
+  row?: RecordRow;
+  /** Open with the email field showing (they came here to set this up). */
+  startOpen?: boolean;
+  /** Where it was started, for the events. */
+  from?: "house" | "watch";
+};
+
+const listed = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 const SORRY: Record<string, string> = {
   email: "That email doesn't look right. Mind checking it?",
@@ -21,11 +33,11 @@ const SORRY: Record<string, string> = {
   limit: "You're already watching 10 permits with this email.",
 };
 
-export default function KeepPosted({ rows, street, zip }: Props) {
-  const row = rows.find((r) => r.state === "in_progress" && r.permit);
+export default function KeepPosted({ rows, street, zip, row: only, startOpen = false, from = "house" }: Props) {
+  const row = only ?? rows.find((r) => r.state === "in_progress" && r.permit);
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [email, setEmail] = useState(member ? user?.email ?? "" : "");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<null | { confirmed: boolean }>(null);
@@ -42,33 +54,37 @@ export default function KeepPosted({ rows, street, zip }: Props) {
     });
     setBusy(false);
     const result = error ? "unavailable" : data?.ok ? (data.confirmed ? "set" : "confirm") : String(data?.error ?? "unavailable");
-    track("permit_watch_started", { member, result });
+    track("permit_watch_started", { member, result, from });
     if (data?.ok) setDone({ confirmed: !!data.confirmed });
     else setSorry(SORRY[result] ?? "We couldn't set this up just now. Try again in a minute.");
   };
 
   return (
-    <section aria-label="Updates on your open permit" className="rounded-2xl border border-border bg-card px-5 py-4">
+    <section aria-label="Updates on your open permit" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <Bell className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-soft-foreground">
+          <Bell className="h-5 w-5" strokeWidth={1.8} />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] leading-[1.45]">
-            <span className="font-semibold">{what}</span> <span className="text-muted-foreground">is still open with the city{row.signoffs.length ? `, ${row.signoffs.map((t) => t.toLowerCase()).join(" and ")} signed off so far` : ""}.</span>
+          <p className="text-[16px] font-semibold leading-tight">{what} is underway with the city</p>
+          <p className="mt-1 text-[14px] leading-snug text-muted-foreground">
+            {row.permit ? `Permit ${row.permit}` : "Open permit"}
+            {row.signoffs.length ? ` · ${listed(row.signoffs.map((t) => t.toLowerCase()))} signed off so far` : " · no inspections marked done yet"}
           </p>
-          {!open && !done && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(true);
-                track("permit_watch_opened", { member });
-              }}
-              className="hit mt-1 text-[14px] font-semibold underline-offset-4 hover:underline"
-            >
-              Email me when it changes
-            </button>
-          )}
         </div>
       </div>
+      {!open && !done && (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            track("permit_watch_opened", { member, from });
+          }}
+          className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-foreground px-5 text-[15px] font-semibold transition-smooth hover:bg-foreground hover:text-background"
+        >
+          <Bell className="h-4 w-4" /> Email me when the city updates it
+        </button>
+      )}
 
       <AnimatePresence initial={false}>
         {open && !done && (
@@ -81,15 +97,15 @@ export default function KeepPosted({ rows, street, zip }: Props) {
             onSubmit={submit}
             className="overflow-hidden"
           >
-            <p className="mt-3 text-[14px] leading-[1.4] text-muted-foreground">
+            <p className={`mt-3 text-[14px] leading-[1.4] text-muted-foreground ${from === "watch" ? "sr-only" : ""}`}>
               We check the city's inspection record a few times a day and write only when something moves: an inspection marked done, the final, or an expiry date coming up.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <label className="sr-only" htmlFor="watch-email">
+              <label className="sr-only" htmlFor={`watch-email-${row.permit}`}>
                 Your email
               </label>
               <input
-                id="watch-email"
+                id={`watch-email-${row.permit}`}
                 type="email"
                 required
                 autoComplete="email"

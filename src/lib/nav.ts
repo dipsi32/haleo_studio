@@ -5,7 +5,7 @@
 //
 //   Hire a contractor  → who fits my project / are these names any good /
 //                        is this one any good / is this quote fair
-//   Your home          → what's on file for my house / the one I'm buying /
+//   Your home          → what's on file for my house / tell me when my permit moves / the one I'm buying /
 //                        the one I'm selling / can I build an ADU
 //   For contractors
 //
@@ -18,7 +18,7 @@
 // Tested in nav.test.ts.
 import type { GatewayPath } from "@/lib/homeGateway";
 
-export type NavId = "start" | "names" | "one" | "quote" | "house" | "buy" | "sell" | "adu" | "pro";
+export type NavId = "start" | "names" | "one" | "quote" | "house" | "watch" | "buy" | "sell" | "adu" | "pro";
 
 export type NavItem = {
   id: NavId;
@@ -43,6 +43,7 @@ export const NAV: Record<NavId, NavItem> = {
   one: { id: "one", short: "One contractor", label: "Check one contractor", hint: "Their city record, read against your job", href: "/shortlist?one=1", gateway: "one" },
   quote: { id: "quote", short: "A quote", label: "Check a quote", hint: "Line by line, before you sign", href: "/roast", also: ["/proposal"], gateway: "quote" },
   house: { id: "house", short: "Your house", label: "Look up your house", hint: "Permits, sign-offs and hazard zones", href: "/house", also: ["/house/history"] },
+  watch: { id: "watch", short: "Permit alerts", label: "Permit alerts", hint: "An email when the city updates your permit", href: "/watch" },
   buy: { id: "buy", short: "Buying", label: "Buying a home", hint: "What to ask before you make an offer", href: "/?for=buy", also: ["/house?as=buyer"] },
   sell: { id: "sell", short: "Selling", label: "Getting ready to sell", hint: "Close out old permits before escrow", href: "/?for=sell", also: ["/house?as=seller"] },
   adu: { id: "adu", short: "ADU check", label: "ADU check", hint: "Can you build one on your lot?", href: "/adu" },
@@ -51,7 +52,7 @@ export const NAV: Record<NavId, NavItem> = {
 
 export const NAV_GROUPS: NavGroup[] = [
   { id: "hire", label: "Hire a contractor", items: [NAV.start, NAV.names, NAV.one, NAV.quote] },
-  { id: "home", label: "Your home", items: [NAV.house, NAV.buy, NAV.sell, NAV.adu] },
+  { id: "home", label: "Your home", items: [NAV.house, NAV.watch, NAV.buy, NAV.sell, NAV.adu] },
   { id: "pro", label: "For contractors", items: [NAV.pro] },
 ];
 
