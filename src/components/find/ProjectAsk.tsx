@@ -12,6 +12,7 @@
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import ChoiceTile from "@/components/ChoiceTile";
 import { ArrowDown, ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, UserCheck, Wrench, X, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
@@ -397,26 +398,19 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   const Icon = TILE_ICON[k] ?? Wrench;
                   const on = scope[0]?.key === k;
                   return (
-                    <button
+                    <ChoiceTile
                       key={k}
-                      type="button"
-                      aria-pressed={on}
+                      Icon={Icon}
+                      title={PARTS[k].label}
+                      hint={TILE_SUB[k]}
+                      on={on}
                       onClick={() => {
                         setPeekPart(null);
                         pickPart(k);
                       }}
                       onMouseEnter={() => !scope.length && setPeekPart(k)}
                       onMouseLeave={() => setPeekPart(null)}
-                      className={`group flex min-h-[88px] flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-smooth active:scale-[0.98] ${
-                        on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-soft"
-                      }`}
-                    >
-                      <Icon className={`h-5 w-5 ${on ? "text-accent" : "text-accent-soft-foreground"}`} strokeWidth={1.75} />
-                      <span>
-                        <span className="block text-[15px] font-semibold leading-tight">{PARTS[k].label}</span>
-                        <span className={`block text-[12px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{TILE_SUB[k]}</span>
-                      </span>
-                    </button>
+                    />
                   );
                 })}
               </div>

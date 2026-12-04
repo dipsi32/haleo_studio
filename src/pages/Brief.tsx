@@ -474,7 +474,7 @@ const InsideLookScreen = ({
                 />
                 <button
                   onClick={() => c.ref.current?.click()}
-                  className={`group relative flex w-full flex-col items-start gap-3 rounded-2xl border-2 border-dashed bg-card/60 p-5 text-left transition-smooth hover:-translate-y-0.5 hover:border-accent/60 hover:bg-card hover:shadow-lift ${
+                  className={`group relative flex w-full flex-col items-start gap-3 rounded-2xl border-2 border-dashed bg-card/60 p-4 text-left sm:p-5 transition-smooth hover:-translate-y-0.5 hover:border-accent/60 hover:bg-card hover:shadow-lift ${
                     count > 0 ? "border-accent bg-accent-soft/30" : "border-border"
                   }`}
                 >
@@ -488,11 +488,13 @@ const InsideLookScreen = ({
                       <Check className="h-3 w-3" /> {count}
                     </span>
                   )}
-                  <div className={`grid h-10 w-10 place-items-center rounded-full transition-smooth ${count > 0 ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent group-hover:bg-accent group-hover:text-accent-foreground"}`}>
-                    <Icon className="h-4 w-4" />
+                  <div className={`grid h-10 w-10 place-items-center rounded-xl transition-smooth ${count > 0 ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent group-hover:bg-accent group-hover:text-accent-foreground"}`}>
+                    <Icon className="h-5 w-5" strokeWidth={1.8} />
                   </div>
-                  <p className="font-display text-base font-semibold leading-tight">{c.label}</p>
-                  <p className="text-xs text-muted-foreground">{c.hint}</p>
+                  <span className="block">
+                    <span className="block text-[16px] font-semibold leading-tight">{c.label}</span>
+                    <span className="mt-1 block text-[14px] leading-snug text-muted-foreground">{c.hint}</span>
+                  </span>
                 </button>
               </div>
             );

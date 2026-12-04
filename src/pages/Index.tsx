@@ -22,6 +22,7 @@ import { NAV } from "@/lib/nav";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
+import ChoiceTile from "@/components/ChoiceTile";
 import { HOME_PRICE } from "@/lib/billing";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
@@ -100,26 +101,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const [primary, ...rest] = TILES;
   const tile = (t: (typeof TILES)[number], big: boolean) => {
     const c = INTENT_COPY[t.intent];
-    return (
-      <button
-        type="button"
-        onClick={() => onChoose(t.intent)}
-        className={`group flex h-full w-full text-left transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ${
-          big
-            ? "items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-lift hover:border-foreground/40 sm:p-6"
-            : "flex-col gap-3 rounded-3xl border border-border bg-card p-4 hover:border-foreground/40 sm:p-5"
-        }`}
-      >
-        <span className={`grid shrink-0 place-items-center rounded-2xl ${big ? "h-14 w-14 bg-accent text-foreground" : "h-11 w-11 bg-accent-soft text-accent-soft-foreground"}`}>
-          <t.Icon className={big ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.9} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className={`block font-display font-semibold leading-tight ${"text-[16px]"}`}>{c.answer}</span>
-          <span className={`mt-1 block text-[14px] leading-snug $text-muted-foreground`}>{c.hint}</span>
-        </span>
-        {big && <ArrowRight className="h-5 w-5 shrink-0 text-foreground transition-smooth group-hover:translate-x-1" />}
-      </button>
-    );
+    return <ChoiceTile Icon={t.Icon} title={c.answer} hint={c.hint} layout={big ? "row" : "stack"} lead={big} onClick={() => onChoose(t.intent)} />;
   };
 
   return (
