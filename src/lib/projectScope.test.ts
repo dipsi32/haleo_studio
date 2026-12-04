@@ -18,6 +18,7 @@ import {
   scopeUrl,
   sizesLine,
   TRADE_KEYS,
+  MATCHED_TRADES,
   type PartKey,
 } from "./projectScope";
 
@@ -188,3 +189,10 @@ describe("several feelings", () => {
     expect(scopeFromParams(new URLSearchParams("job=kitchen&vibe=open,spa,open"))[0].vibe).toBe("open");
   });
 });
+
+describe("MATCHED_TRADES", () => {
+  it("offers only trades the city's permits can match", () => {
+    expect(MATCHED_TRADES).toEqual(["plumbing", "electrical", "hvac", "windows"]);
+  });
+});
+
