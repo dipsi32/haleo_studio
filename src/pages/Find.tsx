@@ -21,6 +21,9 @@ import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import HistoryOffer from "@/components/find/HistoryOffer";
+import PermitTimeline from "@/components/find/PermitTimeline";
+import { closeOutNote } from "@/lib/closeOut";
+import { TIMELINE_WORDS } from "../../supabase/functions/_shared/permitTimeline";
 import RecordFinding from "@/components/find/RecordFinding";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -97,6 +100,8 @@ function Flow({
   // For the events: the first thing they named ("kitchen", "whole", "flooring") and how many rooms.
   const jobKey = scope[0].key;
   const rooms = scope.length;
+  // Arrived from /house to close out an unfinished permit: keep that reason in view.
+  const from = params.get("from") === "closeout" ? "closeout" : null;
   // A trade the city rarely permits: said plainly, never guessed at.
   const noPermits = permitNote(scope);
   const { user } = useAuth();
@@ -175,7 +180,7 @@ function Flow({
   }, []);
 
   useEffect(() => {
-    if (step === "crews" && !loading) track(noPermits?.kind === "none" ? "find_no_permit_trade" : "find_crews_viewed", { job: jobKey, rooms, count: ranked.length, zip });
+    if (step === "crews" && !loading) track(noPermits?.kind === "none" ? "find_no_permit_trade" : "find_crews_viewed", { job: jobKey, rooms, count: ranked.length, zip, from });
     if (step === "preview") track("find_preview_viewed", { job: jobKey, photos: data.media.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading]);
@@ -274,7 +279,7 @@ function Flow({
       }
       setSent(done);
       track("contractor_invited", { batch_id: batchId, recipient_count: ids.length, neighborhood: zip, has_personal_notes: false });
-      track("find_request_sent", { job: jobKey, rooms, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
+      track("find_request_sent", { job: jobKey, rooms, from, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
       go("sent");
     } catch (e) {
       track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
@@ -319,10 +324,16 @@ function Flow({
                   {noPermits?.kind === "none" ? "Who fits" : noPermits ? "Three remodelers near you," : "The three who fit"}{" "}
                   <em className="not-italic text-muted-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
                 </h1>
-                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[16px]">
-                  <span className="italic">"{said}"</span>
-                  {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
-                </p>
+                {from ? (
+                  <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">
+                    {closeOutNote(report.rows) ?? "Closing out an unfinished permit. These contractors have pulled permits for work like it near you."}
+                  </p>
+                ) : (
+                  <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[16px]">
+                    <span className="italic">"{said}"</span>
+                    {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
+                  </p>
+                )}
 
                 {/* What their own home's record means for this job, before anything is asked of them. */}
                 {recordReady && heads.length > 0 && (
@@ -395,6 +406,8 @@ function Flow({
                         </button>
                       )}
                     </div>
+                    {/* How long permits like theirs took here: one line, only for a single job with enough permits behind it. */}
+                    {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} />}
                     <Sticky>
                       <button type="button" disabled={!chosenCrews.length} onClick={() => setDetails(true)} className={primary}>
                         {chosenCrews.length ? `Request quotes from ${chosenCrews.length === 1 ? "this one" : `these ${chosenCrews.length}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
