@@ -1,11 +1,10 @@
 // The homepage is a short conversation. First the value, in as few words as it
-// takes: "Hiring a contractor? Skip the asking around." / "We find the three who
-// fit. You make the call." The picture does the rest: the usual mess (a thread
-// of 40 names, calls nobody returns, quotes that don't match) piles up around
-// the example answer, then quietly steps back as the answer comes forward. Once,
-// never looping. Then the one question,
-// "What's the plan?", as three tiles (the project tile leads), with an example
-// of the answer beside it and the three public sources under it.
+// takes: "Hiring a contractor? Skip the asking around." / "We dig through the
+// city's permit records. You get the three with proof." The picture does the
+// rest (components/home/UsualSearch): the usual mess piles up, then steps back
+// for one calm card. Once, never looping. Then the one question,
+// "What's the plan?", as three tiles (the project tile leads), with the
+// picture beside it and the three public sources under it.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
 // /find: docs/find-flow.md). The other answers (?for=buy|sell|look) shape the
 // headline, the button, the sample, and the view of the house page they land
@@ -13,8 +12,8 @@
 // the question and a link can open straight at one answer (?for=buy).
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Lightbulb, MapPin, Signpost } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, BadgeCheck, ClipboardCheck, Download, FileSearch, FileText, Lock, Hammer, KeyRound, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -23,6 +22,7 @@ import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import ChoiceTile from "@/components/ChoiceTile";
+import UsualSearch from "@/components/home/UsualSearch";
 import { HOME_PRICE } from "@/lib/billing";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
@@ -75,21 +75,6 @@ const Index = () => {
   );
 };
 
-// How it usually goes: the scraps of a search, as they pile up. Generic on
-// purpose (no real names, numbers or businesses). Where each sits, and its tilt.
-const THE_USUAL: { text: string; at: string; tilt: number }[] = [
-  { text: "Anyone know a good contractor? · 43 replies", at: "left-0 top-0", tilt: -3 },
-  { text: "Called 6. Two called back.", at: "right-0 top-[9%]", tilt: 3 },
-  { text: "Who did your kitchen?", at: "left-[8%] top-[19%]", tilt: 2 },
-  { text: "Voicemail full.", at: "right-[10%] top-[28%]", tilt: -4 },
-  { text: "Is their license still active?", at: "left-0 top-[39%]", tilt: 2 },
-  { text: "“My guy is great, DM me”", at: "right-[3%] top-[49%]", tilt: -2 },
-  { text: "3 bids, 3 different scopes", at: "left-[12%] top-[60%]", tilt: -3 },
-  { text: "Quotes: $18k · $41k · $26k", at: "right-[6%] top-[70%]", tilt: 2 },
-  { text: "Site visit: Tue, 8 to 12. Again.", at: "left-[3%] top-[81%]", tilt: -2 },
-  { text: "Still waiting on that estimate", at: "right-0 bottom-0", tilt: 3 },
-];
-
 const TILES: { intent: Intent; Icon: typeof Hammer }[] = [
   { intent: "project", Icon: Hammer },
   { intent: "buy", Icon: KeyRound },
@@ -112,7 +97,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <br />
           <span className="text-muted-foreground">Skip the asking around.</span>
         </h1>
-        <p className="mt-3 text-[16px] leading-snug text-foreground/75">We find the three who fit. You make the call.</p>
+        <p className="mt-3 text-[16px] leading-snug text-foreground/75">We dig through the city's permit records. You get the three with proof.</p>
 
         <h2 className="mt-8 text-[14px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:mt-10">What's the plan?</h2>
         <div className="mt-3 grid gap-2.5">
@@ -127,9 +112,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </p>
       </motion.div>
 
-      <FromNoise>
-        <ShortlistSample onOpen={() => onChoose("project")} />
-      </FromNoise>
+      <UsualSearch />
 
       {/* Proof: where every line comes from. */}
       <div className="lg:col-span-2">
@@ -152,110 +135,6 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <p className="mt-3 text-[14px] text-muted-foreground">Free. No ads, no ratings. Your call, always.</p>
       </div>
     </section>
-  );
-}
-
-/**
- * The picture: the scraps of a search pile up around the answer, then step back
- * and the answer comes forward. Plays once. With reduced motion, the end state.
- */
-function FromNoise({ children }: { children: React.ReactNode }) {
-  const still = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  // Plays when it comes into view: on a computer that's at load, on a phone when they scroll to it.
-  const seen = useInView(ref, { once: true, amount: 0.4 });
-  const play = !still && seen;
-  const gap = 0.16;
-  const settle = 0.2 + THE_USUAL.length * gap + 0.45;
-  return (
-    <figure ref={ref} className="relative isolate px-1 py-16 sm:px-4" aria-label="The usual search: a neighborhood thread, calls nobody returns, quotes that don't match, site visits. Then three who fit.">
-      {THE_USUAL.map((n, i) => (
-        <motion.span
-          key={n.text}
-          aria-hidden
-          initial={still ? false : { opacity: 0, y: 6 }}
-          animate={still ? { opacity: 0.4 } : play ? { opacity: [0, 1, 1, 0.4], y: 0 } : { opacity: 0, y: 6 }}
-          transition={{
-            opacity: { duration: settle + 0.6 - (0.2 + i * gap), times: [0, 0.1, 0.72, 1], ease: "easeOut", delay: 0.2 + i * gap },
-            y: { duration: 0.25, delay: 0.2 + i * gap },
-          }}
-          style={{ rotate: n.tilt }}
-          className={`absolute ${n.at} -z-10 whitespace-nowrap rounded-xl border border-[#E2E2E2] bg-card px-3 py-2 text-[12px] text-foreground/80 sm:text-[13px]`}
-        >
-          {n.text}
-        </motion.span>
-      ))}
-      <motion.div
-        initial={still ? false : { opacity: 0, y: 16 }}
-        animate={still || play ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-        transition={{ duration: 0.5, ease: "easeOut", delay: still ? 0 : settle }}
-      >
-        {children}
-      </motion.div>
-    </figure>
-  );
-}
-
-/**
- * The product, on the page: what a project's answer looks like, in the house
- * page's own shape (ProjectCrews: "Start here", fact chips, the home's
- * heads-up). An example, labelled as one, with made-up names: the facts are
- * the kind we show, not claims about real businesses.
- */
-function ShortlistSample({ onOpen }: { onOpen: () => void }) {
-  const chip = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] leading-tight";
-  return (
-    <div className="relative isolate">
-      <div className="overflow-hidden rounded-3xl border border-[#EBEBEB] bg-card shadow-lift">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-          <span className="text-[14px] text-muted-foreground">
-            <span className="font-semibold text-foreground">Kitchen remodel</span> · 95124
-          </span>
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[12px] font-semibold text-muted-foreground">Example</span>
-        </div>
-        <div className="px-5 pb-4 pt-4">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-accent-soft-foreground">Start here</p>
-          <p className="mt-1 font-display text-[22px] font-semibold leading-tight">
-            Alder &amp; Pine Builders
-          </p>
-          <p className="mt-1 text-[14px] leading-snug text-foreground/75">The most kitchen permits near you, the latest this October.</p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            <span className={`${chip} bg-secondary`}>4 kitchen permits in 95124</span>
-            <span className={`${chip} bg-sage-soft`}>
-              <Check className="h-3 w-3 text-sage" strokeWidth={2.5} /> 9 city sign-offs
-            </span>
-            <span className={`${chip} bg-sage-soft`}>
-              <MapPin className="h-3 w-3" /> Worked on your street
-            </span>
-          </div>
-        </div>
-        {[
-          { n: "Marlow Remodeling", f: ["3 kitchen permits", "Latest Aug 2026"] },
-          { n: "Brightline Construction", f: ["2 kitchen permits", "Also pulls electrical permits"] },
-        ].map((r) => (
-          <div key={r.n} className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
-            <span className="min-w-0 truncate text-[14px] font-semibold">{r.n}</span>
-            <span className="hidden shrink-0 gap-1.5 sm:flex">
-              {r.f.map((x) => (
-                <span key={x} className={`${chip} bg-secondary text-foreground/80`}>
-                  {x}
-                </span>
-              ))}
-            </span>
-          </div>
-        ))}
-        <div className="flex items-start gap-2.5 bg-accent-soft px-5 py-3.5 text-[14px] leading-snug">
-          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />
-          <span>
-            <span className="font-semibold">An EV charger went in (2021).</span> <span className="text-foreground/75">We'll ask them to check panel capacity before they quote.</span>
-          </span>
-        </div>
-        <button type="button" onClick={onOpen} className="group flex w-full items-center justify-between gap-2 border-t border-border px-5 py-3.5 text-left text-[14px] font-semibold transition-smooth hover:bg-secondary/60">
-          Get yours: start with your address
-          <ArrowRight className="h-4 w-4 transition-smooth group-hover:translate-x-0.5" />
-        </button>
-      </div>
-    </div>
   );
 }
 
