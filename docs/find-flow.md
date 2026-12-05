@@ -34,7 +34,8 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - A few rooms or a whole home rank across every kind of work named (`Job.kinds`): crews who've done all of them first, and the card counts each ("2 kitchen and 1 bathroom permit in 95124").
 - A trade ranks by its own permits (plumbing and water heater, electrical and EV/panel, heating and cooling, windows and doors).
 - **Trades the city rarely permits** (`permitNote`). Flooring, cabinets and painting: "Three remodelers near you, for your flooring", with the plain note that no record shows who specializes in it, and "ask each one whether they'd take on just the flooring". Landscaping and fences: no list at all ("We'd rather show you no one than guess"), and one way forward: paste the names you have and we read each one's city record (`/shortlist`).
-- Sticky: **"Request quotes from these 3"**.
+- **We take it from here** (`TakeItFromHere`), under the list: "Finding them was the quick part. *Getting them out here is the slow one.*" Four plain lines (we reach all three, we line up their bids, your home's full history in this home's own numbers, we watch your permit), then "$49, once, for all of it. The history alone is $19." and the refund promise. Words from `OFFER` and `CONCIERGE` in `_shared/concierge.ts`; docs/concierge.md. Logs `find_offer_viewed`.
+- Sticky: **"Take it off my hands · $49"** (logs `find_offer_clicked`). Under it: "Or tap a name to call them yourself. That part's free." The names never cost anything.
 
 ### 3. Two quick things (a slideout over the three)
 - "How big is the space?": size chips, one row per room (a whole home or painting asks the house's size). A plumber, cabinets or windows skip it, and the sheet says "One quick thing". Each room's size goes into the brief ("Kitchen: Medium, 100–200 sq ft · Bathroom: Small, under 40 sq ft").
@@ -54,19 +55,20 @@ The button reads **Continue**, whether or not they added anything.
 - No re-matching. The contractors are the three they picked.
 - The project brief preview, exactly as each contractor will receive it.
 - The line from the home's city record stands out in the email under "Good to know before you quote", with "From the city's permit record for this home." under it.
-- Below the email, outside it, for the homeowner only (`HistoryOffer`): "For you · not sent to contractors. We pulled your home's whole permit history: 14 permits, back to 1978. Every project on record, with the city's inspection notes, including the 3 never signed off. Get all of it in one PDF for $19, one time, without looking up each permit on the city's site. See your home's history ↗". This opens `/house/history` in a new tab and logs `find_history_peek_clicked`.
-- "Open your full brief" is a quiet secondary link. "Request quotes now" is the only primary.
+- "Deepa takes this to …". "Open your full brief" is a quiet secondary link.
 - The size reads in the terms they picked: a roof is "Medium home, 1,200–2,000 sq ft" (`sizeLine`).
-- If Haleo doesn't know how to reach them, it asks for their name and a phone or email.
-- CTA: **"Request quotes now"**.
+- If Haleo doesn't know how to reach them: "Where should we reach you?", a name and a phone or email.
+- "When could they come see it?" (optional): weekday mornings, afternoons, evenings, weekends. Goes into the brief and the call script.
+- CTA: **"Pay $49, we take it from here"**, with "Secure checkout by Stripe." and the promise under it. It saves the request (`sendBrief` with `notify: false`, so nothing reaches a contractor yet; logs `find_request_sent`), then opens Stripe Checkout (`billing-checkout`, kind `project`). Backing out of Stripe returns here, and trying again reuses the same request.
 
-### 6. On its way
-- "Your request is on its way to" the named contractors.
-- Pilot white-glove, said plainly: during the San José pilot, a person at Haleo makes sure each one gets it, and we tell them when one replies.
+### 6. Back from paying
+- "Thank you. *We've got it from here.*", the three names, "Deepa calls each of them within one business day. You'll hear from us as visits get booked and bids come in, at …".
+- "Your home's history is ready": one tap to `/house/history`, unlocked by the payment.
+- The webhook opens the request in `/admin/reach-out`, emails the team and the homeowner (docs/concierge.md). The page logs `find_concierge_paid`.
 
 ### 7. Then, the home's history (the payment wall)
 - "Have you tried getting it from the city?" says plainly that the records are public and well kept, just filed permit by permit (this home's counts), and that here every permit, inspection note and city document comes down in one click. Never knocks the city.
-- Shown only here, after the request is sent. It never appears earlier in this flow.
+- On `/find` the history now comes with the $49; this wall stays on `/house` and `/house/history`.
 - It is built from this home's own counts, e.g. "17 permits · 4 inspections · 36 city documents, back to 1960", with a peek at a few rows.
 - It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.
 - One button: "Get all of it in one PDF · $19". Signing in comes first, because checkout needs a real account.

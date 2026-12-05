@@ -2,12 +2,13 @@
 // Verifies Stripe's signature on the raw body, records each event once
 // (repeats are acknowledged and skipped), then applies the grant from
 // _shared/billing.ts grantFor(): unlock a home, unlock a contractor's lead,
-// or sync a realtor's subscription. No JWT (Stripe calls it): the signature is
+// hire us from /find (docs/concierge.md), or sync a realtor's subscription. No JWT (Stripe calls it): the signature is
 // the authentication. Answers 2xx once handled, so Stripe stops retrying; 5xx
 // on a failure, so Stripe retries later.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { stripe, verifyStripeSignature } from "../_shared/stripe.ts";
 import { grantFor, subscriptionRow } from "../_shared/billing.ts";
+import { hireConcierge } from "../_shared/conciergeHire.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -38,6 +39,8 @@ Deno.serve(async (req) => {
         { onConflict: "user_id,address_key" },
       );
       if (error) throw error;
+    } else if (grant.do === "hire_concierge") {
+      await hireConcierge(db, grant);
     } else if (grant.do === "unlock_lead") {
       const now = new Date().toISOString();
       // The lead's contractor, from the session or from the lead itself.

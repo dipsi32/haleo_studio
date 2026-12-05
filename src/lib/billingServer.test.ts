@@ -92,6 +92,12 @@ describe("grantFor", () => {
     // Without contractor_id the webhook looks the lead's contractor up itself.
     expect(grantFor(session({ metadata: { role: "contractor", user_id: "u9", lead_id: "s1" } }))).toMatchObject({ do: "unlock_lead", contractorId: null });
   });
+  it("hires us for a paid /find request, with the home it's for", () => {
+    const g = grantFor(session({ amount_total: 4900, metadata: { role: "homeowner", product: "project", user_id: "u1", batch_id: "b1", property_id: "12 willow st|95125", street: "12 Willow St", zip: "95125" }, customer_details: { email: "a@b.co" } }));
+    expect(g).toMatchObject({ do: "hire_concierge", batchId: "b1", userId: "u1", addressKey: "12 willow st|95125", amount: 4900, email: "a@b.co", source: "stripe" });
+    // Without the request it grants nothing, and never falls through to a bare home unlock.
+    expect(grantFor(session({ metadata: { role: "homeowner", product: "project", user_id: "u1", property_id: "k" } })).do).toBe("nothing");
+  });
   it("never unlocks without the ids it needs", () => {
     expect(grantFor(session({ metadata: { role: "homeowner", user_id: "u1" } })).do).toBe("nothing");
     expect(grantFor(session({ metadata: { role: "contractor", user_id: "u9" } })).do).toBe("nothing");
@@ -129,6 +135,7 @@ describe("CATALOG", () => {
     expect(CATALOG.home).toMatchObject({ lookupKey: "haleo_homeowner_permit_unlock_19", role: "homeowner", mode: "payment", cents: 1900 });
     expect(CATALOG.realtor).toMatchObject({ lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", cents: 9900 });
     expect(CATALOG.lead).toMatchObject({ lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", cents: 19900 });
+    expect(CATALOG.project).toMatchObject({ lookupKey: "haleo_homeowner_take_it_from_here_49", role: "homeowner", mode: "payment", cents: 4900 });
   });
   it("shows whole-dollar prices without cents", () => {
     expect(priceLabel("home")).toBe("$19");

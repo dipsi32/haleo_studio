@@ -1,6 +1,8 @@
 // Sending a homeowner's brief to the contractors they picked, from /contractors
 // and from /find. One request (outreach_batches) with one send per contractor
-// (outreach_sends), each fanned out by notify-contractor-brief. No account
+// (outreach_sends), each fanned out by notify-contractor-brief. On /find the
+// brief is what the homeowner hires us to take to them (docs/concierge.md), so
+// it isn't fanned out: Deepa reaches each one, with the brief's link. No account
 // needed: a guest session (anonymous sign-in) owns it. The brief snapshot
 // carries the home's risk signals and parcel facts, best-effort.
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +25,8 @@ export type SendInput = {
   guest?: { name?: string; phone?: string; email?: string };
   homeownerName?: string | null;
   neighborhood: string;
+  /** Tell the contractors now (in-app, push, email). /find leaves it to the person who calls them. Default true. */
+  notify?: boolean;
 };
 
 /** True when the contractors have a way to reach them: a signed-in email, a phone or an email. */
@@ -96,7 +100,7 @@ export async function sendBrief(i: SendInput): Promise<{ batchId: string; sendId
   if (sErr) throw sErr;
 
   // In-app, push and email per contractor. Fire and forget.
-  if (inserted?.length)
+  if (inserted?.length && i.notify !== false)
     Promise.all(inserted.map((s) => supabase.functions.invoke("notify-contractor-brief", { body: { outreach_send_id: s.id } }))).catch((err) =>
       console.error("notify fan-out failed", err),
     );

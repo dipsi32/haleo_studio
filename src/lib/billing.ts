@@ -12,11 +12,13 @@ export const HOME_PRICE = priceLabel("home");
 export const REALTOR_PRICE = `${priceLabel("realtor")}/month`;
 export const LEAD_PRICE = priceLabel("lead");
 export const LEAD_CENTS = CATALOG.lead.cents;
+export const PROJECT_PRICE = priceLabel("project");
 
 export type CheckoutRequest =
   | { kind: "home"; street: string; zip: string; returnPath?: string; code?: string }
   | { kind: "realtor"; returnPath?: string; code?: string; teamId?: string }
-  | { kind: "lead"; sendId: string; code?: string };
+  | { kind: "lead"; sendId: string; code?: string }
+  | { kind: "project"; batchId: string; street?: string; zip?: string; returnPath?: string; code?: undefined };
 
 export type CheckoutResult = { granted: true; why: string } | { redirecting: true } | { error: string };
 

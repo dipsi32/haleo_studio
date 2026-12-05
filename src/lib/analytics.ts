@@ -168,7 +168,7 @@ export type AnalyticsEvent =
   | "house_area_crew_opened"
   | "house_history_opened"
   // Find the three who fit (/find, docs/find-flow.md). The funnel:
-  // find_started → find_request_sent (quote requests sent) → find_history_unlock_clicked (willing to pay).
+  // find_started → find_offer_viewed → find_offer_clicked → find_request_sent (at checkout) → find_concierge_paid.
   | "find_started"
   | "find_someone_in_mind"
   // The scope: a second or third room, a whole home instead, and no list for a trade the city doesn't permit.
@@ -184,6 +184,12 @@ export type AnalyticsEvent =
   | "find_preview_viewed"
   | "find_request_sent"
   | "find_history_offer_viewed"
+  // We take it from here ($49, docs/concierge.md): the offer under the three, tapped, paid (back from Stripe), and the history opened after.
+  // The YC number: find_offer_viewed → find_concierge_paid. find_request_sent now means "reached checkout".
+  | "find_offer_viewed"
+  | "find_offer_clicked"
+  | "find_concierge_paid"
+  | "find_history_opened_after_paid"
   | "find_history_unlock_clicked"
   | "find_history_signin"
   // The unlocked history (/house/history): downloaded as one PDF.

@@ -4,13 +4,16 @@ The billing catalog, lookup keys, webhook handling and secrets for **haleo.studi
 
 ## 1. Product catalog and pricing
 
-Create these three products and prices in the Stripe dashboard → **Product catalog** (sandbox now; recreate them in Live before taking real payments). Set the **lookup key** under "More pricing options", exactly as written:
+Create these four products and prices in the Stripe dashboard → **Product catalog** (sandbox now; recreate them in Live before taking real payments). Set the **lookup key** under "More pricing options", exactly as written:
 
 | Role / flow | Product name | Billing type | Price | Lookup key |
 | :--- | :--- | :--- | :--- | :--- |
 | **Homeowner** | Homeowner Permit Unlock | One-time | **$19.00 USD** | `haleo_homeowner_permit_unlock_19` |
 | **Realtor** | Realtor Pro Subscription | Recurring, monthly | **$99.00 USD / month** | `haleo_realtor_sub_monthly_99` |
 | **Contractor** | Contractor Remodel Lead | One-time | **$199.00 USD** | `haleo_contractor_remodel_lead_199` |
+| **Homeowner** (`/find`) | Haleo: we take it from here | One-time | **$49.00 USD** | `haleo_homeowner_take_it_from_here_49` |
+
+The $49 (kind `project`, docs/concierge.md) carries `role: homeowner`, `product: project` and `batch_id` in its metadata. The webhook's grant is `hire_concierge`: it marks the request paid, unlocks the home's history, and emails the team and the homeowner. Guests can buy it (the request belongs to their guest session); an admin gets it free, for testing.
 
 - The backend looks prices up by lookup key (`supabase/functions/_shared/billing.ts`, `CATALOG`); no `price_…` IDs live in code or config. Each active price in an environment needs a unique lookup key.
 - To change a price later: create a new price on the product and use **Transfer lookup key** from the old one. The code doesn't change. Update `cents` in `CATALOG` so the app shows the new amount (it's display only; Stripe's price is what's charged).
@@ -132,7 +135,7 @@ stripe listen --forward-to http://127.0.0.1:54321/functions/v1/stripe-webhook
 
 ## 9. Going live
 
-1. Recreate the three products and prices in **Live** mode, with the same lookup keys.
+1. Recreate the four products and prices in **Live** mode, with the same lookup keys.
 2. Add the live webhook endpoint with the same URL and events, and turn on the live customer portal.
 3. Replace the two GitHub secrets with `sk_live_…` and the live `whsec_…`, then run Bootstrap.
 4. Set the site variable `VITE_PAYMENTS_LIVE=true` to hide the "Test mode" note in the app.
