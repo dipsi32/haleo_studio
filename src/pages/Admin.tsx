@@ -128,6 +128,9 @@ const Admin = () => {
           <Link to="/admin/pilot" className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
             Contractor pilot and launch scorecard →
           </Link>
+          <Link to="/admin/reach-out" className="ml-2 mt-4 inline-flex items-center gap-2 rounded-full border border-foreground px-4 py-2 text-sm font-semibold">
+            Reach-out queue →
+          </Link>
         </motion.div>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -1,6 +1,7 @@
 // Sending a homeowner's brief to the contractors they picked, from /contractors
 // and from /find. One request (outreach_batches) with one send per contractor
-// (outreach_sends), each fanned out by notify-contractor-brief. No account
+// (outreach_sends), each fanned out by notify-contractor-brief, and opened in
+// the concierge queue by concierge-notify. No account
 // needed: a guest session (anonymous sign-in) owns it. The brief snapshot
 // carries the home's risk signals and parcel facts, best-effort.
 import { supabase } from "@/integrations/supabase/client";
@@ -100,6 +101,10 @@ export async function sendBrief(i: SendInput): Promise<{ batchId: string; sendId
     Promise.all(inserted.map((s) => supabase.functions.invoke("notify-contractor-brief", { body: { outreach_send_id: s.id } }))).catch((err) =>
       console.error("notify fan-out failed", err),
     );
+
+  // Stage 1 concierge: a person at Haleo reaches each of them. Opens the request
+  // in the queue, emails the team and the homeowner (docs/concierge.md). Fire and forget.
+  supabase.functions.invoke("concierge-notify", { body: { batch_id: batch.id, street: addr && !addr.skipped ? addr.street : null, zip: addr && !addr.skipped ? addr.zip : null } }).catch((err) => console.error("concierge notify failed", err));
 
   // The homeowner's own record that it left their hands.
   const {

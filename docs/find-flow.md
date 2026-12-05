@@ -58,11 +58,13 @@ The button reads **Continue**, whether or not they added anything.
 - "Open your full brief" is a quiet secondary link. "Request quotes now" is the only primary.
 - The size reads in the terms they picked: a roof is "Medium home, 1,200–2,000 sq ft" (`sizeLine`).
 - If Haleo doesn't know how to reach them, it asks for their name and a phone or email.
+- "When could they come see it?" (optional): weekday mornings, afternoons, evenings, weekends. Goes into the brief and the call script.
+- The terms, in one line above the button: free to send; Deepa from Haleo contacts each of them within one business day; $49 only if a visit gets booked (docs/concierge.md).
 - CTA: **"Request quotes now"**.
 
 ### 6. On its way
 - "Your request is on its way to" the named contractors.
-- Pilot white-glove, said plainly: during the San José pilot, a person at Haleo makes sure each one gets it, and we tell them when one replies.
+- What happens next, as three numbered steps: Deepa from Haleo contacts each of them within one business day and shares the project; we tell you who wants to see it and set up visits; $49 only if a visit gets booked, otherwise nothing. Then "We'll keep you posted at …". The same promise arrives by email. The request lands in `/admin/reach-out` (docs/concierge.md).
 
 ### 7. Then, the home's history (the payment wall)
 - "Have you tried getting it from the city?" says plainly that the records are public and well kept, just filed permit by permit (this home's counts), and that here every permit, inspection note and city document comes down in one click. Never knocks the city.

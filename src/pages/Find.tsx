@@ -5,7 +5,8 @@
 //             A slideout asks two things: how big, and when.
 //   more    → photos for sharper quotes, Haleo's read in place, what to fix.
 //   preview → the request exactly as each contractor gets it. "Request quotes now".
-//   sent    → on its way to them, by name; then the home's history and its unlock.
+//   sent    → on its way to them, by name, and what happens next: a person at
+//             Haleo reaches each one (docs/concierge.md); then the home's history.
 // The step lives in the URL (?step=), so the phone's Back button walks back.
 // Nothing else on any screen: no house card, no story, no share bar.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -47,6 +48,7 @@ import { readOf } from "@/lib/spaceFindings";
 import { buildBriefSnapshot, projectTypeLabel } from "@/lib/contractors";
 import { canBeReached, sendBrief } from "@/lib/sendBrief";
 import { homeKey } from "@/lib/billing";
+import { CONCIERGE, VISIT_TIMES } from "../../supabase/functions/_shared/concierge";
 
 type Step = "crews" | "more" | "preview" | "sent";
 const STEPS: Step[] = ["crews", "more", "preview", "sent"];
@@ -226,6 +228,8 @@ function Flow({
 
   // Sending.
   const [guest, setGuest] = useState({ name: "", phone: "", email: "" });
+  // When a visit could happen (optional): goes in the brief, and into the call script.
+  const [visitTimes, setVisitTimes] = useState<string[]>([]);
   const [nudge, setNudge] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(() => readSent(hk));
@@ -236,9 +240,15 @@ function Flow({
   const snapshotOf = (d: IntakeData) => {
     const base = buildBriefSnapshot(d, homeownerName);
     const size = sizesLine(scope, { ...sizes, ...(sized[0] ? { [sized[0].key]: d.roomSize?.bucket } : {}) });
-    return { ...base, room_size: size ?? (d.roomSize?.bucket ? base.room_size : undefined), projectType: projectLabel, ...(record ? { home_record: record } : {}) };
+    return {
+      ...base,
+      room_size: size ?? (d.roomSize?.bucket ? base.room_size : undefined),
+      projectType: projectLabel,
+      ...(record ? { home_record: record } : {}),
+      ...(visitTimes.length ? { visit_times: visitTimes } : {}),
+    };
   };
-  const summary = useMemo(() => snapshotOf(data), [data, sizes, homeownerName, projectLabel, record]); // eslint-disable-line react-hooks/exhaustive-deps
+  const summary = useMemo(() => snapshotOf(data), [data, sizes, homeownerName, projectLabel, record, visitTimes]); // eslint-disable-line react-hooks/exhaustive-deps
   // Under the record line in the preview: the rest of the home's history, for them only.
   const historyHook =
     recordReady && realRows.length
@@ -281,7 +291,7 @@ function Flow({
       }
       setSent(done);
       track("contractor_invited", { batch_id: batchId, recipient_count: ids.length, neighborhood: zip, has_personal_notes: false });
-      track("find_request_sent", { job: jobKey, rooms, from, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null });
+      track("find_request_sent", { job: jobKey, rooms, from, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null, visit_times: visitTimes.length });
       go("sent");
     } catch (e) {
       track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
@@ -515,6 +525,31 @@ function Flow({
                     {nudge && <p className="mt-2 text-[14px] text-destructive">Add a phone or an email so they can send you a quote.</p>}
                   </div>
                 )}
+                {/* Stage 1: a person reaches each of them. Say when a visit could work, and the terms, before they send. */}
+                <div className="mt-5">
+                  <p className="text-[15px] font-semibold">
+                    When could they come see it? <span className="font-normal text-muted-foreground">Optional</span>
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="When a visit could work">
+                    {VISIT_TIMES.map((t) => {
+                      const on = visitTimes.includes(t);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setVisitTimes((v) => (on ? v.filter((x) => x !== t) : [...v, t]))}
+                          className={`min-h-[44px] rounded-full border px-4 text-[14px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <p className="mt-5 text-[14px] leading-relaxed text-muted-foreground">
+                  Free to send. {CONCIERGE.who} from Haleo contacts each of them for you {CONCIERGE.within}. If a visit gets booked, our fee is {CONCIERGE.price}. If not, you pay nothing.
+                </p>
                 <Sticky>
                   <button type="button" onClick={send} disabled={sending} className={primary}>
                     {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Sending…" : "Request quotes now"} {!sending && <ArrowRight className="h-4 w-4" />}
@@ -551,9 +586,20 @@ function Flow({
                         </motion.li>
                       ))}
                     </ul>
-                    <p className="mt-5 text-[15px] leading-relaxed text-foreground/80">
-                      We're piloting in San José, so a real person at Haleo makes sure each of them sees it. We'll notify you as soon as a contractor responds.
-                    </p>
+                    {/* What happens next, said plainly: a person, a time, the terms. */}
+                    <ol className="mt-6 space-y-3">
+                      {[
+                        `${CONCIERGE.who} from Haleo contacts each of them ${CONCIERGE.within} and shares your project.`,
+                        "We tell you who wants to see it, and set up visits at times that suit you.",
+                        `Only if a visit gets booked: ${CONCIERGE.price}. Otherwise, nothing.`,
+                      ].map((t, i) => (
+                        <li key={t} className="flex gap-3 text-[15px] leading-snug text-foreground/85">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary text-[12px] font-semibold">{i + 1}</span>
+                          <span className="pt-0.5">{t}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {sent.reach && <p className="mt-4 text-[14px] text-muted-foreground">We'll keep you posted at {sent.reach}.</p>}
                   </>
                 ) : (
                   <p className="mt-4 text-[15px] text-foreground/80">We'll notify you as soon as a contractor responds.</p>
