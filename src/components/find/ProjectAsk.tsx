@@ -3,7 +3,7 @@
 //   • Find me contractors who fit (the main path): their vision, written as
 //     they answer, from a whole-home gut to a few rooms (each its own goal) to
 //     just one trade like flooring or plumbing. One question at a time, the answers always in view, and the
-//     sentence above writes itself: "I'd love my kitchen to feel like the heart
+//     sentence above writes itself (its waiting blank cycles real answers in light grey, so it explains itself): "I'd love my kitchen to feel like the heart
 //     of the house. It's at 1553 Ilikai Ave." They can say it in their own words,
 //     and tap any word in the sentence to change it. Then "Show me contractors
 //     who best fit my project".
@@ -11,9 +11,9 @@
 //     Reddit, or look one contractor up by name (both on /shortlist).
 // No sample home here: the next screen is their own answer.
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ChoiceTile from "@/components/ChoiceTile";
-import { ArrowDown, ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, UserCheck, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, UserCheck, Wrench, X, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
@@ -266,7 +266,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   };
 
   // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
-  const slot = (id: string, text: string | null, blank: string, onTap: () => void, active: boolean, peek?: string | null) => (
+  const slot = (id: string, text: string | null, blank: string, onTap: () => void, active: boolean, peek?: string | null, ghosts?: string[]) => (
     // Inline text, not a <button>: Chrome lays buttons out as blocks, so a long answer would push the period to its own line.
     <span
       key={id}
@@ -280,14 +280,16 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         }
       }}
       aria-label={text ? `${text}. Change it` : blank}
-      className={`cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/50 px-0.5 text-left align-baseline transition-colors [box-decoration-break:clone] ${text ? "italic text-accent-soft-foreground decoration-accent/50 decoration-dotted decoration-2 underline-offset-[6px] hover:bg-accent-soft/60 hover:underline" : ""}`}
+      className={`cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/50 px-0.5 text-left align-baseline transition-colors [box-decoration-break:clone] ${text ? "underline decoration-accent decoration-2 underline-offset-[6px] hover:bg-accent-soft/60" : ""}`}
     >
       {text ? (
         <motion.span key={text} initial={{ opacity: 0, y: 6, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.35 }}>
           {text}
         </motion.span>
       ) : peek ? (
-        <span className="italic text-accent-soft-foreground/45">{peek}</span>
+        <span className="text-foreground/25">{peek}</span>
+      ) : active && ghosts?.length ? (
+        <Ghost words={ghosts} />
       ) : (
         <span className={`inline-block h-[0.9em] w-[3.2em] translate-y-[0.12em] rounded-md ${active ? "animate-pulse bg-accent/35" : "bg-foreground/10"}`} />
       )}
@@ -305,22 +307,11 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
     return (
       <span key={`${p.key}-${i}`}>
         {i === live.length - 1 ? ", and my " : ", my "}
-        {slot(`n${i}`, m.noun, m.noun, () => askGoal(i), false)} {slot(`g${i}`, g, "How you'd like it", () => askGoal(i), editing, peekOf(i))}
+        {slot(`n${i}`, m.noun, m.noun, () => askGoal(i), false)} {slot(`g${i}`, g, "How you'd like it", () => askGoal(i), editing, peekOf(i), writing ? undefined : m.vibes.map((v) => v.label))}
       </span>
     );
   });
 
-  // Which blank is waiting, and what fills it.
-  const hint =
-    ask === "job" && !live[0] && !peekPart
-      ? "Fill the blank: pick your project below"
-      : ask === "vibe" && live[cur] && !goalOf(live[cur]) && !peekVibe
-        ? writing
-          ? "Type it below, in your own words"
-          : "Fill the blank: pick any that fit below"
-        : ask === "where" && !street.trim()
-          ? "Fill the blank: type your address below"
-          : null;
   const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
   const steps: Ask[] = ["job", "vibe", "where"];
   const input =
@@ -353,38 +344,21 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
           </div>
         </div>
         <p aria-live="polite" className="mt-3 font-display text-[26px] font-semibold leading-[1.4] tracking-[-0.01em] md:text-[26px]">
-          {first ? first.before : "I'd love my"} {slot("n0", live[0] ? first!.noun : null, "Pick your project", () => setAsk("job"), ask === "job", peekPart ? PARTS[peekPart].noun : null)}
+          {first ? first.before : "I'd love my"} {slot("n0", live[0] ? first!.noun : null, "Pick your project", () => setAsk("job"), ask === "job", peekPart ? PARTS[peekPart].noun : null, JOB_GHOSTS)}
           {live[0] && (
             <>
               {first!.link ? ` ${first!.link} ` : " "}
-              {slot("g0", goalOf(live[0]), "How you'd like it", () => askGoal(0), ask === "vibe" && cur === 0, peekOf(0))}
+              {slot("g0", goalOf(live[0]), "How you'd like it", () => askGoal(0), ask === "vibe" && cur === 0, peekOf(0), writing ? undefined : first!.vibes.map((v) => v.label))}
             </>
           )}
           {clauses}.
           {(ask === "where" || place) && (
             <>
               {" "}
-              It's at {slot("where", place, "Your address", toWhere, ask === "where")}.
+              It's at {slot("where", place, "Your address", toWhere, ask === "where", null, ["your address"])}.
             </>
           )}
         </p>
-        {/* The nudge: what fills the blank that's waiting, so no one stares at it wondering. */}
-        <AnimatePresence mode="wait">
-          {hint && (
-            <motion.p
-              key={hint}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, delay: 0.15 }}
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-background/80 py-1 pl-1.5 pr-3 text-[14px] font-semibold text-accent-soft-foreground shadow-soft"
-            >
-              <span aria-hidden className="inline-block h-3 w-6 animate-pulse rounded bg-accent/35" />
-              {hint}
-              <ArrowDown aria-hidden className="h-3.5 w-3.5" />
-            </motion.p>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* One question at a time. */}
@@ -392,7 +366,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         <AnimatePresence mode="wait">
           {ask === "job" && (
             <motion.div key="job" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-              <p className="text-[16px] font-semibold">What are you dreaming about?</p>
+              <p className="text-[16px] font-semibold">Which part of your home?</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Your project">
                 {PROJECT_TILES.map((k) => {
                   const Icon = TILE_ICON[k] ?? Wrench;
@@ -583,5 +557,40 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
         </AnimatePresence>
       </div>
     </motion.form>
+  );
+}
+
+/** Rooms that read right after "I'd love my", to show what goes in the blank. */
+const JOB_GHOSTS = PROJECT_TILES.filter((k) => PARTS[k].before === "I'd love my").map((k) => PARTS[k].noun);
+
+/**
+ * The waiting blank, filled with real answers that come and go, and a caret:
+ * the sentence reads whole from the first second, and it's plain a word of
+ * theirs goes here. Reduced motion holds the first one.
+ */
+function Ghost({ words }: { words: string[] }) {
+  const still = useReducedMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (still || words.length < 2) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % words.length), 1800);
+    return () => window.clearInterval(id);
+  }, [still, words.length]);
+  return (
+    <span className="relative whitespace-nowrap">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={words[i % words.length]}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.25 }}
+          className="text-foreground/25"
+        >
+          {words[i % words.length]}
+        </motion.span>
+      </AnimatePresence>
+      <span aria-hidden className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.1em] animate-pulse rounded bg-accent" />
+    </span>
   );
 }
