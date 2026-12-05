@@ -1,12 +1,15 @@
 // /find: "Find the three who fit" (docs/find-flow.md). The homeowner's project,
 // said in one sentence on the homepage, answered with the three contractors
 // who fit, then a quote request in as few taps as it takes:
-//   crews   → the three, ranked and explained (crewFit). "Request quotes".
+//   crews   → the three, ranked and explained (crewFit). Free, and they stay
+//             free: tap a name to call them yourself. Under them, the one paid
+//             thing: "we take it from here", $49 (TakeItFromHere, docs/concierge.md).
 //             A slideout asks two things: how big, and when.
 //   more    → photos for sharper quotes, Haleo's read in place, what to fix.
-//   preview → the request exactly as each contractor gets it. "Request quotes now".
-//   sent    → on its way to them, by name, and what happens next: a person at
-//             Haleo reaches each one (docs/concierge.md); then the home's history.
+//   preview → the request exactly as each contractor gets it, how to reach
+//             them, when a visit works. Pay (Stripe Checkout, kind "project").
+//   sent    → back from paying: who we're reaching, what happens now, and
+//             their home's history, unlocked.
 // The step lives in the URL (?step=), so the phone's Back button walks back.
 // Nothing else on any screen: no house card, no story, no share bar.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,8 +23,7 @@ import { useContractorJump } from "@/components/house/ContractorJump";
 import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
-import HistoryUnlock from "@/components/find/HistoryUnlock";
-import HistoryOffer from "@/components/find/HistoryOffer";
+import TakeItFromHere from "@/components/find/TakeItFromHere";
 import PermitTimeline from "@/components/find/PermitTimeline";
 import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
@@ -47,7 +49,7 @@ import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } f
 import { readOf } from "@/lib/spaceFindings";
 import { buildBriefSnapshot, projectTypeLabel } from "@/lib/contractors";
 import { canBeReached, sendBrief } from "@/lib/sendBrief";
-import { homeKey } from "@/lib/billing";
+import { homeKey, PROJECT_PRICE, startCheckout } from "@/lib/billing";
 import { CONCIERGE, VISIT_TIMES } from "../../supabase/functions/_shared/concierge";
 
 type Step = "crews" | "more" | "preview" | "sent";
@@ -59,7 +61,8 @@ const headline = "mt-2 font-display text-[26px] font-semibold leading-[1.15] tra
 const primary =
   "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40";
 
-type Sent = { names: string[]; reach: string | null };
+/** The request, once it exists: reused if they come back from checkout and try again. */
+type Sent = { names: string[]; reach: string | null; batchId?: string };
 const sentKey = (k: string) => `haleo:find:sent:${k}`;
 const readSent = (k: string): Sent | null => {
   try {
@@ -185,6 +188,7 @@ function Flow({
 
   useEffect(() => {
     if (step === "crews" && !loading) track(noPermits?.kind === "none" ? "find_no_permit_trade" : "find_crews_viewed", { job: jobKey, rooms, count: ranked.length, zip, from });
+    if (step === "crews" && !loading && ranked.length && noPermits?.kind !== "none") track("find_offer_viewed", { job: jobKey, count: ranked.length });
     if (step === "preview") track("find_preview_viewed", { job: jobKey, photos: data.media.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading]);
@@ -249,57 +253,68 @@ function Flow({
     };
   };
   const summary = useMemo(() => snapshotOf(data), [data, sizes, homeownerName, projectLabel, record, visitTimes]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Under the record line in the preview: the rest of the home's history, for them only.
-  const historyHook =
-    recordReady && realRows.length
-      ? {
-          permits: realRows.length,
-          loose: unfinished.length,
-          since,
-          href: `/house/history?${new URLSearchParams({ street, zip }).toString()}`,
-          onOpen: () => track("find_history_peek_clicked", { job: jobKey, permits: realRows.length }),
-        }
-      : null;
 
+  // Build the request once, then hand it to Stripe. Coming back from a cancelled
+  // checkout reuses it, so nothing goes out twice.
   const send = async () => {
     if (!chosenCrews.length) return go("crews");
     if (!canBeReached(user, guest)) return setNudge(true);
     setSending(true);
     try {
-      // Their photos travel with the brief: uploaded once, linked in it.
-      const session = mediaSession();
-      const media = await Promise.all(data.media.map(async (m) => ({ ...m, uploadedUrl: m.uploadedUrl ?? (await uploadMediaIfNeeded(m, session)) ?? undefined })));
-      const withMedia = { ...data, media, homeownerName: guest.name.trim() || data.homeownerName, homeownerPhone: guest.phone.trim() || data.homeownerPhone };
-      setData(withMedia);
-      const ids = chosenCrews.map((c) => c.id);
-      const { data: contacts } = await supabase.from("contractors").select("id, email").in("id", ids);
-      const emailOf = new Map(((contacts ?? []) as { id: string; email: string | null }[]).map((c) => [c.id, c.email]));
-      const { batchId } = await sendBrief({
-        data: withMedia,
-        summary: snapshotOf(withMedia),
-        recipients: chosenCrews.map((c) => ({ id: c.id, name: c.name, email: emailOf.get(c.id) ?? null })),
-        user: user ? { id: user.id, email: user.email } : null,
-        guest,
-        homeownerName,
-        neighborhood: streetName ? `${streetName}, San Jose` : "San Jose",
-      });
-      const done: Sent = { names: chosenCrews.map((c) => c.name), reach: guest.phone.trim() || guest.email.trim() || user?.email || null };
-      try {
-        sessionStorage.setItem(sentKey(hk), JSON.stringify(done));
-      } catch {
-        /* fine */
+      const names = chosenCrews.map((c) => c.name);
+      let batchId = sent && sent.names.join("|") === names.join("|") ? sent.batchId : undefined;
+      if (!batchId) {
+        // Their photos travel with the brief: uploaded once, linked in it.
+        const session = mediaSession();
+        const media = await Promise.all(data.media.map(async (m) => ({ ...m, uploadedUrl: m.uploadedUrl ?? (await uploadMediaIfNeeded(m, session)) ?? undefined })));
+        const withMedia = { ...data, media, homeownerName: guest.name.trim() || data.homeownerName, homeownerPhone: guest.phone.trim() || data.homeownerPhone };
+        setData(withMedia);
+        const ids = chosenCrews.map((c) => c.id);
+        const { data: contacts } = await supabase.from("contractors").select("id, email").in("id", ids);
+        const emailOf = new Map(((contacts ?? []) as { id: string; email: string | null }[]).map((c) => [c.id, c.email]));
+        ({ batchId } = await sendBrief({
+          data: withMedia,
+          summary: snapshotOf(withMedia),
+          recipients: chosenCrews.map((c) => ({ id: c.id, name: c.name, email: emailOf.get(c.id) ?? null })),
+          user: user ? { id: user.id, email: user.email } : null,
+          guest,
+          homeownerName,
+          neighborhood: streetName ? `${streetName}, San Jose` : "San Jose",
+          // Deepa reaches them, once it's paid. Nothing goes to them before.
+          notify: false,
+        }));
+        const done: Sent = { names, reach: guest.phone.trim() || guest.email.trim() || user?.email || null, batchId };
+        try {
+          sessionStorage.setItem(sentKey(hk), JSON.stringify(done));
+        } catch {
+          /* fine */
+        }
+        setSent(done);
+        track("find_request_sent", { job: jobKey, rooms, from, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null, visit_times: visitTimes.length });
       }
-      setSent(done);
-      track("contractor_invited", { batch_id: batchId, recipient_count: ids.length, neighborhood: zip, has_personal_notes: false });
-      track("find_request_sent", { job: jobKey, rooms, from, count: ids.length, photos: media.length, read: !!withMedia.approvedAnalysis, size: !!data.roomSize, start: data.timeline ?? null, visit_times: visitTimes.length });
-      go("sent");
+      // Back to this same /find, on the sent step once paid, on the preview if they back out.
+      const back = new URLSearchParams(params);
+      back.delete("step");
+      back.delete("paid");
+      const res = await startCheckout({ kind: "project", batchId: batchId!, street, zip, returnPath: `/find?${back.toString()}` });
+      if ("granted" in res) go("sent");
+      else if ("error" in res) {
+        toast({ title: "We couldn't open the payment", description: res.error, variant: "destructive" });
+        setSending(false);
+      }
     } catch (e) {
       track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
-      toast({ title: "Your request didn't go through", description: "Nothing was sent. Try again in a moment.", variant: "destructive" });
-    } finally {
+      toast({ title: "That didn't go through", description: "Nothing was charged. Try again in a moment.", variant: "destructive" });
       setSending(false);
     }
   };
+
+  // Back from Stripe, paid: counted once (the webhook is what actually opens the request).
+  const paid = params.get("paid") === "1";
+  useEffect(() => {
+    if (step === "sent" && paid) track("find_concierge_paid", { job: jobKey, count: sent?.names.length ?? null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Landing on a step that isn't ready yet (a reload, a shared link): back to the start.
   const lost = (step === "more" || step === "preview") && !loading && !chosenCrews.length;
@@ -420,11 +435,21 @@ function Flow({
                     </div>
                     {/* How long permits like theirs took here: one line, only for a single job with enough permits behind it. */}
                     {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} />}
+                    {/* The names are free. The weeks after them are what we sell. */}
+                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-8" />
                     <Sticky>
-                      <button type="button" disabled={!chosenCrews.length} onClick={() => setDetails(true)} className={primary}>
-                        {chosenCrews.length ? `Request quotes from ${chosenCrews.length === 1 ? "this one" : `these ${chosenCrews.length}`}` : "Pick who to ask"} <ArrowRight className="h-4 w-4" />
+                      <button
+                        type="button"
+                        disabled={!chosenCrews.length}
+                        onClick={() => {
+                          track("find_offer_clicked", { job: jobKey, count: chosenCrews.length });
+                          setDetails(true);
+                        }}
+                        className={primary}
+                      >
+                        {chosenCrews.length ? `Take it off my hands · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
                       </button>
-                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Free. Ranked by the city's permit records, not reviews. Haleo doesn't vet or endorse anyone.</p>
+                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Or tap a name to call them yourself. That part's free.</p>
                     </Sticky>
                   </>
                 )}
@@ -488,16 +513,17 @@ function Flow({
                 <h1 className={headline}>
                   Here's what <em className="not-italic text-muted-foreground">they'll get.</em>
                 </h1>
-                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Going to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one receives.</p>
+                <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">
+                  {CONCIERGE.who} takes this to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one sees.
+                </p>
                 <div className="mt-6">
                   <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
-                  {historyHook && <HistoryOffer {...historyHook} />}
                 </div>
 
                 {!user?.email && (
                   <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-soft">
-                    <p className="text-[15px] font-semibold">Where should their quotes go?</p>
-                    <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email. It goes only to these {chosenCrews.length}, and to us, so we can tell you when one replies.</p>
+                    <p className="text-[15px] font-semibold">Where should we reach you?</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email, so we can tell you who's coming, and when.</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       {(
                         [
@@ -522,10 +548,10 @@ function Flow({
                         />
                       ))}
                     </div>
-                    {nudge && <p className="mt-2 text-[14px] text-destructive">Add a phone or an email so they can send you a quote.</p>}
+                    {nudge && <p className="mt-2 text-[14px] text-destructive">Add a phone or an email so we can keep you posted.</p>}
                   </div>
                 )}
-                {/* Stage 1: a person reaches each of them. Say when a visit could work, and the terms, before they send. */}
+                {/* When a visit could work: it goes in the brief, and into the first call. */}
                 <div className="mt-5">
                   <p className="text-[15px] font-semibold">
                     When could they come see it? <span className="font-normal text-muted-foreground">Optional</span>
@@ -547,13 +573,11 @@ function Flow({
                     })}
                   </div>
                 </div>
-                <p className="mt-5 text-[14px] leading-relaxed text-muted-foreground">
-                  Free to send. {CONCIERGE.who} from Haleo contacts each of them for you {CONCIERGE.within}. If a visit gets booked, our fee is {CONCIERGE.price}. If not, you pay nothing.
-                </p>
                 <Sticky>
                   <button type="button" onClick={send} disabled={sending} className={primary}>
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Sending…" : "Request quotes now"} {!sending && <ArrowRight className="h-4 w-4" />}
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Opening checkout…" : `Pay ${PROJECT_PRICE}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
                   </button>
+                  <p className="mt-2 text-center text-[12px] text-muted-foreground">Secure checkout by Stripe. {CONCIERGE.guarantee}</p>
                 </Sticky>
               </>
             )}
@@ -569,44 +593,42 @@ function Flow({
                   <Check className="h-7 w-7" strokeWidth={2.5} />
                 </motion.span>
                 <h1 className={`${headline} mt-5`}>
-                  Your request is <em className="not-italic text-muted-foreground">on its way.</em>
+                  Thank you. <em className="not-italic text-muted-foreground">We've got it from here.</em>
                 </h1>
-                {sent ? (
-                  <>
-                    <ul className="mt-5 space-y-2">
-                      {sent.names.map((n, i) => (
-                        <motion.li
-                          key={n}
-                          initial={{ opacity: 0, x: -6 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.2 + i * 0.15 }}
-                          className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[16px] font-semibold shadow-soft"
-                        >
-                          <Check className="h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} /> {n}
-                        </motion.li>
-                      ))}
-                    </ul>
-                    {/* What happens next, said plainly: a person, a time, the terms. */}
-                    <ol className="mt-6 space-y-3">
-                      {[
-                        `${CONCIERGE.who} from Haleo contacts each of them ${CONCIERGE.within} and shares your project.`,
-                        "We tell you who wants to see it, and set up visits at times that suit you.",
-                        `Only if a visit gets booked: ${CONCIERGE.price}. Otherwise, nothing.`,
-                      ].map((t, i) => (
-                        <li key={t} className="flex gap-3 text-[15px] leading-snug text-foreground/85">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary text-[12px] font-semibold">{i + 1}</span>
-                          <span className="pt-0.5">{t}</span>
-                        </li>
-                      ))}
-                    </ol>
-                    {sent.reach && <p className="mt-4 text-[14px] text-muted-foreground">We'll keep you posted at {sent.reach}.</p>}
-                  </>
-                ) : (
-                  <p className="mt-4 text-[15px] text-foreground/80">We'll notify you as soon as a contractor responds.</p>
+                {sent && (
+                  <ul className="mt-5 space-y-2">
+                    {sent.names.map((n, i) => (
+                      <motion.li
+                        key={n}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2 + i * 0.15 }}
+                        className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[16px] font-semibold shadow-soft"
+                      >
+                        <Check className="h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} /> {n}
+                      </motion.li>
+                    ))}
+                  </ul>
                 )}
-                <div className="mt-10">
-                  <HistoryUnlock street={street} zip={zip} rows={report.rows} reading={!recordReady} />
-                </div>
+                <p className="mt-5 text-[16px] leading-relaxed text-foreground/80">
+                  {CONCIERGE.who} calls each of them {CONCIERGE.within}. You'll hear from us as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
+                </p>
+                {/* Theirs now: the home's whole record, one tap away. */}
+                {/^\d/.test(street) && (
+                  <Link
+                    to={`/house/history?${new URLSearchParams({ street, zip, paid: "1" }).toString()}`}
+                    onClick={() => track("find_history_opened_after_paid", { job: jobKey })}
+                    className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 transition-smooth hover:border-foreground/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[16px] font-semibold">Your home's history is ready</span>
+                      <span className="mt-0.5 block text-[14px] text-muted-foreground">
+                        {realRows.length ? `All ${realRows.length} permit${realRows.length === 1 ? "" : "s"} on file for ${addressOf(street)}, in one download.` : `Everything the city holds on ${addressOf(street)}, in one download.`}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </Link>
+                )}
                 <p className="mt-8 text-center text-[14px] text-muted-foreground">
                   <MapPin className="mr-1 inline h-3.5 w-3.5" />
                   {streetName ?? "Your home"}, {zip} ·{" "}

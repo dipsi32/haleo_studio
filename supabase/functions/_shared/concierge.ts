@@ -1,6 +1,7 @@
-// Stage 1 concierge (docs/concierge.md): a person at Haleo reaches each
-// contractor on the homeowner's behalf. The words live here, once, for the app
-// (/find, /admin/reach-out) and the concierge-notify emails. Pure: no imports,
+// Stage 1 concierge (docs/concierge.md): "we take it from here", $49 on /find.
+// A person at Haleo reaches each contractor on the homeowner's behalf, sets up
+// visits and lines up the bids. The words live here, once, for the app (/find,
+// /admin/reach-out) and the emails sent when a payment lands. Pure: no imports,
 // so Deno and Vite both read it. Tested in src/lib/concierge.test.ts.
 
 /** The terms, said the same way everywhere. Change them here. */
@@ -9,15 +10,26 @@ export const CONCIERGE = {
   who: "Deepa",
   /** What we promise about speed. Only promise what you can keep every time. */
   within: "within one business day",
-  /** The fee, charged by hand once a visit is booked, never before. */
+  /** Paid once, up front, through Stripe Checkout (billing kind "project"). */
   price: "$49",
+  /** The promise that makes it safe to say yes. Set to "" to drop it everywhere. */
+  guarantee: "If none of them comes out to see it, you get your $49 back.",
 };
+
+/** What the $49 buys, in the order it happens. One line each, no fine print. */
+export const OFFER = [
+  { title: "We reach all three", line: `${CONCIERGE.who} calls each of them ${CONCIERGE.within} and sets up visits when you're free.` },
+  { title: "We line up their bids", line: "Side by side, in plain words, so you can see what's actually different." },
+  { title: "Your home's full history", line: "Every permit the city holds on your home, in one download." },
+  { title: "We watch your permit", line: "Once it's filed, we tell you each time the city moves it." },
+] as const;
 
 export const STAGES = [
   { key: "to_contact", label: "To contact" },
   { key: "contacted", label: "Contacted" },
   { key: "interested", label: "Interested" },
   { key: "visit_booked", label: "Visit booked" },
+  { key: "bid_in", label: "Bid in" },
   { key: "passed", label: "Passed" },
   { key: "no_answer", label: "No answer" },
 ] as const;
@@ -65,12 +77,14 @@ export const contractorScript = (i: ScriptInput): string => {
 /** An update for the homeowner, in plain words, from where each contractor stands. */
 export const homeownerUpdate = (i: { name?: string | null; project: string; contacts: { name: string; stage: Stage }[] }): string => {
   const by = (s: Stage[]) => i.contacts.filter((c) => s.includes(c.stage)).map((c) => c.name);
+  const bids = by(["bid_in"]);
   const booked = by(["visit_booked"]);
   const keen = by(["interested"]);
   const waiting = by(["to_contact", "contacted", "no_answer"]);
   const passed = by(["passed"]);
   const lines = [
     `Hi${i.name ? ` ${i.name}` : ""}, it's ${CONCIERGE.who} from Haleo with an update on your ${lowerFirst(i.project)}.`,
+    bids.length ? `Bid in: ${listed(bids)}. I'll line them up side by side once the others are in.` : "",
     booked.length ? `Visit booked: ${listed(booked)}.` : "",
     keen.length ? `Wants to see it: ${listed(keen)}. I'll set up a time that suits you.` : "",
     waiting.length ? `Still waiting to hear from ${listed(waiting)}. I'll keep trying.` : "",
@@ -78,17 +92,6 @@ export const homeownerUpdate = (i: { name?: string | null; project: string; cont
   ];
   return lines.filter(Boolean).join(" ");
 };
-
-/** Once a visit is booked: the fee, as agreed, with the payment link. */
-export const paymentMessage = (i: { name?: string | null; contractor: string; link?: string | null }): string =>
-  [
-    `Hi${i.name ? ` ${i.name}` : ""}, good news: your visit with ${i.contractor} is booked.`,
-    `As we agreed, Haleo's fee is ${CONCIERGE.price}, now that a visit is set.`,
-    i.link ? `You can pay here: ${i.link}` : "",
-    "Thank you for being one of our first San José homeowners. I'll keep you posted on the others.",
-  ]
-    .filter(Boolean)
-    .join(" ");
 
 /** "3h", "2 days": how long a request has waited for its first call. */
 export const waited = (from: string | Date, now: Date = new Date()): string => {
@@ -98,15 +101,16 @@ export const waited = (from: string | Date, now: Date = new Date()): string => {
   return `${Math.round(h / 24)} days`;
 };
 
-/** The Stage 1 scorecard: how many requests got each far. */
+/** The Stage 1 scorecard: checkouts started, paid, and how far each paid request got. */
 export const scorecard = (requests: { paid: boolean; stages: Stage[] }[]) => {
   const any = (r: { stages: Stage[] }, s: Stage[]) => r.stages.some((x) => s.includes(x));
+  const paid = requests.filter((r) => r.paid);
   return {
-    requests: requests.length,
-    reached: requests.filter((r) => any(r, ["contacted", "interested", "visit_booked", "passed", "no_answer"])).length,
-    interested: requests.filter((r) => any(r, ["interested", "visit_booked"])).length,
-    visits: requests.filter((r) => any(r, ["visit_booked"])).length,
-    paid: requests.filter((r) => r.paid).length,
+    started: requests.length,
+    paid: paid.length,
+    reached: paid.filter((r) => any(r, ["contacted", "interested", "visit_booked", "bid_in", "passed", "no_answer"])).length,
+    visits: paid.filter((r) => any(r, ["visit_booked", "bid_in"])).length,
+    bids: paid.filter((r) => any(r, ["bid_in"])).length,
   };
 };
 
@@ -124,27 +128,29 @@ ${button ? `<p style="margin:20px 0"><a href="${esc(button.href)}" style="displa
 <p style="margin:24px 0 0;padding-top:12px;border-top:1px solid #ebebeb;font-size:12px;line-height:1.4;color:#6a6a6a">${esc(foot)}</p>
 </div></body></html>`;
 
-/** To the homeowner, the moment they send: what happens next, and the terms. */
-export const homeownerEmail = (i: { name?: string | null; project: string; contractors: string[] }): Email => {
-  const lead = `We've got it from here.`;
+/** To the homeowner, once the payment lands: what happens now, and their home's history. */
+export const homeownerEmail = (i: { name?: string | null; project: string; contractors: string[]; history?: string | null }): Email => {
+  const lead = "Thank you. We've got it from here.";
   const body = [
-    `Hi${i.name ? ` ${i.name}` : ""}, thanks for sending your ${lowerFirst(i.project)} to ${listed(i.contractors)}.`,
-    `${CONCIERGE.who} from Haleo will contact each of them ${CONCIERGE.within}, share your project, and ask if they'd like to see it.`,
-    "Then we'll tell you who's interested and set up visits at times that suit you.",
-    `The fee is ${CONCIERGE.price}, only if a visit gets booked. If none does, you pay nothing.`,
+    `Hi${i.name ? ` ${i.name}` : ""}, thanks for trusting us with your ${lowerFirst(i.project)}.`,
+    `${CONCIERGE.who} will call ${i.contractors.length ? listed(i.contractors) : "each of them"} ${CONCIERGE.within}, share your project, and set up visits at times that suit you.`,
+    "When their bids come in, we'll line them up side by side, in plain words.",
+    i.history ? "Your home's full permit history is unlocked. It's one tap below, whenever you want it." : "",
+    "Once your permit is filed, we'll watch it and tell you each time the city moves it.",
+    CONCIERGE.guarantee,
     "Questions? Just reply to this email.",
-  ];
+  ].filter(Boolean);
   return {
-    subject: `Your ${lowerFirst(i.project)}: we're on it`,
-    text: [lead, ...body].join("\n\n"),
-    html: shell("Haleo · your project", lead, body, null, "Haleo reads public records to find who fits your job. We don't vet, rate or endorse contractors: you choose."),
+    subject: `Your ${lowerFirst(i.project)}: we've got it from here`,
+    text: [lead, ...body, i.history ?? ""].filter(Boolean).join("\n\n"),
+    html: shell("Haleo · your project", lead, body, i.history ? { label: "Open your home's history", href: i.history } : null, "Haleo reads public records to find who fits your job. We don't vet, rate or endorse contractors: you choose."),
   };
 };
 
 /** To the team: a new request to work, with the link to the queue. */
 export const teamEmail = (i: { project: string; neighborhood: string; contractors: string[]; homeowner?: string | null; queue: string }): Email => {
-  const lead = `New request: ${aJob(i.project)}, ${i.neighborhood}`;
-  const body = [`${i.homeowner ? `${i.homeowner} wants` : "A homeowner wants"} us to reach ${listed(i.contractors)}.`, `Promise made: first contact ${CONCIERGE.within}.`];
+  const lead = `Paid: ${aJob(i.project)}, ${i.neighborhood}`;
+  const body = [`${i.homeowner ? `${i.homeowner} paid` : "A homeowner paid"} ${CONCIERGE.price} for us to reach ${listed(i.contractors)}.`, `Promise made: first contact ${CONCIERGE.within}.`];
   return {
     subject: lead,
     text: [lead, ...body, i.queue].join("\n\n"),

@@ -1,48 +1,57 @@
-# Stage 1: we reach the contractors for them
+# Stage 1: we take it from here ($49)
 
-The pilot's paid offer. A homeowner gets their best-fit 3 on `/find` for free. When they tap **Request quotes now**, a person at Haleo (Deepa) contacts each contractor on their behalf, tells them who's interested, and sets up visits. The fee is **$49, only if a visit gets booked**; otherwise nothing.
+The pilot's paid offer. A homeowner gets their best-fit 3 on `/find` for free, and the names stay free: tap one, call them yourself. Under them, one paid thing, **$49 up front**:
 
-Why this shape: it lands at the moment of most pain ("I have three names, now what?"), the homeowner takes no risk, and paying after a booked visit is the cleanest pull signal we can get (docs/pmf-pull.md). Doing it by hand first is how we learn what to automate (Stage 2).
+- **We reach all three.** Deepa calls each one within one business day and sets up visits when they're free.
+- **We line up their bids.** Side by side, in plain words.
+- **Their home's full history.** Every permit on file, one download (the $19 Full Home Report, included).
+- **We watch their permit.** Once it's filed, we tell them each time the city moves it.
+- **The promise:** if none of them comes out to see it, they get their $49 back.
+
+Why this shape: the names are the quick part; the weeks after them (voicemails, callbacks, bids that don't line up) are the pain. Paying before anything happens is the cleanest pull signal we can get (docs/pmf-pull.md). Doing it by hand first is how we learn what to automate (Stage 2).
 
 ## What the homeowner sees
 
-- **Before sending** (`/find`, preview step):
-  - an optional "When could they come see it?" row (weekday mornings, afternoons, evenings, weekends), which goes into the brief and into the call script;
-  - one plain line of terms: "Free to send. Deepa from Haleo contacts each of them for you within one business day. If a visit gets booked, our fee is $49. If not, you pay nothing."
-- **After sending** (sent step), three numbered steps: we contact each of them, we tell you who wants to see it and set up visits, $49 only if a visit gets booked. Then "We'll keep you posted at …".
-- **An email** (when they gave one), the same promise in writing, with "Questions? Just reply."
+- **Under the three** (`/find`, crews step): the offer card (`src/components/find/TakeItFromHere.tsx`) and one button, "Take it off my hands · $49". Under it: "Or tap a name to call them yourself. That part's free."
+- **Two quick things, photos (optional), then the preview:** what each contractor will see, how to reach them, when a visit works (optional). The button: "Pay $49, we take it from here", with the promise under it.
+- **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. We've got it from here.", the three names, when Deepa calls, and their home's history, one tap away.
+- **An email** once the payment lands: the same, in writing, with the history link and "Questions? Just reply."
 
-The words live once, in `supabase/functions/_shared/concierge.ts` (`CONCIERGE`: who, how fast, the price). Change them there and every screen and email follows.
+Nothing goes to a contractor before they pay. The brief is saved without notifying anyone; you take it to them.
+
+The words live once, in `supabase/functions/_shared/concierge.ts` (`CONCIERGE`: who, how fast, the price, the promise; `OFFER`: the four lines). Change them there and the screen and the email follow. To drop the refund promise, set `guarantee` to `""`.
 
 ## What you get
 
-- **An email for every request** to every admin account (and anyone in the optional `CONCIERGE_EMAIL` secret, comma-separated), with a link straight to it in the queue.
+- **An email for every paid request** to every admin account (and anyone in the optional `CONCIERGE_EMAIL` secret, comma-separated), with a link straight to it in the queue.
 - **`/admin/reach-out`**, the queue (also linked from `/admin`):
-  - the scorecard on top: requests, reached, interested, visit booked, paid;
-  - each request: project, street, the homeowner's name, phone and email, when they're free, and how long it has waited for its first call (red while nobody's been contacted);
-  - each contractor: phone, email, website, license (opens the state record), a stage (to contact, contacted, interested, visit booked, passed, no answer) and a note;
+  - the scorecard on top: at checkout, paid, reached, visit booked, bid in;
+  - three views: **To work** (paid, open), **Didn't pay** (reached checkout and stopped), **All**;
+  - each request: project, street, the homeowner's name, phone and email, when they're free, and how long since they paid (red while nobody's been contacted);
+  - each contractor: phone, email, website, license (opens the state record), a stage (to contact, contacted, interested, visit booked, bid in, passed, no answer) and a note;
   - **First message**: copies a ready message for that contractor (the job, the street name, why they came up, when visits work, and their claim link);
   - **Update for homeowner**: copies a plain update from where each contractor stands;
-  - **Payment message**: appears once a visit is booked, with your payment link;
-  - **Paid $49** and **Close**.
+  - **Close**. Refunds happen in Stripe (Payments → the payment → Refund); write it in the request's note.
 
 Nothing on the page sends anything. You do, from your own phone and email. That's the point of Stage 1.
 
 ## Set up once
 
-1. **Merge and promote.** The new tables (`concierge_requests`, `concierge_contacts`) and the `concierge-notify` function go out with the build: Actions → Promote → demo, then → production.
-2. **Email.** It uses the same email sender as permit alerts (`RESEND_API_KEY`, `RESEND_FROM`). If permit alerts arrive, this will too.
-3. **Your payment link.** In Stripe: Payment Links → New → a $49 one-time price called "Haleo: contractor outreach". Paste the link into the box at the top of `/admin/reach-out`. It's remembered in that browser.
-4. **Test it yourself.** On production, run `/find` for your own address, send to three, and check you get both emails and the request shows up in the queue. Then close it.
+1. **Create the product in Stripe** (test mode first, then live): Products → Add product, "Haleo: we take it from here", one-time price **$49**, and under the price's advanced options set the **lookup key** to `haleo_homeowner_take_it_from_here_49`. That's all the code needs; no price IDs in config.
+2. **Merge and promote.** The tables (`concierge_requests`, `concierge_contacts`) and the updated `billing-checkout` and `stripe-webhook` go out with the build: Actions → Promote → demo, then → production. The webhook already listens for `checkout.session.completed`.
+3. **Email.** Same sender as permit alerts (`RESEND_API_KEY`, `RESEND_FROM`). If permit alerts arrive, this will too.
+4. **Test it yourself.** Signed in as an admin, `/find` skips the payment and opens the request for free, so you can check both emails and the queue. Then test the real checkout on demo with Stripe's test card (4242 4242 4242 4242), or on production with a 100%-off promotion code.
 
 ## The daily routine (about 15 minutes a request)
 
 1. Open the email or the queue. Anything red is waiting for its first call.
-2. For each contractor: tap **First message**, then call (or text, if they're text people) and paste or say it. Set the stage, and write a note ("call back Tue", "only does full remodels").
+2. For each contractor: tap **First message**, then call (or text) and paste or say it. Set the stage and write a note ("call back Tue", "only does full remodels").
 3. When one says yes: share the homeowner's address and preferred times, by phone. Set **Interested**, then **Visit booked** with the time in the note.
-4. Send the homeowner **Update for homeowner** by text or email. Do this at least every two business days, even when the update is "still trying".
-5. Once a visit is booked: send the **Payment message**. Tick **Paid** when Stripe shows it.
-6. Close the request when they've hired someone, or after two weeks of nothing. Write who they hired in the note.
+4. Send the homeowner **Update for homeowner** by text or email, at least every two business days, even when it's "still trying".
+5. As bids arrive, set **Bid in**. When they're in, send the homeowner one plain side-by-side: price, what's included, what's not, timeline, who pulls the permit. Their numbers, labelled as theirs. Never "the best one".
+6. Send them their history (the link in their email works on the device they paid on; if they're on another one, download the PDF from `/house/history` as an admin and email it).
+7. Once their permit is filed, start a watch for it on `/watch` with their email.
+8. Close the request when they've hired someone, or after two weeks of nothing. Write who they hired in the note.
 
 ## Rules that keep their trust
 
@@ -50,12 +59,12 @@ Nothing on the page sends anything. You do, from your own phone and email. That'
 - **No address, name or phone until the contractor says yes.** The first message gives the street name and ZIP only.
 - **Never "vetted", "recommended" or "best".** They came up because the city's permit records show work like this nearby. Say that.
 - **Tell the homeowner the truth**, including "they passed".
-- **No charge without a booked visit.** If a contractor no-shows, refund it.
+- **Keep the promise.** If none of the three (or the others you try) comes out to see it, refund the $49 without being asked.
 - **Contractors pay nothing in the pilot.** After two good leads, ask: "Would you pay for the next one?"
 
 ## The scorecard, and when to move to Stage 2
 
-Watch weekly: requests → reached → interested → visit booked → paid, plus referrals (ask every paying homeowner who else is planning work). Target for the first six weeks: **10 paid**. In PostHog, `find_request_sent` counts requests (with `visit_times`, how many slots they picked).
+Watch weekly: offer seen → tapped → at checkout → paid, then reached → visit booked → bid in, plus referrals (ask every paying homeowner who else is planning work). Target for the first six weeks: **10 paid**. In PostHog: `find_offer_viewed`, `find_offer_clicked`, `find_request_sent` (reached checkout), `find_concierge_paid` (back from Stripe, paid). The queue's "Paid" tile is the source of truth.
 
 Move to Stage 2 (Haleo sends the first message itself, you handle exceptions) when:
 - you've done about 20 requests and the first message barely changes any more;
@@ -64,8 +73,8 @@ Move to Stage 2 (Haleo sends the first message itself, you handle exceptions) wh
 
 ## Files
 
-- `supabase/functions/_shared/concierge.ts`: the terms, stages, scripts, emails and scorecard (tested in `src/lib/concierge.test.ts`).
-- `supabase/functions/concierge-notify`: opens the request, emails the team and the homeowner, once per brief, only within 30 minutes of sending.
+- `supabase/functions/_shared/concierge.ts`: the terms, the offer, stages, scripts, emails and scorecard (tested in `src/lib/concierge.test.ts`).
+- `supabase/functions/_shared/conciergeHire.ts`: what happens when it's paid: marks it paid, unlocks the home's history, opens it in the queue, emails you and the homeowner. Once per request.
+- `supabase/functions/billing-checkout` (kind `project`) and `supabase/functions/stripe-webhook` (grant `hire_concierge`, from `_shared/billing.ts`).
 - `supabase/migrations/20261205120000_concierge.sql`: the two tables, admins only.
-- `src/pages/AdminReachOut.tsx`: the queue.
-- `src/lib/sendBrief.ts` calls `concierge-notify` after every brief, from `/find` and `/contractors`.
+- `src/components/find/TakeItFromHere.tsx`: the offer. `src/pages/Find.tsx`: the flow. `src/pages/AdminReachOut.tsx`: the queue.

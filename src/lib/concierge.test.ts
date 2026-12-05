@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aJob, contractorScript, homeownerEmail, homeownerUpdate, paymentMessage, scorecard, waited } from "../../supabase/functions/_shared/concierge";
+import { aJob, CONCIERGE, contractorScript, homeownerEmail, homeownerUpdate, OFFER, scorecard, waited } from "../../supabase/functions/_shared/concierge";
 
 describe("concierge words", () => {
   it("puts an article on the job", () => {
@@ -25,6 +25,7 @@ describe("concierge words", () => {
       project: "Kitchen remodel",
       contacts: [
         { name: "A Builders", stage: "visit_booked" },
+        { name: "E Remodel", stage: "bid_in" },
         { name: "B Co", stage: "interested" },
         { name: "C Inc", stage: "no_answer" },
         { name: "D LLC", stage: "passed" },
@@ -32,27 +33,39 @@ describe("concierge words", () => {
     });
     expect(u).toContain("Hi Pat");
     expect(u).toContain("Visit booked: A Builders.");
+    expect(u).toContain("Bid in: E Remodel.");
     expect(u).toContain("Wants to see it: B Co.");
     expect(u).toContain("Still waiting to hear from C Inc.");
     expect(u).toContain("D LLC can't take it on this time.");
   });
 
-  it("states the fee as conditional on a booked visit", () => {
-    const e = homeownerEmail({ name: "Pat", project: "Kitchen remodel", contractors: ["A", "B", "C"] });
-    expect(e.text).toContain("only if a visit gets booked");
-    expect(e.text).toContain("you pay nothing");
+  it("after paying: what happens now, the history link, and the promise", () => {
+    const e = homeownerEmail({ name: "Pat", project: "Kitchen remodel", contractors: ["A", "B", "C"], history: "https://haleo.studio/house/history?street=1" });
+    expect(e.text).toContain("Deepa will call A, B and C within one business day");
+    expect(e.text).toContain("side by side");
+    expect(e.text).toContain(CONCIERGE.guarantee);
+    expect(e.html).toContain("Open your home's history");
     expect(e.html).not.toContain("<script");
-    expect(paymentMessage({ contractor: "A Builders", link: "https://buy.stripe.com/x" })).toContain("now that a visit is set");
+    // No home key (no house number): no history line, no button.
+    const bare = homeownerEmail({ project: "Kitchen remodel", contractors: [] });
+    expect(bare.text).not.toContain("history is unlocked");
+    expect(bare.html).not.toContain("Open your home");
   });
 
-  it("scorecard counts how far each request got", () => {
+  it("the offer: four plain lines, never an endorsement", () => {
+    expect(OFFER).toHaveLength(4);
+    for (const o of OFFER) expect(`${o.title} ${o.line}`).not.toMatch(/\b(vetted|recommended|endorse|best|guaranteed)\b/i);
+  });
+
+  it("scorecard: checkouts started, paid, and how far each paid one got", () => {
     expect(
       scorecard([
         { paid: true, stages: ["visit_booked", "passed", "contacted"] },
+        { paid: true, stages: ["bid_in", "to_contact", "to_contact"] },
         { paid: false, stages: ["interested", "to_contact", "to_contact"] },
         { paid: false, stages: ["to_contact", "to_contact", "to_contact"] },
       ]),
-    ).toEqual({ requests: 3, reached: 2, interested: 2, visits: 1, paid: 1 });
+    ).toEqual({ started: 4, paid: 2, reached: 2, visits: 2, bids: 1 });
   });
 
   it("says how long a request has waited", () => {

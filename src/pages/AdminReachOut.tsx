@@ -1,8 +1,9 @@
 // /admin/reach-out: the Stage 1 concierge queue (docs/concierge.md).
-// Every brief a homeowner sends lands here (concierge-notify opens it). For
+// A request opens here when a homeowner reaches checkout on /find, and is
+// worked once the $49 lands (stripe-webhook marks it paid and emails you). For
 // each contractor: how to reach them, the first message ready to copy, and
-// where they stand. For each request: the update for the homeowner, the
-// payment message once a visit is booked, and "Paid". On top, the scorecard.
+// where they stand. For each request: the update for the homeowner, a note,
+// Close. On top, the scorecard. Refunds happen in Stripe.
 // Admins only (route and RLS). Nothing here sends anything: a person does.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -10,7 +11,7 @@ import { ArrowLeft, Check, Copy, Globe, Mail, Phone, RefreshCw } from "lucide-re
 import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { CONCIERGE, contractorScript, homeownerUpdate, paymentMessage, scorecard, STAGES, waited, type Stage } from "../../supabase/functions/_shared/concierge";
+import { CONCIERGE, contractorScript, homeownerUpdate, scorecard, STAGES, waited, type Stage } from "../../supabase/functions/_shared/concierge";
 
 type Contact = {
   sendId: string;
@@ -44,21 +45,12 @@ type Request = {
 // Tables newer than the generated types: read them untyped, shape them here.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as { from: (t: string) => any };
-// The Stripe payment link for the fee: pasted once on this page, kept in this browser.
-const PAY_KEY = "haleo.concierge.payLink";
-const readPayLink = () => {
-  try {
-    return localStorage.getItem(PAY_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
 const origin = typeof window !== "undefined" ? window.location.origin : "";
 /** "Willow St, San Jose" → "Willow St": the street name only, never a number. */
 const streetName = (neighborhood: string) => neighborhood.split(",")[0]?.trim() || null;
 
 async function load(): Promise<Request[]> {
-  const { data: reqs, error } = await db.from("concierge_requests").select("batch_id, street, zip, paid_at, closed_at, note").order("notified_at", { ascending: false }).limit(200);
+  const { data: reqs, error } = await db.from("concierge_requests").select("batch_id, created_at, street, zip, paid_at, closed_at, note").order("created_at", { ascending: false }).limit(200);
   if (error) throw error;
   const ids = (reqs ?? []).map((r: { batch_id: string }) => r.batch_id);
   if (!ids.length) return [];
@@ -76,14 +68,14 @@ async function load(): Promise<Request[]> {
   const crewOf = new Map((crews ?? []).map((c) => [c.id, c]));
   const batchOf = new Map((batches ?? []).map((b) => [b.id, b]));
 
-  return (reqs as { batch_id: string; street: string | null; zip: string | null; paid_at: string | null; closed_at: string | null; note: string | null }[])
+  return (reqs as { batch_id: string; created_at: string; street: string | null; zip: string | null; paid_at: string | null; closed_at: string | null; note: string | null }[])
     .map((r) => {
       const b = batchOf.get(r.batch_id);
       if (!b) return null;
       const snap = (b.brief_snapshot ?? {}) as Record<string, unknown>;
       return {
         id: r.batch_id,
-        createdAt: b.created_at,
+        createdAt: r.created_at ?? b.created_at,
         project: String(snap.projectType ?? snap.project_type ?? "Home project"),
         neighborhood: b.neighborhood ?? "San José",
         street: r.street,
@@ -131,16 +123,8 @@ export default function AdminReachOut() {
   const [params] = useSearchParams();
   const focus = params.get("request");
   const [rows, setRows] = useState<Request[] | null>(null);
-  const [show, setShow] = useState<"open" | "all">("open");
-  const [payLink, setPayLink] = useState(readPayLink);
-  const savePayLink = (v: string) => {
-    setPayLink(v);
-    try {
-      localStorage.setItem(PAY_KEY, v);
-    } catch {
-      /* fine: it just won't be remembered */
-    }
-  };
+  // Paid and open is the work. "Didn't pay" reached checkout and stopped: worth knowing, not chasing.
+  const [show, setShow] = useState<"open" | "unpaid" | "all">("open");
 
   const refresh = useCallback(async () => {
     try {
@@ -168,19 +152,19 @@ export default function AdminReachOut() {
     if (error) toast({ title: "Note not saved", description: error.message, variant: "destructive" });
     else setRows((all) => all?.map((x) => ({ ...x, contacts: x.contacts.map((y) => (y.sendId === c.sendId ? { ...y, note } : y)) })) ?? null);
   };
-  const setRequest = async (r: Request, patch: { paid_at?: string | null; closed_at?: string | null; note?: string }) => {
+  const setRequest = async (r: Request, patch: { closed_at?: string | null; note?: string }) => {
     const { error } = await db.from("concierge_requests").update({ ...patch, updated_at: new Date().toISOString() }).eq("batch_id", r.id);
     if (error) return toast({ title: "Not saved", description: error.message, variant: "destructive" });
     setRows(
       (all) =>
         all?.map((x) =>
-          x.id === r.id ? { ...x, ...(patch.paid_at !== undefined ? { paidAt: patch.paid_at } : {}), ...(patch.closed_at !== undefined ? { closedAt: patch.closed_at } : {}), ...(patch.note !== undefined ? { note: patch.note } : {}) } : x,
+          x.id === r.id ? { ...x, ...(patch.closed_at !== undefined ? { closedAt: patch.closed_at } : {}), ...(patch.note !== undefined ? { note: patch.note } : {}) } : x,
         ) ?? null,
     );
   };
 
   const score = useMemo(() => scorecard((rows ?? []).map((r) => ({ paid: !!r.paidAt, stages: r.contacts.map((c) => c.stage) }))), [rows]);
-  const visible = (rows ?? []).filter((r) => show === "all" || !r.closedAt);
+  const visible = (rows ?? []).filter((r) => (show === "all" ? true : show === "unpaid" ? !r.paidAt : !!r.paidAt && !r.closedAt));
   const firstCall = (r: Request) => r.contacts.every((c) => c.stage === "to_contact");
 
   return (
@@ -197,20 +181,20 @@ export default function AdminReachOut() {
       <main className="mx-auto max-w-5xl px-5 pb-20 pt-8">
         <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Stage 1 · reach-out queue</p>
         <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em]">
-          Every request, every contractor. <span className="text-muted-foreground">You make the calls.</span>
+          Every paid request, every contractor. <span className="text-muted-foreground">You make the calls.</span>
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-          Promise to homeowners: first contact {CONCIERGE.within}. Fee {CONCIERGE.price}, only once a visit is booked. Playbook: docs/concierge.md.
+          They paid {CONCIERGE.price} up front. Promise: first contact {CONCIERGE.within}, visits set up, bids lined up side by side.{CONCIERGE.guarantee ? ` ${CONCIERGE.guarantee}` : ""} Playbook: docs/concierge.md.
         </p>
 
         {/* The scorecard: how far requests get. */}
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {[
-            { k: "Requests", v: score.requests },
-            { k: "Reached", v: score.reached },
-            { k: "Interested", v: score.interested },
-            { k: "Visit booked", v: score.visits },
+            { k: "At checkout", v: score.started },
             { k: "Paid", v: score.paid },
+            { k: "Reached", v: score.reached },
+            { k: "Visit booked", v: score.visits },
+            { k: "Bid in", v: score.bids },
           ].map((x) => (
             <div key={x.k} className="rounded-2xl border border-border bg-card p-4">
               <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{x.k}</p>
@@ -219,20 +203,9 @@ export default function AdminReachOut() {
           ))}
         </div>
 
-        <label className="mt-6 block max-w-xl">
-          <span className="text-[14px] font-semibold">Your payment link for the {CONCIERGE.price} fee</span>
-          <span className="block text-[14px] text-muted-foreground">Make one in Stripe: Payment Links → New. Paste it here once; the payment message uses it.</span>
-          <input
-            value={payLink}
-            onChange={(e) => savePayLink(e.target.value)}
-            placeholder="https://buy.stripe.com/…"
-            className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-3 text-[14px] outline-none focus:border-foreground"
-          />
-        </label>
-
         <div className="mt-8 flex items-center justify-between gap-3">
           <div className="flex gap-1.5" role="group" aria-label="Which requests">
-            {(["open", "all"] as const).map((k) => (
+            {(["open", "unpaid", "all"] as const).map((k) => (
               <button
                 key={k}
                 type="button"
@@ -240,7 +213,7 @@ export default function AdminReachOut() {
                 onClick={() => setShow(k)}
                 className={`min-h-[40px] rounded-full border px-4 text-[14px] ${show === k ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`}
               >
-                {k === "open" ? "Open" : "All"}
+                {k === "open" ? "To work" : k === "unpaid" ? "Didn't pay" : "All"}
               </button>
             ))}
           </div>
@@ -253,12 +226,11 @@ export default function AdminReachOut() {
           <p className="mt-6 text-[15px] text-muted-foreground">Loading…</p>
         ) : !visible.length ? (
           <p className="mt-6 rounded-2xl border border-border bg-card p-5 text-[15px] text-muted-foreground">
-            No {show === "open" ? "open " : ""}requests yet. When a homeowner taps "Request quotes now" on /find, it shows up here and you get an email.
+            {show === "unpaid" ? "Nobody has stopped at checkout." : "Nothing to work right now."} When a homeowner pays {CONCIERGE.price} on /find, it shows up here and you get an email.
           </p>
         ) : (
           <ul className="mt-4 space-y-4">
             {visible.map((r) => {
-              const booked = r.contacts.find((c) => c.stage === "visit_booked");
               return (
                 <li key={r.id} className={`rounded-2xl border bg-card p-4 sm:p-5 ${focus === r.id ? "border-foreground shadow-lift" : "border-border"}`}>
                   {/* The request */}
@@ -285,9 +257,13 @@ export default function AdminReachOut() {
                         )}
                       </p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold ${firstCall(r) && !r.closedAt ? "bg-destructive/10 text-destructive" : "bg-secondary text-muted-foreground"}`}>
-                      {firstCall(r) && !r.closedAt ? `Waiting ${waited(r.createdAt)}` : `Sent ${waited(r.createdAt)} ago`}
-                    </span>
+                    {!r.paidAt ? (
+                      <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-[12px] font-semibold text-muted-foreground">Didn't pay · {waited(r.createdAt)} ago</span>
+                    ) : (
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold ${firstCall(r) && !r.closedAt ? "bg-destructive/10 text-destructive" : "bg-secondary text-muted-foreground"}`}>
+                        {firstCall(r) && !r.closedAt ? `Paid, waiting ${waited(r.paidAt)}` : `Paid ${waited(r.paidAt)} ago`}
+                      </span>
+                    )}
                   </div>
 
                   {/* Each contractor */}
@@ -367,19 +343,6 @@ export default function AdminReachOut() {
                     >
                       <Copy className="h-3.5 w-3.5" /> Update for homeowner
                     </button>
-                    {booked && (
-                      <button
-                        type="button"
-                        onClick={() => copy(paymentMessage({ name: r.homeowner, contractor: booked.name, link: payLink.trim() || null }), "Payment message")}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-[14px] hover:border-foreground/40"
-                      >
-                        <Copy className="h-3.5 w-3.5" /> Payment message{payLink.trim() ? "" : " (add your link above)"}
-                      </button>
-                    )}
-                    <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-[14px]">
-                      <input type="checkbox" checked={!!r.paidAt} onChange={(e) => setRequest(r, { paid_at: e.target.checked ? new Date().toISOString() : null })} />
-                      Paid {CONCIERGE.price}
-                    </label>
                     <button
                       type="button"
                       onClick={() => setRequest(r, { closed_at: r.closedAt ? null : new Date().toISOString() })}

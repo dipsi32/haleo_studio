@@ -1,20 +1,25 @@
--- Stage 1 concierge (docs/concierge.md): a person at Haleo reaches each
--- contractor on the homeowner's behalf. A request is the brief they already
--- send from /find or /contractors (outreach_batches, one outreach_sends row per
--- contractor); these two tables are the founder's working notes on it.
+-- Stage 1 concierge (docs/concierge.md): "we take it from here", $49 on /find.
+-- A person at Haleo reaches each contractor on the homeowner's behalf, sets up
+-- visits and lines up the bids. A request is the brief they built on /find
+-- (outreach_batches, one outreach_sends row per contractor); these two tables
+-- are the founder's working notes on it.
 -- Admins only: RLS on, one policy, has_role('admin'). Nobody else, including
 -- the homeowner and the contractor, can read a note or a stage.
 
 create table if not exists public.concierge_requests (
   batch_id uuid primary key references public.outreach_batches (id) on delete cascade,
-  -- Set once, by concierge-notify, so a request emails the team only once.
+  -- When they reached checkout (billing-checkout opens the row).
+  created_at timestamptz not null default now(),
+  -- Set once, when the payment lands (stripe-webhook), so it emails only once.
   notified_at timestamptz,
   -- Their home, for setting up visits. Kept here, for the team only: it's
   -- shared with a contractor by a person, once that contractor says yes.
   street text,
   zip text,
-  -- The fee, collected by hand (a Stripe payment link) once a visit is booked.
+  -- Paid up front through Stripe Checkout (kind "project"). Cents; 0 with a 100%-off code.
   paid_at timestamptz,
+  amount integer,
+  stripe_session_id text,
   note text,
   closed_at timestamptz,
   updated_at timestamptz not null default now()
@@ -23,7 +28,7 @@ create table if not exists public.concierge_requests (
 create table if not exists public.concierge_contacts (
   send_id uuid primary key references public.outreach_sends (id) on delete cascade,
   stage text not null default 'to_contact'
-    check (stage in ('to_contact', 'contacted', 'interested', 'visit_booked', 'passed', 'no_answer')),
+    check (stage in ('to_contact', 'contacted', 'interested', 'visit_booked', 'bid_in', 'passed', 'no_answer')),
   note text,
   contacted_at timestamptz,
   updated_at timestamptz not null default now()

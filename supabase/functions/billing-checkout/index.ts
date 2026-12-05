@@ -2,6 +2,7 @@
 // POST { kind: "home", street, zip, returnPath?, code? }
 //      { kind: "realtor", returnPath?, code?, teamId? }
 //      { kind: "lead", sendId, code? }
+//      { kind: "project", batchId, street?, zip?, returnPath? }  (we take it from here, /find)
 // → { url }      Stripe Checkout to send the browser to, or
 // → { granted }  already theirs: admin, an access code, or bought before.
 // Signed-in users only. Nothing is marked paid here: Stripe's webhook
@@ -10,6 +11,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { stripe, StripeError } from "../_shared/stripe.ts";
 import { CATALOG, homeKey, safeReturnPath, withParam, type BillingKind } from "../_shared/billing.ts";
+import { hireConcierge } from "../_shared/conciergeHire.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -46,9 +48,10 @@ Deno.serve(async (req) => {
     return reply({ error: "Send JSON." }, 400);
   }
   const kind = body.kind as BillingKind;
-  if (!(kind in CATALOG)) return reply({ error: "kind must be home, realtor or lead." }, 400);
+  if (!(kind in CATALOG)) return reply({ error: "kind must be home, realtor, lead or project." }, 400);
   // Homes and plans belong to a real account, so they open on any device.
-  if (kind !== "lead" && user.is_anonymous) return reply({ error: "Sign in with Google or email first, so it's saved to you." }, 401);
+  // A /find request belongs to the guest session that built it; Stripe takes their email.
+  if ((kind === "home" || kind === "realtor") && user.is_anonymous) return reply({ error: "Sign in with Google or email first, so it's saved to you." }, 401);
 
   const { data: isAdmin } = await asUser.rpc("has_role", { _user_id: user.id, _role: "admin" });
   const code = typeof body.code === "string" && body.code.trim() ? body.code.trim() : null;
@@ -119,6 +122,46 @@ Deno.serve(async (req) => {
         subscription_data: { metadata: { role: "realtor", user_id: user.id, ...(team ? { org_or_team_id: team } : {}) } },
         success_url: `${base}${withParam(back, "subscribed", "1")}`,
         cancel_url: `${base}${back}`,
+      });
+      return reply({ url: session.url });
+    }
+
+    // ── We take it from here (/find, docs/concierge.md) ────────────────────
+    if (kind === "project") {
+      const batchId = String(body.batchId ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(batchId)) return reply({ error: "Send the request's id." }, 400);
+      const { data: batch } = await admin.from("outreach_batches").select("id, homeowner_user_id, homeowner_email").eq("id", batchId).maybeSingle();
+      if (!batch) return reply({ error: "That request doesn't exist." }, 404);
+      if (batch.homeowner_user_id !== user.id && !isAdmin) return reply({ error: "This request belongs to someone else." }, 403);
+      const street = String(body.street ?? "").trim().slice(0, 120);
+      const zip = /^\d{5}$/.test(String(body.zip ?? "").trim()) ? String(body.zip).trim() : "";
+      // The history needs a real house number; the request doesn't.
+      const key = /^\d/.test(street) && zip ? homeKey(street, zip) : null;
+
+      const { data: open } = await admin.from("concierge_requests").select("paid_at").eq("batch_id", batchId).maybeSingle();
+      if (open?.paid_at) return reply({ granted: true, why: "owned" });
+      // Opened at checkout, so the queue can count who got this far.
+      if (!open) await admin.from("concierge_requests").insert({ batch_id: batchId, street: street || null, zip: zip || null });
+
+      if (isAdmin) {
+        await hireConcierge(admin, { batchId, userId: user.id, addressKey: key, street, zip, email: user.email ?? null, source: "admin", amount: 0, sessionId: null });
+        return reply({ granted: true, why: "admin" });
+      }
+
+      const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
+      const price = await s.priceFor(CATALOG.project.lookupKey);
+      const back = safeReturnPath(body.returnPath, "/");
+      const meta = { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, ...(key ? { property_id: key } : {}), street, zip };
+      const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
+        mode: "payment",
+        line_items: [{ price: price.id, quantity: 1 }],
+        client_reference_id: user.id,
+        customer_email: user.email ?? batch.homeowner_email ?? undefined,
+        allow_promotion_codes: true,
+        metadata: meta,
+        payment_intent_data: { metadata: { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId } },
+        success_url: `${base}${withParam(withParam(back, "step", "sent"), "paid", "1")}`,
+        cancel_url: `${base}${withParam(back, "step", "preview")}`,
       });
       return reply({ url: session.url });
     }
