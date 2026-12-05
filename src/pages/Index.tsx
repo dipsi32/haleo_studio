@@ -2,8 +2,8 @@
 // takes: "Hiring a contractor" / "Skip the asking around." / "We do the digging.
 // You choose from the few who fit your home." The picture does the rest
 // (components/home/TwoWays): two neighbors, one asking around for weeks, one
-// using Haleo, done in seconds. Once, never looping. Then the one question,
-// "What's the plan?", as three tiles (the project tile leads), with the
+// using Haleo, done in seconds. Once, never looping. Then it hands off:
+// "Let's find yours. What are you working on?", as three tiles (the project tile leads), with the
 // picture beside it and the three public sources under it.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
 // /find: docs/find-flow.md). The other answers (?for=buy|sell|look) shape the
@@ -102,8 +102,10 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <TwoWays />
         </div>
 
-        <h2 className="mt-10 text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">What's the plan?</h2>
-        <div className="mt-3 grid gap-2.5">
+        {/* The picture ends on "your best fit 3"; this picks the thread up and hands them the first step. */}
+        <h2 className="mt-10 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em]">Let's find yours.</h2>
+        <p className="mt-1 text-[16px] text-muted-foreground">What are you working on?</p>
+        <div className="mt-4 grid gap-2.5">
           {tile(primary, true)}
           <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
         </div>
