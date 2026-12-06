@@ -6,6 +6,8 @@
 import { CONCIERGE, OFFER } from "../../../supabase/functions/_shared/concierge";
 import { HOME_PRICE, PROJECT_PRICE } from "@/lib/billing";
 
+const HISTORY = "Your home's full history";
+
 type Props = {
   /** "12 Willow St": whose history comes with it. */
   address: string | null;
@@ -17,7 +19,7 @@ type Props = {
 
 export default function TakeItFromHere({ address, permits, since, className = "" }: Props) {
   // The history line in this home's own numbers, when we have them.
-  const history = permits && address ? `All ${permits} permit${permits === 1 ? "" : "s"} on file for ${address}${since ? `, back to ${since}` : ""}. One download.` : OFFER[2].line;
+  const history = permits && address ? `All ${permits} permit${permits === 1 ? "" : "s"} on file for ${address}${since ? `, back to ${since}` : ""}. One download.` : null;
   return (
     <section aria-labelledby="take-it-title" className={`rounded-3xl border border-border bg-card p-5 md:p-7 ${className}`}>
       <h2 id="take-it-title" className="font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">
@@ -26,10 +28,10 @@ export default function TakeItFromHere({ address, permits, since, className = ""
       <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">Voicemails. Callbacks a week later. Bids that don't line up. That's where the weeks go, and it's the part we take off your hands.</p>
 
       <ul className="mt-5 border-t border-border">
-        {OFFER.map((o, i) => (
+        {OFFER.map((o) => (
           <li key={o.title} className="border-b border-border py-3.5">
             <p className="text-[16px] font-semibold leading-snug">{o.title}</p>
-            <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{i === 2 ? history : o.line}</p>
+            <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{(o.title === HISTORY && history) || o.line}</p>
           </li>
         ))}
       </ul>

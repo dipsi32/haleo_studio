@@ -128,7 +128,7 @@ export default function PilotPrompts({ contractorId }: { contractorId: string | 
             onClick={async () => {
               await supabase.from("contractor_feedback").insert({ contractor_id: contractorId, kind: "would_pay", value: { answer: a, price: PILOT_PRICE_MONTHLY } });
               track("would_pay_answered", { answer: a, price: PILOT_PRICE_MONTHLY });
-              setThanks(a === "no" ? "Thanks for being straight with us. Deepa may ask what would make it worth it." : "Thanks. That tells us a lot.");
+              setThanks(a === "no" ? "Thanks for being straight with us. We may ask what would make it worth it." : "Thanks. That tells us a lot.");
             }}
           >
             {a}
