@@ -2,7 +2,8 @@
 
 The pilot's paid offer. A homeowner gets their best-fit 3 on `/find` for free, and the names stay free: tap one, call them yourself. Under them, one paid thing, **$49 up front**:
 
-- **We reach all three.** Deepa calls each one within one business day and sets up visits when they're free.
+- **A brief that gets them real numbers.** Their photos and project, turned into one clear scope in seconds, so every contractor quotes the same job from what's actually there.
+- **We reach them and set up site visits.** We call each one within one business day and book visits when they're free.
 - **We line up their bids.** Side by side, in plain words.
 - **Their home's full history.** Every permit on file, one download (the $19 Full Home Report, included).
 - **We watch their permit.** Once it's filed, we tell them each time the city moves it.
@@ -14,12 +15,14 @@ Why this shape: the names are the quick part; the weeks after them (voicemails, 
 
 - **Under the three** (`/find`, crews step): the offer card (`src/components/find/TakeItFromHere.tsx`) and one button, "Take it off my hands · $49". Under it: "Or tap a name to call them yourself. That part's free."
 - **Two quick things, photos (optional), then the preview:** what each contractor will see, how to reach them, when a visit works (optional). The button: "Pay $49, we take it from here", with the promise under it.
-- **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. We've got it from here.", the three names, when Deepa calls, and their home's history, one tap away.
+- **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. We've got it from here.", the three names, when we call, and their home's history, one tap away.
 - **An email** once the payment lands: the same, in writing, with the history link and "Questions? Just reply."
 
 Nothing goes to a contractor before they pay. The brief is saved without notifying anyone; you take it to them.
 
-The words live once, in `supabase/functions/_shared/concierge.ts` (`CONCIERGE`: who, how fast, the price, the promise; `OFFER`: the four lines). Change them there and the screen and the email follow. To drop the refund promise, set `guarantee` to `""`.
+The words live once, in `supabase/functions/_shared/concierge.ts` (`CONCIERGE`: who, how fast, the price, the promise; `OFFER`: the five lines). Change them there and the screen and the email follow. To drop the refund promise, set `guarantee` to `""`.
+
+**Never a person's name.** Homeowners and contractors hear from Haleo, always: "we", "I'm calling from Haleo". No first names on screens, in emails or in the scripts.
 
 ## What you get
 

@@ -41,7 +41,8 @@ describe("concierge words", () => {
 
   it("after paying: what happens now, the history link, and the promise", () => {
     const e = homeownerEmail({ name: "Pat", project: "Kitchen remodel", contractors: ["A", "B", "C"], history: "https://haleo.studio/house/history?street=1" });
-    expect(e.text).toContain("Deepa will call A, B and C within one business day");
+    expect(e.text).toContain("We'll take your brief to A, B and C within one business day");
+    expect(`${e.text} ${e.html}`).not.toMatch(/Deepa/);
     expect(e.text).toContain("side by side");
     expect(e.text).toContain(CONCIERGE.guarantee);
     expect(e.html).toContain("Open your home's history");
@@ -53,7 +54,7 @@ describe("concierge words", () => {
   });
 
   it("the offer: four plain lines, never an endorsement", () => {
-    expect(OFFER).toHaveLength(4);
+    expect(OFFER).toHaveLength(5);
     for (const o of OFFER) expect(`${o.title} ${o.line}`).not.toMatch(/\b(vetted|recommended|endorse|best|guaranteed)\b/i);
   });
 

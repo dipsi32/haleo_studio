@@ -6,8 +6,8 @@
 
 /** The terms, said the same way everywhere. Change them here. */
 export const CONCIERGE = {
-  /** Who makes the calls. A person, by name: that's the promise. */
-  who: "Deepa",
+  /** Who the homeowner and the contractor hear from. Always Haleo, never a person's name. */
+  who: "Haleo",
   /** What we promise about speed. Only promise what you can keep every time. */
   within: "within one business day",
   /** Paid once, up front, through Stripe Checkout (billing kind "project"). */
@@ -18,7 +18,8 @@ export const CONCIERGE = {
 
 /** What the $49 buys, in the order it happens. One line each, no fine print. */
 export const OFFER = [
-  { title: "We reach all three", line: `${CONCIERGE.who} calls each of them ${CONCIERGE.within} and sets up visits when you're free.` },
+  { title: "A brief that gets you real numbers", line: "Your photos and project, scoped in seconds. They quote what's really there, not a guess, and all three quote the same job." },
+  { title: "We reach them and set up site visits", line: `We call each one ${CONCIERGE.within} and book visits when you're free.` },
   { title: "We line up their bids", line: "Side by side, in plain words, so you can see what's actually different." },
   { title: "Your home's full history", line: "Every permit the city holds on your home, in one download." },
   { title: "We watch your permit", line: "Once it's filed, we tell you each time the city moves it." },
@@ -65,7 +66,7 @@ export type ScriptInput = {
 export const contractorScript = (i: ScriptInput): string => {
   const where = i.street ? `near ${i.street} in San José${i.zip ? ` (${i.zip})` : ""}` : `in San José${i.zip ? ` (${i.zip})` : ""}`;
   const lines = [
-    `Hi, this is ${CONCIERGE.who} with Haleo. A homeowner ${where} is planning ${aJob(i.project)} and is looking for quotes.`,
+    `Hi, I'm calling from Haleo. A homeowner ${where} is planning ${aJob(i.project)} and is looking for quotes.`,
     "You came up because the city's permit records show you've done work like this nearby.",
     i.visitTimes?.length ? `They're open to a visit on ${listed(i.visitTimes.map((t) => t.toLowerCase()))}.` : "",
     "Would you like to see it? It's free for you.",
@@ -83,11 +84,11 @@ export const homeownerUpdate = (i: { name?: string | null; project: string; cont
   const waiting = by(["to_contact", "contacted", "no_answer"]);
   const passed = by(["passed"]);
   const lines = [
-    `Hi${i.name ? ` ${i.name}` : ""}, it's ${CONCIERGE.who} from Haleo with an update on your ${lowerFirst(i.project)}.`,
-    bids.length ? `Bid in: ${listed(bids)}. I'll line them up side by side once the others are in.` : "",
+    `Hi${i.name ? ` ${i.name}` : ""}, an update from Haleo on your ${lowerFirst(i.project)}.`,
+    bids.length ? `Bid in: ${listed(bids)}. We'll line them up side by side once the others are in.` : "",
     booked.length ? `Visit booked: ${listed(booked)}.` : "",
-    keen.length ? `Wants to see it: ${listed(keen)}. I'll set up a time that suits you.` : "",
-    waiting.length ? `Still waiting to hear from ${listed(waiting)}. I'll keep trying.` : "",
+    keen.length ? `Wants to see it: ${listed(keen)}. We'll set up a time that suits you.` : "",
+    waiting.length ? `Still waiting to hear from ${listed(waiting)}. We'll keep trying.` : "",
     passed.length ? `${listed(passed)} can't take it on this time.` : "",
   ];
   return lines.filter(Boolean).join(" ");
@@ -133,7 +134,7 @@ export const homeownerEmail = (i: { name?: string | null; project: string; contr
   const lead = "Thank you. We've got it from here.";
   const body = [
     `Hi${i.name ? ` ${i.name}` : ""}, thanks for trusting us with your ${lowerFirst(i.project)}.`,
-    `${CONCIERGE.who} will call ${i.contractors.length ? listed(i.contractors) : "each of them"} ${CONCIERGE.within}, share your project, and set up visits at times that suit you.`,
+    `We'll take your brief to ${i.contractors.length ? listed(i.contractors) : "each of them"} ${CONCIERGE.within}, and set up site visits at times that suit you.`,
     "When their bids come in, we'll line them up side by side, in plain words.",
     i.history ? "Your home's full permit history is unlocked. It's one tap below, whenever you want it." : "",
     "Once your permit is filed, we'll watch it and tell you each time the city moves it.",

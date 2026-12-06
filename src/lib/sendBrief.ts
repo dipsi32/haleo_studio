@@ -2,7 +2,7 @@
 // and from /find. One request (outreach_batches) with one send per contractor
 // (outreach_sends), each fanned out by notify-contractor-brief. On /find the
 // brief is what the homeowner hires us to take to them (docs/concierge.md), so
-// it isn't fanned out: Deepa reaches each one, with the brief's link. No account
+// it isn't fanned out: we reach each one, with the brief's link. No account
 // needed: a guest session (anonymous sign-in) owns it. The brief snapshot
 // carries the home's risk signals and parcel facts, best-effort.
 import { supabase } from "@/integrations/supabase/client";

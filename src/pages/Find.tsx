@@ -280,7 +280,7 @@ function Flow({
           guest,
           homeownerName,
           neighborhood: streetName ? `${streetName}, San Jose` : "San Jose",
-          // Deepa reaches them, once it's paid. Nothing goes to them before.
+          // We reach them, once it's paid. Nothing goes to them before.
           notify: false,
         }));
         const done: Sent = { names, reach: guest.phone.trim() || guest.email.trim() || user?.email || null, batchId };
@@ -514,7 +514,7 @@ function Flow({
                   Here's what <em className="not-italic text-muted-foreground">they'll get.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">
-                  {CONCIERGE.who} takes this to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one sees.
+                  We take this to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one sees.
                 </p>
                 <div className="mt-6">
                   <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
@@ -611,7 +611,7 @@ function Flow({
                   </ul>
                 )}
                 <p className="mt-5 text-[16px] leading-relaxed text-foreground/80">
-                  {CONCIERGE.who} calls each of them {CONCIERGE.within}. You'll hear from us as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
+                  We call each of them {CONCIERGE.within} and set up site visits. You'll hear from us as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
                 </p>
                 {/* Theirs now: the home's whole record, one tap away. */}
                 {/^\d/.test(street) && (
