@@ -19,45 +19,53 @@ import { track } from "@/lib/analytics";
 
 type Who = "mike" | "john";
 type Mood = "hopeful" | "unsure" | "worried" | "stressed" | "tired" | "calm" | "pleased" | "happy";
-type Side = { mood: Mood; say: string; art: string; p: number };
-type Chapter = { week: number; mike: Side; john: Side };
+/** when: how long this step took them. Mike counts in weeks; John's steps take seconds and days. */
+type Side = { mood: Mood; say: string; art: string; when: string };
+type Chapter = { week: number; step: string; mike: Side; john: Side };
 
-/** One clock, the weeks that matter. p is how close each is to work starting (0 to 1). */
+/** The same seven steps for both. Only the time each one takes is different. */
 const CHAPTERS: Chapter[] = [
   {
     week: 1,
-    mike: { mood: "hopeful", say: "Asks the neighborhood. 40 replies, no answer.", art: "replies", p: 0.05 },
-    john: { mood: "calm", say: "Haleo finds 3 who fit. In seconds.", art: "fit", p: 0.14 },
+    step: "Finding",
+    mike: { mood: "hopeful", say: "Asks the neighborhood. 40 replies, no answer.", art: "replies", when: "Week 1" },
+    john: { mood: "calm", say: "Haleo finds 3 who fit. In seconds.", art: "fit", when: "8 seconds" },
   },
   {
     week: 2,
-    mike: { mood: "unsure", say: "Explains his kitchen 3 times. Gets 3 quotes for different work.", art: "quotes", p: 0.12 },
-    john: { mood: "pleased", say: "One scope from his photos. All 3 quote against it.", art: "scope", p: 0.3 },
+    step: "Explaining",
+    mike: { mood: "unsure", say: "Explains his kitchen 3 times. Gets 3 quotes for different work.", art: "quotes", when: "Week 2" },
+    john: { mood: "pleased", say: "One scope from his photos. All 3 quote against it.", art: "scope", when: "Minutes" },
   },
   {
     week: 3,
-    mike: { mood: "unsure", say: "Can't compare them. Which one is right?", art: "guess", p: 0.2 },
-    john: { mood: "pleased", say: "Bids he can compare, line by line.", art: "bids", p: 0.46 },
+    step: "Comparing",
+    mike: { mood: "unsure", say: "Can't compare them. Which one is right?", art: "guess", when: "Week 3" },
+    john: { mood: "pleased", say: "Bids he can compare, line by line.", art: "bids", when: "Day 3" },
   },
   {
     week: 4,
-    mike: { mood: "worried", say: "Signs one. Pays 30% up front.", art: "signed", p: 0.32 },
-    john: { mood: "pleased", say: "Haleo shows him where to push back.", art: "bid", p: 0.6 },
+    step: "Signing",
+    mike: { mood: "worried", say: "Signs one. Pays 30% up front.", art: "signed", when: "Week 4" },
+    john: { mood: "pleased", say: "Haleo shows him where to push back.", art: "bid", when: "Day 4" },
   },
   {
     week: 6,
-    mike: { mood: "worried", say: "Doesn't know an old permit was never closed.", art: "unknown", p: 0.4 },
-    john: { mood: "pleased", say: "Every permit on his home, ready to download.", art: "history", p: 0.74 },
+    step: "Old permits",
+    mike: { mood: "worried", say: "Doesn't know an old permit was never closed.", art: "unknown", when: "Week 6" },
+    john: { mood: "pleased", say: "Every permit on his home, ready to download.", art: "history", when: "Seconds" },
   },
   {
     week: 9,
-    mike: { mood: "stressed", say: "His permit moved. He didn't realize.", art: "corrections", p: 0.44 },
-    john: { mood: "pleased", say: "His permit moved. Haleo told him that day.", art: "alert", p: 0.9 },
+    step: "Permit moves",
+    mike: { mood: "stressed", say: "His permit moved. He didn't realize.", art: "corrections", when: "Week 9" },
+    john: { mood: "pleased", say: "His permit moved. Haleo told him that day.", art: "alert", when: "Same day" },
   },
   {
     week: 14,
-    mike: { mood: "tired", say: "Losing confidence. Should he even remodel?", art: "waiting", p: 0.48 },
-    john: { mood: "happy", say: "Cabinets going in, on his terms.", art: "building", p: 1 },
+    step: "Work starts",
+    mike: { mood: "tired", say: "Losing confidence. Should he even remodel?", art: "waiting", when: "Week 14" },
+    john: { mood: "happy", say: "Cabinets going in, on his terms.", art: "building", when: "Started wk 10" },
   },
 ];
 const CHAPTER = 6.5;
@@ -215,7 +223,7 @@ function Art({ art, lt }: { art: string; lt: number }) {
     case "fit":
       return (
         <div className="flex flex-wrap gap-1.5">
-          {["On your street", "4 blocks over", "In your ZIP"].map((f, i) => (
+          {["Completed a job like yours", "Recently", "In your neighborhood"].map((f, i) => (
             <span key={f} className={`${chip} bg-sage-soft text-foreground ${pop(lt, 0.3 + i * 0.4)}`}>
               <Check className="h-3 w-3 text-sage" strokeWidth={3} /> {f}
             </span>
@@ -314,7 +322,7 @@ const BLIND: [number, number] = [9, 12.3];
 const pct = (wk: number) => `${(wk / AXIS) * 100}%`;
 
 /** One person's weeks so far, on the same 20-week scale for both, so the bars compare at a glance. */
-function LaneTrack({ who, w, week = w }: { who: Who; w: number; week?: number }) {
+function LaneTrack({ who, w }: { who: Who; w: number }) {
   const start = ROUTE[who].start;
   const now = Math.min(w, start);
   const done = w >= start;
@@ -336,29 +344,72 @@ function LaneTrack({ who, w, week = w }: { who: Who; w: number; week?: number })
         ) : mike && w >= BLIND[0] && w < BLIND[1] + 1 ? (
           <span className="text-danger">Didn't know</span>
         ) : (
-          `Week ${Math.max(1, Math.floor(week))}`
+          `Week ${Math.max(1, Math.floor(w))}`
         )}
       </span>
     </div>
   );
 }
 
-function Lane({ who, chapter, lt, w }: { who: Who; chapter: number; lt: number; w: number }) {
+/** Seven steps, one segment each. Mike's are counted in weeks, John's in seconds and days. */
+function StepTrack({ who, chapter, lt, delay }: { who: Who; chapter: number; lt: number; delay: number }) {
+  const mike = who === "mike";
+  const side = CHAPTERS[chapter][who];
+  const late = mike && chapter >= 5;
+  const tone = (i: number) => (!mike ? "bg-sage" : i === 5 ? "bg-danger" : i === 6 ? "bg-danger/40" : "bg-foreground/35");
+  const note = !mike ? null : chapter === 5 ? { dot: "bg-danger", text: "Didn't know it moved" } : chapter === 6 ? { dot: "bg-danger/40", text: "Waiting on the city" } : null;
+  return (
+    <div>
+      <div className="flex items-center gap-2">
+        <div className="flex flex-1 gap-[3px]">
+          {CHAPTERS.map((c, i) => (
+            <span key={c.week} className="relative h-2 flex-1 overflow-hidden rounded-full bg-foreground/[0.08]">
+              <span
+                className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out ${tone(i)}`}
+                style={{ width: i < chapter || (i === chapter && lt >= delay) ? "100%" : "0%" }}
+              />
+            </span>
+          ))}
+        </div>
+        <span
+          key={`when-${chapter}`}
+          className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${pop(lt, delay)} ${
+            !mike ? "bg-sage-soft text-sage" : late ? "bg-danger-bg text-danger" : "bg-secondary text-muted-foreground"
+          }`}
+        >
+          {!mike && chapter === CHAPTERS.length - 1 && <Hammer className="mr-0.5 inline h-3 w-3 align-[-2px]" />}
+          {side.when}
+        </span>
+      </div>
+      {mike && (
+        <p className="mt-1 flex h-[14px] items-center gap-1 text-[11px] font-semibold text-danger">
+          {note && (
+            <>
+              <span className={`h-2 w-2 rounded-full ${note.dot}`} /> {note.text}
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
   const side = CHAPTERS[chapter][who];
   const john = who === "john";
   // Mike's words land first, John's a beat later, so the eye goes top to bottom.
   const delay = john ? 1.8 : 0.3;
   return (
-    <div className={`flex min-h-[208px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
+    <div className={`flex min-h-[216px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
       <div className={`h-[64px] w-[56px] shrink-0 overflow-hidden rounded-xl ${john ? "bg-sage-soft" : "bg-secondary"}`}>
         <Person who={who} mood={lt >= delay ? side.mood : (CHAPTERS[Math.max(0, chapter - 1)][who].mood)} />
       </div>
       <div className="min-w-0 flex-1">
         <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${john ? "text-foreground" : "text-muted-foreground"}`}>{john ? "John · with Haleo" : "Mike · on his own"}</p>
         <div className="mt-1.5">
-          <LaneTrack who={who} w={w} week={CHAPTERS[chapter].week} />
+          <StepTrack who={who} chapter={chapter} lt={lt} delay={delay} />
         </div>
-        <p key={`say-${chapter}`} className={`mt-2 text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
+        <p key={`say-${chapter}`} className={`${john ? "mt-2.5" : "mt-1"} text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
           {side.say}
         </p>
         <div key={`art-${chapter}`} className={`mt-2 min-h-[34px] ${pop(lt, delay + 0.5)}`}>
@@ -413,19 +464,19 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
     setPlaying(true);
   };
 
-  const label = `What $49 looks like. ${CHAPTERS.map((c) => `Week ${c.week}: Mike, ${c.mike.say}. John, ${c.john.say}.`).join(" ")} Same kitchen. Mike started 9 weeks later, unsure he still wants to remodel. John is building, on his terms, for $49. Mike and John are an illustration.`;
+  const label = `What $49 looks like. ${CHAPTERS.map((c) => `${c.step}. Mike, ${c.mike.when}: ${c.mike.say} John, ${c.john.when}: ${c.john.say}`).join(" ")} Same kitchen. Mike started 9 weeks later, unsure he still wants to remodel. John is building, on his terms, for $49. Mike and John are an illustration.`;
   const last = CHAPTERS.length - 1;
 
   if (still)
     return (
       <figure ref={ref} aria-label={label} className={`space-y-2 rounded-3xl bg-secondary p-3 ${className}`}>
-        <p className="px-1 font-display text-[22px] font-semibold">Week 14</p>
-        <Lane who="mike" chapter={last} lt={99} w={CHAPTERS[last].week} />
-        <Lane who="john" chapter={last} lt={99} w={CHAPTERS[last].week} />
+        <p className="px-1 font-display text-[22px] font-semibold">{CHAPTERS[last].step}</p>
+        <Lane who="mike" chapter={last} lt={99} />
+        <Lane who="john" chapter={last} lt={99} />
         <ol className="space-y-1 px-1 pt-2 text-[14px] leading-snug">
           {CHAPTERS.map((c) => (
             <li key={c.week}>
-              <span className="font-semibold">Week {c.week}.</span> Mike: {c.mike.say}. <span className="text-muted-foreground">John: {c.john.say}.</span>
+              <span className="font-semibold">{c.step}.</span> Mike, {c.mike.when.toLowerCase()}: {c.mike.say} <span className="text-muted-foreground">John, {c.john.when.toLowerCase()}: {c.john.say}</span>
             </li>
           ))}
         </ol>
@@ -443,10 +494,13 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
     <figure ref={ref} aria-label={label} className={`w-full rounded-3xl bg-secondary p-3 sm:p-4 ${className}`}>
       {/* The clock: which week, the weeks you can tap back to, and pause. */}
       <div className="flex items-center justify-between gap-3 px-1">
-        <p className="font-display text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em]">Week {outro ? Math.floor(w) : CHAPTERS[ci].week}</p>
+        <p className="min-w-0">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{outro ? "Where it ends" : `Step ${ci + 1} of ${CHAPTERS.length}`}</span>
+          <span className="block font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">{outro ? `Week ${Math.floor(w)}` : CHAPTERS[ci].step}</span>
+        </p>
         <div className="flex items-center">
           {CHAPTERS.map((c, i) => (
-            <button key={c.week} type="button" aria-label={`Go to week ${c.week}`} onClick={() => jump(i * CHAPTER)} className="grid h-9 w-6 place-items-center">
+            <button key={c.week} type="button" aria-label={`Go to week ${c.week}`} onClick={() => jump(i * CHAPTER)} className="grid h-9 w-5 place-items-center">
               <span className={`block h-2 rounded-full transition-all duration-300 ${i === ci && !outro ? "w-4 bg-foreground" : i < ci || outro ? "w-2 bg-foreground/50" : "w-2 bg-foreground/15"}`} />
             </button>
           ))}
@@ -468,10 +522,10 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
       </div>
 
       {/* Two neighbors on the same clock. Fixed height, so nothing jumps. */}
-      <div className="relative mt-3 min-h-[424px]" aria-hidden>
+      <div className="relative mt-3 min-h-[440px]" aria-hidden>
         <div className={`space-y-2 transition-opacity duration-500 ${outro ? "opacity-0" : "opacity-100"}`}>
-          <Lane who="mike" chapter={ci} lt={lt} w={w} />
-          <Lane who="john" chapter={ci} lt={lt} w={w} />
+          <Lane who="mike" chapter={ci} lt={lt} />
+          <Lane who="john" chapter={ci} lt={lt} />
         </div>
 
         {/* Where it ends: same street, same kitchen, one choice apart. */}

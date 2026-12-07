@@ -63,7 +63,7 @@ const TYPED = [
   { label: "Your project", value: "Redo the kitchen", from: 1.3, to: 1.9 },
 ];
 const FOUND = 2.2;
-const FIT = ["Kitchen on your street", "Kitchen 4 blocks over", "Kitchen in your ZIP"];
+const FIT = ["Completed a job like yours", "Recently", "In your neighborhood"];
 const PUNCH = 5.1;
 
 const show = (on: boolean) => `transition-all duration-300 ease-out ${on ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"}`;
