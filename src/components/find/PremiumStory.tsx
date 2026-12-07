@@ -301,78 +301,94 @@ function Art({ art, lt }: { art: string; lt: number }) {
   }
 }
 
-// ─── Both stories on one timeline ──────────────────────────────────────
+// ─── Both stories on one graph ─────────────────────────────────────────
 
-/** Weeks shown on the timeline. Mike's work starts at week 19, John's at 10 (an illustration). */
+/** Weeks on the graph. Mike's work starts at week 19, John's at 10 (an illustration). */
 const AXIS = 20;
-type Seg = { from: number; to: number; tone: "busy" | "blind" | "wait" | "haleo" };
-const ROUTE: Record<Who, { segs: Seg[]; start: number }> = {
+/** [week, how close to work starting (0 to 1)]. */
+const ROUTE: Record<Who, { pts: [number, number][]; start: number; color: string }> = {
   mike: {
-    segs: [
-      { from: 0, to: 9, tone: "busy" },
-      { from: 9, to: 12.3, tone: "blind" },
-      { from: 12.3, to: 19, tone: "wait" },
-    ],
+    pts: [[0, 0], [1, 0.05], [2, 0.12], [3, 0.2], [4, 0.3], [6, 0.38], [9, 0.44], [12.3, 0.45], [14, 0.5], [17, 0.72], [19, 1]],
     start: 19,
+    color: "hsl(var(--danger))",
   },
-  john: { segs: [{ from: 0, to: 10, tone: "haleo" }], start: 10 },
+  john: {
+    pts: [[0, 0], [1, 0.16], [2, 0.32], [3, 0.48], [4, 0.6], [6, 0.74], [9, 0.9], [10, 1]],
+    start: 10,
+    color: "hsl(var(--sage))",
+  },
 };
-const SEG: Record<Seg["tone"], string> = {
-  busy: "bg-foreground/35",
-  blind: "bg-danger",
-  wait: "bg-danger/35",
-  haleo: "bg-sage",
-};
-const pct = (w: number) => `${(w / AXIS) * 100}%`;
+/** The weeks Mike's permit had moved and he didn't know. */
+const BLIND: [number, number] = [9, 12.3];
+const W = 300;
+const H = 100;
+const X = (wk: number) => (wk / AXIS) * W;
+const Y = (p: number) => H - p * (H - 8) - 2;
+const pct = (wk: number) => `${(wk / AXIS) * 100}%`;
+const path = (pts: [number, number][]) => pts.map(([wk, p], i) => `${i ? "L" : "M"}${X(wk).toFixed(1)} ${Y(p).toFixed(1)}`).join(" ");
 
-/** Both routes on one week axis, filled up to week w. The gap between the two hammers is the point. */
+/** One graph: both routes on the same weeks, drawn up to week w. The gap between where each line reaches the top is the point. */
 function Timeline({ w, gap }: { w: number; gap: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-card px-3 pb-2 pt-4">
-      {(["mike", "john"] as const).map((who) => {
-        const r = ROUTE[who];
-        const started = w >= r.start;
-        return (
-          <div key={who} className="mb-2.5 flex items-center gap-2">
-            <div className={`h-[28px] w-[24px] shrink-0 overflow-hidden rounded-md ${who === "john" ? "bg-sage-soft" : "bg-secondary"}`}>
-              <Person who={who} mood={who === "john" ? (started ? "happy" : "pleased") : w >= 9 ? "stressed" : "unsure"} />
-            </div>
-            <div className="relative h-3 flex-1 rounded-full bg-foreground/[0.07]">
-              {r.segs.map((g) => (
-                <span
-                  key={g.from}
-                  className={`absolute inset-y-0 ${SEG[g.tone]} ${g.from === 0 ? "rounded-l-full" : ""}`}
-                  style={{ left: pct(g.from), width: pct(Math.max(0, Math.min(g.to, w) - g.from)) }}
-                />
-              ))}
-              {/* where work starts */}
-              <span className="absolute top-1/2 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-background" style={{ left: pct(r.start) }}>
-                <Hammer className={`h-3 w-3 ${started ? (who === "john" ? "text-sage" : "text-foreground") : "text-muted-foreground/40"}`} />
-              </span>
-              {gap && who === "mike" && (
-                <>
-                  <span className="absolute -bottom-0.5 h-0 border-t-2 border-dashed border-danger" style={{ left: pct(ROUTE.john.start), width: pct(r.start - ROUTE.john.start) }} />
-                  <span className="absolute -top-[18px] -translate-x-1/2 whitespace-nowrap text-[12px] font-bold text-danger" style={{ left: pct((ROUTE.john.start + r.start) / 2) }}>
-                    +{r.start - ROUTE.john.start} weeks
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-        );
-      })}
-      {/* the week axis, and where we are on it */}
-      <div className="relative ml-8 h-4 text-[10px] tabular-nums text-muted-foreground">
+    <div className="rounded-2xl border border-border bg-card px-3 pb-2.5 pt-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-[3px] w-4 rounded-full" style={{ background: ROUTE.john.color }} /> John, with Haleo
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+          <span className="h-[3px] w-4 rounded-full" style={{ background: ROUTE.mike.color }} /> Mike, on his own
+        </span>
+      </div>
+
+      <div className="relative ml-1 mr-2 mt-4 h-[104px]">
+        {/* "work starts" line across the top */}
+        <span className="absolute inset-x-0 top-[2px] border-t border-dashed border-foreground/25" />
+        <span className="absolute -top-[13px] left-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Work starts</span>
+        {/* the weeks Mike didn't know his permit had moved */}
+        {w > BLIND[0] && (
+          <span className="absolute bottom-0 top-0 bg-danger/10" style={{ left: pct(BLIND[0]), width: pct(Math.min(w, BLIND[1]) - BLIND[0]) }} />
+        )}
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+          <defs>
+            <clipPath id="story-upto">
+              <rect x="-4" y="-4" width={X(w) + 4} height={H + 8} />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#story-upto)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d={path(ROUTE.mike.pts)} stroke={ROUTE.mike.color} strokeWidth="3" vectorEffect="non-scaling-stroke" />
+            <path d={path(ROUTE.john.pts)} stroke={ROUTE.john.color} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
+          </g>
+        </svg>
+        {/* where each one starts work */}
+        {(["john", "mike"] as const).map((who) =>
+          w >= ROUTE[who].start ? (
+            <span key={who} className="absolute top-[2px] grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-background" style={{ left: pct(ROUTE[who].start), borderColor: ROUTE[who].color }}>
+              <Hammer className="h-3 w-3" style={{ color: ROUTE[who].color }} />
+            </span>
+          ) : null,
+        )}
+        {w > BLIND[0] + 1 && (
+          <span className="absolute bottom-1 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold text-danger" style={{ left: pct((BLIND[0] + BLIND[1]) / 2) }}>
+            Didn't know
+          </span>
+        )}
+        {gap && (
+          <span className="absolute top-[14px] flex -translate-y-1/2 items-center" style={{ left: pct(ROUTE.john.start), width: pct(ROUTE.mike.start - ROUTE.john.start) }}>
+            <span className="h-0 flex-1 border-t-2 border-danger" />
+            <span className="px-1.5 text-[12px] font-bold text-danger">+{ROUTE.mike.start - ROUTE.john.start} weeks</span>
+            <span className="h-0 flex-1 border-t-2 border-danger" />
+          </span>
+        )}
+        {/* now */}
+        {w < AXIS - 1 && <span className="absolute bottom-0 top-0 border-l border-foreground/30" style={{ left: pct(w) }} />}
+      </div>
+
+      <div className="relative ml-1 mr-2 mt-1.5 h-4 text-[10px] tabular-nums text-muted-foreground">
         {[1, 5, 10, 15, 20].map((k) => (
-          <span key={k} className="absolute -translate-x-1/2" style={{ left: pct(k) }}>
+          <span key={k} className={`absolute ${k === 1 ? "" : "-translate-x-1/2"}`} style={{ left: k === 1 ? 0 : pct(k) }}>
             {k === 1 ? "Week 1" : k}
           </span>
         ))}
-      </div>
-      <div className="ml-8 mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1"><Hammer className="h-2.5 w-2.5" /> Work starts</span>
-        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-danger" /> Didn't know it moved</span>
-        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-danger/35" /> Waiting on the city</span>
       </div>
     </div>
   );
@@ -389,7 +405,10 @@ function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
         <Person who={who} mood={lt >= delay ? side.mood : (CHAPTERS[Math.max(0, chapter - 1)][who].mood)} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${john ? "text-foreground" : "text-muted-foreground"}`}>{john ? "John · with Haleo" : "Mike · on his own"}</p>
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+          <span className="h-[3px] w-3 rounded-full" style={{ background: ROUTE[who].color }} />
+          <span className={john ? "text-foreground" : ""}>{john ? "John · with Haleo" : "Mike · on his own"}</span>
+        </p>
         <p key={`say-${chapter}`} className={`mt-2 text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
           {side.say}
         </p>
