@@ -29,17 +29,19 @@ describe("timelineLine", () => {
   it("gives one number when nearly every permit went through review", () => {
     const t = timelineLine({ days: days(34, 42), zip: "95118", permits: "ADU and addition permits", since: "2024-12-03" })!;
     expect(t.text).toBe("In 95118, ADU and addition permits took about 6 weeks from application to approval.");
-    expect(t.detail).toBe("From the city's application and approval dates on 34 recent permits issued since Dec 2024.");
+    expect(t.detail).toBe("We counted this ourselves, from the city's application and approval dates on 34 recent permits issued since Dec 2024.");
   });
 
   it("says same-day approvals plainly", () => {
     const t = timelineLine({ days: [...days(22, 0), ...days(3, 30)], zip: "95125", permits: "roof permits" })!;
     expect(t.text).toBe("In 95125, most roof permits were approved the day they were applied for.");
+    expect(t.so).toMatch(/ask them why yours would be different/);
   });
 
   it("splits a mix of over-the-counter and plan-review permits instead of one misleading median", () => {
     const t = timelineLine({ days: [...days(14, 0), ...days(10, 56)], zip: "95124", permits: "kitchen permits" })!;
     expect(t.text).toBe("In 95124, 6 in 10 kitchen permits were approved the day they were applied for. The ones that went through plan review took about 8 weeks.");
+    expect(t.so).toMatch(/which kind yours will be/);
   });
 
   it("leaves out the plan-review number when that group is small", () => {

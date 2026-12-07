@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workKind } from "./houseReport";
-import { bare, crewChecks, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordLead, signoffs, type HomeWork } from "./crewFit";
+import { bare, crewChecks, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordHook, recordLead, signoffs, type HomeWork } from "./crewFit";
 import { crewsForJob, jobOf } from "./projectCrews";
 import type { AreaCrew } from "./areaContractors";
 
@@ -160,4 +160,10 @@ it("says we read the whole record before saying what matters", () => {
     "We read all 14 permits on file for 5343 Lenora Ave, back to 1978. One thing matters for your kitchen remodel:",
   );
   expect(recordLead({ permits: 1, since: 2020, address: null, project: "", count: 2 })).toBe("We read the one permit on file for your home. Two things matter for your project:");
+});
+
+it("recordHook shows the digging, then what matters", () => {
+  expect(recordHook({ permits: 14, since: 1978, project: "kitchen remodel", count: 1 })).toEqual({ lead: "We dug through all 14 permits on your home, back to 1978.", turn: "One of them matters for your kitchen remodel." });
+  expect(recordHook({ permits: 1, since: 2020, project: "", count: 1 })).toEqual({ lead: "We dug through the one permit on your home.", turn: "It matters for your project." });
+  expect(recordHook({ permits: 9, since: null, project: "roof", count: 2 }).turn).toBe("Two of them matter for your roof.");
 });

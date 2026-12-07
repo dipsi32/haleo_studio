@@ -23,7 +23,7 @@ Permits older than five years lead with finding someone. The contractor may be l
 ## 2. "Keep me posted" (`/house`, `/watch`)
 
 Where people find it (it's a painkiller, so it isn't buried):
-- The homepage: a "Permit underway?" tile under the plan tiles, to `/watch`.
+- The homepage tile is gone: permit alerts are now part of the $49 on `/find` (docs/concierge.md). `/watch` itself still works.
 - The menu: "Your home → Permit alerts" (`/watch`).
 - `/watch`: an address in, every permit underway there, each with the email field open (`WatchStart`). No permit underway says so, with a link to the full record.
 - `/house`: when a permit is underway, this card leads the page, above the home record.

@@ -24,6 +24,7 @@ import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import TakeItFromHere from "@/components/find/TakeItFromHere";
+import PremiumStory from "@/components/find/PremiumStory";
 import PermitTimeline from "@/components/find/PermitTimeline";
 import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
@@ -362,11 +363,6 @@ function Flow({
                   </p>
                 )}
 
-                {/* What their own home's record means for this job, before anything is asked of them. */}
-                {recordReady && heads.length > 0 && (
-                  <RecordFinding heads={heads} permits={realRows.length} since={since} address={addressOf(street)} project={projectLabel} className="mt-6" />
-                )}
-
                 {noPermits?.kind === "none" ? (
                   // Landscaping, fences: nothing in the records to match on, so no list. Their own names, read instead.
                   <div className="mt-7 rounded-2xl bg-card p-5 shadow-soft md:p-6">
@@ -433,10 +429,16 @@ function Flow({
                         </button>
                       )}
                     </div>
-                    {/* How long permits like theirs took here: one line, only for a single job with enough permits behind it. */}
-                    {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} />}
+                    {/* Two things we found reading the records, after the names so the list keeps the focus:
+                        how long permits like theirs take here (a card), and what their own home's record
+                        means for this job (one row, opened only if they want it). */}
+                    {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} variant="card" className="mt-7" />}
+                    {recordReady && heads.length > 0 && (
+                      <RecordFinding heads={heads} permits={realRows.length} since={since} address={addressOf(street)} project={projectLabel} optIn className="mt-3" />
+                    )}
                     {/* The names are free. The weeks after them are what we sell. */}
-                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-8" />
+                    <PremiumStory from="find" className="mt-8" />
+                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-4" />
                     <Sticky>
                       <button
                         type="button"

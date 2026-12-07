@@ -295,3 +295,15 @@ export function recordLead(o: { permits: number; since: number | null; address: 
   const what = o.count === 1 ? "One thing matters" : `${o.count === 2 ? "Two" : o.count} things matter`;
   return `We read ${all} on file${where}${back}. ${what} for your ${o.project || "project"}:`;
 }
+
+/**
+ * /find's opt-in line for the same finding, said so the work shows: "We dug
+ * through all 14 permits on your home, back to 1978." / "One of them matters
+ * for your kitchen remodel." Tested in crewFit.test.ts.
+ */
+export function recordHook(o: { permits: number; since: number | null; project: string; count: number }): { lead: string; turn: string } {
+  const all = o.permits === 1 ? "the one permit" : o.permits > 1 ? `all ${o.permits} permits` : "the permits";
+  const back = o.since && o.permits > 1 ? `, back to ${o.since}` : "";
+  const which = o.count === 1 ? (o.permits === 1 ? "It matters" : "One of them matters") : `${o.count === 2 ? "Two" : o.count} of them matter`;
+  return { lead: `We dug through ${all} on your home${back}.`, turn: `${which} for your ${o.project || "project"}.` };
+}

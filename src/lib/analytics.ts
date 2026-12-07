@@ -190,6 +190,10 @@ export type AnalyticsEvent =
   | "find_offer_clicked"
   | "find_concierge_paid"
   | "find_history_opened_after_paid"
+  // The $49 story (PremiumStory, /find and the homepage): started in view, watched to the end, replayed.
+  | "premium_story_started"
+  | "premium_story_finished"
+  | "premium_story_replayed"
   | "find_history_unlock_clicked"
   | "find_history_signin"
   // The unlocked history (/house/history): downloaded as one PDF.
@@ -249,6 +253,7 @@ export type AnalyticsEvent =
   | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.
   | "find_timeline_shown"
+  | "find_record_opened"
   // /find, sharper quotes: "Likely needs a city permit" (or maybe / probably not) was shown.
   | "find_permit_read_shown"
   // Match page: asked contractors if they're interested (before or after the brief)

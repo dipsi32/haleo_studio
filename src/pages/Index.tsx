@@ -23,6 +23,7 @@ import { INTENT_COPY, intentDestination, parseIntent, type Intent } from "@/lib/
 import ProjectAsk from "@/components/find/ProjectAsk";
 import ChoiceTile from "@/components/ChoiceTile";
 import TwoWays from "@/components/home/TwoWays";
+import PremiumStory from "@/components/find/PremiumStory";
 import { HOME_PRICE } from "@/lib/billing";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
@@ -109,18 +110,6 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           {tile(primary, true)}
           <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
         </div>
-        <div className="mt-2.5">
-          <ChoiceTile
-            Icon={Bell}
-            layout="row"
-            title="Permit underway?"
-            hint="Stop checking the city's site. We'll email you when it moves."
-            onClick={() => {
-              track("permit_watch_door", { from: "home" });
-              navigate("/watch");
-            }}
-          />
-        </div>
         <p className="mt-4 text-[14px] text-muted-foreground">
           Just curious about your house?{" "}
           <button type="button" onClick={() => onChoose("look")} className="hit font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
@@ -131,6 +120,16 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
 
       <div className="hidden lg:block">
         <TwoWays />
+      </div>
+
+      {/* After the three: what $49 does, as a story. Permit alerts live here now, inside the $49. */}
+      <div className="lg:col-span-2">
+        <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em]">
+          Found them? <span className="text-muted-foreground">We can take it from there.</span>
+        </h2>
+        <div className="mt-4 max-w-xl">
+          <PremiumStory from="home" />
+        </div>
       </div>
 
       {/* Proof: where every line comes from. */}
