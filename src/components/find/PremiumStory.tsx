@@ -301,92 +301,77 @@ function Art({ art, lt }: { art: string; lt: number }) {
   }
 }
 
-// ─── Both stories on one graph ─────────────────────────────────────────
+// ─── Both stories on one line ──────────────────────────────────────────
 
-/** Weeks on the graph. Mike's work starts at week 19, John's at 10 (an illustration). */
+/** Weeks on the line. John's work starts at week 10, Mike's at 19 (an illustration). */
 const AXIS = 20;
-/** [week, how close to work starting (0 to 1)]. */
-const ROUTE: Record<Who, { pts: [number, number][]; start: number; color: string }> = {
-  mike: {
-    pts: [[0, 0], [1, 0.05], [2, 0.12], [3, 0.2], [4, 0.3], [6, 0.38], [9, 0.44], [12.3, 0.45], [14, 0.5], [17, 0.72], [19, 1]],
-    start: 19,
-    color: "hsl(var(--danger))",
-  },
-  john: {
-    pts: [[0, 0], [1, 0.16], [2, 0.32], [3, 0.48], [4, 0.6], [6, 0.74], [9, 0.9], [10, 1]],
-    start: 10,
-    color: "hsl(var(--sage))",
-  },
+const ROUTE: Record<Who, { start: number; color: string }> = {
+  john: { start: 10, color: "hsl(var(--sage))" },
+  mike: { start: 19, color: "hsl(var(--danger))" },
 };
 /** The weeks Mike's permit had moved and he didn't know. */
 const BLIND: [number, number] = [9, 12.3];
-const W = 300;
-const H = 100;
-const X = (wk: number) => (wk / AXIS) * W;
-const Y = (p: number) => H - p * (H - 8) - 2;
 const pct = (wk: number) => `${(wk / AXIS) * 100}%`;
-const path = (pts: [number, number][]) => pts.map(([wk, p], i) => `${i ? "L" : "M"}${X(wk).toFixed(1)} ${Y(p).toFixed(1)}`).join(" ");
 
-/** One graph: both routes on the same weeks, drawn up to week w. The gap between where each line reaches the top is the point. */
+/** One week line. Both ride it together; John's face stops where his work starts, Mike's keeps going. */
 function Timeline({ w, gap }: { w: number; gap: boolean }) {
+  const at = (who: Who) => Math.min(w, ROUTE[who].start);
+  const rider = (who: Who) => {
+    const done = w >= ROUTE[who].start;
+    const left = who === "john" || at(who) > AXIS * 0.7;
+    return (
+      // John's label sits left of his face (the space to his right is for the gap); Mike's flips left near the end.
+      <span
+        className={`absolute flex items-center gap-1 ${left ? "flex-row-reverse" : ""}`}
+        style={left ? { right: `calc(${pct(AXIS - at(who))} - 13px)` } : { left: `calc(${pct(at(who))} - 13px)` }}
+      >
+        <span className="h-[30px] w-[26px] overflow-hidden rounded-md border-2 bg-card" style={{ borderColor: ROUTE[who].color }}>
+          <Person who={who} mood={who === "john" ? (done ? "happy" : "pleased") : w >= BLIND[0] ? "stressed" : "unsure"} />
+        </span>
+        {done ? (
+          <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-bold" style={{ color: ROUTE[who].color }}>
+            <Hammer className="h-3 w-3" /> starts wk {ROUTE[who].start}
+          </span>
+        ) : who === "mike" && w >= BLIND[0] && w < 14 ? (
+          <span className="whitespace-nowrap text-[11px] font-bold text-danger">Didn't know it moved</span>
+        ) : null}
+      </span>
+    );
+  };
   return (
-    <div className="rounded-2xl border border-border bg-card px-3 pb-2.5 pt-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold">
+    <div className="rounded-2xl border border-border bg-card px-4 pb-2.5 pt-3">
+      <div className="flex items-center justify-between text-[12px] font-semibold">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-[3px] w-4 rounded-full" style={{ background: ROUTE.john.color }} /> John, with Haleo
+          <span className="h-2 w-2 rounded-full" style={{ background: ROUTE.john.color }} /> John, with Haleo
         </span>
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <span className="h-[3px] w-4 rounded-full" style={{ background: ROUTE.mike.color }} /> Mike, on his own
+          <span className="h-2 w-2 rounded-full" style={{ background: ROUTE.mike.color }} /> Mike, on his own
         </span>
       </div>
 
-      <div className="relative ml-1 mr-2 mt-4 h-[104px]">
-        {/* "work starts" line across the top */}
-        <span className="absolute inset-x-0 top-[2px] border-t border-dashed border-foreground/25" />
-        <span className="absolute -top-[13px] left-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Work starts</span>
-        {/* the weeks Mike didn't know his permit had moved */}
-        {w > BLIND[0] && (
-          <span className="absolute bottom-0 top-0 bg-danger/10" style={{ left: pct(BLIND[0]), width: pct(Math.min(w, BLIND[1]) - BLIND[0]) }} />
-        )}
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-          <defs>
-            <clipPath id="story-upto">
-              <rect x="-4" y="-4" width={X(w) + 4} height={H + 8} />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#story-upto)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d={path(ROUTE.mike.pts)} stroke={ROUTE.mike.color} strokeWidth="3" vectorEffect="non-scaling-stroke" />
-            <path d={path(ROUTE.john.pts)} stroke={ROUTE.john.color} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
-          </g>
-        </svg>
-        {/* where each one starts work */}
-        {(["john", "mike"] as const).map((who) =>
-          w >= ROUTE[who].start ? (
-            <span key={who} className="absolute top-[2px] grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-background" style={{ left: pct(ROUTE[who].start), borderColor: ROUTE[who].color }}>
-              <Hammer className="h-3 w-3" style={{ color: ROUTE[who].color }} />
-            </span>
-          ) : null,
-        )}
-        {w > BLIND[0] + 1 && (
-          <span className="absolute bottom-1 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold text-danger" style={{ left: pct((BLIND[0] + BLIND[1]) / 2) }}>
-            Didn't know
-          </span>
-        )}
+      <div className="relative mt-3 h-[112px]">
+        {/* John rides above the line */}
+        <div className="absolute inset-x-0 top-0 h-[46px]">{rider("john")}</div>
+        {/* the one line: green to John's start, red after it while Mike is still going */}
+        <div className="absolute inset-x-0 top-[52px] h-2.5 rounded-full bg-foreground/[0.08]">
+          <span className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: pct(at("john")), background: ROUTE.john.color }} />
+          {w > ROUTE.john.start && <span className="absolute inset-y-0 bg-danger/60" style={{ left: pct(ROUTE.john.start), width: pct(at("mike") - ROUTE.john.start) }} />}
+        </div>
+        {/* Mike rides below it */}
+        <div className="absolute inset-x-0 top-[68px] h-[44px]">{rider("mike")}</div>
         {gap && (
-          <span className="absolute top-[14px] flex -translate-y-1/2 items-center" style={{ left: pct(ROUTE.john.start), width: pct(ROUTE.mike.start - ROUTE.john.start) }}>
-            <span className="h-0 flex-1 border-t-2 border-danger" />
-            <span className="px-1.5 text-[12px] font-bold text-danger">+{ROUTE.mike.start - ROUTE.john.start} weeks</span>
-            <span className="h-0 flex-1 border-t-2 border-danger" />
+          <span className="absolute top-[16px] flex -translate-y-1/2 items-center" style={{ left: `calc(${pct(ROUTE.john.start)} + 16px)`, width: `calc(${pct(ROUTE.mike.start - ROUTE.john.start)} - 32px)` }}>
+            <span className="h-0 flex-1 border-t-2 border-dashed border-danger" />
+            <span className="px-1.5 text-[13px] font-bold text-danger">+{ROUTE.mike.start - ROUTE.john.start} weeks</span>
+            <span className="h-0 flex-1 border-t-2 border-dashed border-danger" />
           </span>
         )}
-        {/* now */}
-        {w < AXIS - 1 && <span className="absolute bottom-0 top-0 border-l border-foreground/30" style={{ left: pct(w) }} />}
       </div>
 
-      <div className="relative ml-1 mr-2 mt-1.5 h-4 text-[10px] tabular-nums text-muted-foreground">
+      <div className="relative h-4 text-[10px] tabular-nums text-muted-foreground">
         {[1, 5, 10, 15, 20].map((k) => (
-          <span key={k} className={`absolute ${k === 1 ? "" : "-translate-x-1/2"}`} style={{ left: k === 1 ? 0 : pct(k) }}>
-            {k === 1 ? "Week 1" : k}
+          <span key={k} className="absolute -translate-x-1/2" style={{ left: pct(k) }}>
+            {k === 1 ? "wk 1" : k}
           </span>
         ))}
       </div>
