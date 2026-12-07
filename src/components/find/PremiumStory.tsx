@@ -301,9 +301,9 @@ function Art({ art, lt }: { art: string; lt: number }) {
   }
 }
 
-// ─── Both stories on one line ──────────────────────────────────────────
+// ─── Each person's weeks, inside their own card ────────────────────────
 
-/** Weeks on the line. John's work starts at week 10, Mike's at 19 (an illustration). */
+/** Weeks on the bar. John's work starts at week 10, Mike's at 19 (an illustration). */
 const AXIS = 20;
 const ROUTE: Record<Who, { start: number; color: string }> = {
   john: { start: 10, color: "hsl(var(--sage))" },
@@ -313,87 +313,51 @@ const ROUTE: Record<Who, { start: number; color: string }> = {
 const BLIND: [number, number] = [9, 12.3];
 const pct = (wk: number) => `${(wk / AXIS) * 100}%`;
 
-/** One week line. Both ride it together; John's face stops where his work starts, Mike's keeps going. */
-function Timeline({ w, gap }: { w: number; gap: boolean }) {
-  const at = (who: Who) => Math.min(w, ROUTE[who].start);
-  const rider = (who: Who) => {
-    const done = w >= ROUTE[who].start;
-    const left = who === "john" || at(who) > AXIS * 0.7;
-    return (
-      // John's label sits left of his face (the space to his right is for the gap); Mike's flips left near the end.
-      <span
-        className={`absolute flex items-center gap-1 ${left ? "flex-row-reverse" : ""}`}
-        style={left ? { right: `calc(${pct(AXIS - at(who))} - 13px)` } : { left: `calc(${pct(at(who))} - 13px)` }}
-      >
-        <span className="h-[30px] w-[26px] overflow-hidden rounded-md border-2 bg-card" style={{ borderColor: ROUTE[who].color }}>
-          <Person who={who} mood={who === "john" ? (done ? "happy" : "pleased") : w >= BLIND[0] ? "stressed" : "unsure"} />
-        </span>
-        {done ? (
-          <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-bold" style={{ color: ROUTE[who].color }}>
-            <Hammer className="h-3 w-3" /> starts wk {ROUTE[who].start}
-          </span>
-        ) : who === "mike" && w >= BLIND[0] && w < 14 ? (
-          <span className="whitespace-nowrap text-[11px] font-bold text-danger">Didn't know it moved</span>
-        ) : null}
-      </span>
-    );
-  };
+/** One person's weeks so far, on the same 20-week scale for both, so the bars compare at a glance. */
+function LaneTrack({ who, w, week = w }: { who: Who; w: number; week?: number }) {
+  const start = ROUTE[who].start;
+  const now = Math.min(w, start);
+  const done = w >= start;
+  const mike = who === "mike";
   return (
-    <div className="rounded-2xl border border-border bg-card px-4 pb-2.5 pt-3">
-      <div className="flex items-center justify-between text-[12px] font-semibold">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: ROUTE.john.color }} /> John, with Haleo
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <span className="h-2 w-2 rounded-full" style={{ background: ROUTE.mike.color }} /> Mike, on his own
-        </span>
-      </div>
-
-      <div className="relative mt-3 h-[112px]">
-        {/* John rides above the line */}
-        <div className="absolute inset-x-0 top-0 h-[46px]">{rider("john")}</div>
-        {/* the one line: green to John's start, red after it while Mike is still going */}
-        <div className="absolute inset-x-0 top-[52px] h-2.5 rounded-full bg-foreground/[0.08]">
-          <span className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: pct(at("john")), background: ROUTE.john.color }} />
-          {w > ROUTE.john.start && <span className="absolute inset-y-0 bg-danger/60" style={{ left: pct(ROUTE.john.start), width: pct(at("mike") - ROUTE.john.start) }} />}
-        </div>
-        {/* Mike rides below it */}
-        <div className="absolute inset-x-0 top-[68px] h-[44px]">{rider("mike")}</div>
-        {gap && (
-          <span className="absolute top-[16px] flex -translate-y-1/2 items-center" style={{ left: `calc(${pct(ROUTE.john.start)} + 16px)`, width: `calc(${pct(ROUTE.mike.start - ROUTE.john.start)} - 32px)` }}>
-            <span className="h-0 flex-1 border-t-2 border-dashed border-danger" />
-            <span className="px-1.5 text-[13px] font-bold text-danger">+{ROUTE.mike.start - ROUTE.john.start} weeks</span>
-            <span className="h-0 flex-1 border-t-2 border-dashed border-danger" />
-          </span>
+    <div className="flex items-center gap-2">
+      <div className="relative h-2 flex-1 rounded-full bg-foreground/[0.08]">
+        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: pct(now), background: mike ? "hsl(var(--foreground) / 0.35)" : ROUTE.john.color }} />
+        {mike && now > BLIND[0] && (
+          <span className="absolute inset-y-0 bg-danger" style={{ left: pct(BLIND[0]), width: pct(Math.min(now, BLIND[1]) - BLIND[0]) }} />
         )}
+        {mike && now > BLIND[1] && <span className="absolute inset-y-0 rounded-r-full bg-danger/40" style={{ left: pct(BLIND[1]), width: pct(now - BLIND[1]) }} />}
       </div>
-
-      <div className="relative h-4 text-[10px] tabular-nums text-muted-foreground">
-        {[1, 5, 10, 15, 20].map((k) => (
-          <span key={k} className="absolute -translate-x-1/2" style={{ left: pct(k) }}>
-            {k === 1 ? "wk 1" : k}
+      <span className={`w-[92px] shrink-0 whitespace-nowrap text-right text-[11px] font-bold tabular-nums ${done ? "" : "text-muted-foreground"}`} style={done ? { color: ROUTE[who].color } : undefined}>
+        {done ? (
+          <span className="inline-flex items-center gap-0.5">
+            <Hammer className="h-3 w-3" /> Starts wk {start}
           </span>
-        ))}
-      </div>
+        ) : mike && w >= BLIND[0] && w < BLIND[1] + 1 ? (
+          <span className="text-danger">Didn't know</span>
+        ) : (
+          `Week ${Math.max(1, Math.floor(week))}`
+        )}
+      </span>
     </div>
   );
 }
 
-function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
+function Lane({ who, chapter, lt, w }: { who: Who; chapter: number; lt: number; w: number }) {
   const side = CHAPTERS[chapter][who];
   const john = who === "john";
   // Mike's words land first, John's a beat later, so the eye goes top to bottom.
   const delay = john ? 1.8 : 0.3;
   return (
-    <div className={`flex min-h-[184px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
+    <div className={`flex min-h-[208px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
       <div className={`h-[64px] w-[56px] shrink-0 overflow-hidden rounded-xl ${john ? "bg-sage-soft" : "bg-secondary"}`}>
         <Person who={who} mood={lt >= delay ? side.mood : (CHAPTERS[Math.max(0, chapter - 1)][who].mood)} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          <span className="h-[3px] w-3 rounded-full" style={{ background: ROUTE[who].color }} />
-          <span className={john ? "text-foreground" : ""}>{john ? "John · with Haleo" : "Mike · on his own"}</span>
-        </p>
+        <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${john ? "text-foreground" : "text-muted-foreground"}`}>{john ? "John · with Haleo" : "Mike · on his own"}</p>
+        <div className="mt-1.5">
+          <LaneTrack who={who} w={w} week={CHAPTERS[chapter].week} />
+        </div>
         <p key={`say-${chapter}`} className={`mt-2 text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
           {side.say}
         </p>
@@ -456,9 +420,8 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
     return (
       <figure ref={ref} aria-label={label} className={`space-y-2 rounded-3xl bg-secondary p-3 ${className}`}>
         <p className="px-1 font-display text-[22px] font-semibold">Week 14</p>
-        <Timeline w={AXIS - 1} gap />
-        <Lane who="mike" chapter={last} lt={99} />
-        <Lane who="john" chapter={last} lt={99} />
+        <Lane who="mike" chapter={last} lt={99} w={CHAPTERS[last].week} />
+        <Lane who="john" chapter={last} lt={99} w={CHAPTERS[last].week} />
         <ol className="space-y-1 px-1 pt-2 text-[14px] leading-snug">
           {CHAPTERS.map((c) => (
             <li key={c.week}>
@@ -475,7 +438,6 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
   const done = t >= END;
   // Where we are on the timeline: glide toward the next chapter's week, then past 14 to Mike's start.
   const w = outro ? CHAPTERS[last].week + (AXIS - 1 - CHAPTERS[last].week) * at(t - STORY, 0, 2.4) : ci < last ? CHAPTERS[ci].week + (CHAPTERS[ci + 1].week - CHAPTERS[ci].week) * at(lt, 0, CHAPTER) : CHAPTERS[last].week;
-  const gap = outro && t - STORY >= 2.4;
 
   return (
     <figure ref={ref} aria-label={label} className={`w-full rounded-3xl bg-secondary p-3 sm:p-4 ${className}`}>
@@ -505,15 +467,11 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
         </div>
       </div>
 
-      <div className="mt-3" aria-hidden>
-        <Timeline w={w} gap={gap} />
-      </div>
-
       {/* Two neighbors on the same clock. Fixed height, so nothing jumps. */}
-      <div className="relative mt-2 min-h-[376px]" aria-hidden>
+      <div className="relative mt-3 min-h-[424px]" aria-hidden>
         <div className={`space-y-2 transition-opacity duration-500 ${outro ? "opacity-0" : "opacity-100"}`}>
-          <Lane who="mike" chapter={ci} lt={lt} />
-          <Lane who="john" chapter={ci} lt={lt} />
+          <Lane who="mike" chapter={ci} lt={lt} w={w} />
+          <Lane who="john" chapter={ci} lt={lt} w={w} />
         </div>
 
         {/* Where it ends: same street, same kitchen, one choice apart. */}
@@ -530,9 +488,12 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
                 <div className={`h-[48px] w-[42px] shrink-0 overflow-hidden rounded-lg ${r.who === "john" ? "bg-sage-soft" : "bg-secondary"}`}>
                   <Person who={r.who} mood={r.mood} />
                 </div>
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className={`block text-[16px] font-semibold leading-snug ${r.who === "mike" ? "text-muted-foreground" : ""}`}>{r.line}</span>
                   <span className="block text-[13px] text-muted-foreground">{r.sub}</span>
+                  <span className="mt-1.5 block">
+                    <LaneTrack who={r.who} w={w} />
+                  </span>
                 </span>
               </div>
             ))}
