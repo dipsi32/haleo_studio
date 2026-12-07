@@ -13,7 +13,7 @@
 // people or businesses. Reduced motion gets week 14 and the story as a list.
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { AlertCircle, Bell, Check, Download, FileText, Hammer, Hourglass, Pause, Play, RotateCcw } from "lucide-react";
+import { AlertCircle, Bell, Check, Download, FileText, Hammer, Pause, Play, RotateCcw } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
 import { track } from "@/lib/analytics";
 
@@ -26,42 +26,42 @@ type Chapter = { week: number; mike: Side; john: Side };
 const CHAPTERS: Chapter[] = [
   {
     week: 1,
-    mike: { mood: "hopeful", say: "Posts in the neighborhood thread. 40 replies, no clear answer.", art: "replies", p: 0.05 },
-    john: { mood: "calm", say: "Haleo finds 3 who've done kitchens near him. In seconds.", art: "fit", p: 0.14 },
+    mike: { mood: "hopeful", say: "Asks the neighborhood. 40 replies, no answer.", art: "replies", p: 0.05 },
+    john: { mood: "calm", say: "Haleo finds 3 who fit. In seconds.", art: "fit", p: 0.14 },
   },
   {
     week: 2,
-    mike: { mood: "unsure", say: "Shows 3 contractors his kitchen. Each one prices something different.", art: "quotes", p: 0.12 },
-    john: { mood: "pleased", say: "Haleo turns his photos into one scope. All 3 quote the same kitchen.", art: "scope", p: 0.3 },
+    mike: { mood: "unsure", say: "Explains his kitchen 3 times. Gets 3 quotes for different work.", art: "quotes", p: 0.12 },
+    john: { mood: "pleased", say: "One scope from his photos. All 3 quote against it.", art: "scope", p: 0.3 },
   },
   {
     week: 3,
-    mike: { mood: "unsure", say: "Three quotes he can't compare. Which one is right?", art: "guess", p: 0.2 },
-    john: { mood: "pleased", say: "Three bids he can line up, item by item.", art: "bids", p: 0.46 },
+    mike: { mood: "unsure", say: "Can't compare them. Which one is right?", art: "guess", p: 0.2 },
+    john: { mood: "pleased", say: "Bids he can compare, line by line.", art: "bids", p: 0.46 },
   },
   {
     week: 4,
-    mike: { mood: "worried", say: "Signs the middle one. Pays 30% up front.", art: "signed", p: 0.32 },
-    john: { mood: "pleased", say: "Haleo reads his pick and shows him where to push back.", art: "bid", p: 0.6 },
+    mike: { mood: "worried", say: "Signs one. Pays 30% up front.", art: "signed", p: 0.32 },
+    john: { mood: "pleased", say: "Haleo shows him where to push back.", art: "bid", p: 0.6 },
   },
   {
     week: 6,
-    mike: { mood: "worried", say: "Has no idea an old permit on his house was never closed.", art: "unknown", p: 0.4 },
-    john: { mood: "pleased", say: "Gets every permit on his home since 1960. Downloads what he needs.", art: "history", p: 0.74 },
+    mike: { mood: "worried", say: "Doesn't know an old permit was never closed.", art: "unknown", p: 0.4 },
+    john: { mood: "pleased", say: "Every permit on his home, ready to download.", art: "history", p: 0.74 },
   },
   {
     week: 9,
-    mike: { mood: "stressed", say: "The city asks for a fix. He finds out on day 23.", art: "corrections", p: 0.44 },
-    john: { mood: "pleased", say: "The city asks for the same fix. Haleo tells him that day.", art: "alert", p: 0.9 },
+    mike: { mood: "stressed", say: "His permit moved. He didn't realize.", art: "corrections", p: 0.44 },
+    john: { mood: "pleased", say: "His permit moved. Haleo told him that day.", art: "alert", p: 0.9 },
   },
   {
     week: 14,
-    mike: { mood: "tired", say: "Still no start.", art: "waiting", p: 0.48 },
-    john: { mood: "happy", say: "Cabinets going in. On the price and terms he pushed for.", art: "building", p: 1 },
+    mike: { mood: "tired", say: "Losing confidence. Should he even remodel?", art: "waiting", p: 0.48 },
+    john: { mood: "happy", say: "Cabinets going in, on his terms.", art: "building", p: 1 },
   },
 ];
 const CHAPTER = 6.5;
-const OUTRO = 5;
+const OUTRO = 7;
 const STORY = CHAPTERS.length * CHAPTER;
 const END = STORY + OUTRO;
 
@@ -192,13 +192,15 @@ function Art({ art, lt }: { art: string; lt: number }) {
         </div>
       );
     case "corrections": {
-      const day = 1 + Math.round(22 * at(lt, 0.6, 3.6));
+      const day = 1 + Math.round(22 * at(lt, 0.2, 3.2));
       return (
-        <div className="flex items-center gap-2">
-          <span className={`${chip} bg-danger-bg text-danger`}>
-            <AlertCircle className="h-3 w-3" /> Corrections requested
-          </span>
-          <span className={`text-[14px] font-semibold tabular-nums ${day > 14 ? "text-danger" : "text-muted-foreground"}`}>day {day}</span>
+        <div className="rounded-lg border border-danger/40 bg-danger-bg px-2.5 py-1.5 text-danger">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold">
+            <AlertCircle className="h-3.5 w-3.5" /> Permit: corrections requested
+          </p>
+          <p className="mt-0.5 text-[15px] font-bold tabular-nums leading-tight">
+            Day {day}. {day >= 23 ? "He finally notices." : "He hasn't noticed."}
+          </p>
         </div>
       );
     }
@@ -299,34 +301,95 @@ function Art({ art, lt }: { art: string; lt: number }) {
   }
 }
 
-/** How close to work starting. When it stalls, it turns red and stops growing. */
-function Track({ p, stall }: { p: number; stall: boolean }) {
+// ─── Both stories on one timeline ──────────────────────────────────────
+
+/** Weeks shown on the timeline. Mike's work starts at week 19, John's at 10 (an illustration). */
+const AXIS = 20;
+type Seg = { from: number; to: number; tone: "busy" | "blind" | "wait" | "haleo" };
+const ROUTE: Record<Who, { segs: Seg[]; start: number }> = {
+  mike: {
+    segs: [
+      { from: 0, to: 9, tone: "busy" },
+      { from: 9, to: 12.3, tone: "blind" },
+      { from: 12.3, to: 19, tone: "wait" },
+    ],
+    start: 19,
+  },
+  john: { segs: [{ from: 0, to: 10, tone: "haleo" }], start: 10 },
+};
+const SEG: Record<Seg["tone"], string> = {
+  busy: "bg-foreground/35",
+  blind: "bg-danger",
+  wait: "bg-danger/35",
+  haleo: "bg-sage",
+};
+const pct = (w: number) => `${(w / AXIS) * 100}%`;
+
+/** Both routes on one week axis, filled up to week w. The gap between the two hammers is the point. */
+function Timeline({ w, gap }: { w: number; gap: boolean }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">
-        <div className={`h-full rounded-full transition-[width,background-color] duration-1000 ease-out ${stall ? "bg-danger/60" : "bg-foreground/70"}`} style={{ width: `${p * 100}%` }} />
+    <div className="rounded-2xl border border-border bg-card px-3 pb-2 pt-4">
+      {(["mike", "john"] as const).map((who) => {
+        const r = ROUTE[who];
+        const started = w >= r.start;
+        return (
+          <div key={who} className="mb-2.5 flex items-center gap-2">
+            <div className={`h-[28px] w-[24px] shrink-0 overflow-hidden rounded-md ${who === "john" ? "bg-sage-soft" : "bg-secondary"}`}>
+              <Person who={who} mood={who === "john" ? (started ? "happy" : "pleased") : w >= 9 ? "stressed" : "unsure"} />
+            </div>
+            <div className="relative h-3 flex-1 rounded-full bg-foreground/[0.07]">
+              {r.segs.map((g) => (
+                <span
+                  key={g.from}
+                  className={`absolute inset-y-0 ${SEG[g.tone]} ${g.from === 0 ? "rounded-l-full" : ""}`}
+                  style={{ left: pct(g.from), width: pct(Math.max(0, Math.min(g.to, w) - g.from)) }}
+                />
+              ))}
+              {/* where work starts */}
+              <span className="absolute top-1/2 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-background" style={{ left: pct(r.start) }}>
+                <Hammer className={`h-3 w-3 ${started ? (who === "john" ? "text-sage" : "text-foreground") : "text-muted-foreground/40"}`} />
+              </span>
+              {gap && who === "mike" && (
+                <>
+                  <span className="absolute -bottom-0.5 h-0 border-t-2 border-dashed border-danger" style={{ left: pct(ROUTE.john.start), width: pct(r.start - ROUTE.john.start) }} />
+                  <span className="absolute -top-[18px] -translate-x-1/2 whitespace-nowrap text-[12px] font-bold text-danger" style={{ left: pct((ROUTE.john.start + r.start) / 2) }}>
+                    +{r.start - ROUTE.john.start} weeks
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      {/* the week axis, and where we are on it */}
+      <div className="relative ml-8 h-4 text-[10px] tabular-nums text-muted-foreground">
+        {[1, 5, 10, 15, 20].map((k) => (
+          <span key={k} className="absolute -translate-x-1/2" style={{ left: pct(k) }}>
+            {k === 1 ? "Week 1" : k}
+          </span>
+        ))}
       </div>
-      <Hammer className={`h-3.5 w-3.5 ${p >= 1 ? "text-sage" : "text-muted-foreground/50"}`} />
+      <div className="ml-8 mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1"><Hammer className="h-2.5 w-2.5" /> Work starts</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-danger" /> Didn't know it moved</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-danger/35" /> Waiting on the city</span>
+      </div>
     </div>
   );
 }
 
 function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
   const side = CHAPTERS[chapter][who];
-  const before = chapter ? CHAPTERS[chapter - 1][who].p : 0;
   const john = who === "john";
   // Mike's words land first, John's a beat later, so the eye goes top to bottom.
   const delay = john ? 1.8 : 0.3;
   return (
-    <div className={`flex min-h-[204px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
+    <div className={`flex min-h-[184px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
       <div className={`h-[64px] w-[56px] shrink-0 overflow-hidden rounded-xl ${john ? "bg-sage-soft" : "bg-secondary"}`}>
         <Person who={who} mood={lt >= delay ? side.mood : (CHAPTERS[Math.max(0, chapter - 1)][who].mood)} />
       </div>
       <div className="min-w-0 flex-1">
         <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${john ? "text-foreground" : "text-muted-foreground"}`}>{john ? "John · with Haleo" : "Mike · on his own"}</p>
-        <div className="mt-1.5">
-          <Track p={lt >= delay ? side.p : before} stall={!john && chapter >= 4} />
-        </div>
         <p key={`say-${chapter}`} className={`mt-2 text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
           {side.say}
         </p>
@@ -382,13 +445,14 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
     setPlaying(true);
   };
 
-  const label = `What $49 looks like. ${CHAPTERS.map((c) => `Week ${c.week}: Mike, ${c.mike.say}. John, ${c.john.say}.`).join(" ")} Same street, same kitchen. John started sooner, on his terms. Mike and John are an illustration.`;
+  const label = `What $49 looks like. ${CHAPTERS.map((c) => `Week ${c.week}: Mike, ${c.mike.say}. John, ${c.john.say}.`).join(" ")} Same kitchen. Mike started 9 weeks later, unsure he still wants to remodel. John is building, on his terms, for $49. Mike and John are an illustration.`;
   const last = CHAPTERS.length - 1;
 
   if (still)
     return (
       <figure ref={ref} aria-label={label} className={`space-y-2 rounded-3xl bg-secondary p-3 ${className}`}>
         <p className="px-1 font-display text-[22px] font-semibold">Week 14</p>
+        <Timeline w={AXIS - 1} gap />
         <Lane who="mike" chapter={last} lt={99} />
         <Lane who="john" chapter={last} lt={99} />
         <ol className="space-y-1 px-1 pt-2 text-[14px] leading-snug">
@@ -405,12 +469,15 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
   const ci = Math.min(last, Math.floor(t / CHAPTER));
   const lt = outro ? 99 : t - ci * CHAPTER;
   const done = t >= END;
+  // Where we are on the timeline: glide toward the next chapter's week, then past 14 to Mike's start.
+  const w = outro ? CHAPTERS[last].week + (AXIS - 1 - CHAPTERS[last].week) * at(t - STORY, 0, 2.4) : ci < last ? CHAPTERS[ci].week + (CHAPTERS[ci + 1].week - CHAPTERS[ci].week) * at(lt, 0, CHAPTER) : CHAPTERS[last].week;
+  const gap = outro && t - STORY >= 2.4;
 
   return (
     <figure ref={ref} aria-label={label} className={`w-full rounded-3xl bg-secondary p-3 sm:p-4 ${className}`}>
       {/* The clock: which week, the weeks you can tap back to, and pause. */}
       <div className="flex items-center justify-between gap-3 px-1">
-        <p className="font-display text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em]">Week {CHAPTERS[ci].week}</p>
+        <p className="font-display text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em]">Week {outro ? Math.floor(w) : CHAPTERS[ci].week}</p>
         <div className="flex items-center">
           {CHAPTERS.map((c, i) => (
             <button key={c.week} type="button" aria-label={`Go to week ${c.week}`} onClick={() => jump(i * CHAPTER)} className="grid h-9 w-6 place-items-center">
@@ -434,8 +501,12 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
         </div>
       </div>
 
+      <div className="mt-3" aria-hidden>
+        <Timeline w={w} gap={gap} />
+      </div>
+
       {/* Two neighbors on the same clock. Fixed height, so nothing jumps. */}
-      <div className="relative mt-3 min-h-[416px]" aria-hidden>
+      <div className="relative mt-2 min-h-[376px]" aria-hidden>
         <div className={`space-y-2 transition-opacity duration-500 ${outro ? "opacity-0" : "opacity-100"}`}>
           <Lane who="mike" chapter={ci} lt={lt} />
           <Lane who="john" chapter={ci} lt={lt} />
@@ -443,24 +514,26 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
 
         {/* Where it ends: same street, same kitchen, one choice apart. */}
         <div className={`absolute inset-0 flex flex-col justify-center transition-opacity duration-700 ${outro ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          <div className="grid grid-cols-2 gap-2">
-            {(["mike", "john"] as const).map((w) => (
-              <div key={w} className={`rounded-2xl p-3 text-center ${w === "john" ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
-                <div className={`mx-auto h-[72px] w-[63px] overflow-hidden rounded-xl ${w === "john" ? "bg-sage-soft" : "bg-secondary"}`}>
-                  <Person who={w} mood={w === "john" ? "happy" : "tired"} />
+          <p className="text-center font-display text-[24px] font-semibold leading-tight tracking-[-0.01em]">
+            Same kitchen. <span className="text-danger">Mike started 9 weeks later.</span>
+          </p>
+          <div className="mt-4 space-y-2">
+            {([
+              { who: "mike", mood: "tired", line: "Unsure he still wants to remodel.", sub: "$8,070 down. Found out on day 23." },
+              { who: "john", mood: "happy", line: "Building, on his terms.", sub: "$1,000 down. Knew the day it moved." },
+            ] as const).map((r) => (
+              <div key={r.who} className={`flex items-center gap-3 rounded-2xl p-3 ${r.who === "john" ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
+                <div className={`h-[48px] w-[42px] shrink-0 overflow-hidden rounded-lg ${r.who === "john" ? "bg-sage-soft" : "bg-secondary"}`}>
+                  <Person who={r.who} mood={r.mood} />
                 </div>
-                <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{w === "john" ? "John · week 14" : "Mike · week 14"}</p>
-                <p className={`mt-1 inline-flex items-center gap-1.5 text-[16px] font-semibold ${w === "john" ? "" : "text-muted-foreground"}`}>
-                  {w === "john" ? <Hammer className="h-4 w-4 text-sage" /> : <Hourglass className="h-4 w-4" />}
-                  {w === "john" ? "Building" : "Still waiting"}
-                </p>
+                <span className="min-w-0">
+                  <span className={`block text-[16px] font-semibold leading-snug ${r.who === "mike" ? "text-muted-foreground" : ""}`}>{r.line}</span>
+                  <span className="block text-[13px] text-muted-foreground">{r.sub}</span>
+                </span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center font-display text-[21px] font-semibold leading-tight tracking-[-0.01em]">
-            Same street, same kitchen. <span className="text-muted-foreground">John started sooner, on his terms.</span>
-          </p>
-          <p className="mt-2 text-center text-[14px] font-semibold">$49 · We take it from here</p>
+          <p className="mt-4 text-center text-[15px] font-semibold">John handed Haleo the rest, for $49.</p>
         </div>
       </div>
 

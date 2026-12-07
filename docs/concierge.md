@@ -13,15 +13,15 @@ Why this shape: the names are the quick part; the weeks after them (voicemails, 
 
 ## What the homeowner sees
 
-- **The story** (`src/components/find/PremiumStory.tsx`), on the homepage ("Found them? We can take it from there.") and on `/find` above the offer card. A race on one clock: two neighbors, same street, same kitchen, each a small illustrated person whose face changes with the weeks. Each lane has a track toward "work starts", one plain line by the face, and a small copy of the real thing. It follows what the $49 does, in order:
-  - Week 1. Mike posts in the neighborhood thread (40 replies, no clear answer). Haleo finds John 3 who've done kitchens near him, in seconds.
-  - Week 2. Mike shows 3 contractors his kitchen; each prices something different (cabinets only, full gut, + counters). Haleo turns John's photos into one scope; all 3 quote the same kitchen.
-  - Week 3. Mike has three quotes he can't compare. John has three bids he can line up, item by item.
-  - Week 4. Mike signs the middle one and pays 30% up front. Haleo reads John's pick and shows him where to push back: California caps the down payment at $1,000 (California law), and permit fees are missing (Our read).
-  - Week 6. Mike has no idea an old permit on his house was never closed. John gets every permit on his home since 1960 and downloads the inspection notes he needs.
-  - Week 9. The city asks Mike for a fix; he finds out on day 23. Haleo tells John the day the city asks.
-  - Week 14. Mike: still no start. John: cabinets going in, on the price and terms he pushed for.
-  It ends side by side, "Still waiting" / "Building": "Same street, same kitchen. *John started sooner, on his terms.*" 6.5 seconds a week; tap a week to jump, pause any time. Mike and John are labelled as an illustration; no real people or businesses. Reduced motion gets week 14 and the story as a list. Events: `premium_story_started`, `premium_story_finished`, `premium_story_replayed`.
+- **The story** (`src/components/find/PremiumStory.tsx`), on the homepage ("Found them? We can take it from there.") and on `/find` above the offer card. Two neighbors, same kitchen, on one clock. At the top, both routes on one week axis (Mike grey, then red for the weeks he didn't know his permit had moved, then pink for waiting on the city; John green), each ending at a hammer where work starts. Under it, one card per person: a small illustrated face that changes with the weeks, one short line, and a small copy of the real thing. Lines are kept short on purpose:
+  - Week 1. Mike asks the neighborhood: 40 replies, no answer. Haleo finds John 3 who fit, in seconds.
+  - Week 2. Mike explains his kitchen 3 times and gets 3 quotes for different work. John has one scope from his photos; all 3 quote against it.
+  - Week 3. Mike can't compare them. John has bids he can compare, line by line.
+  - Week 4. Mike signs one and pays 30% up front. Haleo shows John where to push back ($1,000 max down, California law; no permit fees, Our read).
+  - Week 6. Mike doesn't know an old permit was never closed. John has every permit on his home, ready to download.
+  - Week 9. Mike's permit moved and he didn't realize (loud, red: "Day 23. He finally notices."). Haleo told John that day.
+  - Week 14. Mike is losing confidence: should he even remodel? John's cabinets are going in, on his terms.
+  The ending runs the axis on to week 19 and marks the gap ("+9 weeks"): "Same kitchen. *Mike started 9 weeks later.*" Mike: "Unsure he still wants to remodel." John: "Building, on his terms." "John handed Haleo the rest, for $49." 6.5 seconds a week; tap a week to jump, pause any time. Mike and John are labelled as an illustration; no real people or businesses. Reduced motion gets the full timeline, week 14 and the story as a list. Events: `premium_story_started`, `premium_story_finished`, `premium_story_replayed`.
 - **Permit alerts are part of the $49.** The free "Permit underway?" tile is off the homepage; `/watch` still works for anyone with the link.
 - **Under the three** (`/find`, crews step): the offer card (`src/components/find/TakeItFromHere.tsx`) and one button, "Take it off my hands · $49". Under it: "Or tap a name to call them yourself. That part's free."
 - **Two quick things, photos (optional), then the preview:** what each contractor will see, how to reach them, when a visit works (optional). The button: "Pay $49, we take it from here", with the promise under it.
