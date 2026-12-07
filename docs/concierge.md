@@ -13,6 +13,8 @@ Why this shape: the names are the quick part; the weeks after them (voicemails, 
 
 ## What the homeowner sees
 
+- **The story** (`src/components/find/PremiumStory.tsx`), on the homepage ("Found them? We can take it from there.") and on `/find` above the offer card. Silent, about 50 seconds, one caption per beat. Mike asks around: forty replies, three quotes for three different kitchens, a permit correction nobody told him about for 23 days, week 14 with no start. John gets his best fit 3 in seconds, then hands Haleo the rest: one brief from his photos, site visits, each bid read with him, his home's history and the one thing to fix first, and an alert the day the city moves his permit. It ends "Mike is still waiting. John is building. $49. We take it from here." Mike and John are labelled as an illustration; no real people or businesses. Reduced motion gets the same story as a list. Events: `premium_story_started`, `premium_story_finished`, `premium_story_replayed`.
+- **Permit alerts are part of the $49.** The free "Permit underway?" tile is off the homepage; `/watch` still works for anyone with the link.
 - **Under the three** (`/find`, crews step): the offer card (`src/components/find/TakeItFromHere.tsx`) and one button, "Take it off my hands · $49". Under it: "Or tap a name to call them yourself. That part's free."
 - **Two quick things, photos (optional), then the preview:** what each contractor will see, how to reach them, when a visit works (optional). The button: "Pay $49, we take it from here", with the promise under it.
 - **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. We've got it from here.", the three names, when we call, and their home's history, one tap away.

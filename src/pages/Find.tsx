@@ -24,6 +24,7 @@ import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import TakeItFromHere from "@/components/find/TakeItFromHere";
+import PremiumStory from "@/components/find/PremiumStory";
 import PermitTimeline from "@/components/find/PermitTimeline";
 import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
@@ -436,7 +437,8 @@ function Flow({
                     {/* How long permits like theirs took here: one line, only for a single job with enough permits behind it. */}
                     {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} />}
                     {/* The names are free. The weeks after them are what we sell. */}
-                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-8" />
+                    <PremiumStory from="find" className="mt-8" />
+                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-4" />
                     <Sticky>
                       <button
                         type="button"
