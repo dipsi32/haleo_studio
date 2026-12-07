@@ -13,7 +13,7 @@
 // people or businesses. Reduced motion gets week 14 and the story as a list.
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { AlertCircle, Bell, Check, FileText, Hammer, Hourglass, Pause, Play, RotateCcw } from "lucide-react";
+import { AlertCircle, Bell, Check, Download, FileText, Hammer, Hourglass, Pause, Play, RotateCcw } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
 import { track } from "@/lib/analytics";
 
@@ -22,16 +22,45 @@ type Mood = "hopeful" | "unsure" | "worried" | "stressed" | "tired" | "calm" | "
 type Side = { mood: Mood; say: string; art: string; p: number };
 type Chapter = { week: number; mike: Side; john: Side };
 
-/** One clock, six weeks that matter. p is how close each is to work starting (0 to 1). */
+/** One clock, the weeks that matter. p is how close each is to work starting (0 to 1). */
 const CHAPTERS: Chapter[] = [
-  { week: 1, mike: { mood: "hopeful", say: "Asks the neighborhood", art: "replies", p: 0.06 }, john: { mood: "calm", say: "Gets his 3 that fit, in seconds", art: "fit", p: 0.16 } },
-  { week: 2, mike: { mood: "unsure", say: "3 quotes, each for a different job", art: "quotes", p: 0.16 }, john: { mood: "pleased", say: "Hands Haleo the rest. One scope, to all 3", art: "scope", p: 0.34 } },
-  { week: 4, mike: { mood: "unsure", say: "Which one is right?", art: "guess", p: 0.26 }, john: { mood: "pleased", say: "Each bid read with him", art: "bid", p: 0.54 } },
-  { week: 6, mike: { mood: "worried", say: "Picks one. Permit filed", art: "filed", p: 0.42 }, john: { mood: "pleased", say: "Knows his home's history first", art: "history", p: 0.72 } },
-  { week: 9, mike: { mood: "stressed", say: "City asks for a fix. Nobody tells him", art: "corrections", p: 0.46 }, john: { mood: "pleased", say: "Same ask. Haleo tells him that day", art: "alert", p: 0.9 } },
-  { week: 14, mike: { mood: "tired", say: "Still no start", art: "waiting", p: 0.5 }, john: { mood: "happy", say: "Cabinets going in", art: "building", p: 1 } },
+  {
+    week: 1,
+    mike: { mood: "hopeful", say: "Posts in the neighborhood thread. 40 replies, no clear answer.", art: "replies", p: 0.05 },
+    john: { mood: "calm", say: "Haleo finds 3 who've done kitchens near him. In seconds.", art: "fit", p: 0.14 },
+  },
+  {
+    week: 2,
+    mike: { mood: "unsure", say: "Shows 3 contractors his kitchen. Each one prices something different.", art: "quotes", p: 0.12 },
+    john: { mood: "pleased", say: "Haleo turns his photos into one scope. All 3 quote the same kitchen.", art: "scope", p: 0.3 },
+  },
+  {
+    week: 3,
+    mike: { mood: "unsure", say: "Three quotes he can't compare. Which one is right?", art: "guess", p: 0.2 },
+    john: { mood: "pleased", say: "Three bids he can line up, item by item.", art: "bids", p: 0.46 },
+  },
+  {
+    week: 4,
+    mike: { mood: "worried", say: "Signs the middle one. Pays 30% up front.", art: "signed", p: 0.32 },
+    john: { mood: "pleased", say: "Haleo reads his pick and shows him where to push back.", art: "bid", p: 0.6 },
+  },
+  {
+    week: 6,
+    mike: { mood: "worried", say: "Has no idea an old permit on his house was never closed.", art: "unknown", p: 0.4 },
+    john: { mood: "pleased", say: "Gets every permit on his home since 1960. Downloads what he needs.", art: "history", p: 0.74 },
+  },
+  {
+    week: 9,
+    mike: { mood: "stressed", say: "The city asks for a fix. He finds out on day 23.", art: "corrections", p: 0.44 },
+    john: { mood: "pleased", say: "The city asks for the same fix. Haleo tells him that day.", art: "alert", p: 0.9 },
+  },
+  {
+    week: 14,
+    mike: { mood: "tired", say: "Still no start.", art: "waiting", p: 0.48 },
+    john: { mood: "happy", say: "Cabinets going in. On the price and terms he pushed for.", art: "building", p: 1 },
+  },
 ];
-const CHAPTER = 6;
+const CHAPTER = 6.5;
 const OUTRO = 5;
 const STORY = CHAPTERS.length * CHAPTER;
 const END = STORY + OUTRO;
@@ -144,13 +173,24 @@ function Art({ art, lt }: { art: string; lt: number }) {
           {["$18k", "$41k", "$27k"].map((q, i) => (
             <span key={q} className={`flex-1 rounded-lg border border-border bg-background py-1 text-center ${pop(lt, 0.4 + i * 0.5)}`}>
               <span className="block text-[14px] font-semibold tabular-nums">{q}</span>
-              <span className="block text-[10px] leading-tight text-muted-foreground">{art === "guess" ? "?" : ["cabinets", "full gut", "no permit"][i]}</span>
+              <span className="block text-[10px] leading-tight text-muted-foreground">{art === "guess" ? "for what?" : ["cabinets only", "full gut", "+ counters"][i]}</span>
             </span>
           ))}
         </div>
       );
-    case "filed":
-      return <span className={`${chip} bg-secondary text-foreground/70`}>Permit · Filed</span>;
+    case "signed":
+      return (
+        <span className={`${chip} bg-secondary text-foreground/80`}>
+          <FileText className="h-3 w-3" /> Signed · $8,070 down
+        </span>
+      );
+    case "unknown":
+      return (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border px-2.5 py-1.5 text-[12px] text-muted-foreground">
+          <span>2009 · Water heater</span>
+          <span className="font-semibold">Never closed</span>
+        </div>
+      );
     case "corrections": {
       const day = 1 + Math.round(22 * at(lt, 0.6, 3.6));
       return (
@@ -184,21 +224,40 @@ function Art({ art, lt }: { art: string; lt: number }) {
       return (
         <p className="flex items-center gap-1.5 text-[13px] font-semibold">
           <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-0.5">
-            <FileText className="h-3.5 w-3.5" /> Your kitchen · the scope
+            <FileText className="h-3.5 w-3.5" /> One scope, to all 3
           </span>
           {[0, 1, 2].map((i) => (
             <Check key={i} className={`h-4 w-4 text-sage transition-opacity duration-300 ${lt >= 0.8 + i * 0.4 ? "opacity-100" : "opacity-0"}`} strokeWidth={3} />
           ))}
         </p>
       );
+    case "bids":
+      return (
+        <div className="flex gap-1.5">
+          {["$32.5k", "$34.8k", "$36.1k"].map((q, i) => (
+            <span key={q} className={`flex-1 rounded-lg border border-border bg-background py-1 text-center ${pop(lt, 0.3 + i * 0.4)}`}>
+              <span className="block text-[14px] font-semibold tabular-nums">{q}</span>
+              <span className="inline-flex items-center gap-0.5 text-[10px] leading-tight text-sage">
+                <Check className="h-2.5 w-2.5" strokeWidth={3} /> same scope
+              </span>
+            </span>
+          ))}
+        </div>
+      );
     case "bid":
       return (
-        <div className="rounded-lg border border-border bg-background px-2.5 py-1.5">
-          <p className="text-[13px] font-semibold leading-tight">
-            Mostly clear. <span className="text-muted-foreground">Ask about 2 things.</span>
+        <div className="space-y-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12px] leading-snug">
+          <p className="flex items-start gap-1.5">
+            <SourceBadge source="law" className="px-1.5 py-0 text-[10px]" />
+            <span>
+              <span className="font-semibold">$1,000 max down.</span> They asked 30%.
+            </span>
           </p>
-          <p className={`mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground ${pop(lt, 0.8)}`}>
-            <SourceBadge source="ours" className="px-1.5 py-0 text-[10px]" /> $34,800, in the usual range
+          <p className={`flex items-start gap-1.5 ${pop(lt, 0.9)}`}>
+            <SourceBadge source="ours" className="px-1.5 py-0 text-[10px]" />
+            <span>
+              <span className="font-semibold">No permit fees.</span> Ask who pays.
+            </span>
           </p>
         </div>
       );
@@ -209,8 +268,8 @@ function Art({ art, lt }: { art: string; lt: number }) {
             <span className="font-semibold">2009</span> · Water heater
           </span>
           {lt >= 1.6 ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-[#7CC79B]">
-              <Check className="h-3 w-3" strokeWidth={3} /> Closed out
+            <span className="inline-flex items-center gap-1 font-semibold text-accent">
+              <Download className="h-3 w-3" /> Notes · PDF
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 font-semibold text-accent">
@@ -232,7 +291,7 @@ function Art({ art, lt }: { art: string; lt: number }) {
     case "building":
       return (
         <span className={`${chip} bg-sage-soft text-foreground`}>
-          <Hammer className="h-3 w-3 text-sage" /> Work started, week 10
+          <Hammer className="h-3 w-3 text-sage" /> Work started, week 10 · $1,000 down
         </span>
       );
     default:
@@ -259,14 +318,14 @@ function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
   // Mike's words land first, John's a beat later, so the eye goes top to bottom.
   const delay = john ? 1.8 : 0.3;
   return (
-    <div className={`flex min-h-[166px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
+    <div className={`flex min-h-[204px] gap-3 rounded-2xl p-3 ${john ? "border-2 border-foreground/80 bg-card shadow-lift" : "border border-border bg-card/70"}`}>
       <div className={`h-[64px] w-[56px] shrink-0 overflow-hidden rounded-xl ${john ? "bg-sage-soft" : "bg-secondary"}`}>
         <Person who={who} mood={lt >= delay ? side.mood : (CHAPTERS[Math.max(0, chapter - 1)][who].mood)} />
       </div>
       <div className="min-w-0 flex-1">
         <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${john ? "text-foreground" : "text-muted-foreground"}`}>{john ? "John · with Haleo" : "Mike · on his own"}</p>
         <div className="mt-1.5">
-          <Track p={lt >= delay ? side.p : before} stall={!john && chapter >= 3} />
+          <Track p={lt >= delay ? side.p : before} stall={!john && chapter >= 4} />
         </div>
         <p key={`say-${chapter}`} className={`mt-2 text-[15px] font-semibold leading-snug ${pop(lt, delay)}`}>
           {side.say}
@@ -323,7 +382,7 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
     setPlaying(true);
   };
 
-  const label = `What $49 looks like. ${CHAPTERS.map((c) => `Week ${c.week}: Mike, ${c.mike.say}. John, ${c.john.say}.`).join(" ")} Same street, same kitchen. John just didn't do it alone. Mike and John are an illustration.`;
+  const label = `What $49 looks like. ${CHAPTERS.map((c) => `Week ${c.week}: Mike, ${c.mike.say}. John, ${c.john.say}.`).join(" ")} Same street, same kitchen. John started sooner, on his terms. Mike and John are an illustration.`;
   const last = CHAPTERS.length - 1;
 
   if (still)
@@ -376,7 +435,7 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
       </div>
 
       {/* Two neighbors on the same clock. Fixed height, so nothing jumps. */}
-      <div className="relative mt-3 min-h-[340px]" aria-hidden>
+      <div className="relative mt-3 min-h-[416px]" aria-hidden>
         <div className={`space-y-2 transition-opacity duration-500 ${outro ? "opacity-0" : "opacity-100"}`}>
           <Lane who="mike" chapter={ci} lt={lt} />
           <Lane who="john" chapter={ci} lt={lt} />
@@ -399,7 +458,7 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
             ))}
           </div>
           <p className="mt-4 text-center font-display text-[21px] font-semibold leading-tight tracking-[-0.01em]">
-            Same street, same kitchen. <span className="text-muted-foreground">John just didn't do it alone.</span>
+            Same street, same kitchen. <span className="text-muted-foreground">John started sooner, on his terms.</span>
           </p>
           <p className="mt-2 text-center text-[14px] font-semibold">$49 · We take it from here</p>
         </div>
