@@ -253,6 +253,7 @@ export type AnalyticsEvent =
   | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.
   | "find_timeline_shown"
+  | "find_record_opened"
   // /find, sharper quotes: "Likely needs a city permit" (or maybe / probably not) was shown.
   | "find_permit_read_shown"
   // Match page: asked contractors if they're interested (before or after the brief)

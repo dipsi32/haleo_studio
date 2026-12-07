@@ -18,12 +18,15 @@ export const CONCIERGE = {
 
 /** What the $49 buys, in the order it happens. One line each, no fine print. */
 export const OFFER = [
-  { title: "A brief that gets you real numbers", line: "Your photos and project, scoped in seconds. They quote what's really there, not a guess, and all three quote the same job." },
-  { title: "We reach them and set up site visits", line: `We call each one ${CONCIERGE.within} and book visits when you're free.` },
-  { title: "We line up their bids", line: "Side by side, in plain words, so you can see what's actually different." },
-  { title: "Your home's full history", line: "Every permit the city holds on your home, in one download." },
-  { title: "We watch your permit", line: "Once it's filed, we tell you each time the city moves it." },
+  { title: "We write your scope", line: "From your photos and notes, in seconds. All three quote the same job, so the numbers finally compare." },
+  { title: "We get the bids in", line: `We call each one ${CONCIERGE.within}, book site visits when you're free, and chase the ones who go quiet.` },
+  { title: "We read every bid as it lands", line: "What's in, what's missing, how the price sits against similar jobs here, and what to ask before you sign." },
+  { title: "Your home's full history", line: "Every permit and inspection note the city holds on your home, what to deal with first, and any of it to download." },
+  { title: "We watch your permit", line: "Once it's filed, we tell you the day the city moves it, so a correction never sits for weeks." },
 ] as const;
+
+/** Why only here, said honestly: it runs on the city's own records, and San José's are the ones we've read. */
+export const ONLY_HERE = "For San José homes only, for now. It runs on the city's own permit records, and San José's are the ones we've read, permit by permit.";
 
 export const STAGES = [
   { key: "to_contact", label: "To contact" },

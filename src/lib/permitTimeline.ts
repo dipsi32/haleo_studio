@@ -20,7 +20,8 @@ export const sayDuration = (days: number): string => {
   return `about ${m} month${m === 1 ? "" : "s"}`;
 };
 
-export type TimelineLine = { text: string; detail: string; n: number };
+/** text: what the city's dates say. so: what to do with it, like a friend would tell you. detail: how we know. */
+export type TimelineLine = { text: string; so: string; detail: string; n: number };
 
 const tenths = (share: number) => Math.round(share * 10);
 
@@ -39,15 +40,21 @@ export const timelineLine = (input: { days: number[]; zip: string; permits: stri
   const share = same.length / days.length;
   const mid = median(reviewed);
   let text: string;
-  if (share >= 0.8 || mid === null) text = `In ${zip}, most ${permits} were approved the day they were applied for.`;
-  else if (share <= 0.2) text = `In ${zip}, ${permits} took ${sayDuration(median(days)!)} from application to approval.`;
-  else {
+  let so: string;
+  if (share >= 0.8 || mid === null) {
+    text = `In ${zip}, most ${permits} were approved the day they were applied for.`;
+    so = "So if anyone tells you the permit will hold you up for weeks, ask them why yours would be different.";
+  } else if (share <= 0.2) {
+    text = `In ${zip}, ${permits} took ${sayDuration(median(days)!)} from application to approval.`;
+    so = "That wait starts the day your contractor files, not the day they start. Ask each one when they'd file.";
+  } else {
+    so = "Ask each contractor which kind yours will be. If it needs plan review, ask when they'd file, because the wait starts then.";
     const said = tenths(share) === 10 ? "Most" : `${tenths(share)} in 10`;
     text = `In ${zip}, ${said} ${permits} were approved the day they were applied for.`;
     if (reviewed.length >= REVIEWED_MIN) text += ` The ones that went through plan review took ${sayDuration(mid)}.`;
   }
   const when = input.since ? ` issued since ${monthYear(input.since)}` : "";
-  return { text, detail: `From the city's application and approval dates on ${days.length} recent permits${when}.`, n: days.length };
+  return { text, so, detail: `We counted this ourselves, from the city's application and approval dates on ${days.length} recent permits${when}.`, n: days.length };
 };
 
 /** Below this, the plan-review group is too small to put a number on. */

@@ -1,11 +1,14 @@
 // What $49 looks like, as a story you can watch without sound (docs/concierge.md).
 //
 // Two neighbors, same street, same kitchen. Mike asks around: forty replies,
-// three quotes for three different kitchens, then a permit correction nobody
-// told him about, and week 14 with no start. John gets his best fit 3 in
-// seconds, then hands Haleo the rest: his photos become one brief, we set up
-// visits, read each bid with him, pull his home's history and the one thing to
-// fix, and tell him the day the city moves his permit.
+// three quotes that each guessed at a different job (no shared scope), then a
+// permit correction nobody told him about, and week 14 with no start. John
+// gets his three in seconds, then hands Haleo the rest: we read his photos
+// into one scope, set up visits, review each bid, give him his home's history
+// and the one thing to deal with first, and tell him the day the city moves
+// his permit. Every stage is a small copy of the real screen it stands for
+// (CrewCard, TakeItFromHere, SharperQuotes' read, the quote review, the
+// history card, the permit alert), so what they watch is what they'll get.
 //
 // Silent on purpose: most people watch on a phone with the sound off. One
 // caption per beat carries the feeling; the stage shows the proof, in Haleo's
@@ -14,7 +17,9 @@
 // a plain list.
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { AlertCircle, Bell, CalendarCheck, Camera, Check, FileText, Hourglass, RotateCcw } from "lucide-react";
+import { AlertCircle, Bell, CalendarCheck, Camera, Check, Download, FileText, Hourglass, RotateCcw, Sparkles } from "lucide-react";
+import { Dot, SourceBadge } from "@/components/quote/QuoteBits";
+import { OFFER } from "../../../supabase/functions/_shared/concierge";
 import { track } from "@/lib/analytics";
 
 type Beat = { key: string; from: number; to: number; who: "mike" | "john" | "both"; lead: string; turn: string };
@@ -22,15 +27,15 @@ type Beat = { key: string; from: number; to: number; who: "mike" | "john" | "bot
 /** The story, in order. Each caption is one line in charcoal and its quieter turn in grey. */
 const BEATS: Beat[] = [
   { key: "ask", from: 0, to: 4, who: "mike", lead: "This is Mike. He's redoing his kitchen.", turn: "So he asked around." },
-  { key: "quotes", from: 4, to: 8, who: "mike", lead: "Three quotes.", turn: "For three different kitchens." },
+  { key: "quotes", from: 4, to: 8, who: "mike", lead: "Three quotes, three numbers.", turn: "Each one guessed at a different job." },
   { key: "permit", from: 8, to: 13, who: "mike", lead: "The city asked Mike for one correction.", turn: "Nobody told him." },
   { key: "stuck", from: 13, to: 16, who: "mike", lead: "Week 14.", turn: "Still no start." },
-  { key: "fit", from: 16, to: 19.5, who: "john", lead: "This is John. Same street, same kitchen.", turn: "His best fit 3, in seconds." },
+  { key: "fit", from: 16, to: 19.5, who: "john", lead: "This is John. Same street, same kitchen.", turn: "His three that fit, in seconds." },
   { key: "hand", from: 19.5, to: 22.5, who: "john", lead: "Then he handed Haleo the rest.", turn: "For $49." },
-  { key: "brief", from: 22.5, to: 27.5, who: "john", lead: "His photos became one clear brief.", turn: "All three quoted the same job." },
+  { key: "brief", from: 22.5, to: 27.5, who: "john", lead: "We read his photos into one scope.", turn: "All three quoted the same job." },
   { key: "visits", from: 27.5, to: 31, who: "john", lead: "We set up the site visits.", turn: "When he was free." },
-  { key: "bid", from: 31, to: 36, who: "john", lead: "Every bid, read with him.", turn: "What's in. What's missing. What to ask." },
-  { key: "history", from: 36, to: 40.5, who: "john", lead: "His home's whole history, pulled.", turn: "And the one thing to fix first." },
+  { key: "bid", from: 31, to: 36, who: "john", lead: "Each bid, read the day it came in.", turn: "What's in, what's missing, what to ask." },
+  { key: "history", from: 36, to: 40.5, who: "john", lead: "His home's whole history, in one place.", turn: "And the one thing to deal with first." },
   { key: "watch", from: 40.5, to: 45.5, who: "john", lead: "The city moved his permit.", turn: "John knew that day." },
   { key: "end", from: 45.5, to: 50, who: "both", lead: "Mike is still waiting.", turn: "John is building." },
 ];
@@ -69,9 +74,9 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
       return (
         <div className="space-y-2.5">
           {[
-            { n: "$18,400", s: "Cabinets only" },
-            { n: "$41,000", s: "Full gut, new layout" },
-            { n: "$26,900", s: "No permit listed" },
+            { n: "$18,400", s: "Priced: new cabinets only" },
+            { n: "$41,000", s: "Priced: gut it, move the sink" },
+            { n: "$26,900", s: "Priced: unclear, no permit" },
           ].map((q, i) => (
             <div key={q.n} className={`${card} flex items-baseline justify-between gap-3 p-3.5 ${pop(lt, 0.3 + i * 0.6)}`}>
               <span className="font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em]">{q.n}</span>
@@ -79,7 +84,7 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
             </div>
           ))}
           <p className={`flex items-center gap-1.5 text-[14px] font-semibold text-danger ${pop(lt, 2.4)}`}>
-            <AlertCircle className="h-4 w-4" /> Not one of them priced the same job.
+            <AlertCircle className="h-4 w-4" /> Nobody had the same picture of his kitchen.
           </p>
         </div>
       );
@@ -115,75 +120,91 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
       );
     case "fit":
       return (
-        <div className={`${card} p-4`}>
-          {[
-            { l: "Your address", v: "Willow St, San José", a: 0.2, b: 0.9 },
-            { l: "Your project", v: "Redo the kitchen", a: 1, b: 1.6 },
-          ].map((f) => (
-            <div key={f.l} className="mb-2">
-              <p className={small}>{f.l}</p>
-              <p className="mt-0.5 flex h-8 items-center rounded-lg border border-border bg-background px-2.5 text-[14px] font-semibold">{f.v.slice(0, Math.round(f.v.length * at(lt, f.a, f.b)))}</p>
+        <div className="space-y-2">
+          <div className={`rounded-2xl border-2 border-foreground/70 bg-background p-3.5 shadow-soft ${pop(lt, 0.2)}`}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">Start here</p>
+            <p className="mt-0.5 font-display text-[19px] font-semibold leading-tight">Your first pick</p>
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-0.5 text-[12px] font-semibold">
+              <Check className="h-3 w-3 text-sage" strokeWidth={2.5} /> Did a kitchen on your street
+            </p>
+            <ul className="mt-2 divide-y divide-border/60 rounded-xl border border-border/70 text-[12px]">
+              {[
+                { q: "Have they done this kind of job?", a: "12 kitchens in your ZIP" },
+                { q: "Does their work pass inspection?", a: "11 of 12 signed off" },
+              ].map((r, i) => (
+                <li key={r.q} className={`flex items-start gap-2 px-2.5 py-1.5 ${pop(lt, 0.8 + i * 0.35)}`}>
+                  <Check className="mt-0.5 h-3 w-3 shrink-0 text-sage" strokeWidth={2.5} />
+                  <span className="min-w-0 flex-1 text-muted-foreground">{r.q}</span>
+                  <span className="shrink-0 font-semibold">{r.a}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {["Your second pick", "Your third pick"].map((n, i) => (
+            <div key={n} className={`${card} flex items-center justify-between px-3.5 py-2.5 ${pop(lt, 2.1 + i * 0.3)}`}>
+              <span className="text-[15px] font-semibold">{n}</span>
+              <span className="text-[12px] text-muted-foreground">{i ? "Kitchens in your ZIP" : "Kitchen 4 blocks over"}</span>
             </div>
           ))}
-          <div className={`mt-3 border-t border-border pt-3 ${pop(lt, 1.9)}`}>
-            <p className="text-[15px] font-semibold">Your best fit 3</p>
-            {["Kitchen on your street", "Kitchen 4 blocks over", "Kitchen in your ZIP"].map((f, i) => (
-              <p key={f} className={`mt-1.5 flex items-center gap-2 text-[13px] text-muted-foreground ${pop(lt, 2.1 + i * 0.2)}`}>
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-sage-soft">
-                  <Check className="h-3 w-3 text-sage" strokeWidth={2.5} />
-                </span>
-                {f}
-              </p>
-            ))}
-          </div>
         </div>
       );
     case "hand":
       return (
-        <div className={`${card} p-4 text-center`}>
-          <p className={small}>We take it from here</p>
-          <p className="mt-1 font-display text-[52px] font-semibold leading-none tracking-[-0.03em]">$49</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-            {["One clear brief", "Site visits", "Bids, read", "Home history", "Permit alerts"].map((c, i) => (
-              <span key={c} className={`rounded-full border border-border px-3 py-1 text-[13px] font-semibold ${pop(lt, 0.5 + i * 0.3)}`}>
-                {c}
-              </span>
+        <div className={`${card} p-4`}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">$49 · San José homes</p>
+          <ol className="mt-2 border-t border-border">
+            {OFFER.map((o, i) => (
+              <li key={o.title} className={`flex items-center gap-2.5 border-b border-border py-2 ${pop(lt, 0.3 + i * 0.35)}`}>
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/10 text-[11px] font-semibold text-accent">{i + 1}</span>
+                <span className="text-[14px] font-semibold">{o.title}</span>
+              </li>
             ))}
-          </div>
+          </ol>
+          <p className={`mt-3 w-full rounded-full bg-foreground py-2 text-center text-[14px] font-semibold text-background ${pop(lt, 2.3)}`}>Take it off my hands · $49</p>
         </div>
       );
     case "brief": {
-      const merged = lt >= 2.6;
+      const sent = lt >= 3.3;
       return (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="grid grid-cols-3 gap-2">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={`grid h-14 place-items-center rounded-xl bg-gradient-to-br from-secondary to-foreground/10 ${pop(lt, 0.1 + i * 0.25)}`}>
+              <span key={i} className={`grid h-12 place-items-center rounded-xl bg-gradient-to-br from-secondary to-foreground/10 ${pop(lt, 0.1 + i * 0.2)}`}>
                 <Camera className="h-4 w-4 text-foreground/40" />
               </span>
             ))}
           </div>
-          {!merged ? (
-            <div className="flex flex-wrap gap-1.5">
-              {["1960s cabinets", "Window on the sink wall", "Gas range stays put", "Medium, 100–200 sq ft"].map((c, i) => (
-                <span key={c} className={`rounded-full border border-border bg-card px-2.5 py-1 text-[12px] font-semibold ${pop(lt, 0.9 + i * 0.35)}`}>
-                  {c}
-                </span>
+          <div className={`${card} p-3.5 ${pop(lt, 0.8)}`}>
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-soft-foreground">
+              <Sparkles className="h-3 w-3" /> Haleo's read · from your photos
+            </p>
+            <p className="mt-1.5 font-display text-[17px] leading-snug">A 1960s galley kitchen, about 150 sq ft.</p>
+            <ul className="mt-2 space-y-1.5 text-[13px] leading-snug">
+              {[
+                { t: "Original cabinets.", n: "Replacing, not refacing." },
+                { t: "Gas range on the back wall.", n: "Can stay where it is." },
+              ].map((r, i) => (
+                <li key={r.t} className={`flex items-start gap-2 ${pop(lt, 1.3 + i * 0.4)}`}>
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-secondary">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
+                  <span>
+                    <span className="font-semibold">{r.t}</span> <span className="text-foreground/70">{r.n}</span>
+                  </span>
+                </li>
               ))}
-            </div>
-          ) : (
-            <div className={`${card} p-3.5 ${pop(lt, 2.6)}`}>
-              <p className="flex items-center gap-1.5 text-[14px] font-semibold">
-                <FileText className="h-4 w-4" /> John's kitchen · the scope
-              </p>
-              <ul className="mt-2 space-y-1 text-[13px] text-foreground/80">
-                <li>Keep: layout, window, gas line</li>
-                <li>Replace: cabinets, counters, floor</li>
-                <li>Size: medium, 100–200 sq ft · Start: spring</li>
-              </ul>
-              <p className={`mt-2.5 border-t border-border pt-2 text-[13px] font-semibold ${pop(lt, 3.4)}`}>The same brief, to all three.</p>
-            </div>
-          )}
+            </ul>
+            <p className={`mt-2 flex flex-wrap items-center gap-1.5 text-[13px] ${pop(lt, 2.3)}`}>
+              Keep the window where it is?
+              <span className="rounded-full bg-foreground px-2.5 py-0.5 text-[12px] font-semibold text-background">Yes</span>
+            </p>
+          </div>
+          <p className={`flex items-center gap-1.5 text-[13px] font-semibold ${sent ? "opacity-100" : "opacity-0"} transition-opacity duration-300`}>
+            <FileText className="h-4 w-4" /> One scope, sent to all three
+            {[0, 1, 2].map((i) => (
+              <Check key={i} className={`h-3.5 w-3.5 text-sage transition-opacity duration-200 ${lt >= 3.5 + i * 0.25 ? "opacity-100" : "opacity-0"}`} strokeWidth={3} />
+            ))}
+          </p>
         </div>
       );
     }
@@ -210,44 +231,70 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
     case "bid":
       return (
         <div className={`${card} p-4`}>
-          <p className={small}>Bid in · your first pick</p>
-          <p className="font-display text-[32px] font-semibold leading-tight tabular-nums tracking-[-0.02em]">$34,800</p>
-          <ul className="mt-2 space-y-1.5 text-[13px]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Quote review · Your first pick</p>
+          <p className="mt-1.5 font-display text-[21px] font-semibold leading-[1.15]">
+            Mostly clear. <span className="text-muted-foreground">Ask about 2 things first.</span>
+          </p>
+          <p className={`mt-1.5 text-[13px] leading-snug text-muted-foreground ${pop(lt, 0.6)}`}>
+            <SourceBadge source="ours" className="mr-1.5 text-[11px]" />
+            The price, $34,800, is in the usual range for similar jobs.
+          </p>
+          <div className="mt-2.5 divide-y divide-border overflow-hidden rounded-xl border border-border">
             {[
-              { ok: true, t: "Cabinets, counters and install" },
-              { ok: true, t: "Demo and haul-away" },
-              { ok: false, t: "Permit fees: not listed. Ask who pulls the permit." },
-              { ok: false, t: "Electrical panel: excluded. Ask what it adds." },
+              { t: "What to sort out (2)", s: "Permit fees not listed · Panel work excluded", tone: "watch" as const },
+              { t: "What checks out (4)", s: "Cabinets and install · Demo and haul-away", tone: "good" as const },
+              { t: "License", s: "Active", tone: "good" as const, b: "record" as const },
             ].map((r, i) => (
-              <li key={r.t} className={`flex items-start gap-2 ${pop(lt, 0.5 + i * 0.6)}`}>
-                {r.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft-foreground" />}
-                <span className={r.ok ? "text-foreground/80" : "font-semibold"}>{r.t}</span>
-              </li>
+              <div key={r.t} className={`flex items-start gap-2.5 px-3 py-2 ${pop(lt, 1.1 + i * 0.5)}`}>
+                <Dot tone={r.tone} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold">{r.t}</span>
+                  <span className="block truncate text-[12px] text-muted-foreground">{r.s}</span>
+                </span>
+                {r.b && <SourceBadge source={r.b} className="text-[11px]" />}
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       );
     case "history":
       return (
-        <div className={`${card} p-4`}>
-          <p className={small}>John's home · 14 permits, back to 1960</p>
-          <ul className="mt-2 border-t border-border text-[13px]">
+        <div className="overflow-hidden rounded-2xl bg-foreground p-4 text-background">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">Your home's history · Willow St</p>
+          <p className="mt-1 text-[18px] font-semibold leading-[1.2]">
+            14 permits since 1960.
+            <span className={`block text-[#F2876B] ${pop(lt, 0.5)}`}>One never got a final sign-off.</span>
+          </p>
+          <ul className="mt-2 border-t border-background/15 text-[13px]">
             {[
-              { y: "1960", w: "New house", ok: true },
-              { y: "1987", w: "Reroof", ok: true },
               { y: "2009", w: "Water heater", ok: false },
+              { y: "1987", w: "Reroof", ok: true },
+              { y: "1960", w: "New house", ok: true },
             ].map((r, i) => (
-              <li key={r.y} className={`flex items-center justify-between gap-2 border-b border-border py-2 ${!r.ok && lt >= 1.6 ? "-mx-2 rounded-lg bg-danger-bg px-2" : ""} ${pop(lt, 0.2 + i * 0.4)}`}>
+              <li key={r.y} className={`flex items-center justify-between gap-2 border-b border-background/15 py-1.5 ${pop(lt, 0.8 + i * 0.3)}`}>
                 <span>
-                  <span className="font-semibold tabular-nums">{r.y}</span> · {r.w}
+                  <span className="font-semibold tabular-nums">{r.y}</span>
+                  <span className="text-background/50"> · </span>
+                  {r.w}
                 </span>
-                {r.ok ? <span className="font-semibold text-sage">Signed off</span> : <span className="font-semibold text-danger">No final sign-off</span>}
+                {r.ok ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#7CC79B]">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> Signed off
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent">
+                    <AlertCircle className="h-3.5 w-3.5" strokeWidth={2.5} /> No final sign-off
+                  </span>
+                )}
               </li>
             ))}
           </ul>
-          <p className={`mt-3 text-[13px] leading-snug ${pop(lt, 2.2)}`}>
-            <span className="font-semibold">Fix first.</span> A new permit brings an inspector, who can ask for this to be closed out before the kitchen passes.{" "}
-            <span className="text-muted-foreground">Our read</span>
+          <p className={`mt-2.5 text-[13px] leading-snug ${pop(lt, 2)}`}>
+            <span className="mr-1.5 rounded-full border border-amber-400/40 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700">Our read</span>
+            Close out the 2009 permit first. The inspector for the kitchen may ask about it.
+          </p>
+          <p className={`mt-2.5 flex items-center justify-center gap-1.5 rounded-xl bg-accent py-2 text-[13px] font-semibold text-foreground ${pop(lt, 2.9)}`}>
+            <Download className="h-3.5 w-3.5" /> Every permit and inspection note · PDF
           </p>
         </div>
       );
@@ -255,13 +302,14 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
       return (
         <div className="space-y-2.5">
           {[
-            { a: 0.3, when: "Today", t: "Your permit needs one answer.", s: "The city asked for corrections on the plans. Your contractor needs to respond." },
-            { a: 2.4, when: "9 days later", t: "Approved. You can start.", s: "Your contractor can schedule the first inspection." },
+            { a: 0.3, when: "Day 2", t: "Your permit: Corrections requested", s: "The city wants changes to the plans. Ask your contractor to respond this week." },
+            { a: 2.4, when: "Day 11", t: "Your permit: Issued", s: "Work can start. Your contractor books the first inspection." },
           ].map((n) => (
             <div key={n.when} className={`${card} p-3.5 shadow-soft ${pop(lt, n.a)}`}>
               <p className="flex items-center justify-between text-[12px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                   <Bell className="h-3.5 w-3.5" /> Haleo
+                  <SourceBadge source="record" className="text-[11px]" />
                 </span>
                 {n.when}
               </p>
@@ -269,7 +317,7 @@ function Stage({ beat, lt }: { beat: string; lt: number }) {
               <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{n.s}</p>
             </div>
           ))}
-          <p className={`text-[13px] text-muted-foreground ${pop(lt, 3.6)}`}>Mike found out on day 23.</p>
+          <p className={`text-[13px] text-muted-foreground ${pop(lt, 3.6)}`}>Mike found his on the city website, on day 23.</p>
         </div>
       );
     default:
@@ -364,7 +412,7 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
         </p>
 
         {/* The stage shows the proof. Fixed height, so nothing jumps. */}
-        <div className="relative mt-3 h-[300px] overflow-hidden">
+        <div className="relative mt-3 h-[320px] overflow-hidden">
           <div key={`${beat.key}-${run}`} style={{ opacity: vis }}>
             <Stage beat={beat.key} lt={lt} />
           </div>
