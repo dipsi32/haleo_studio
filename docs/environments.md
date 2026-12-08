@@ -66,6 +66,13 @@ In console.cloud.google.com:
 3. Add the GitHub secrets **`GOOGLE_OAUTH_CLIENT_ID`** and **`GOOGLE_OAUTH_CLIENT_SECRET`**.
 4. Run Actions, **Bootstrap backend**, `production` (or **Promote → production**). "Continue with Google" then appears on its own.
 
+### Sign-in, without friction (checked December 2026)
+
+- Google comes back through the sign-in page (`/login?next=` or `/pro/login?next=`), never straight to a protected page, so a failure is explained there instead of bouncing (`src/lib/authReturn.ts`, event `login_failed`).
+- A guest session (made to send a brief without signing up) is not an account: `/login`, `/pro/login` and the header treat it as signed out.
+- Contractors get "Continue with Google" on `/pro/login` too.
+- Google's account screen says "continue to rpvetitrrdfycvoyxept.supabase.co" until Supabase has a custom domain (for example `auth.haleo.studio`, a paid add-on). Then add the new callback to the Google client.
+
 ### 4. Sign-in emails through Resend
 
 Supabase's built-in mailer sends only a few emails an hour, so the second or third person to sign up by email would get nothing. Route sign-in emails through Resend instead:

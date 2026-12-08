@@ -76,6 +76,7 @@ export type AnalyticsEvent =
   | "signup_started"
   | "signup_completed"
   | "login_completed"
+  | "login_failed"
   | "access_gate_hit"
   // Contractor side
   | "contractor_profile_viewed"
