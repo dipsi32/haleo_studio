@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import Logo from "./Logo";
 import NotificationBell from "./NotificationBell";
 import { useAuth } from "@/context/AuthContext";
+import { isMember } from "@/lib/authReturn";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import {
   DropdownMenu,
@@ -41,7 +42,9 @@ const DoorCard = ({ item, onGo, here }: { item: NavItem; onGo: (item: NavItem) =
 /** floating: overlaid on the page (default). The homepage passes false to keep it in the flow. */
 const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
   const location = useLocation();
-  const { user, loading, signOut } = useAuth();
+  const { user: session, loading, signOut } = useAuth();
+  // A guest session (from sending a brief without signing up) still sees "Sign in".
+  const user = isMember(session) ? session : null;
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);

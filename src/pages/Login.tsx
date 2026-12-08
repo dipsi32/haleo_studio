@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Mail, Lock, ArrowRight } from "lucide-react";
+import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthProviders } from "@/lib/useAuthProviders";
@@ -16,15 +16,19 @@ import CobrandLogo from "@/components/CobrandLogo";
 import { authMessage } from "@/lib/authMessages";
 import { useIntake } from "@/lib/intake";
 import CheckEmailCard from "@/components/auth/CheckEmailCard";
+import GoogleButton, { GoogleSignIn, OrLine } from "@/components/auth/GoogleButton";
+import { isMember, oauthError, oauthReturn, safeNext } from "@/lib/authReturn";
 import ForgotPasswordCard from "@/components/auth/ForgotPasswordCard";
 
 const Login = () => {
-  const { user, loading } = useAuth();
+  const { user: session, loading } = useAuth();
+  // A guest session (made to send a brief without signing up) is not an account: they still get the form.
+  const user = isMember(session) ? session : null;
   const providers = useAuthProviders();
   const { isContractor, account, loading: contractorLoading } = useContractorAccount();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get("next") || "/account";
+  const next = safeNext(params.get("next"), "/account");
   const resolvedNext = useMemo(() => {
     if (!user || !isContractor) return next;
     if (next === "/account" || next === "/login") {
@@ -63,6 +67,14 @@ const Login = () => {
     return () => clearTimeout(t);
   }, [resendIn]);
 
+  // Back from Google with an error: say what happened, here, instead of leaving them on a blank page.
+  const [googleError] = useState(() => (typeof window === "undefined" ? null : oauthError(window.location.search, window.location.hash)));
+  // Back from Google, signed in: a moment while the session lands, not the form again.
+  const returning = !googleError && typeof window !== "undefined" && /access_token=|[?&]code=/.test(window.location.hash + window.location.search);
+  useEffect(() => {
+    if (googleError) track("login_failed", { method: "google" });
+  }, [googleError]);
+
   useEffect(() => {
     if (loading || contractorLoading || !user) return;
     navigate(resolvedNext, { replace: true });
@@ -71,10 +83,10 @@ const Login = () => {
   const handleGoogle = async () => {
     setBusy(true);
     track(mode === "signup" ? "signup_started" : "login_completed", { method: "google" });
-    // Supabase redirects the browser to Google and back to `redirectTo`.
+    // Google comes back to this page (signed in, it moves on to `next`; if not, it says why).
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + resolvedNext },
+      options: { redirectTo: oauthReturn(window.location.origin, "/login", resolvedNext) },
     });
     if (error) {
       toast({ title: "Couldn't sign in with Google", description: error.message, variant: "destructive" });
@@ -190,7 +202,11 @@ const Login = () => {
           </div>
         )}
 
-        {forgot ? (
+        {returning && !user ? (
+          <p className="flex items-center justify-center gap-2 rounded-3xl border border-border bg-card p-6 text-[15px] text-muted-foreground shadow-soft">
+            <Loader2 className="h-4 w-4 animate-spin" /> Signing you in…
+          </p>
+        ) : forgot ? (
           <ForgotPasswordCard initialEmail={email} next={next} onBack={() => setForgot(false)} />
         ) : sentTo ? (
           <CheckEmailCard
@@ -205,31 +221,12 @@ const Login = () => {
           />
         ) : (
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
+          {googleError && <p role="alert" className="mb-4 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] leading-snug text-foreground">{googleError}</p>}
           {/* Only when this backend has Google switched on (production); otherwise email alone. */}
           {providers.google && (
             <>
-          <Button
-            type="button"
-            onClick={handleGoogle}
-            disabled={busy}
-            variant="outline"
-            className="h-12 w-full gap-3 rounded-full border-border text-base"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-            </svg>
-            Continue with Google
-          </Button>
-
-          <div className="my-5 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
+          <GoogleSignIn oneTap onRedirect={handleGoogle} fallback={<GoogleButton onClick={handleGoogle} busy={busy} />} />
+          <OrLine />
             </>
           )}
 
@@ -308,14 +305,6 @@ const Login = () => {
         </div>
         )}
 
-        {!isInviteIntent && (
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Don't have access yet?{" "}
-            <Link to="/waitlist" className="text-accent underline-offset-4 hover:underline">
-              Join the waitlist
-            </Link>
-          </p>
-        )}
       </motion.div>
     </div>
   );

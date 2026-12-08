@@ -67,6 +67,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ env.SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROJECT_ID: ${{ env.PROJECT_REF }}
           VITE_APP_ENV: ${{ env.APP_ENV }}
+          VITE_GOOGLE_CLIENT_ID: ${{ env.GOOGLE_CLIENT_ID }}
         run: npm run build
 
       # Dev, demo and every preview stay out of search engines, at the

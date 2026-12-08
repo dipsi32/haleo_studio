@@ -1,4 +1,4 @@
-// Plain email + password login for contractors.
+// Contractor sign-in: Google first when this backend has it, email and password as the backup.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -11,16 +11,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import Logo from "@/components/Logo";
 import CheckEmailCard from "@/components/auth/CheckEmailCard";
+import GoogleButton, { GoogleSignIn, OrLine } from "@/components/auth/GoogleButton";
+import { useAuthProviders } from "@/lib/useAuthProviders";
+import { isMember, oauthError, oauthReturn, safeNext } from "@/lib/authReturn";
+import { track } from "@/lib/analytics";
 import ForgotPasswordCard from "@/components/auth/ForgotPasswordCard";
 import { authMessage } from "@/lib/authMessages";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const ProLogin = () => {
-  const { user, loading } = useAuth();
+  const { user: session, loading } = useAuth();
+  // A guest session (from sending a brief through a link) is not an account: they still get the form.
+  const user = isMember(session) ? session : null;
+  const providers = useAuthProviders();
+  const [googleError] = useState(() => (typeof window === "undefined" ? null : oauthError(window.location.search, window.location.hash)));
   const { isContractor, account, loading: acctLoading } = useContractorAccount();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get("next") || "/pro/profile";
+  const next = safeNext(params.get("next"), "/pro/profile");
   const errorParam = params.get("error");
 
   const initialMode = (params.get("mode") === "signin" ? "signin" : "signup") as "signin" | "signup";
@@ -56,6 +64,23 @@ const ProLogin = () => {
       });
     }
   }, [errorParam]);
+
+  useEffect(() => {
+    if (googleError) track("login_failed", { method: "google", side: "pro" });
+  }, [googleError]);
+
+  const handleGoogle = async () => {
+    setBusy(true);
+    track("login_completed", { method: "google", side: "pro" });
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: oauthReturn(window.location.origin, "/pro/login", next) },
+    });
+    if (error) {
+      toast({ title: "Couldn't sign in with Google", description: error.message, variant: "destructive" });
+      setBusy(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +164,7 @@ const ProLogin = () => {
                 ? "Confirm your email and you're in."
                 : mode === "signup"
                   ? "Set up your Pro Workspace in under a minute."
-                  : "Email and password, quick and simple."}
+                  : providers.google ? "Google, or email and password." : "Email and password, quick and simple."}
           </p>
         </div>
 
@@ -189,6 +214,13 @@ const ProLogin = () => {
           />
         ) : (
         <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
+          {googleError && <p role="alert" className="mb-4 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] leading-snug text-foreground">{googleError}</p>}
+          {providers.google && (
+            <>
+              <GoogleSignIn oneTap onRedirect={handleGoogle} fallback={<GoogleButton onClick={handleGoogle} busy={busy} />} />
+              <OrLine />
+            </>
+          )}
           <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-border bg-background p-1">
             <button
               type="button"
@@ -218,7 +250,6 @@ const ProLogin = () => {
               <div className="relative mt-1">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  autoFocus
                   type="email"
                   required
                   value={email}

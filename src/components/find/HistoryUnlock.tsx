@@ -11,6 +11,7 @@ import { AlertCircle, Check, Download, Loader2, Lock, Mail } from "lucide-react"
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthProviders } from "@/lib/useAuthProviders";
+import { GoogleSignIn } from "@/components/auth/GoogleButton";
 import { HOME_PRICE, startCheckout } from "@/lib/billing";
 import type { RecordRow } from "@/lib/homeRecord";
 import { historyPeek, isLoose } from "@/lib/historyPeek";
@@ -198,9 +199,17 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
             <p className="mt-0.5 text-[14px] text-background/65">So the history is yours to come back to. Then the payment, one step.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {providers.google && (
-                <button type="button" onClick={google} disabled={busy} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-background px-5 text-[15px] font-semibold text-foreground transition-smooth hover:bg-background/90">
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google
-                </button>
+                // Signed in on this page: straight on to the payment, no round trip.
+                <GoogleSignIn
+                  onRedirect={google}
+                  onStart={() => track("find_history_signin", { via: "google_token" })}
+                  onSignedIn={() => void checkout()}
+                  fallback={
+                    <button type="button" onClick={google} disabled={busy} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-background px-5 text-[15px] font-semibold text-foreground transition-smooth hover:bg-background/90">
+                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google
+                    </button>
+                  }
+                />
               )}
               <Link
                 to={`/login?mode=signup&next=${encodeURIComponent(here())}`}
