@@ -61,3 +61,6 @@ verify_jwt = false
 # anything checked in the last two hours, so a stray call sends nothing.
 [functions.check-permit-watches]
 verify_jwt = false
+
+[functions.index-review-permits]
+verify_jwt = false

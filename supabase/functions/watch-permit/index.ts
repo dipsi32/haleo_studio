@@ -1,6 +1,8 @@
 // watch-permit: "Keep me posted" on a permit, from /house.
 //
-//   { action: "watch", permit, street, zip, what, email }
+//   { action: "watch", permit, street?, zip?, what?, email }
+//       street and zip come from the city's record when not given: a permit
+//       still in plan review is watched from its number alone.
 //       Reads the permit's record on the city's portal and sends the first
 //       email: where it stands today. A signed-in member whose email matches
 //       is set at once; anyone else confirms from that email (one tap), so no
@@ -11,7 +13,7 @@
 // The checking itself runs on a schedule: check-permit-watches.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { firstEmail, snapshotOf } from "../_shared/permitWatch.ts";
-import { appUrl, ckanSql, emailReady, permitRecord, sendEmail, SJ_FEEDS } from "../_shared/sjPortal.ts";
+import { appUrl, cityPage, ckanSql, emailReady, findPermit, permitRecord, sendEmail, SJ_FEEDS } from "../_shared/sjPortal.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -47,11 +49,11 @@ Deno.serve(async (req) => {
 
     const email = String(body.email ?? "").trim().toLowerCase();
     const permit = String(body.permit ?? "").trim().toUpperCase();
-    const street = String(body.street ?? "").trim().slice(0, 120);
-    const zip = String(body.zip ?? "").trim();
-    const what = String(body.what ?? "").trim().slice(0, 80) || "Your permit";
+    let street = String(body.street ?? "").trim().slice(0, 120);
+    let zip = String(body.zip ?? "").trim();
+    let what = String(body.what ?? "").trim().slice(0, 80);
     if (!EMAIL.test(email) || email.length > 200) return json({ ok: false, error: "email" }, 400);
-    if (!PERMIT.test(permit) || !street || !/^\d{5}$/.test(zip)) return json({ ok: false, error: "permit" }, 400);
+    if (!PERMIT.test(permit) || (street && !/^\d{5}$/.test(zip))) return json({ ok: false, error: "permit" }, 400);
     if (!emailReady()) return json({ ok: false, error: "email_off" });
 
     // Signed in with this same email: no confirmation needed.
@@ -70,9 +72,22 @@ Deno.serve(async (req) => {
     if (same && !userId && Date.now() - new Date(same.created_at).getTime() < 10 * 60e3) return json({ ok: true, confirmed: false, already: true });
     if (!same && (live ?? []).length >= MAX_LIVE) return json({ ok: false, error: "limit" });
 
-    const found = await ckanSql(SJ_FEEDS.map((f) => `SELECT "FOLDERRSN" FROM "${f}" WHERE "FOLDERNUMBER" = '${permit}'`).join(" UNION ") + " LIMIT 1");
-    const folderRsn = found[0]?.FOLDERRSN ? String(found[0].FOLDERRSN) : null;
-    if (!folderRsn) return json({ ok: false, error: "not_found" });
+    // Issued permits are in the open-data feeds; ones still in plan review are
+    // only on the city's portal, so look there next.
+    const found = street ? await ckanSql(SJ_FEEDS.map((f) => `SELECT "FOLDERRSN" FROM "${f}" WHERE "FOLDERNUMBER" = '${permit}'`).join(" UNION ") + " LIMIT 1").catch(() => []) : [];
+    let folderRsn = found[0]?.FOLDERRSN ? String(found[0].FOLDERRSN) : null;
+    if (!folderRsn || !street) {
+      const hit = await findPermit(permit);
+      if (!hit) return json({ ok: false, error: "not_found" });
+      folderRsn = hit.folderRsn;
+      if (!street) {
+        if (!hit.street || !hit.zip) return json({ ok: false, error: "not_found" });
+        street = hit.street.slice(0, 120);
+        zip = hit.zip;
+      }
+      what ||= (hit.what ?? "").slice(0, 80);
+    }
+    what ||= "Your permit";
     const { folder, processes } = await permitRecord(folderRsn);
     const snapshot = snapshotOf(folder, processes);
     if (snapshot.finaled) return json({ ok: false, error: "finaled" });
@@ -92,10 +107,11 @@ Deno.serve(async (req) => {
         confirm: userId ? null : link("confirm"),
         stop: link("stop"),
         house: `${app}/house?${new URLSearchParams({ street, zip })}`,
+        city: cityPage(folderRsn),
       }),
     );
     if (sent) await db.from("permit_watches").update({ emails_sent: 1 }).eq("token", saved.data.token);
-    return json({ ok: sent, confirmed: !!userId, error: sent ? undefined : "email_failed" });
+    return json({ ok: sent, confirmed: !!userId, street, what, issued: !!snapshot.issued, error: sent ? undefined : "email_failed" });
   } catch (e) {
     console.error("watch-permit", e);
     return json({ ok: false, error: "unavailable" });

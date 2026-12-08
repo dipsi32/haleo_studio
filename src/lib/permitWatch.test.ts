@@ -78,7 +78,7 @@ describe("emails", () => {
   const snap = snapshotOf(folder(), procs());
 
   it("the first email says where it stands, and asks a guest to confirm", () => {
-    expect(standing(snap, now)).toEqual({ done: ["Piers, Sep 23"], open: ["Building Final"] });
+    expect(standing(snap, now)).toEqual({ done: ["Piers, Sep 23"], open: ["Building Final"], changes: [] });
     const e = firstEmail(w, snap, now, { confirm: "https://x/confirm", stop: "https://x/stop", house: "https://x/house" });
     expect(e.subject).toMatch(/^Confirm/);
     expect(e.text).toContain("Done so far: Piers, Sep 23.");
@@ -107,5 +107,71 @@ describe("emails", () => {
 describe("stepWords", () => {
   it("says the city's shorthand in words", () => {
     expect(stepWords("U/G Plumbing/Sewer/Storm")).toBe("underground plumbing/sewer/storm");
+  });
+});
+
+describe("plan review alerts", () => {
+  // Permit 2026-128256-DW, as the portal showed it in plan review.
+  const review = (over: Record<string, unknown> = {}, status = "Under Review") => ({
+    folder: { issueDate: null, finalDate: null, expiryDate: null, ...over },
+    validStatus: { description: status },
+  });
+  const steps = (check: string, extra: Record<string, unknown>[] = []) => [
+    { name: "Building Application Received", status: "Closed", endDate: "07/20/2026" },
+    { name: "Application Completeness Check (DW)", status: check, startDate: "07/22/2026", endDate: null, assignedUser: "Renzel Balance", assignedUserEmail: "renzel.balance@sanjoseca.gov" },
+    { name: "Refund Processing", status: "Closed", endDate: "07/21/2026" },
+    { name: "Address Assignment", status: "Closed", endDate: "07/21/2026" },
+    ...extra,
+  ];
+  const before = snapshotOf(review(), steps("Routed For Review"));
+
+  it("tells them the day a review asks for changes, names the reviewer, and links the city's page", () => {
+    const d = diffWatch(before, snapshotOf(review(), steps("Waiting for Resubmittal")), now, false);
+    expect(d.changes).toHaveLength(1);
+    expect(d.changes[0].kind).toBe("corrections");
+    expect(d.changes[0].line).toBe(
+      "The city's application completeness check is waiting for changes (open since Jul 22). The reviewer is Renzel Balance, renzel.balance@sanjoseca.gov. Whoever filed the plans, usually your contractor or designer, gets the city's comments. Worth asking them today.",
+    );
+    const e = updateEmail({ what: "Deck", street: "123 Main St", permit: "2026-128256-DW" }, d, { stop: "s", house: "h", find: "f", city: "https://permits.sanjoseca.gov/public-portal/permit?folderRSN=2196777" });
+    expect(e.subject).toBe("The city asked for changes: your deck permit");
+    expect(e.html).toContain("See it on the city's page");
+    expect(e.html).toContain("folderRSN=2196777");
+  });
+
+  it("doesn't repeat itself while the review still waits", () => {
+    const waiting = snapshotOf(review(), steps("Waiting for Resubmittal"));
+    expect(diffWatch(waiting, waiting, now, false).changes).toEqual([]);
+  });
+
+  it("says when the city received the changes", () => {
+    const d = diffWatch(snapshotOf(review(), steps("Waiting for Resubmittal")), snapshotOf(review(), steps("Resubmittal Received")), now, false);
+    expect(d.changes.map((c) => c.kind)).toEqual(["resubmitted"]);
+  });
+
+  it("never calls a paperwork step on an unissued permit an inspection", () => {
+    const d = diffWatch(before, snapshotOf(review(), steps("Routed For Review", [{ name: "PW Development Clearance", status: "Closed", endDate: "12/02/2026" }, { name: "Piers", status: "Closed", endDate: "12/02/2026" }])), now, false);
+    expect(d.changes).toEqual([]);
+  });
+
+  it("says ready to issue, then issued", () => {
+    const ready = snapshotOf(review({}, "Ready to Issue"), steps("Closed"));
+    expect(diffWatch(before, ready, now, false).changes.map((c) => c.kind)).toEqual(["ready"]);
+    const issued = snapshotOf(review({ issueDate: "12/02/2026", expiryDate: "12/02/2027" }, "Permit(s) Issued"), steps("Closed"));
+    const d = diffWatch(ready, issued, now, false);
+    expect(d.changes.map((c) => c.kind)).toEqual(["issued"]);
+    expect(updateEmail({ what: "Deck", street: "123 Main St", permit: "x" }, d, { stop: "s", house: "h", find: "f" }).subject).toBe("Issued: your deck permit");
+  });
+
+  it("stops watching a cancelled permit", () => {
+    const d = diffWatch(before, snapshotOf(review({}, "Cancelled"), steps("Routed For Review")), now, false);
+    expect(d.stop).toBe("cancelled");
+  });
+
+  it("the first email for a permit in review says so, and which reviews wait on changes", () => {
+    const e = firstEmail({ what: "Deck", street: "123 Main St", permit: "x" }, snapshotOf(review(), steps("Waiting for Resubmittal")), now, { confirm: "c", stop: "s", house: "h" });
+    expect(e.text).toContain("It's with the city for plan review (the city's status: Under Review).");
+    expect(e.text).toContain("Waiting for changes: application completeness check.");
+    expect(e.text).toContain("a review asking for changes");
+    expect(standing(snapshotOf(review(), steps("Waiting for Resubmittal")), now).done).toEqual([]);
   });
 });
