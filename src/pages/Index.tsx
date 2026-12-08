@@ -117,11 +117,17 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </div>
 
       {/* After the three: what $49 does, as a story. Permit alerts live here now, inside the $49. */}
-      <div className="lg:col-span-2">
-        <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em]">
-          Found them? <span className="text-muted-foreground">We can take it from there.</span>
-        </h2>
-        <div className="mt-4 max-w-xl">
+      {/* On a computer the words sit beside the story, so neither half of the page sits empty. */}
+      <div className="lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-start lg:gap-16">
+        <div className="lg:sticky lg:top-24">
+          <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] lg:text-[26px]">
+            Found them? <span className="text-muted-foreground">We can take it from there.</span>
+          </h2>
+          <p className="mt-2 hidden max-w-sm text-[16px] leading-relaxed text-muted-foreground lg:block">
+            The calls, the site visits, bids that finally compare. Same kitchen, two neighbors: watch whose work starts first.
+          </p>
+        </div>
+        <div className="mt-4 max-w-xl lg:mt-0 lg:max-w-none">
           <PremiumStory from="home" />
         </div>
       </div>

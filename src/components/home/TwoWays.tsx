@@ -92,9 +92,12 @@ export default function TwoWays() {
   const feed = at(t, FEED.from, FEED.to);
   const replies = Math.round(67 * feed);
   const found = t >= FOUND;
-  const lane = "flex min-w-0 flex-col rounded-2xl border bg-card p-3 sm:p-4";
-  const label = "text-[12px] font-semibold uppercase tracking-[0.08em]";
-  const big = "mt-1 font-display text-[32px] font-semibold leading-none tracking-[-0.02em] tabular-nums sm:text-[40px]";
+  // Each lane sizes its header to its own width (container units), so the label stays on one
+  // line and the big word never spills, on any phone or text size. Same height both sides:
+  // the two bars always line up.
+  const lane = "flex min-w-0 flex-col rounded-2xl border bg-card p-3 [container-type:inline-size] sm:p-4";
+  const label = "truncate whitespace-nowrap text-[clamp(9px,8.6cqi,12px)] font-semibold uppercase leading-[1.3] tracking-[0.08em]";
+  const big = "mt-1 whitespace-nowrap font-display text-[clamp(20px,18cqi,40px)] font-semibold leading-none tracking-[-0.02em] tabular-nums";
   const bar = "mt-3 h-1.5 w-full overflow-hidden rounded-full bg-foreground/10";
 
   return (
