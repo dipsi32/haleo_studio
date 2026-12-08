@@ -1,73 +1,75 @@
 // "In short": the top of the /house report, for someone who has never read a
-// permit record. The answer, the numbers behind it, and what to do (each step
-// jumps to the card that does it). The permits themselves live in the home's
-// history, one tap below: this card doesn't repeat them.
-// The reading lives in src/lib/homeSummary.ts.
-import { ArrowRight } from "lucide-react";
-import { SourceBadge } from "@/components/quote/QuoteBits";
+// permit record. The answer, then what to do. Each step opens its own action
+// right under it (close it out, keep me posted, the share card), so there's
+// one card to read, not four. The permits themselves live in the home's
+// history, the one big button below. The reading lives in src/lib/homeSummary.ts.
+import { useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { SIGNED_OFF, type HomeSummary, type Status } from "@/lib/homeSummary";
+import type { HomeSummary } from "@/lib/homeSummary";
 
-const FACT: Record<Status | "total", string> = { total: "text-foreground", done: "text-sage", underway: "text-foreground", unfinished: "text-danger", cancelled: "", unknown: "" };
+type Props = {
+  summary: HomeSummary;
+  street: string;
+  /** What each step opens in place, by step id ("close", "watch", "keep"). A step without one follows its link. */
+  panels?: Partial<Record<string, ReactNode>>;
+};
 
-/** Steps whose card sits just below, with its own explanation. */
-const HERE = new Set(["#close-out", "#keep-posted"]);
-
-export default function HouseSummary({ summary, street }: { summary: HomeSummary; street: string }) {
+export default function HouseSummary({ summary, street, panels = {} }: Props) {
   const [plain, turn] = splitHeadline(summary.headline);
+  const [open, setOpen] = useState<string | null>(null);
+  // The step already says what the permit is; the sub line would say it twice.
+  const showSub = !summary.steps.some((s) => panels[s.id]);
 
-  const go = (to: string, id: string) => {
-    track("house_summary_step", { step: id });
-    if (to.startsWith("#")) {
-      const el = document.getElementById(to.slice(1));
-      // A folded section (the share card) opens on the way there.
-      if (el instanceof HTMLDetailsElement) el.open = true;
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
+  const tap = (to: string, id: string) => {
+    track("house_summary_step", { step: id, opened: open !== id });
+    if (panels[id]) return setOpen(open === id ? null : id);
     window.open(to, "_blank", "noopener");
   };
 
   return (
     <section aria-labelledby="summary-title" className="rounded-3xl border border-border bg-card p-5 shadow-soft md:p-7">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">In short · {street}</p>
+      <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">In short · {street}</p>
       <h2 id="summary-title" className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
         {plain} {turn && <span className="text-muted-foreground">{turn}</span>}
       </h2>
-      <p className="mt-2 text-[16px] leading-snug text-foreground/80">{summary.sub}</p>
+      {showSub && <p className="mt-2 text-[16px] leading-snug text-foreground/80">{summary.sub}</p>}
 
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
-        {summary.facts.map((f) => (
-          <div key={f.label} className="bg-card px-3.5 py-3">
-            <dd className={`text-[24px] font-semibold leading-none tabular-nums ${FACT[f.status]}`}>{f.value}</dd>
-            <dt className="mt-1.5 text-[12px] leading-tight text-muted-foreground">{f.label}</dt>
-          </div>
-        ))}
-      </dl>
-
-      <h3 className="mt-7 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">What to do</h3>
-      <ol className="mt-2 space-y-3">
-        {summary.steps.map((s, i) => (
-          <li key={s.id} className="flex gap-3">
-            <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[13px] font-semibold text-background">
-              {i + 1}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[16px] font-semibold leading-snug">{s.title}</p>
-              {/* A card right below says the why; repeating it here is noise. */}
-              {!HERE.has(s.go.to) && <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{s.why}</p>}
-              <button type="button" onClick={() => go(s.go.to, s.id)} className="hit mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold underline-offset-4 hover:underline">
-                {s.go.label} <ArrowRight className="h-3.5 w-3.5" />
+      <ol className="mt-4 divide-y divide-border border-t border-border">
+        {summary.steps.map((s, i) => {
+          const here = !!panels[s.id];
+          const shown = open === s.id;
+          return (
+            <li key={s.id}>
+              <button type="button" aria-expanded={here ? shown : undefined} onClick={() => tap(s.go.to, s.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
+                <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[13px] font-semibold text-background">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 text-[16px] font-semibold leading-snug">{s.title}</span>
+                {here ? (
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${shown ? "rotate-180" : ""}`} />
+                ) : (
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                )}
               </button>
-            </div>
-          </li>
-        ))}
+              <AnimatePresence initial={false}>
+                {shown && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pb-4 pl-9">{panels[s.id]}</div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
       </ol>
-
-      <p className="mt-5 flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
-        <span>{SIGNED_OFF}</span>
-        <SourceBadge source="ours" className="px-1.5 py-0 text-[11px]" />
-      </p>
     </section>
   );
 }

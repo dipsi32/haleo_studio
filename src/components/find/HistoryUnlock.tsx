@@ -15,6 +15,9 @@ import { GoogleSignIn } from "@/components/auth/GoogleButton";
 import { HOME_PRICE, startCheckout } from "@/lib/billing";
 import type { RecordRow } from "@/lib/homeRecord";
 import { historyPeek, isLoose } from "@/lib/historyPeek";
+import { shortName } from "@/lib/homeSummary";
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 import { track } from "@/lib/analytics";
 import type { HouseAs } from "@/lib/homeIntent";
 
@@ -40,6 +43,10 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
 
   // This home's own counts and rows: the reason to want it, in its own numbers.
   const peek = historyPeek(rows);
+  // On /house, under the summary: no second telling of what's unfinished, no long explainer.
+  const compact = from === "house";
+  const years = rows.filter((r) => r.state !== "cancelled" && r.year).map((r) => r.year as number);
+  const since = years.length ? Math.min(...years) : null;
   const { permits, notes, scans: docs, loose } = peek;
   // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
   const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
@@ -116,11 +123,21 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
           </p>
         ) : (
           <>
-            {/* The counts, then the one fact that matters, in red: the city's own record, never "issues found". */}
+            {/* The counts, then the one fact that matters, in red: the city's own record, never "issues found".
+                On /house the summary above already said what to deal with: here, just what's in the packet. */}
             <h2 id="history-title" className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
-              {peek.counts}
-              {peek.finding && <span className="mt-1 block text-[#F2876B]">{peek.finding}</span>}
+              {compact ? (
+                <>
+                  {since ? `Every permit since ${since},` : "Every permit on file,"} <span className="text-background/55">in one report.</span>
+                </>
+              ) : (
+                <>
+                  {peek.counts}
+                  {peek.finding && <span className="mt-1 block text-[#F2876B]">{peek.finding}</span>}
+                </>
+              )}
             </h2>
+            {!compact && (
             <p className="mt-4 max-w-[60ch] text-[15px] leading-[1.45] text-background/70">
               It's all public, but San José files it permit by permit. Seeing everything means{" "}
               {[
@@ -133,6 +150,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
                 .replace(/, ([^,]*)$/, " and $1")}
               , one at a time. Here, it's one report.
             </p>
+            )}
 
             {/* The real record, not a teaser: newest first, the unfinished ones always in view. */}
             <ul className="mt-5 border-t border-background/15">
@@ -141,7 +159,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
                   <span className="min-w-0 truncate">
                     <span className="font-semibold tabular-nums">{r.year ?? "—"}</span>
                     <span className="text-background/50"> · </span>
-                    {r.what}
+                    {cap(shortName(r.what, r.detail?.type ?? null))}
                   </span>
                   {r.state === "finaled" ? (
                     <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#7CC79B]">
@@ -162,7 +180,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
                 <Lock className="h-3.5 w-3.5 shrink-0" /> {peek.rest}, in the packet
               </p>
             )}
-            {loose > 0 && (
+            {loose > 0 && !compact && (
               <p className="mt-4 text-[15px] leading-[1.45] text-background">
                 For each one never signed off: who pulled it, which inspections it passed, and the city's own scans. What you'd want in hand before a buyer, an inspector or the next contractor asks.
               </p>
