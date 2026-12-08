@@ -40,9 +40,23 @@ What's on screen is what's saved: the image is taken from the card itself, with 
 
 Events: `house_card_shared` (via share_sheet / download), `house_card_downloaded`, both with `hidden_number`. Arrivals from cards land with `ref=card`.
 
+## In short (v4): the summary leads
+
+For someone who has never read a permit record, the page now opens with **In short** (`components/house/HouseSummary.tsx`, built by `lib/homeSummary.ts`, tested):
+
+1. **The answer**, display headline with a quieter turn: "One thing *to deal with.*" / "All clear *on paper.*" / "All clear, *with work underway.*" / "No permits *found.*" Then the specific thing in one sentence ("The permit for the 2009 water heater was never signed off by the city.").
+2. **The numbers**: permits since the first year, signed off, underway, never signed off.
+3. **What to do**, numbered, most urgent first, at most three: get the unfinished one signed off (a buyer: ask the seller), get emails on work underway, check permits with no status or the city's archive, or keep it for when you sell. Each button jumps to the card that does it (`#close-out`, `#keep-posted`, `#share-card`) or opens the city's site.
+4. **Every permit on file**, in plain words: "New roof", "Solar panels · 5.2 kW", "New water heater · 50 gal" (`plainName`, `sizeOf`), the year, who did it, and one of four statuses used everywhere on the page: Signed off, Underway, Never signed off, Cancelled (or Not on record). Tap one for the city's own words and the permit number. Public record badge on the list.
+5. **What "signed off" means**, one line, Our read.
+
+Then the cards it points to: permit alerts, close-out (its headline and the alert card now use the same plain names; the messages to a contractor or seller keep the city's words), the shareable house card, and the $19 history.
+
+Events: `house_summary_step` (which step), `house_summary_permit` (a permit opened, by status).
+
 ## Hierarchy (no repeats)
 
-1. **The card is the verdict.** Pinned on the left on desktop, first on phones: address, verdict, three tiles (this house, the ground, the street), and one line saying what to do about the most important tile. The share actions sit right under it: Share the card, Text it (phones) or Copy as text, Download, Hide my house number.
+1. **The card is the verdict.** (Since v4, In short leads and the card follows the cards it points to.) Pinned on the left on desktop, first on phones: address, verdict, three tiles (this house, the ground, the street), and one line saying what to do about the most important tile. The share actions sit right under it: Share the card, Text it (phones) or Copy as text, Download, Hide my house number.
 2. **What to do next**, with the reader switch (I live here / Planning a project / Buying or selling) beside it, because it only changes the steps. Steps never repeat sharing.
 3. **The details**, only what the card can't hold: the permit timeline with sign-offs and permit numbers, who your neighbors hire and the latest street jobs, and what each hazard map means with a link to it.
 4. **The loops**: a house you're touring, a neighbor who'd want the lookup.

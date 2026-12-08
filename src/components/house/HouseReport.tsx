@@ -20,6 +20,8 @@ import { useAuth } from "@/context/AuthContext";
 import { ProjectCrews } from "@/components/house/HouseLead";
 import QuoteRequest from "@/components/house/QuoteRequest";
 import CloseOut from "@/components/house/CloseOut";
+import HouseSummary from "@/components/house/HouseSummary";
+import { homeSummary } from "@/lib/homeSummary";
 import KeepPosted from "@/components/house/KeepPosted";
 import { loadRequest, shareRequest, type Picked, type SavedRequest } from "@/lib/quoteRequest";
 import { hasHomeAccess, homeKey } from "@/lib/billing";
@@ -108,6 +110,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
     [street, zip, data.signal, data.parcel, data.inspections, reader],
   );
   const home = useMemo(() => homeWork(r.rows), [r.rows]);
+  const summary = useMemo(() => homeSummary({ rows: r.rows, reader, buyer: as === "buyer" }), [r.rows, reader, as]);
   // They came back signed in from the unlock: count it once.
   useEffect(() => {
     if (!member) return;
@@ -203,13 +206,20 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   return (
     <div className="mx-auto max-w-xl space-y-6">
       {jump.element}
-      {/* A permit underway is the most time-sensitive thing here: updates lead. */}
-      <KeepPosted rows={r.rows} street={street} zip={zip} />
-      {/* The takeaway, free: the answer at a glance. */}
-      <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
-
+      {/* In short: the answer, what to do, and every permit in plain words. Its steps jump to the cards below. */}
+      <HouseSummary summary={summary} street={street} />
+      {/* A permit underway: updates. */}
+      <div id="keep-posted" className="scroll-mt-24">
+        <KeepPosted rows={r.rows} street={street} zip={zip} />
+      </div>
       {/* Only when the record calls for it: an unfinished permit gets who closes it. */}
-      <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} />
+      <div id="close-out" className="scroll-mt-24 empty:hidden">
+        <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} />
+      </div>
+      {/* The takeaway as a card to share or keep. */}
+      <div id="share-card" className="scroll-mt-24">
+        <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
+      </div>
 
       {/* Then the whole history, in one click. */}
       {owned ? (

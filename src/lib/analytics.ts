@@ -243,6 +243,9 @@ export type AnalyticsEvent =
   | "house_closeout_ask"
   | "house_closeout_find"
   // "Keep me posted" on an open permit (/house), and the email links (/watch).
+  // /house "In short": a step's button used (which step), a permit opened in the plain-words list.
+  | "house_summary_step"
+  | "house_summary_permit"
   | "permit_watch_opened"
   | "permit_watch_started"
   | "permit_watch_confirmed"

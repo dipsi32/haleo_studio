@@ -8,7 +8,7 @@ import { Bell, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
-import { lower } from "@/lib/houseReport";
+import { plainName } from "@/lib/homeSummary";
 import type { RecordRow } from "@/lib/homeRecord";
 
 type Props = {
@@ -43,7 +43,7 @@ export default function KeepPosted({ rows, street, zip, row: only, startOpen = f
   const [done, setDone] = useState<null | { confirmed: boolean }>(null);
   const [sorry, setSorry] = useState<string | null>(null);
   if (!row) return null;
-  const what = `${lower(row.what).charAt(0).toUpperCase()}${lower(row.what).slice(1)}`;
+  const what = plainName(row.detail.description ?? row.what, row.detail.type);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
