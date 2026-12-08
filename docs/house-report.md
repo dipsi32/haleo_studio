@@ -47,12 +47,18 @@ For someone who has never read a permit record, the page now opens with **In sho
 1. **The answer**, display headline with a quieter turn: "One thing *to deal with.*" / "All clear *on paper.*" / "All clear, *with work underway.*" / "No permits *found.*" Then the specific thing in one sentence ("The permit for the 2009 water heater was never signed off by the city.").
 2. **The numbers**: permits since the first year, signed off, underway, never signed off.
 3. **What to do**, numbered, most urgent first, at most three: get the unfinished one signed off (a buyer: ask the seller), get emails on work underway, check permits with no status or the city's archive, or keep it for when you sell. Each button jumps to the card that does it (`#close-out`, `#keep-posted`, `#share-card`) or opens the city's site.
-4. **Every permit on file**, in plain words: "New roof", "Solar panels · 5.2 kW", "New water heater · 50 gal" (`plainName`, `sizeOf`), the year, who did it, and one of four statuses used everywhere on the page: Signed off, Underway, Never signed off, Cancelled (or Not on record). Tap one for the city's own words and the permit number. Public record badge on the list.
+4. ~~Every permit on file~~ (removed in v5: it repeated the history and confused people).
 5. **What "signed off" means**, one line, Our read.
 
 Then the cards it points to: permit alerts, close-out (its headline and the alert card now use the same plain names; the messages to a contractor or seller keep the city's words), the shareable house card, and the $19 history.
 
 Events: `house_summary_step` (which step), `house_summary_permit` (a permit opened, by status).
+
+## v5: one door to the history
+
+The permit list is gone from the page; the permits live in the history. Order for an owner who has it: In short (answer, numbers, steps; a step whose card sits right below drops its "why", since the card says it) → **HistoryDoor** → Keep posted / Close out (only when needed) → the share card, folded (`<details id="share-card">`; the summary's "Share or save it" opens it).
+
+`HistoryDoor` (`src/lib/historyDoor.ts`) shows only what this page doesn't: inspector notes, the city's scans, contractors by name (zeros left out, never "none"), and the oldest thing on file ("It goes back to 1984: an addition."). Headline: "We went through all 6 permits on your home. Here's what's inside." Events: `house_history_door_shown` (view) and `house_history_opened` (tap), so the door's open rate is one ratio; `house_card_opened` for the folded card.
 
 ## Outside San José (`OutsideSanJose`)
 

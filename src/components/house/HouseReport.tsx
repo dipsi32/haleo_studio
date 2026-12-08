@@ -6,7 +6,7 @@
 // The reading lives in src/lib/houseReport.ts.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { houseReport, lower, shareMessage, type Reader } from "@/lib/houseReport";
@@ -22,6 +22,7 @@ import QuoteRequest from "@/components/house/QuoteRequest";
 import CloseOut from "@/components/house/CloseOut";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
 import HouseSummary from "@/components/house/HouseSummary";
+import HistoryDoor from "@/components/house/HistoryDoor";
 import { homeSummary } from "@/lib/homeSummary";
 import KeepPosted from "@/components/house/KeepPosted";
 import { loadRequest, shareRequest, type Picked, type SavedRequest } from "@/lib/quoteRequest";
@@ -210,8 +211,15 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   return (
     <div className="mx-auto max-w-xl space-y-6">
       {jump.element}
-      {/* In short: the answer, what to do, and every permit in plain words. Its steps jump to the cards below. */}
+      {/* In short: the answer and what to do. Its steps jump to the cards below. */}
       <HouseSummary summary={summary} street={street} />
+      {/* Then the whole history: what's inside that this page doesn't show, behind one door. Right under the answer, because it's what they came for. */}
+      {owned ? (
+        <HistoryDoor href={historyUrl} rows={r.rows} buyer={as === "buyer"} />
+      ) : (
+        <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={false} as={as ?? null} from="house" />
+      )}
+
       {/* A permit underway: updates. */}
       <div id="keep-posted" className="scroll-mt-24">
         <KeepPosted rows={r.rows} street={street} zip={zip} />
@@ -220,29 +228,23 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       <div id="close-out" className="scroll-mt-24 empty:hidden">
         <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} />
       </div>
-      {/* The takeaway as a card to share or keep. */}
-      <div id="share-card" className="scroll-mt-24">
-        <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
-      </div>
-
-      {/* Then the whole history, in one click. */}
-      {owned ? (
-        <a
-          href={historyUrl}
-          onClick={() => track("house_history_opened", { from: "house" })}
-          className="flex items-center justify-between gap-3 rounded-3xl bg-foreground p-6 text-background shadow-lift transition-smooth hover:bg-foreground/90"
-        >
+      {/* The card to share, folded away: it repeats the record, so it waits until they want it. The summary's "Share or save it" opens it. */}
+      <details
+        id="share-card"
+        className="group scroll-mt-24 rounded-3xl border border-border bg-card"
+        onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && track("house_card_opened", { from: "house" })}
+      >
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
           <span>
-            <span className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{as === "buyer" ? "This home's history" : "Your home's history"}</span>
-            <span className="mt-1 block font-display text-[22px] font-semibold leading-tight">
-              It's yours. <em className="not-italic text-muted-foreground">Open it.</em>
-            </span>
+            <span className="block text-[15px] font-semibold">Make a card to share</span>
+            <span className="block text-[13px] text-muted-foreground">Your record on one image, for a buyer's agent, an insurer or Nextdoor.</span>
           </span>
-          <ArrowRight className="h-5 w-5 shrink-0" />
-        </a>
-      ) : (
-        <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={false} as={as ?? null} from="house" />
-      )}
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="px-4 pb-5">
+          <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
+        </div>
+      </details>
 
       {/* The loops, quietly: the next house, and the neighbor. */}
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[14px] text-muted-foreground">
