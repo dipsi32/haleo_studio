@@ -6,6 +6,7 @@
 //   - CA Geological Survey Seismic Hazard Zones
 // Best-effort: a failure in one source doesn't block the others. Results are
 // cached in public.address_risk_signals keyed on a normalized address string.
+import { placeOf, type Area } from "../_shared/serviceArea.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -25,6 +26,23 @@ function normalizeKey(a: Address): string {
   return [a.street, a.city, a.state, a.zip]
     .map((s) => (s ?? "").trim().toLowerCase().replace(/\s+/g, " "))
     .join("|");
+}
+
+// Which city the point is in (or county land), from the same Census service.
+// Best effort: no answer means we don't know, never "outside San José".
+async function placeAt(lat: number, lng: number): Promise<Area> {
+  const url =
+    "https://geocoding.geo.census.gov/geocoder/geographies/coordinates?" +
+    new URLSearchParams({ x: String(lng), y: String(lat), benchmark: "Public_AR_Current", vintage: "Current_Current", layers: "Incorporated Places,Counties", format: "json" });
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return { inSanJose: null };
+    const json = await res.json();
+    return placeOf(json?.result?.geographies);
+  } catch (e) {
+    console.warn("place lookup failed", e);
+    return { inSanJose: null };
+  }
 }
 
 async function geocode(a: Address): Promise<{ lat: number; lng: number } | null> {
@@ -261,6 +279,8 @@ Deno.serve(async (req) => {
       // time) and re-run the lookup rather than serving the empty cache.
       const stale =
         (cached && !(cached.raw_response as { checked?: unknown } | null)?.checked) ||
+        // Saved before we asked which city it's in: read it again once.
+        (cached && (cached.raw_response as { geocodeLevel?: string } | null)?.geocodeLevel === "address" && !(cached.raw_response as { place?: unknown } | null)?.place) ||
         cached &&
         !cached.fire_hazard_class &&
         !cached.flood_zone &&
@@ -309,10 +329,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    const [fireR, floodR, seismicR] = await Promise.all([
+    const [fireR, floodR, seismicR, place] = await Promise.all([
       queryFireHazard(coords.lat, coords.lng, geocodeLevel === "zip" ? 3000 : 0),
       queryFlood(coords.lat, coords.lng),
       querySeismic(coords.lat, coords.lng),
+      // Only a matched street address says which city; a ZIP centroid can't.
+      geocodeLevel === "address" ? placeAt(coords.lat, coords.lng) : Promise.resolve({ inSanJose: null } as Area),
     ]);
     // Which checks actually ran. The brief only calls a hazard "clear" when its check ran.
     const checked = { fire: !failed(fireR), flood: !failed(floodR), seismic: !failed(seismicR) };
@@ -335,7 +357,7 @@ Deno.serve(async (req) => {
       in_special_flood_hazard_area: !!flood?.sfha,
       seismic_hazard_zone: seismic?.zone ?? null,
       seismic_hazard_type: seismic?.type ?? null,
-      raw_response: { fire, flood, seismic, geocodeLevel, checked, ...(Object.keys(errors).length ? { errors: { ...errors } } : {}) },
+      raw_response: { fire, flood, seismic, geocodeLevel, checked, place, ...(Object.keys(errors).length ? { errors: { ...errors } } : {}) },
       lookup_succeeded: true,
       last_checked_at: new Date().toISOString(),
     };

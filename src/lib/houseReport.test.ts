@@ -47,7 +47,7 @@ const signal = (s: Partial<RiskSignal> = {}): RiskSignal => ({
   seismic_hazard_type: null,
   lookup_succeeded: true,
   last_checked_at: "2026-11-21T10:00:00Z",
-  raw_response: { geocodeLevel: "address", checked: { fire: true, flood: true, seismic: true } },
+  raw_response: { geocodeLevel: "address", checked: { fire: true, flood: true, seismic: true }, place: { inSanJose: true } },
   ...s,
 });
 
@@ -150,6 +150,11 @@ describe("freshness", () => {
     expect(riskIsFresh(signal(), now)).toBe(true);
     expect(riskIsFresh(signal({ raw_response: { checked: { fire: true, flood: false, seismic: true } } }), now)).toBe(false);
     expect(riskIsFresh(signal({ raw_response: null }), now)).toBe(false);
+  });
+
+  it("a saved address from before we asked which city it's in is read again once", () => {
+    expect(riskIsFresh(signal({ raw_response: { geocodeLevel: "address", checked: { fire: true, flood: true, seismic: true } } }), now)).toBe(false);
+    expect(riskIsFresh(signal({ raw_response: { geocodeLevel: "zip", checked: { fire: true, flood: true, seismic: true } } }), now)).toBe(true);
   });
 });
 
