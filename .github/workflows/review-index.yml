@@ -1,0 +1,37 @@
+# Permits still in plan review, by address: every hour, each environment's
+# backend reads a few blocks of the city's permit search and keeps the
+# permits in review, so /watch can ask "Is this the permit in review?" after
+# an address. See docs/permit-watch.md and supabase/functions/index-review-permits.
+#
+# Polite to the city's site: one request a second, at most `budget` a run,
+# only blocks that are due. Production reads the most; dev and demo just
+# enough to work. Only public settings from deploy/<environment>.env are used;
+# no secrets.
+name: Review index
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read permits in review
+        run: |
+          for env in production:50 demo:12 dev:12; do
+            name=${env%%:*}; budget=${env##*:}; f=deploy/$name.env
+            url=$(grep -E '^SUPABASE_URL=' "$f" | cut -d= -f2-)
+            key=$(grep -E '^SUPABASE_PUBLISHABLE_KEY=' "$f" | cut -d= -f2-)
+            [ -n "$url" ] && [ -n "$key" ] || { echo "$name: not set up, skipping"; continue; }
+            echo "$name:"
+            curl -sS --max-time 170 -X POST "${url%/}/functions/v1/index-review-permits" \
+              -H "apikey: $key" -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d "{\"budget\":$budget}" || echo "  call failed"
+            echo
+          done

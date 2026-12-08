@@ -248,8 +248,8 @@ export type AnalyticsEvent =
   | "permit_watch_confirmed"
   | "permit_watch_stopped"
   // The front door to permit alerts: the homepage tile / menu opened /watch, an address was looked up there,
-  // and what it found (open permits or none). Moves: permit_watch_started from=watch, or from=number for a
-  // permit still in plan review, watched by its number.
+  // and what it found (open permits, permits in review, or none). Moves: permit_watch_started from=watch;
+  // from=review_match for a permit in review found by address; from=number when they typed the number.
   | "permit_watch_door"
   | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.

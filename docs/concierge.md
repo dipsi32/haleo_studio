@@ -63,7 +63,7 @@ Nothing on the page sends anything. You do, from your own phone and email. That'
 4. Send the homeowner **Update for homeowner** by text or email, at least every two business days, even when it's "still trying".
 5. As bids arrive, set **Bid in**. When they're in, send the homeowner one plain side-by-side: price, what's included, what's not, timeline, who pulls the permit. Their numbers, labelled as theirs. Never "the best one".
 6. Send them their history (the link in their email works on the device they paid on; if they're on another one, download the PDF from `/house/history` as an admin and email it).
-7. Once their permit is filed, start a watch on `/watch` with the permit number from their receipt and their email ("Still in plan review? Use the permit number"). It works from the day it's filed: they hear the day a review asks for changes, and again when it's issued.
+7. Once their permit is filed, start a watch on `/watch`: their address usually finds it ("Is this the permit in review?"); if not, the permit number from their receipt. It works from the day it's filed: they hear the day a review asks for changes, and again when it's issued.
 8. Close the request when they've hired someone, or after two weeks of nothing. Write who they hired in the note.
 
 ## Rules that keep their trust

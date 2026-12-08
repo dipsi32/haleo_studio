@@ -28,9 +28,17 @@ Where people find it (it's a painkiller, so it isn't buried):
 - `/watch`: an address in, every permit underway there, each with the email field open (`WatchStart`). No permit underway says so, with a link to the full record.
 - `/house`: when a permit is underway, this card leads the page, above the home record.
 
-- `/watch`, still in plan review: "Use the permit number" (`WatchByNumber`). The open-data feeds behind the address lookup list a permit only once it's issued, but the city's portal has it from the day it's filed. The number from the application receipt and an email are enough; `watch-permit` reads the address and what it's for from the portal (`findPermit` in `_shared/sjPortal.ts`).
+- `/watch`, still in plan review. The open-data feeds behind the address lookup list a permit only once it's issued, but the city's portal has it from the day it's filed. So after an address we also check our own index of permits in review and ask: "Is this the permit in review? Driveway, filed Jul 16." One email field, "Yes, keep me posted" (`WatchByNumber` with `found`). Below it, "Not the one? Use the permit number" for anything we don't have yet; `watch-permit` reads the address and what it's for from the portal (`findPermit` in `_shared/sjPortal.ts`).
 
-Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /watch, with how many were open), `permit_watch_started` with `from` (house, watch, or number).
+**The index of permits in review** (`sj_review_permits`). The portal's address search doesn't list a home's permits for us, but its permit search takes part of a number: "2026-1483" returns the up to 100 permits numbered 2026-148300 to 148399, each with address and status. `index-review-permits` walks those blocks and keeps the ones still with the city (Intake, Under Review, Technical Review, Ready to Issue, Fees Due), dropping them once they're issued, finished or cancelled.
+
+- Polite to the city's site: our own User-Agent, one request a second, at most 50 a run in production (12 in dev and demo), hourly (`.github/workflows/review-index.yml`).
+- What's due (`pickDue` in `_shared/reviewIndex.ts`, tested): blocks never read; the newest block of the year and the two after it, hourly (new filings); blocks with permits in review, every three days; quiet blocks from the last year, every two weeks. Older blocks are left alone.
+- Starting from empty takes about a day and a half in production: each year starts as 250 thousand-number blocks, and the ones with permits split into ten hundred-number blocks.
+- Read only through `review_permits_at(house, street, zip)`: one address at a time, never the whole table. Addresses match on house number and street name, without the street type or direction (`streetKey`: "Los Gatos-Almaden Rd" and the city's "LOS GATOS-ALMADEN" agree).
+- If the index is a few days behind, the worst case is that we ask about a permit that has just been issued. The first email reads the city's live record, so it says where things really stand.
+
+Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /watch, with how many were open), `permit_watch_started` with `from` (house, watch, review_match when they said yes to "Is this the permit in review?", or number). `permit_watch_lookup` carries how many issued permits were open and how many in review matched (`review`).
 
 
 **When:** a permit is still open and work is underway.
