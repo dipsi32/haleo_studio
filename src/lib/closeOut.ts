@@ -13,6 +13,7 @@ import type { RecordRow } from "./homeRecord";
 import type { HouseAs } from "./homeIntent";
 import { lower, tidyName, workKind, type Reader } from "./houseReport";
 import type { PartKey } from "./projectScope";
+import { shortName } from "./homeSummary";
 
 /** The city's kind of work, as the /find job that would close it out. */
 const PART_FOR_KIND: Record<string, PartKey> = {
@@ -69,15 +70,17 @@ export const closeOut = (input: { rows: RecordRow[]; reader: Reader; as?: HouseA
   const buyer = reader === "deal" && input.as !== "seller";
   const seller = reader === "deal" && input.as === "seller";
   const kind = workKind({ description: r.detail.description ?? r.what, subtype: r.detail.type });
+  // The city's words go to whoever pulled it; the headline says the work plainly.
   const what = lower(r.what);
+  const plain = shortName(r.detail.description ?? r.what, r.detail.type);
   const when = r.year ? ` from ${r.year}` : "";
   const ref = r.permit ? ` (permit ${r.permit})` : "";
   const who = r.contractor ? tidyName(r.contractor) : null;
   const how = r.state === "expired" ? "expired without a final inspection" : "has been open for over two years";
 
   const headline: [string, string] = buyer
-    ? [`The ${what}${when}`, "never got its final sign-off."]
-    : [`Your ${what}${when}`, "never got its final sign-off."];
+    ? [`The ${plain}${when}`, "never got its final sign-off."]
+    : [`Your ${plain}${when}`, "never got its final sign-off."];
 
   const meaning = buyer
     ? "Ask the seller to get it finaled before you close, or to price it in. It's much easier to sort out now than after the keys change hands."
