@@ -1,6 +1,10 @@
 // "Continue with Google": one button, the same on every sign-in screen.
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { track } from "@/lib/analytics";
+import { GOOGLE_CLIENT_ID, buttonWidth, loadGis, makeNonce } from "@/lib/googleIdentity";
 
 export default function GoogleButton({ onClick, busy }: { onClick: () => void; busy?: boolean }) {
   return (
@@ -28,3 +32,96 @@ export const OrLine = () => (
     <span className="h-px flex-1 bg-border" />
   </div>
 );
+
+/**
+ * Google sign-in that stays on haleo.studio: Google's own button (and, with
+ * `oneTap`, its one-tap prompt) hands back an ID token, and Supabase signs in
+ * with it on this page. Google's screen then names haleo.studio, not the
+ * Supabase address. Until Google's script is ready, or if it never loads, the
+ * `fallback` button shows and runs the redirect flow (`onRedirect`).
+ */
+export function GoogleSignIn({
+  onRedirect,
+  onSignedIn,
+  onStart,
+  oneTap = false,
+  fallback,
+}: {
+  onRedirect: () => void;
+  onSignedIn?: () => void;
+  onStart?: () => void;
+  oneTap?: boolean;
+  fallback: React.ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  // The latest callbacks, without re-drawing Google's button when they change.
+  const cb = useRef({ onRedirect, onSignedIn, onStart });
+  cb.current = { onRedirect, onSignedIn, onStart };
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const g = await loadGis();
+      if (!alive || !g || !box.current) return;
+      let nonce = await makeNonce();
+      const init = () =>
+        g.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: nonce.hashed,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          itp_support: true,
+          use_fedcm_for_prompt: true,
+          callback: async ({ credential }: { credential: string }) => {
+            cb.current.onStart?.();
+            setSigningIn(true);
+            const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce: nonce.raw });
+            if (error) {
+              // The token didn't take: the redirect flow still works, so go that way rather than stop them.
+              track("login_failed", { method: "google_token", message: error.message });
+              setSigningIn(false);
+              cb.current.onRedirect();
+              return;
+            }
+            track("login_completed", { method: "google_token" });
+            cb.current.onSignedIn?.();
+            // A new nonce for any next attempt on this page.
+            nonce = await makeNonce();
+            init();
+          },
+        });
+      init();
+      g.accounts.id.renderButton(box.current, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        logo_alignment: "center",
+        width: buttonWidth(box.current.parentElement?.clientWidth ?? 320),
+      });
+      setReady(true);
+      if (oneTap) g.accounts.id.prompt();
+    })();
+    return () => {
+      alive = false;
+      window.google?.accounts?.id?.cancel?.();
+    };
+  }, [oneTap]);
+
+  return (
+    <div className="w-full">
+      {signingIn ? (
+        <p className="flex h-12 items-center justify-center gap-2 text-[15px] text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Signing you in…
+        </p>
+      ) : (
+        !ready && fallback
+      )}
+      {/* Google draws its button here; hidden until it has. */}
+      <div ref={box} className={ready && !signingIn ? "flex min-h-[44px] justify-center" : "hidden"} />
+    </div>
+  );
+}

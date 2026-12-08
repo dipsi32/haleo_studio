@@ -16,7 +16,7 @@ import CobrandLogo from "@/components/CobrandLogo";
 import { authMessage } from "@/lib/authMessages";
 import { useIntake } from "@/lib/intake";
 import CheckEmailCard from "@/components/auth/CheckEmailCard";
-import GoogleButton, { OrLine } from "@/components/auth/GoogleButton";
+import GoogleButton, { GoogleSignIn, OrLine } from "@/components/auth/GoogleButton";
 import { isMember, oauthError, oauthReturn, safeNext } from "@/lib/authReturn";
 import ForgotPasswordCard from "@/components/auth/ForgotPasswordCard";
 
@@ -225,7 +225,7 @@ const Login = () => {
           {/* Only when this backend has Google switched on (production); otherwise email alone. */}
           {providers.google && (
             <>
-          <GoogleButton onClick={handleGoogle} busy={busy} />
+          <GoogleSignIn oneTap onRedirect={handleGoogle} fallback={<GoogleButton onClick={handleGoogle} busy={busy} />} />
           <OrLine />
             </>
           )}

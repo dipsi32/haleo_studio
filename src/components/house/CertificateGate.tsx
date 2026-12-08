@@ -8,6 +8,7 @@ import { FileText, Loader2, Mail, ScrollText, Sparkles, Wrench } from "lucide-re
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { useAuthProviders } from "@/lib/useAuthProviders";
+import { GoogleSignIn } from "@/components/auth/GoogleButton";
 import type { HouseStory } from "@/lib/houseStory";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -87,14 +88,23 @@ export default function CertificateGate({ street, story, reason = "certificate" 
 
       <div className="mt-5 space-y-2">
         {providers.google && (
-          <button
-            type="button"
-            onClick={google}
-            disabled={busy}
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-foreground px-5 text-[15.5px] font-medium text-background transition-smooth hover:opacity-90 disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />} Continue with Google
-          </button>
+          <GoogleSignIn
+            onRedirect={google}
+            onStart={() => {
+              mark();
+              track("house_gate_google", { reason, via: "token" });
+            }}
+            fallback={
+              <button
+                type="button"
+                onClick={google}
+                disabled={busy}
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-foreground px-5 text-[15.5px] font-medium text-background transition-smooth hover:opacity-90 disabled:opacity-60"
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />} Continue with Google
+              </button>
+            }
+          />
         )}
         <Link
           to={`/login?mode=signup&next=${encodeURIComponent(here)}`}

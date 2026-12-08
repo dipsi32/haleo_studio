@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import Logo from "@/components/Logo";
 import CheckEmailCard from "@/components/auth/CheckEmailCard";
-import GoogleButton, { OrLine } from "@/components/auth/GoogleButton";
+import GoogleButton, { GoogleSignIn, OrLine } from "@/components/auth/GoogleButton";
 import { useAuthProviders } from "@/lib/useAuthProviders";
 import { isMember, oauthError, oauthReturn, safeNext } from "@/lib/authReturn";
 import { track } from "@/lib/analytics";
@@ -217,7 +217,7 @@ const ProLogin = () => {
           {googleError && <p role="alert" className="mb-4 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] leading-snug text-foreground">{googleError}</p>}
           {providers.google && (
             <>
-              <GoogleButton onClick={handleGoogle} busy={busy} />
+              <GoogleSignIn oneTap onRedirect={handleGoogle} fallback={<GoogleButton onClick={handleGoogle} busy={busy} />} />
               <OrLine />
             </>
           )}

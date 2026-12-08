@@ -71,7 +71,7 @@ In console.cloud.google.com:
 - Google comes back through the sign-in page (`/login?next=` or `/pro/login?next=`), never straight to a protected page, so a failure is explained there instead of bouncing (`src/lib/authReturn.ts`, event `login_failed`).
 - A guest session (made to send a brief without signing up) is not an account: `/login`, `/pro/login` and the header treat it as signed out.
 - Contractors get "Continue with Google" on `/pro/login` too.
-- Google's account screen says "continue to rpvetitrrdfycvoyxept.supabase.co" until Supabase has a custom domain (for example `auth.haleo.studio`, a paid add-on). Then add the new callback to the Google client.
+- Google sign-in runs on haleo.studio: Google's own button and One Tap (`GoogleSignIn`, `src/lib/googleIdentity.ts`) return an ID token that Supabase accepts with `signInWithIdToken`. Google's screen names haleo.studio instead of the Supabase project address, and a returning user signs in with one tap. It needs `GOOGLE_CLIENT_ID` in `deploy/production.env` (the same client as `GOOGLE_OAUTH_CLIENT_ID`), and `https://haleo.studio` among the client's Authorized JavaScript origins. If Google's script doesn't load, or the token is refused, the redirect flow takes over, and that one still shows the Supabase address. A Supabase custom domain (`auth.haleo.studio`, paid) would fix that last case too.
 
 ### 4. Sign-in emails through Resend
 
