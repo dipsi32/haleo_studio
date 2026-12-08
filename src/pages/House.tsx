@@ -7,6 +7,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
+import OutsideSanJose from "@/components/house/OutsideSanJose";
+import { areaForZip } from "../../supabase/functions/_shared/serviceArea";
 import SiteHeader from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
 import { jobOf, type JobKey } from "@/lib/projectCrews";
@@ -31,8 +33,11 @@ export default function House() {
   const [nudge, setNudge] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  const ready = looksLikeStreet(qStreet) && isSanJoseZip(qZip);
-  const address = useMemo(() => (ready ? houseAddress(qStreet, qZip) : undefined), [ready, qStreet, qZip]);
+  const ready = looksLikeStreet(qStreet) && /^\d{5}$/.test(qZip.trim());
+  // A ZIP that's never San José: say so here, and read nothing. Split ZIPs wait for the address (HouseReport).
+  const zipArea = useMemo(() => areaForZip(qZip), [qZip]);
+  const outside = ready && zipArea.inSanJose === false ? zipArea : null;
+  const address = useMemo(() => (ready && !outside ? houseAddress(qStreet, qZip) : undefined), [ready, outside, qStreet, qZip]);
   const home = useHomeData(address);
   const qFor = params.get("for");
   // Arrived from someone's House Wrapped (/wrapped): the story plays once it's read.
@@ -70,11 +75,8 @@ export default function House() {
   const lookUp = () => {
     if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add your 5-digit ZIP.");
-    // Outside San José: no dead end. They vote for their city, and we learn where to go next.
-    if (!isSanJoseZip(zip)) {
-      track("house_lookup", { zip: zip.trim(), outside: true });
-      return navigate(`/next?${new URLSearchParams({ zip: zip.trim(), from: "house" }).toString()}`);
-    }
+    // Outside San José: no dead end. The page says so and saves their spot (OutsideSanJose).
+    if (!isSanJoseZip(zip)) track("house_lookup", { zip: zip.trim(), outside: true });
     setNudge(null);
     setFormOpen(false);
     navigate(`${houseUrl(street, zip)}&for=${reader}${as ? `&as=${as}` : ""}${job ? `&job=${job}` : ""}${wrap ? "&wrap=1" : ""}`);
@@ -185,6 +187,15 @@ export default function House() {
             </ul>
           </div>
         </motion.div>
+        )}
+
+        {outside && "city" in outside && (
+          <div className="mt-6">
+            <OutsideSanJose street={qStreet} zip={qZip} city={outside.city} county={outside.county} why="zip" onRetry={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              setTimeout(() => streetRef.current?.focus(), 450);
+            }} />
+          </div>
         )}
 
         {address && (

@@ -243,6 +243,10 @@ export type AnalyticsEvent =
   | "house_closeout_ask"
   | "house_closeout_find"
   // "Keep me posted" on an open permit (/house), and the email links (/watch).
+  // /house for a home outside San José's city limits: shown (why: zip or place, county pocket or not).
+  // Moves: city_vote_cast from=house_outside.
+  | "house_outside_shown"
+  | "house_outside_retry"
   // /house "In short": a step's button used (which step), a permit opened in the plain-words list.
   | "house_summary_step"
   | "house_summary_permit"

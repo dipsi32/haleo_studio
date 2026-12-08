@@ -54,6 +54,18 @@ Then the cards it points to: permit alerts, close-out (its headline and the aler
 
 Events: `house_summary_step` (which step), `house_summary_permit` (a permit opened, by status).
 
+## Outside San José (`OutsideSanJose`)
+
+Haleo reads the City of San José's records, so a home outside the city limits gets a plain answer instead of an empty report: "This home is in Campbell. *We're only in San José so far.*", why (their city keeps its own records), and **Save my spot** (an email, plus the city when we don't know it). Each spot is a row in `city_votes` (`source: house_outside`), the same board as `/next`, and the email gets one note when Haleo reaches that city. "Typed it wrong, or it's a San José home? Check the address" reopens the form.
+
+How we know, and we only say "outside" on positive evidence (`_shared/serviceArea.ts`, tested):
+
+- **The ZIP.** San José's own ZIPs go straight through. ZIPs that are never San José (Santa Cruz 95060, Santa Clara 95054, Gilroy 95020...) get the card at once, with the town's name, and nothing is looked up. Anything outside 950/951 too. Split ZIPs (Campbell 95008, Cupertino 95014, Los Gatos 95030/95032, Milpitas 95035, Morgan Hill 95037, Santa Clara 95050/95051, Saratoga 95070, Coyote 95013, Mt Hamilton 95140) wait for the address.
+- **The address.** `lookup-address-risk` already places a matched street address for the hazard maps; it now also asks the Census geocoder which city that point is in (`raw_response.place`). Another city: the card. No city at all: unincorporated county land. San José has many county pockets with San José ZIPs, and their permits are filed with the county ("This home is on county land. *Its permits aren't San José's.*").
+- An address we couldn't place, or a ZIP-only match, is never turned away. Saved hazard rows from before this are read again once.
+
+Events: `house_outside_shown` (why: zip or place, county, known city), `house_outside_retry`, `city_vote_cast` with `from: house_outside`.
+
 ## Hierarchy (no repeats)
 
 1. **The card is the verdict.** (Since v4, In short leads and the card follows the cards it points to.) Pinned on the left on desktop, first on phones: address, verdict, three tiles (this house, the ground, the street), and one line saying what to do about the most important tile. The share actions sit right under it: Share the card, Text it (phones) or Copy as text, Download, Hide my house number.

@@ -20,6 +20,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ProjectCrews } from "@/components/house/HouseLead";
 import QuoteRequest from "@/components/house/QuoteRequest";
 import CloseOut from "@/components/house/CloseOut";
+import OutsideSanJose from "@/components/house/OutsideSanJose";
 import HouseSummary from "@/components/house/HouseSummary";
 import { homeSummary } from "@/lib/homeSummary";
 import KeepPosted from "@/components/house/KeepPosted";
@@ -127,6 +128,9 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
 
   const jump = useContractorJump({ from: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/house", zip, street: r.street?.name ?? streetOf(street) });
   if (!data.settled && !(data.parcel && data.signal && data.cityDone)) return <Reading data={data} />;
+  // The Census places this address outside San José's city limits (a split ZIP, or a county pocket).
+  const place = data.signal?.raw_response?.place;
+  if (place && place.inSanJose === false && "city" in place) return <OutsideSanJose street={street} zip={zip} city={place.city} county={place.county} why="place" onRetry={onAnother} />;
 
   const streetName = r.street?.name ?? streetOf(street);
   const historyUrl = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}) }).toString()}`;

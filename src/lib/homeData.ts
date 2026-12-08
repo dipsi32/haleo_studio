@@ -1,6 +1,7 @@
 // The saved lookups behind a home's record: hazard signals and the parcel's
 // permit history, and when a saved copy can be trusted. Pure; tested in
 // homeData.test.ts. The fetching lives in useHomeData.ts.
+import type { Area } from "../../supabase/functions/_shared/serviceArea";
 
 export type RiskSignal = {
   address_key: string;
@@ -18,6 +19,8 @@ export type RiskSignal = {
     fire?: { approximate?: boolean };
     /** Which hazard checks actually ran. Missing on rows saved before this was tracked. */
     checked?: { fire?: boolean; flood?: boolean; seismic?: boolean };
+    /** Which city the address is in, from the Census (see _shared/serviceArea.ts). Missing on older rows. */
+    place?: Area;
   } | null;
 };
 
@@ -92,7 +95,9 @@ export const parcelIsFresh = (row: ParcelHistory | null | undefined, now = new D
 /** Saved hazard checks are trusted only when all three ran, within the month. */
 export const riskIsFresh = (row: RiskSignal | null | undefined, now = new Date()): boolean => {
   const c = row?.raw_response?.checked;
-  return !!row?.lookup_succeeded && !!c?.fire && !!c?.flood && !!c?.seismic && age(row.last_checked_at, now) < 30 * DAY;
+  // Saved before we asked which city a matched address is in: read again once.
+  const placed = row?.raw_response?.geocodeLevel !== "address" || !!row?.raw_response?.place;
+  return !!row?.lookup_succeeded && !!c?.fire && !!c?.flood && !!c?.seismic && placed && age(row.last_checked_at, now) < 30 * DAY;
 };
 
 export const addressKey = (a: { street?: string; city?: string; state?: string; zip?: string }): string =>
