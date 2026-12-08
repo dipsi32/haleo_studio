@@ -2,6 +2,8 @@
 
 A free lookup: an address in, the home's public record out, read for the person holding it.
 
+**One door.** Before an address is in, `/house` shows the same address step as the homepage (`components/home/AddressStep.tsx`): "Every home has a story. Read yours.", with the history sample beside it. The homepage's "Just curious? Look it up" goes straight to `/house`, and old `/?for=look` links redirect there. A buyer or seller who lands on `/house?as=…` gets their own words; `?wrap=1` keeps its own.
+
 ## The shape of the report
 
 1. **Who's reading.** *I live here* · *Planning a project* · *Buying or selling*. The facts are the same; the next steps change. The choice rides in the link (`?for=owner|project|deal`), so a report an agent sends opens the way they read it.

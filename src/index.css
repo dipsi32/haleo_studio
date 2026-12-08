@@ -133,8 +133,11 @@
     @apply border-border;
   }
 
+  /* clip, not hidden: hidden on both html and body makes body its own scroll box,
+     and every sticky bottom button stops sticking. Older browsers fall back to hidden. */
   html, body {
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {

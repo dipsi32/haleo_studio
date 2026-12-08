@@ -8,28 +8,54 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { timelineLine, type TimelineLine } from "@/lib/permitTimeline";
+import { Clock } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
 
-type Props = { zip: string; job: string; permits: string; variant?: "line" | "card"; className?: string };
+type Props = {
+  zip: string;
+  job: string;
+  permits: string;
+  /** "item": one entry in /find's "Before you call anyone" (BeforeYouCall). */
+  variant?: "line" | "card" | "item";
+  className?: string;
+  /** Told once the numbers are in (or aren't), so a section around it can show or stay hidden. */
+  onReady?: (shown: boolean) => void;
+};
 
-export default function PermitTimeline({ zip, job, permits, variant = "line", className }: Props) {
+export default function PermitTimeline({ zip, job, permits, variant = "line", className, onReady }: Props) {
   const [line, setLine] = useState<TimelineLine | null>(null);
   useEffect(() => {
     let alive = true;
     supabase.functions
       .invoke("permit-timeline", { body: { zip, job } })
       .then(({ data }) => {
-        if (!alive || !data?.ok || !Array.isArray(data.days)) return;
-        const l = timelineLine({ days: data.days, zip, permits, since: data.since });
+        if (!alive) return;
+        const l = data?.ok && Array.isArray(data.days) ? timelineLine({ days: data.days, zip, permits, since: data.since }) : null;
         setLine(l);
+        onReady?.(!!l);
         if (l) track("find_timeline_shown", { job, zip, n: l.n });
       })
-      .catch(() => {});
+      .catch(() => alive && onReady?.(false));
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zip, job, permits]);
   if (!line) return null;
+  if (variant === "item")
+    return (
+      <div className={`flex gap-3 ${className ?? ""}`}>
+        <Clock className="mt-1 h-4 w-4 shrink-0 text-accent" />
+        <div className="min-w-0">
+          <p className="text-[16px] font-semibold leading-snug">{line.text}</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-foreground/80">{line.so}</p>
+          <p className="mt-2 text-[13px] leading-snug text-muted-foreground">
+            <SourceBadge source="ours" className="mr-1.5" />
+            {line.detail}
+          </p>
+        </div>
+      </div>
+    );
   if (variant === "card")
     return (
       <section aria-label="How long permits take here" className={`rounded-2xl border border-border bg-card p-5 shadow-soft md:p-6 ${className ?? ""}`}>

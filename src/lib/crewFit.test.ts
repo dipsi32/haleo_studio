@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workKind } from "./houseReport";
-import { bare, crewChecks, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordHook, recordLead, signoffs, type HomeWork } from "./crewFit";
+import { bare, checkTally, crewChecks, crewGlance, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordHook, recordLead, signoffs, type CrewCheck, type HomeWork } from "./crewFit";
 import { crewsForJob, jobOf } from "./projectCrews";
 import type { AreaCrew } from "./areaContractors";
 
@@ -166,4 +166,17 @@ it("recordHook shows the digging, then what matters", () => {
   expect(recordHook({ permits: 14, since: 1978, project: "kitchen remodel", count: 1 })).toEqual({ lead: "We dug through all 14 permits on your home, back to 1978.", turn: "One of them matters for your kitchen remodel." });
   expect(recordHook({ permits: 1, since: 2020, project: "", count: 1 })).toEqual({ lead: "We dug through the one permit on your home.", turn: "It matters for your project." });
   expect(recordHook({ permits: 9, since: null, project: "roof", count: 2 }).turn).toBe("Two of them matter for your roof.");
+});
+
+describe("crewGlance", () => {
+  const row = (id: CrewCheck["id"], value: string, mark: CrewCheck["mark"] = "good"): CrewCheck => ({ id, label: id, value, mark });
+  it("says the job and how lately, in one line", () => {
+    expect(crewGlance([row("job", "1 kitchen permit in 95124"), row("near", "In 95124: Hilary Dr", "plain"), row("recent", "Latest Nov 2026")])).toBe("1 kitchen permit in 95124 · latest Nov 2026");
+  });
+  it("leaves out what it doesn't have", () => {
+    expect(crewGlance([row("job", "2 bathroom permits in 95124")])).toBe("2 bathroom permits in 95124");
+  });
+  it("counts what lines up and what's worth asking", () => {
+    expect(checkTally([row("job", "x"), row("near", "x", "plain"), row("recent", "x"), row("license", "x", "unknown"), row("signoffs", "x", "note")])).toEqual({ good: 2, ask: 2 });
+  });
 });

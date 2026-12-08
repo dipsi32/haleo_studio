@@ -11,7 +11,7 @@ import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { useAreaContractors } from "@/lib/useAreaData";
 import { crewsForJob, JOBS, jobOf, type Job, type JobKey, type ProjectCrew } from "@/lib/projectCrews";
-import { crewChecks, leadLine, onThisHome, rankSteps, type CheckMark, type HomeWork } from "@/lib/crewFit";
+import { checkTally, crewChecks, crewGlance, leadLine, onThisHome, rankSteps, type CheckMark, type HomeWork } from "@/lib/crewFit";
 import { useInspections } from "@/lib/useContractorRecord";
 import { useStateLicense } from "@/lib/useStateLicense";
 import type { Step } from "@/lib/houseReport";
@@ -246,6 +246,7 @@ export function CrewCard({
   on,
   onToggle,
   onOpen,
+  fold = false,
 }: {
   crew: ProjectCrew;
   lead: string | null;
@@ -257,7 +258,10 @@ export function CrewCard({
   on: boolean;
   onToggle: () => void;
   onOpen: () => void;
+  /** /find: a name and one line of facts, the five checks a tap away, so the three fit on one screen. */
+  fold?: boolean;
 }) {
+  const [shown, setShown] = useState(false);
   const inspections = useInspections(c.id, check);
   const license = useStateLicense(c.id);
   const checks = crewChecks(c, job, zip, { inspections, checking: check && !inspections, license });
@@ -274,6 +278,27 @@ export function CrewCard({
       {on && <Check className="h-4 w-4" strokeWidth={2.5} />}
     </button>
   );
+  const open = !fold || shown;
+  const tally = checkTally(checks);
+  const peek = fold && (
+    <button
+      type="button"
+      aria-expanded={shown}
+      onClick={() => {
+        if (!shown) track("find_crew_checks_opened", { general: c.general, on_street: c.mine });
+        setShown((x) => !x);
+      }}
+      className="mt-2 inline-flex min-h-[36px] items-center gap-2 rounded-full border border-border/80 py-1 pl-2.5 pr-3 text-[13px] font-semibold text-foreground/80 transition-smooth hover:border-foreground/40"
+    >
+      <span className="flex items-center gap-1" aria-hidden>
+        {checks.map((x) => (
+          <span key={x.id} className="grid h-3.5 w-3.5 place-items-center">{MARK[x.mark]}</span>
+        ))}
+      </span>
+      {shown ? "Hide the checks" : tally.ask ? `${tally.good} line up · ${tally.ask} to ask` : "How they check out"}
+      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${shown ? "rotate-180" : ""}`} />
+    </button>
+  );
   const list = (
     <>
       {here && (
@@ -281,7 +306,7 @@ export function CrewCard({
           <HomeIcon className="h-3 w-3 shrink-0 text-sage" /> Worked on your home{here.year ? ` in ${here.year}` : ""} ({here.what.toLowerCase()})
         </p>
       )}
-      <ul className="mt-2.5 divide-y divide-border/60 rounded-xl border border-border/70" aria-label={`How ${c.name} measures up`}>
+      {open && <ul className="mt-2.5 divide-y divide-border/60 rounded-xl border border-border/70" aria-label={`How ${c.name} measures up`}>
         {checks.map((x) => (
           <li key={x.id} className="grid grid-cols-[1rem_1fr] items-start gap-x-2.5 px-3 py-2 sm:grid-cols-[1rem_14.5rem_1fr]">
             <span className="mt-[3px] grid h-3.5 w-4 place-items-center">{MARK[x.mark]}</span>
@@ -289,10 +314,11 @@ export function CrewCard({
             <span className="col-start-2 text-[14px] leading-snug text-foreground sm:col-start-3">{x.value}</span>
           </li>
         ))}
-      </ul>
+      </ul>}
     </>
   );
-  const record = (
+  const glance = fold && <p className="mt-1 text-[14px] leading-snug text-foreground/75">{crewGlance(checks)}</p>;
+  const record = open && (
     <button type="button" onClick={onOpen} className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[14px] font-semibold underline-offset-4 hover:underline">
       Check their record <ArrowRight className="h-3.5 w-3.5" />
     </button>
@@ -305,8 +331,15 @@ export function CrewCard({
         <div className="mt-1.5 flex items-start gap-3">
           {box}
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[22px] font-semibold leading-tight md:text-[22px]">{c.name}</p>
+            {fold ? (
+              <button type="button" onClick={onOpen} className="text-left font-display text-[22px] font-semibold leading-tight underline-offset-4 hover:underline">
+                {c.name}
+              </button>
+            ) : (
+              <p className="font-display text-[22px] font-semibold leading-tight md:text-[22px]">{c.name}</p>
+            )}
             {lead && <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/80">{lead}</p>}
+            {peek}
             {list}
             {record}
           </div>
@@ -319,7 +352,15 @@ export function CrewCard({
       <div className="flex items-start gap-3">
         {box}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-semibold">{c.name}</p>
+          {fold ? (
+            <button type="button" onClick={onOpen} className="block max-w-full truncate text-left text-[16px] font-semibold underline-offset-4 hover:underline">
+              {c.name}
+            </button>
+          ) : (
+            <p className="truncate text-[16px] font-semibold">{c.name}</p>
+          )}
+          {glance}
+          {peek}
           {list}
           {record}
         </div>
