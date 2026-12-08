@@ -6,7 +6,7 @@
 // The reading lives in src/lib/houseReport.ts.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
 import { houseReport, lower, shareMessage, type Reader } from "@/lib/houseReport";
@@ -92,6 +92,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   const [requestFor, setRequestFor] = useState<Picked[] | null>(null);
   const [sentReq, setSentReq] = useState<SavedRequest | null>(() => loadRequest(hk));
   const [copied, setCopied] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
   // Arrived from someone's House Wrapped: their story plays, for members.
@@ -211,50 +212,42 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   return (
     <div className="mx-auto max-w-xl space-y-6">
       {jump.element}
-      {/* In short: the answer and what to do. Its steps jump to the cards below. */}
-      <HouseSummary summary={summary} street={street} />
-      {/* Then the whole history: what's inside that this page doesn't show, behind one door. Right under the answer, because it's what they came for. */}
+      {/* In short: the answer, and what to do. Each step opens its action in place, so there's one card to read. */}
+      <HouseSummary
+        summary={summary}
+        street={street}
+        panels={{
+          close: <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} bare />,
+          watch: <KeepPosted rows={r.rows} street={street} zip={zip} bare />,
+          keep: <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />,
+        }}
+      />
+      {/* Then the one big thing: the whole history. */}
       {owned ? (
         <HistoryDoor href={historyUrl} rows={r.rows} buyer={as === "buyer"} />
       ) : (
         <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={false} as={as ?? null} from="house" />
       )}
 
-      {/* A permit underway: updates. */}
-      <div id="keep-posted" className="scroll-mt-24">
-        <KeepPosted rows={r.rows} street={street} zip={zip} />
-      </div>
-      {/* Only when the record calls for it: an unfinished permit gets who closes it. */}
-      <div id="close-out" className="scroll-mt-24 empty:hidden">
-        <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} />
-      </div>
-      {/* The card to share, folded away: it repeats the record, so it waits until they want it. The summary's "Share or save it" opens it. */}
-      <details
-        id="share-card"
-        className="group scroll-mt-24 rounded-3xl border border-border bg-card"
-        onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && track("house_card_opened", { from: "house" })}
-      >
-        <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
-          <span>
-            <span className="block text-[15px] font-semibold">Make a card to share</span>
-            <span className="block text-[13px] text-muted-foreground">Your record on one image, for a buyer's agent, an insurer or Nextdoor.</span>
-          </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="px-4 pb-5">
-          <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />
-        </div>
-      </details>
-
-      {/* The loops, quietly: the next house, and the neighbor. */}
+      {/* The loops, quietly: the neighbor, and the card to share. ("Look up another" is at the top.) */}
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[14px] text-muted-foreground">
-        <button type="button" onClick={onAnother} className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline">
-          Touring another house? Look it up
-        </button>
         <button type="button" onClick={shareTool} className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline">
           {copied ? "Link copied" : "Send a neighbor the lookup"}
         </button>
+        {!summary.steps.some((x) => x.id === "keep") && (
+          <button
+            type="button"
+            onClick={() => {
+              setCardOpen((o) => !o);
+              if (!cardOpen) track("house_card_opened", { from: "house" });
+            }}
+            className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {cardOpen ? "Hide the house card" : "Share your house card"}
+          </button>
+        )}
       </p>
+      {cardOpen && <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />}
 
       <AnimatePresence>
         {wrapOpen && (

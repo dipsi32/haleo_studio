@@ -21,6 +21,8 @@ type Props = {
   startOpen?: boolean;
   /** Where it was started, for the events. */
   from?: "house" | "watch" | "number";
+  /** Inside the summary's step, which already names the permit: just the email field. */
+  bare?: boolean;
 };
 
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -33,11 +35,11 @@ const SORRY: Record<string, string> = {
   limit: "You're already watching 10 permits with this email.",
 };
 
-export default function KeepPosted({ rows, street, zip, row: only, startOpen = false, from = "house" }: Props) {
+export default function KeepPosted({ rows, street, zip, row: only, startOpen = false, from = "house", bare = false }: Props) {
   const row = only ?? rows.find((r) => r.state === "in_progress" && r.permit);
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
-  const [open, setOpen] = useState(startOpen);
+  const [open, setOpen] = useState(startOpen || bare);
   const [email, setEmail] = useState(member ? user?.email ?? "" : "");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<null | { confirmed: boolean }>(null);
@@ -60,7 +62,8 @@ export default function KeepPosted({ rows, street, zip, row: only, startOpen = f
   };
 
   return (
-    <section aria-label="Updates on your open permit" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <section aria-label="Updates on your open permit" className={bare ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"}>
+      {!bare && (
       <div className="flex items-start gap-3">
         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-soft-foreground">
           <Bell className="h-5 w-5" strokeWidth={1.8} />
@@ -73,6 +76,7 @@ export default function KeepPosted({ rows, street, zip, row: only, startOpen = f
           </p>
         </div>
       </div>
+      )}
       {!open && !done && (
         <button
           type="button"
@@ -97,8 +101,10 @@ export default function KeepPosted({ rows, street, zip, row: only, startOpen = f
             onSubmit={submit}
             className="overflow-hidden"
           >
-            <p className={`mt-3 text-[14px] leading-[1.4] text-muted-foreground ${from === "watch" ? "sr-only" : ""}`}>
-              We check the city's record a few times a day and write only when something moves: an inspection marked done, the final, or an expiry date coming up.
+            <p className={`${bare ? "" : "mt-3 "}text-[14px] leading-[1.4] text-muted-foreground ${from === "watch" ? "sr-only" : ""}`}>
+              {bare
+                ? "We'll email only when it moves: an inspection done, the final, or an expiry coming up."
+                : "We check the city's record a few times a day and write only when something moves: an inspection marked done, the final, or an expiry date coming up."}
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <label className="sr-only" htmlFor={`watch-email-${row.permit}`}>

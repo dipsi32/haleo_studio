@@ -13,11 +13,19 @@ import type { RecordRow } from "@/lib/homeRecord";
 import type { HouseAs } from "@/lib/homeIntent";
 import { SourceBadge } from "@/components/quote/QuoteBits";
 
-type Props = { rows: RecordRow[]; reader: Reader; as?: HouseAs | null; street: string; zip: string };
+type Props = {
+  rows: RecordRow[];
+  reader: Reader;
+  as?: HouseAs | null;
+  street: string;
+  zip: string;
+  /** Inside the summary's step, which already names the permit: just what it means and what to do. */
+  bare?: boolean;
+};
 
 const onPhone = () => typeof navigator !== "undefined" && /iPhone|iPad|Android/i.test(navigator.userAgent);
 
-export default function CloseOut({ rows, reader, as, street, zip }: Props) {
+export default function CloseOut({ rows, reader, as, street, zip, bare = false }: Props) {
   const c = useMemo(() => closeOut({ rows, reader, as, street, zip }), [rows, reader, as, street, zip]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -39,14 +47,18 @@ export default function CloseOut({ rows, reader, as, street, zip }: Props) {
   );
 
   return (
-    <section aria-label="Close out the unfinished permit" className="rounded-2xl border border-border bg-card p-5 md:p-6">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {c.count === 1 ? "One thing to close out" : `${c.count} things to close out`}
-      </p>
-      <h2 className="mt-1.5 text-[22px] font-semibold leading-[1.2] tracking-[-0.015em]">
-        {c.headline[0]} <span className="text-muted-foreground">{c.headline[1]}</span>
-      </h2>
-      <p className="mt-2 text-[15px] leading-[1.45]">
+    <section aria-label="Close out the unfinished permit" className={bare ? "" : "rounded-2xl border border-border bg-card p-5 md:p-6"}>
+      {!bare && (
+        <>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            {c.count === 1 ? "One thing to close out" : `${c.count} things to close out`}
+          </p>
+          <h2 className="mt-1.5 text-[22px] font-semibold leading-[1.2] tracking-[-0.015em]">
+            {c.headline[0]} <span className="text-muted-foreground">{c.headline[1]}</span>
+          </h2>
+        </>
+      )}
+      <p className={`${bare ? "" : "mt-2 "}text-[15px] leading-[1.45]`}>
         {c.meaning} <SourceBadge source="ours" className="ml-0.5" />
       </p>
 

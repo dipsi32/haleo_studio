@@ -60,6 +60,10 @@ The permit list is gone from the page; the permits live in the history. Order fo
 
 `HistoryDoor` (`src/lib/historyDoor.ts`) shows only what this page doesn't: inspector notes, the city's scans, contractors by name (zeros left out, never "none"), and the oldest thing on file ("It goes back to 1984: an addition."). Headline: "We went through all 6 permits on your home. Here's what's inside." Events: `house_history_door_shown` (view) and `house_history_opened` (tap), so the door's open rate is one ratio; `house_card_opened` for the folded card.
 
+## v6: one card, one big button
+
+The page is two things: **In short** (the answer, then numbered steps) and the **history** (unlock or door). Each step opens its action in place (`HouseSummary` `panels`): "close" opens `CloseOut bare`, "watch" opens `KeepPosted bare`, and "keep" opens the share card. The separate Keep posted / Close out / share cards are gone, and so are the facts grid and the "signed off" explainer. The sub line shows only when no step opens in place, because the step already names the permit. On `/house`, `HistoryUnlock` is compact: "Every permit since 1984, in one report.", three plain-named rows, and the button. It doesn't repeat what's unfinished. The footer keeps the neighbor link and "Share your house card".
+
 ## Outside San José (`OutsideSanJose`)
 
 Haleo reads the City of San José's records, so a home outside the city limits gets a plain answer instead of an empty report: "This home is in Campbell. *We're only in San José so far.*", why (their city keeps its own records), and **Save my spot** (an email, plus the city when we don't know it). Each spot is a row in `city_votes` (`source: house_outside`), the same board as `/next`, and the email gets one note when Haleo reaches that city. "Typed it wrong, or it's a San José home? Check the address" reopens the form.
