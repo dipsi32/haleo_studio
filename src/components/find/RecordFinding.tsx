@@ -25,6 +25,8 @@ type Props = {
   project: string;
   /** Closed until they ask, and without the request note (/find). */
   optIn?: boolean;
+  /** Without its own card, as one entry in a list (/find's BeforeYouCall). */
+  plain?: boolean;
   className?: string;
 };
 
@@ -45,14 +47,14 @@ const Findings = ({ heads }: { heads: HeadsUp[] }) => (
   </ul>
 );
 
-export default function RecordFinding({ heads, permits, since, address, project, optIn, className = "" }: Props) {
+export default function RecordFinding({ heads, permits, since, address, project, optIn, plain, className = "" }: Props) {
   const [open, setOpen] = useState(false);
   if (!heads.length) return null;
 
   if (optIn) {
     const hook = recordHook({ permits, since, project, count: heads.length });
     return (
-      <section aria-label="From your home's permit record" className={`rounded-2xl border border-border bg-card shadow-soft ${className}`}>
+      <section aria-label="From your home's permit record" className={`${plain ? "" : "rounded-2xl border border-border bg-card shadow-soft"} ${className}`}>
         <button
           type="button"
           aria-expanded={open}
@@ -60,7 +62,7 @@ export default function RecordFinding({ heads, permits, since, address, project,
             if (!open) track("find_record_opened", { count: heads.length, permits });
             setOpen((x) => !x);
           }}
-          className="flex w-full items-start gap-3 p-4 text-left md:p-5"
+          className={`flex w-full items-start gap-3 text-left ${plain ? "" : "p-4 md:p-5"}`}
         >
           <ScrollText className="mt-1 h-4 w-4 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
@@ -74,7 +76,7 @@ export default function RecordFinding({ heads, permits, since, address, project,
         <AnimatePresence initial={false}>
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-              <div className="border-t border-border px-4 pb-5 pt-4 md:px-5">
+              <div className={plain ? "pl-7 pt-4" : "border-t border-border px-4 pb-5 pt-4 md:px-5"}>
                 <Findings heads={heads} />
               </div>
             </motion.div>

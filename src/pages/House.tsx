@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
+import AddressStep from "@/components/home/AddressStep";
 import { areaForZip } from "../../supabase/functions/_shared/serviceArea";
 import SiteHeader from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
@@ -106,6 +107,16 @@ export default function House() {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setTimeout(() => streetRef.current?.focus(), 450);
   };
+
+  // Before an address is in: the same step the homepage uses, so looking a home up feels the same wherever they start.
+  // A buyer or seller who lands here keeps their view; "Your house, wrapped" keeps its own words below.
+  if (!ready && !wrap)
+    return (
+      <main className="min-h-screen bg-cream">
+        <SiteHeader floating={false} />
+        <AddressStep intent={as === "buyer" ? "buy" : as === "seller" ? "sell" : "look"} onGo={navigate} />
+      </main>
+    );
 
   return (
     <main className="min-h-screen bg-background">

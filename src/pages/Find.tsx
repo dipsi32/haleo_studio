@@ -23,13 +23,12 @@ import { useContractorJump } from "@/components/house/ContractorJump";
 import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
-import TakeItFromHere from "@/components/find/TakeItFromHere";
+import TakeItFromHere, { OfferAsk } from "@/components/find/TakeItFromHere";
+import BeforeYouCall from "@/components/find/BeforeYouCall";
 import PremiumStory from "@/components/find/PremiumStory";
-import PermitTimeline from "@/components/find/PermitTimeline";
 import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
 import { TIMELINE_WORDS } from "../../supabase/functions/_shared/permitTimeline";
-import RecordFinding from "@/components/find/RecordFinding";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -167,6 +166,22 @@ function Flow({
     setPicked(next);
   };
   const loading = area.status === "idle" || area.status === "loading";
+  const found = !loading && area.status !== "failed" && ranked.length > 0;
+  // The inline ask and the sticky one are the same button: only one shows at a time.
+  // (Watched by element, not ref: the button only appears once the list has loaded.)
+  const [askEl, askRef] = useState<HTMLButtonElement | null>(null);
+  const [askInView, setAskInView] = useState(false);
+  useEffect(() => {
+    if (!askEl || typeof IntersectionObserver === "undefined") return setAskInView(false);
+    const io = new IntersectionObserver(([e]) => setAskInView(e.isIntersecting), { threshold: 0.6 });
+    io.observe(askEl);
+    return () => io.disconnect();
+  }, [askEl]);
+  // "your kitchen", "your house": what they'd come out to see.
+  const seeWhat = (() => {
+    const sp = scopeSpace(scope);
+    return sp === "the area" ? "the job" : sp.replace(/^the /, "your ");
+  })();
   const jump = useContractorJump({ from: window.location.pathname + window.location.search, zip, street: streetName });
 
   // The brief they're building, fresh for this project.
@@ -349,8 +364,24 @@ function Flow({
                   {jobKey === "other" ? "Your project" : job.label} · {zip}
                 </p>
                 <h1 className={headline}>
-                  {noPermits?.kind === "none" ? "Who fits" : noPermits ? "Three remodelers near you," : "The three who fit"}{" "}
-                  <em className="not-italic text-muted-foreground">{noPermits?.kind === "remodelers" ? "for" : "your"} {noPermits?.kind === "remodelers" ? `your ${scopeTitle(scope)}` : scopeTitle(scope)}.</em>
+                  {noPermits?.kind === "none" ? (
+                    <>
+                      Who fits <em className="not-italic text-muted-foreground">your {scopeTitle(scope)}.</em>
+                    </>
+                  ) : noPermits ? (
+                    <>
+                      Three remodelers near you, <em className="not-italic text-muted-foreground">for your {scopeTitle(scope)}.</em>
+                    </>
+                  ) : found ? (
+                    // The moment they have names: say it like good news, then what it's for.
+                    <>
+                      Found them. <em className="not-italic text-muted-foreground">{ranked.length < TOP ? `The ${ranked.length === 1 ? "one" : "two"} who fit` : "The three who fit"} your {scopeTitle(scope)}.</em>
+                    </>
+                  ) : (
+                    <>
+                      The three who fit <em className="not-italic text-muted-foreground">your {scopeTitle(scope)}.</em>
+                    </>
+                  )}
                 </h1>
                 {from ? (
                   <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">
@@ -359,7 +390,7 @@ function Flow({
                 ) : (
                   <p className="mt-3 text-[16px] leading-relaxed text-foreground/75 md:text-[16px]">
                     <span className="italic">"{said}"</span>
-                    {!noPermits && ` We read every permit in ${zip} and matched it to yours.`}
+                    {!noPermits && ` We read every permit in ${zip} and found who's done work like yours.`}
                   </p>
                 )}
 
@@ -406,6 +437,7 @@ function Flow({
                             zip={zip}
                             home={home}
                             check={i < TOP}
+                            fold
                             on={chosen.has(c.id)}
                             onToggle={() => toggle(c.id)}
                             onOpen={() => {
@@ -429,27 +461,45 @@ function Flow({
                         </button>
                       )}
                     </div>
-                    {/* Two things we found reading the records, after the names so the list keeps the focus:
-                        how long permits like theirs take here (a card), and what their own home's record
-                        means for this job (one row, opened only if they want it). */}
-                    {rooms === 1 && TIMELINE_WORDS[jobKey] && <PermitTimeline zip={zip} job={jobKey} permits={job.permits} variant="card" className="mt-7" />}
-                    {recordReady && heads.length > 0 && (
-                      <RecordFinding heads={heads} permits={realRows.length} since={since} address={addressOf(street)} project={projectLabel} optIn className="mt-3" />
-                    )}
-                    {/* The names are free. The weeks after them are what we sell. */}
-                    <PremiumStory from="find" className="mt-8" />
+                    {/* The ask comes the moment they have names: one question, one button. */}
+                    <OfferAsk
+                      ref={askRef}
+                      space={seeWhat}
+                      count={chosenCrews.length}
+                      onTake={() => {
+                        track("find_offer_clicked", { job: jobKey, count: chosenCrews.length, where: "inline" });
+                        setDetails(true);
+                      }}
+                      className="mt-6"
+                    />
+                    {/* Then the story, for anyone who wants to see what that changes, and what the $49 covers. */}
+                    <h2 className="mt-12 font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em]">
+                      Same kitchen, two neighbors. <span className="text-muted-foreground">Mike does it all himself. John hands it to us. Watch whose work starts first.</span>
+                    </h2>
+                    <PremiumStory from="find" className="mt-4" />
                     <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-4" />
-                    <Sticky>
+                    {/* Last, what we noticed reading the records, left with them like a friend would. */}
+                    <BeforeYouCall
+                      timeline={rooms === 1 && TIMELINE_WORDS[jobKey] ? { zip, job: jobKey, permits: job.permits } : null}
+                      heads={recordReady ? heads : []}
+                      permits={realRows.length}
+                      since={since}
+                      address={addressOf(street)}
+                      project={projectLabel}
+                      className="mt-12"
+                    />
+                    {/* The same button, at the bottom of the screen, whenever the one above is out of sight. */}
+                    <Sticky hidden={askInView}>
                       <button
                         type="button"
                         disabled={!chosenCrews.length}
                         onClick={() => {
-                          track("find_offer_clicked", { job: jobKey, count: chosenCrews.length });
+                          track("find_offer_clicked", { job: jobKey, count: chosenCrews.length, where: "sticky" });
                           setDetails(true);
                         }}
                         className={primary}
                       >
-                        {chosenCrews.length ? `Take it off my hands · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
+                        {chosenCrews.length ? `Yes, take it from here · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
                       </button>
                       <p className="mt-2 text-center text-[12px] text-muted-foreground">Or tap a name to call them yourself. That part's free.</p>
                     </Sticky>
@@ -690,6 +740,13 @@ function Flow({
 }
 
 /** The one action, pinned to the bottom of the screen on a phone and at the end of the content on a computer. */
-function Sticky({ children }: { children: React.ReactNode }) {
-  return <div className="sticky bottom-0 z-10 -mx-5 mt-6 bg-gradient-to-t from-cream via-cream to-cream/0 px-5 pb-4 pt-6 sm:-mx-6 sm:px-6">{children}</div>;
+function Sticky({ children, hidden = false }: { children: React.ReactNode; hidden?: boolean }) {
+  return (
+    <div
+      aria-hidden={hidden || undefined}
+      className={`sticky bottom-0 z-10 -mx-5 mt-6 bg-gradient-to-t from-cream via-cream to-cream/0 px-5 pb-4 pt-6 transition-all duration-300 sm:-mx-6 sm:px-6 ${hidden ? "pointer-events-none translate-y-4 opacity-0" : ""}`}
+    >
+      {children}
+    </div>
+  );
 }

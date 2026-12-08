@@ -55,6 +55,22 @@ export const CHECK_LABEL: Record<CrewCheck["id"], string> = {
   license: FIT_QUESTION.license,
 };
 
+/**
+ * One line per card, for the folded list on /find: what they've done here and
+ * how lately, from the same checks ("1 kitchen permit in 95124 · latest Nov 2026").
+ * The rest waits behind "How they check out".
+ */
+export function crewGlance(checks: CrewCheck[]): string {
+  const job = checks.find((c) => c.id === "job")?.value;
+  const recent = checks.find((c) => c.id === "recent")?.value;
+  return [job, recent && recent[0].toLowerCase() + recent.slice(1)].filter(Boolean).join(" · ");
+}
+
+/** How many of the checks line up, and how many are worth asking about or not checked yet. */
+export function checkTally(checks: CrewCheck[]): { good: number; ask: number } {
+  return { good: checks.filter((c) => c.mark === "good").length, ask: checks.filter((c) => c.mark === "note" || c.mark === "unknown").length };
+}
+
 /** A permit on this home's record, reduced to what matching needs. */
 export type HomeWork = { kind: string; what: string; year: number | null; contractor: string | null; open: boolean; words: string };
 
