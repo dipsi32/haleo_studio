@@ -1,11 +1,13 @@
 // /watch with no email link: the front door to permit alerts. One address in;
 // every permit underway there, each with "Email me when the city updates it".
 // Same record as /house (useHomeData + houseReport); the address lives in the
-// URL so a link reopens it.
+// URL so a link reopens it. A permit still in plan review isn't in that
+// record yet, so it's watched by number (WatchByNumber).
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Loader2 } from "lucide-react";
 import KeepPosted from "@/components/house/KeepPosted";
+import WatchByNumber from "@/components/house/WatchByNumber";
 import { useHomeData } from "@/lib/useHomeData";
 import { houseReport } from "@/lib/houseReport";
 import { houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
@@ -46,7 +48,7 @@ export default function WatchStart() {
       <h1 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
         Stop checking the city's site. <span className="text-muted-foreground">We'll tell you when your permit moves.</span>
       </h1>
-      <p className="mt-3 text-[16px] leading-snug text-foreground/75">An email when an inspection is marked done, when it's finaled, or when it's close to expiring. Nothing else.</p>
+      <p className="mt-3 text-[16px] leading-snug text-foreground/75">An email the day a review asks for changes, when it's issued, when an inspection is marked done, when it's finaled, or when it's close to expiring. Nothing else.</p>
 
       <form onSubmit={submit} className="mt-6 grid gap-2 sm:grid-cols-[1fr_7rem_auto]">
         <label className="sr-only" htmlFor="watch-street">Street address</label>
@@ -78,7 +80,7 @@ export default function WatchStart() {
             <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
               <p className="text-[16px] font-semibold leading-tight">No permit is underway at {qStreet} right now</p>
               <p className="mt-1 text-[14px] leading-snug text-muted-foreground">
-                If yours was issued in the last day or two, the city's record may not show it yet. Try again tomorrow, or check the address.
+                If yours is still in plan review, watch it by its number below. If it was issued in the last day or two, the city's record may not show it yet.
               </p>
               <Link to={houseUrl(qStreet, qZip)} className="hit mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold underline-offset-4 hover:underline">
                 See everything on file for this house <ArrowRight className="h-4 w-4" />
@@ -87,6 +89,10 @@ export default function WatchStart() {
           )}
         </div>
       )}
+
+      <div className="mt-8">
+        <WatchByNumber />
+      </div>
     </>
   );
 }

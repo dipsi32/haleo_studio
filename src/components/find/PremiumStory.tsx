@@ -65,8 +65,8 @@ const CHAPTERS: Chapter[] = [
   {
     week: 9,
     step: "Permit moves",
-    mike: { mood: "stressed", say: "His permit moved. He didn't realize.", art: "corrections" },
-    john: { mood: "pleased", say: "His permit moved. Haleo told him that day.", art: "alert" },
+    mike: { mood: "stressed", say: "Is it approved yet? He keeps checking the city's site.", art: "corrections" },
+    john: { mood: "pleased", say: "The city asked for changes. Haleo told him that day.", art: "alert" },
   },
   {
     week: 14,
@@ -212,10 +212,10 @@ function Art({ art, lt }: { art: string; lt: number }) {
       return (
         <div className="rounded-lg border border-danger/40 bg-danger-bg px-2.5 py-1.5 text-danger">
           <p className="flex items-center gap-1.5 text-[12px] font-semibold">
-            <AlertCircle className="h-3.5 w-3.5" /> Permit: corrections requested
+            <AlertCircle className="h-3.5 w-3.5" /> Is my permit approved?
           </p>
           <p className="mt-0.5 text-[15px] font-bold tabular-nums leading-tight">
-            Day {day}. {day >= 23 ? "He finally notices." : "He hasn't noticed."}
+            Day {day}. {day >= 23 ? "The city asked for changes weeks ago." : "Still checking."}
           </p>
         </div>
       );
@@ -303,7 +303,7 @@ function Art({ art, lt }: { art: string; lt: number }) {
             <Bell className="h-3 w-3 text-foreground" /> <span className="font-semibold text-foreground">Haleo</span> · today
             <SourceBadge source="record" className="px-1.5 py-0 text-[10px]" />
           </p>
-          <p className="mt-0.5 text-[13px] font-semibold leading-tight">Corrections requested. Here's what to ask.</p>
+          <p className="mt-0.5 text-[13px] font-semibold leading-tight">The city asked for changes. Your contractor has the notes.</p>
         </div>
       );
     case "building":

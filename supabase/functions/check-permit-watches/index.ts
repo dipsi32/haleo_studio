@@ -10,7 +10,7 @@
 // calls do no extra work and send nothing twice.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { diffWatch, snapshotOf, updateEmail, type Snapshot } from "../_shared/permitWatch.ts";
-import { appUrl, emailReady, permitRecord, pool, sendEmail } from "../_shared/sjPortal.ts";
+import { appUrl, cityPage, emailReady, permitRecord, pool, sendEmail } from "../_shared/sjPortal.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -55,7 +55,7 @@ Deno.serve(async () => {
       const stop = `${app}/watch?stop=${w.token}`;
       const house = `${app}/house?${new URLSearchParams({ street: w.street, zip: w.zip })}`;
       const find = `${app}/find?${new URLSearchParams({ street: w.street, zip: w.zip, from: "closeout" })}`;
-      sent = await sendEmail(w.email, updateEmail({ what: w.what, street: w.street, permit: w.permit_number }, diff, { stop, house, find }));
+      sent = await sendEmail(w.email, updateEmail({ what: w.what, street: w.street, permit: w.permit_number }, diff, { stop, house, find, city: cityPage(w.folder_rsn) }));
       if (sent) tally.emailed++;
     }
     // Only move the snapshot forward once the email went out, so a failed send is retried next time.

@@ -20,7 +20,7 @@ type Props = {
   /** Open with the email field showing (they came here to set this up). */
   startOpen?: boolean;
   /** Where it was started, for the events. */
-  from?: "house" | "watch";
+  from?: "house" | "watch" | "number";
 };
 
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -98,7 +98,7 @@ export default function KeepPosted({ rows, street, zip, row: only, startOpen = f
             className="overflow-hidden"
           >
             <p className={`mt-3 text-[14px] leading-[1.4] text-muted-foreground ${from === "watch" ? "sr-only" : ""}`}>
-              We check the city's inspection record a few times a day and write only when something moves: an inspection marked done, the final, or an expiry date coming up.
+              We check the city's record a few times a day and write only when something moves: an inspection marked done, the final, or an expiry date coming up.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <label className="sr-only" htmlFor={`watch-email-${row.permit}`}>

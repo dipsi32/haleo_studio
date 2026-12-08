@@ -37,7 +37,7 @@ export default function PermitWatch() {
       : !r.ok
         ? ["That link", "didn't work.", r.error === "not_found" ? "It may be from an older email. Look the house up again to start fresh." : "Try it again in a minute."]
         : r.state === "watching"
-          ? ["You're set.", `We're watching the ${what}.`, "We check the city's inspection record a few times a day and email only when something moves."]
+          ? ["You're set.", `We're watching the ${what}.`, "We check the city's record a few times a day and email only when something moves."]
           : r.reason === "finaled"
             ? ["Finaled.", "Nothing left to watch.", `The city closed out the ${what}, so we stopped writing.`]
             : ["Done.", "No more emails about it.", `We've stopped watching the ${what}. You can start again from the house page any time.`];

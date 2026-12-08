@@ -28,7 +28,9 @@ Where people find it (it's a painkiller, so it isn't buried):
 - `/watch`: an address in, every permit underway there, each with the email field open (`WatchStart`). No permit underway says so, with a link to the full record.
 - `/house`: when a permit is underway, this card leads the page, above the home record.
 
-Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /watch, with how many were open), `permit_watch_started` with `from` (house or watch).
+- `/watch`, still in plan review: "Use the permit number" (`WatchByNumber`). The open-data feeds behind the address lookup list a permit only once it's issued, but the city's portal has it from the day it's filed. The number from the application receipt and an email are enough; `watch-permit` reads the address and what it's for from the portal (`findPermit` in `_shared/sjPortal.ts`).
+
+Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /watch, with how many were open), `permit_watch_started` with `from` (house, watch, or number).
 
 
 **When:** a permit is still open and work is underway.
@@ -36,21 +38,24 @@ Events: `permit_watch_door` (homepage tile), `permit_watch_lookup` (address on /
 
 **How we know something changed.** San José doesn't push updates; there's no webhook. We poll.
 
-- The city's public permit portal (`permits.sanjoseca.gov`) lists every step on a permit with dates: reviews, each inspection, and the final.
+- The city's public permit portal (`permits.sanjoseca.gov`) lists every step on a permit with dates and the staff member assigned: plan reviews, each inspection, and the final.
 - On Dec 3, 2026, across 40 recent permits, it showed 6 inspections closed that same day. It's effectively live.
 - The open-data feeds refresh once a day (about 13:00), so we don't use them for this.
 - `check-permit-watches` runs every three hours (`.github/workflows/permit-watch.yml`). It compares each permit with what it saw last time and emails only when something moved:
-  - an inspection marked done,
+  - while in plan review: a review asks for changes (the step turns "Waiting for resubmittal"), the city receives the changes ("Resubmittal received"), the permit is ready to issue, the permit is issued, the permit is cancelled (watching stops);
+  - once issued: an inspection marked done (only counted on an issued permit, so paperwork steps like "Address Assignment" never read as visits),
   - the final,
   - an expiry date within 30 days (said once),
   - an expiry.
 - So an email arrives within about three hours of the inspector logging it. We can go hourly if people want it faster; the function skips anything checked in the last two hours, so extra runs cost nothing.
 
+**Corrections: what we can and can't see.** The step's status, the date it opened, and the reviewer's name and city email are public. The comments letter itself isn't: it goes to whoever filed the plans. So the email names the review and the reviewer, says the contractor or designer has the comments and is worth asking today, and its button opens the city's own page for the permit (`public-portal/permit?folderRSN=…`, no login), where the review table shows the same thing. We don't guess at what the corrections are.
+
 **Honest by construction:**
 
 - The portal says a step is "Closed", and we say "marked done", never "passed".
 - Every email says Haleo reads public records and doesn't inspect or vouch for anyone.
-- Watching stops by itself at the final, at expiry, or at "Stop these emails".
+- Watching stops by itself at the final, at expiry, if the city cancels the permit, or at "Stop these emails".
 
 **Consent:**
 

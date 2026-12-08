@@ -1,15 +1,22 @@
 // "Keep me posted" on a permit: what changed since we last looked, in plain words.
 //
 // Source: the city's own permit portal (permits.sanjoseca.gov), which lists
-// every step on a permit (reviews, each inspection, the final) with dates.
-// It updates the same day an inspector logs a visit; the open-data feeds lag
-// by a day. We check a few times a day and email only when something moved.
+// every step on a permit (plan reviews, each inspection, the final) with
+// dates and the city staff assigned. It updates the same day; the open-data
+// feeds lag by a day and only list permits once they're issued. We check a
+// few times a day and email only when something moved:
+//   - while in plan review: a review asks for changes ("Waiting for
+//     resubmittal"), the city receives the changes, the permit is ready to
+//     issue, the permit is issued;
+//   - once issued: an inspection marked done, the final, expiry.
 //
 // Honest by construction: the portal says a step is "Closed", which we say as
-// "marked done", never "passed". Expiry dates are the city's. No code rules.
+// "marked done", never "passed". We name the review and the reviewer the city
+// lists; the corrections themselves aren't public, so we link to the city's
+// page for the permit rather than guess at them. No code rules.
 // Pure (no Deno, no fetch): tested in src/lib/permitWatch.test.ts.
 
-export type Step = { name: string; status: string; end: string | null };
+export type Step = { name: string; status: string; end: string | null; start?: string | null; who?: string | null; whoEmail?: string | null };
 
 export type Snapshot = {
   status: string | null;
@@ -25,8 +32,8 @@ export const isoDate = (d?: string | null): string | null => {
   return m ? `${m[3]}-${m[1]}-${m[2]}` : null;
 };
 
-// Paperwork steps, not visits to the house: never worth an email on their own.
-const PAPERWORK = /application|completeness|review|issuance|intake|fee|plan check|routing|resubmit/i;
+// Paperwork steps, not visits to the house: never worth an "inspection" email.
+const PAPERWORK = /application|completeness|review|issuance|intake|fee|plan check|routing|resubmit|clearance|conformance|refund|notice|address assignment|coordination|tracking|received|submittal|letter/i;
 export const isInspection = (name: string) => !PAPERWORK.test(name);
 export const isFinal = (name: string) => /\bfinal\b/i.test(name);
 
@@ -39,7 +46,14 @@ export const snapshotOf = (folder: any, processes: any[]): Snapshot => ({
   finaled: isoDate(folder?.folder?.finalDate),
   expires: isoDate(folder?.folder?.expiryDate),
   steps: (processes ?? [])
-    .map((p) => ({ name: String(p?.name ?? "").trim(), status: String(p?.status ?? ""), end: isoDate(p?.endDate) }))
+    .map((p) => ({
+      name: String(p?.name ?? "").trim(),
+      status: String(p?.status ?? ""),
+      end: isoDate(p?.endDate),
+      start: isoDate(p?.startDate),
+      who: p?.assignedUser ? String(p.assignedUser).trim() : null,
+      whoEmail: p?.assignedUserEmail ? String(p.assignedUserEmail).trim() : null,
+    }))
     .filter((s) => s.name),
 });
 
@@ -62,15 +76,27 @@ export const stepWords = (name: string): string =>
     .toLowerCase();
 
 const done = (s: Step) => /closed|complete|approved|passed/i.test(s.status);
+/** A plan review the city sent back: "Waiting for resubmittal". */
+export const wantsChanges = (s: Step) => /waiting for resubmittal/i.test(s.status);
+const gotChanges = (s: Step) => /resubmittal received/i.test(s.status);
+const readyToIssue = (status: string | null) => /ready to issue/i.test(status ?? "");
+const cancelled = (status: string | null) => /cancel|withdrawn|\bvoid/i.test(status ?? "");
 
-export type Change = { kind: "done" | "finaled" | "expiring" | "expired"; line: string };
+/** "Building Plan Review" → "building plan review"; "Application Completeness Check (DW)" → "application completeness check". */
+export const reviewWords = (name: string): string =>
+  stepWords(name.replace(/\s*\([^)]*\)\s*$/, "")).replace(/^rs /, "").replace(/^pw /, "public works ").replace(/^ce - /, "");
+
+/** Someone on the city's staff, not a shared inbox ("Permit Specialist", "BP Supervisor"). */
+const person = (s: Step) => (s.who && !/specialist|supervisor|team|permit|staff|counter|^bp\b/i.test(s.who) ? s.who : null);
+
+export type Change = { kind: "done" | "finaled" | "expiring" | "expired" | "corrections" | "resubmitted" | "ready" | "issued" | "cancelled"; line: string };
 
 export type Diff = {
   changes: Change[];
   /** Set when we just warned about the expiry date, so it's said once. */
   warnedExpiry: boolean;
-  /** Watching is over: the permit is finaled or has expired. */
-  stop: "finaled" | "expired" | null;
+  /** Watching is over: the permit is finaled, has expired, or was cancelled. */
+  stop: "finaled" | "expired" | "cancelled" | null;
 };
 
 const DAY_MS = 864e5;
@@ -86,7 +112,33 @@ export const diffWatch = (prev: Snapshot, next: Snapshot, now: Date, alreadyWarn
     return { changes, warnedExpiry: alreadyWarned, stop: "finaled" };
   }
 
+  if (cancelled(next.status) && !cancelled(prev.status)) {
+    changes.push({ kind: "cancelled", line: "The city's record now shows this permit as cancelled. If that's a surprise, the contractor or designer who filed it will know why." });
+    return { changes, warnedExpiry: alreadyWarned, stop: "cancelled" };
+  }
+
+  // Plan review: a review sent back for changes, then the changes received.
   for (const s of next.steps) {
+    const was = before.get(s.name);
+    if (wantsChanges(s) && !(was && wantsChanges(was))) {
+      const who = person(s);
+      changes.push({
+        kind: "corrections",
+        line: `The city's ${reviewWords(s.name)} is waiting for changes${s.start ? ` (open since ${day(s.start, now)})` : ""}. ${who ? `The reviewer is ${who}${s.whoEmail ? `, ${s.whoEmail}` : ""}. ` : ""}Whoever filed the plans, usually your contractor or designer, gets the city's comments. Worth asking them today.`,
+      });
+    } else if (gotChanges(s) && !(was && gotChanges(was))) {
+      changes.push({ kind: "resubmitted", line: `The city received the changes for the ${reviewWords(s.name)}. It's back in review.` });
+    }
+  }
+
+  if (next.issued && !prev.issued) {
+    changes.push({ kind: "issued", line: `The city issued the permit on ${day(next.issued, now)}. From here, work can go ahead and inspections can be booked.` });
+  } else if (!next.issued && readyToIssue(next.status) && !readyToIssue(prev.status)) {
+    changes.push({ kind: "ready", line: "Plan review is done: the city shows this permit as ready to issue. Fees are usually what's left before it's issued." });
+  }
+
+  // Inspections happen only once a permit is issued.
+  for (const s of next.issued ? next.steps : []) {
     if (!isInspection(s.name) || isFinal(s.name) || !done(s)) continue;
     const was = before.get(s.name);
     if (was && done(was)) continue;
@@ -110,13 +162,17 @@ export const diffWatch = (prev: Snapshot, next: Snapshot, now: Date, alreadyWarn
 };
 
 /** Where it stands right now, for the first email: what's done, what's still open. */
-export const standing = (snap: Snapshot, now: Date): { done: string[]; open: string[] } => {
-  const visits = snap.steps.filter((s) => isInspection(s.name));
+export const standing = (snap: Snapshot, now: Date): { done: string[]; open: string[]; changes: string[] } => {
+  const visits = snap.issued ? snap.steps.filter((s) => isInspection(s.name)) : [];
   return {
     done: visits.filter(done).map((s) => `${s.name}${s.end ? `, ${day(s.end, now)}` : ""}`),
     open: visits.filter((s) => !done(s)).map((s) => s.name),
+    /** Reviews the city sent back and is waiting on. */
+    changes: snap.steps.filter(wantsChanges).map((s) => reviewWords(s.name)),
   };
 };
+
+const WHAT_WE_SEND = "a review asking for changes, the permit issued, an inspection marked done, the final, or an expiry date coming up";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -133,14 +189,18 @@ ${button ? `<p style="margin:20px 0"><a href="${esc(button.href)}" style="displa
 </div></body></html>`;
 
 /** The first email: where it stands today, and (when they aren't signed in) one tap to confirm. */
-export const firstEmail = (w: { what: string; street: string; permit: string }, snap: Snapshot, now: Date, links: { confirm: string | null; stop: string; house: string }): Email => {
+export const firstEmail = (w: { what: string; street: string; permit: string }, snap: Snapshot, now: Date, links: { confirm: string | null; stop: string; house: string; city?: string }): Email => {
   const st = standing(snap, now);
   const lines = [
-    st.done.length ? `Done so far: ${st.done.join("; ")}.` : "No inspections are marked done yet.",
-    st.open.length ? `Still open: ${st.open.join("; ")}.` : "",
+    ...(snap.issued
+      ? [st.done.length ? `Done so far: ${st.done.join("; ")}.` : "No inspections are marked done yet.", st.open.length ? `Still open: ${st.open.join("; ")}.` : ""]
+      : [
+          `It's with the city for plan review${snap.status ? ` (the city's status: ${snap.status})` : ""}.`,
+          st.changes.length ? `Waiting for changes: ${st.changes.join("; ")}. Whoever filed the plans gets the city's comments.` : "No review is waiting on changes right now.",
+        ]),
     links.confirm
-      ? "Tap below and we'll check the city's record a few times a day and email you only when something changes: an inspection marked done, the final, or an expiry date coming up."
-      : "You're set. We'll check the city's record a few times a day and email you only when something changes: an inspection marked done, the final, or an expiry date coming up.",
+      ? `Tap below and we'll check the city's record a few times a day and email you only when something changes: ${WHAT_WE_SEND}.`
+      : `You're set. We'll check the city's record a few times a day and email you only when something changes: ${WHAT_WE_SEND}.`,
   ].filter(Boolean);
   const lead = `${w.what} at ${w.street}: where it stands today.`;
   const foot = `From the City of San José's permit record, permit ${esc(w.permit)}. Haleo reads public records; it doesn't inspect or vouch for anyone's work. <a href="${esc(links.stop)}" style="color:#6a6a6a">Stop these emails</a>.`;
@@ -152,14 +212,33 @@ export const firstEmail = (w: { what: string; street: string; permit: string }, 
 };
 
 /** An update: only what changed, in plain words, with the next useful move. */
-export const updateEmail = (w: { what: string; street: string; permit: string }, diff: Diff, links: { stop: string; house: string; find: string }): Email => {
+export const updateEmail = (w: { what: string; street: string; permit: string }, diff: Diff, links: { stop: string; house: string; find: string; city?: string }): Email => {
   const lines = diff.changes.map((c) => c.line);
-  const lead = diff.stop === "finaled" ? `${w.what} at ${w.street} is finaled.` : diff.stop === "expired" ? `${w.what} at ${w.street} expired.` : `News on the ${w.what.toLowerCase()} at ${w.street}.`;
-  const button = diff.stop === "expired" ? { label: "Find someone to close it out", href: links.find } : { label: "See the record", href: links.house };
+  const has = (k: Change["kind"]) => diff.changes.some((c) => c.kind === k);
+  const what = w.what.toLowerCase();
+  const lead =
+    diff.stop === "finaled" ? `${w.what} at ${w.street} is finaled.`
+    : diff.stop === "expired" ? `${w.what} at ${w.street} expired.`
+    : diff.stop === "cancelled" ? `${w.what} at ${w.street} shows as cancelled.`
+    : has("corrections") ? `The city asked for changes on the ${what} at ${w.street}.`
+    : has("issued") ? `${w.what} at ${w.street} is issued.`
+    : has("ready") ? `${w.what} at ${w.street} is ready to issue.`
+    : `News on the ${what} at ${w.street}.`;
+  const button =
+    diff.stop === "expired" ? { label: "Find someone to close it out", href: links.find }
+    : links.city && (has("corrections") || has("resubmitted") || has("ready") || has("issued")) ? { label: "See it on the city's page", href: links.city }
+    : { label: "See the record", href: links.house };
   const tail = diff.stop ? "That's the last email about this permit." : "We'll keep watching and write again only when something changes.";
   const foot = `From the City of San José's permit record, permit ${esc(w.permit)}. Haleo reads public records; it doesn't inspect or vouch for anyone's work.${diff.stop ? "" : ` <a href="${esc(links.stop)}" style="color:#6a6a6a">Stop these emails</a>.`}`;
   return {
-    subject: diff.stop === "finaled" ? `Finaled: your ${w.what.toLowerCase()} permit` : diff.stop === "expired" ? `Expired: your ${w.what.toLowerCase()} permit` : `Update on your ${w.what.toLowerCase()} permit`,
+    subject:
+      diff.stop === "finaled" ? `Finaled: your ${what} permit`
+      : diff.stop === "expired" ? `Expired: your ${what} permit`
+      : diff.stop === "cancelled" ? `Cancelled: your ${what} permit`
+      : has("corrections") ? `The city asked for changes: your ${what} permit`
+      : has("issued") ? `Issued: your ${what} permit`
+      : has("ready") ? `Ready to issue: your ${what} permit`
+      : `Update on your ${what} permit`,
     text: [lead, "", ...lines, "", tail, "", `${button.label}: ${button.href}`, ...(diff.stop ? [] : ["", `Stop these emails: ${links.stop}`])].join("\n"),
     html: shell(lead, [...lines, tail], button, foot),
   };

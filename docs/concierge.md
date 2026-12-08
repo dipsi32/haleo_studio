@@ -19,7 +19,7 @@ Why this shape: the names are the quick part; the weeks after them (voicemails, 
   - Week 3. Mike can't compare them. John has bids he can compare, line by line.
   - Week 4. Mike signs one and pays 30% up front. Haleo shows John where to push back ($1,000 max down, California law; no permit fees, Our read).
   - Week 6. Mike doesn't know an old permit was never closed. John has every permit on his home, ready to download.
-  - Week 9. Mike's permit moved and he didn't realize (loud, red: "Day 23. He finally notices."). Haleo told John that day.
+  - Week 9. Mike keeps checking whether his permit is approved (loud, red: "Day 23. The city asked for changes weeks ago."). The city asked John for changes too, and Haleo emailed him that day: "The city asked for changes. Your contractor has the notes." That's the real permit-alert email (docs/permit-watch.md): we see the review turn "Waiting for resubmittal" and who has it; the notes themselves go to whoever filed.
   - Week 14. Mike is losing confidence: should he even remodel? John's cabinets are going in, on his terms.
   The ending runs the axis on to week 19 and marks the gap ("+9 weeks"): "Same kitchen. *Mike started 9 weeks later.*" Mike: "Unsure he still wants to remodel." John: "Building, on his terms." "John handed Haleo the rest, for $49." 6.5 seconds a week; tap a week to jump, pause any time. Mike and John are labelled as an illustration; no real people or businesses. Reduced motion gets the full timeline, week 14 and the story as a list. Events: `premium_story_started`, `premium_story_finished`, `premium_story_replayed`.
 - **Permit alerts are part of the $49.** The free "Permit underway?" tile is off the homepage; `/watch` still works for anyone with the link.
@@ -63,7 +63,7 @@ Nothing on the page sends anything. You do, from your own phone and email. That'
 4. Send the homeowner **Update for homeowner** by text or email, at least every two business days, even when it's "still trying".
 5. As bids arrive, set **Bid in**. When they're in, send the homeowner one plain side-by-side: price, what's included, what's not, timeline, who pulls the permit. Their numbers, labelled as theirs. Never "the best one".
 6. Send them their history (the link in their email works on the device they paid on; if they're on another one, download the PDF from `/house/history` as an admin and email it).
-7. Once their permit is filed, start a watch for it on `/watch` with their email.
+7. Once their permit is filed, start a watch on `/watch` with the permit number from their receipt and their email ("Still in plan review? Use the permit number"). It works from the day it's filed: they hear the day a review asks for changes, and again when it's issued.
 8. Close the request when they've hired someone, or after two weeks of nothing. Write who they hired in the note.
 
 ## Rules that keep their trust

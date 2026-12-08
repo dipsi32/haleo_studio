@@ -36,6 +36,30 @@ export const permitRecord = async (folderRsn: string) => {
   return { folder, processes: Array.isArray(processes) ? processes : [] };
 };
 
+/** The city's own page for a permit: status, each review and who has it. Public, no login. */
+export const cityPage = (folderRsn: string) => `https://permits.sanjoseca.gov/public-portal/permit?folderRSN=${encodeURIComponent(folderRsn)}`;
+
+const words = (s: unknown) =>
+  String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ").replace(/\b([a-z])/g, (c) => c.toUpperCase());
+
+/**
+ * Find a permit by number on the city's portal, including ones still in plan
+ * review (the open-data feeds list a permit only once it's issued).
+ * "2026-128256-DW" → the folder, its address and what it's for.
+ */
+export const findPermit = async (permit: string): Promise<{ folderRsn: string; street: string | null; zip: string | null; what: string | null } | null> => {
+  const m = /^(\d{4}-\d{3,7})-([A-Z]{2})$/.exec(permit);
+  if (!m) return null;
+  const records = await portal(`/permit/search/${encodeURIComponent(m[1])}?offset=0&limit=10`);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the city's JSON is untyped.
+  const r = (Array.isArray(records) ? records : []).find((x: any) => String(x?.folder?.type ?? "").toUpperCase() === m[2]);
+  if (!r?.folder?.rsn) return null;
+  const a = r.property?.address ?? {};
+  const street = [a.houseNumber, a.street, a.streetType].map((x: unknown) => String(x ?? "").trim()).filter(Boolean).join(" ");
+  const zip = /^\d{5}/.exec(String(a.zipcode ?? ""))?.[0] ?? null;
+  return { folderRsn: String(r.folder.rsn), street: street ? words(street) : null, zip, what: r.validSub?.description || r.validFolder?.description || null };
+};
+
 /** Run `fn` over `items`, `n` at a time. */
 export const pool = async <T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> => {
   const out: R[] = new Array(items.length);
