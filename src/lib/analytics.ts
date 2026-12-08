@@ -167,6 +167,8 @@ export type AnalyticsEvent =
   | "house_area_opened"
   | "house_area_crew_opened"
   | "house_history_opened"
+  | "house_history_door_shown"
+  | "house_card_opened"
   // Find the three who fit (/find, docs/find-flow.md). The funnel:
   // find_started → find_offer_viewed → find_offer_clicked → find_request_sent (at checkout) → find_concierge_paid.
   | "find_started"
