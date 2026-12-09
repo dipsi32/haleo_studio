@@ -203,6 +203,8 @@ export type AnalyticsEvent =
   | "house_history_downloaded"
   // Read their home's history, then asked for contractors: the address carries into the project questions (never asked twice).
   | "history_project_clicked"
+  // Opened a shared house card's link (/house?ref=card…): the homeowner → homeowner loop. Then home_door_clicked with where: "card".
+  | "house_card_arrived"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"

@@ -123,6 +123,7 @@ describe("houseCard", () => {
 
   it("links back to the tool, never the address", () => {
     expect(cardLink("https://haleo.pages.dev/")).toBe("https://haleo.pages.dev/house?ref=card");
+    expect(cardLink("https://haleo.studio", { on: "Lenora Ave", permits: 14, since: 1960, open: 0 })).toBe("https://haleo.studio/house?ref=card&on=Lenora+Ave&p=14&y=1960");
     expect(cardLinkLabel("https://haleo.pages.dev")).toBe("haleo.pages.dev/house");
     expect(cardFileName("2844 Lexford Ave")).toBe("haleo-2844-lexford-ave.png");
     expect(streetOnly("12b N 1st st")).toBe("N 1st St");

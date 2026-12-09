@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import type { HouseReport, Tone } from "@/lib/houseReport";
 import { cardFileName, cardLink, cardLinkLabel, houseCard } from "@/lib/houseCard";
 import { smsLink } from "@/lib/houseReport";
+import { teaserMessage } from "@/lib/cardArrival";
 import { elementImage, saveFile } from "./shareImage";
 
 const WIDTH = 360; // drawn at 360px, saved at 1080×1620 (2:3): a full phone screen, clean in Messages
@@ -85,16 +86,18 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
   const onPhone = typeof navigator !== "undefined" && /iPhone|iPad|Android/i.test(navigator.userAgent);
   const card = useMemo(() => houseCard(report, { street, zip, hideNumber }), [report, street, zip, hideNumber]);
   const tint = TINT[card.badge.tone];
+  // The way back carries this home's numbers (street name only), so the friend's page can say what was found.
+  const link = cardLink(origin, card.teaser);
 
   useEffect(() => {
     let alive = true;
-    QRCode.toDataURL(cardLink(origin), { margin: 0, width: 240, color: { dark: "#1c1b19", light: "#ffffff" } })
+    QRCode.toDataURL(link, { margin: 0, width: 240, color: { dark: "#1c1b19", light: "#ffffff" } })
       .then((url) => alive && setQr(url))
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [origin]);
+  }, [link]);
 
   const image = async (): Promise<File | null> =>
     cardRef.current ? elementImage(cardRef.current, { name: cardFileName(card.place), width: 1080, drawnAt: WIDTH, background: "#fbfaf6" }) : null;
@@ -111,7 +114,7 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
     try {
       const file = await image();
       if (!file) return;
-      const text = `${card.place}: ${card.verdict.join(" ")} What's on file for your house? ${cardLink(origin)}`;
+      const text = teaserMessage(card.teaser, card.place, link, card.done);
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text });
         track("house_card_shared", { tone: report.tone, hidden_number: hideNumber, via: "share_sheet" });
@@ -255,14 +258,22 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
             <div style={{ flex: 1 }} />
 
             <div style={{ marginTop: 8, fontSize: 12, color: "#8a877f", lineHeight: 1.35, padding: "0 2px" }}>From public records: {card.sources}.</div>
-            <div style={{ marginTop: 7, background: "#1c1b19", color: "#fbfaf6", borderRadius: 22, padding: "10px 10px 10px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <div>
-                <div style={{ fontFamily: '"Outfit", sans-serif', fontSize: 14.5, lineHeight: 1.15 }}>
-                  What's on file for <span style={{ fontStyle: "italic" }}>your</span> house?
+            {/* The way back, as a question they can't answer yet: this home's numbers are above, theirs are blanks. */}
+            <div style={{ marginTop: 7, background: "#1c1b19", color: "#fbfaf6", borderRadius: 22, padding: "12px 10px 11px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontFamily: '"Outfit", sans-serif', fontSize: 15.5, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+                  Your home has a file too. <span style={{ fontStyle: "italic", color: "#f5c46b" }}>What's in it?</span>
                 </div>
-                <div style={{ fontSize: 12, color: "#f5c46b", marginTop: 3 }}>Look yours up free · {cardLinkLabel(origin)}</div>
+                <div style={{ display: "flex", gap: 4, marginTop: 7 }}>
+                  {["? permits", "? signed off", "? zones"].map((w) => (
+                    <span key={w} style={{ border: "1px dashed rgba(245,196,107,0.6)", color: "#f5c46b", borderRadius: 999, padding: "2px 7px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>
+                      {w}
+                    </span>
+                  ))}
+                </div>
+                <div style={{ fontSize: 12, color: "rgba(251,250,246,0.7)", marginTop: 6 }}>Free, one minute · {cardLinkLabel(origin)}</div>
               </div>
-              <div style={{ width: 48, height: 48, background: "#ffffff", borderRadius: 12, padding: 5, flexShrink: 0, boxSizing: "border-box" }}>
+              <div style={{ width: 58, height: 58, background: "#ffffff", borderRadius: 12, padding: 5, flexShrink: 0, boxSizing: "border-box" }}>
                 {qr && <img src={qr} alt="" style={{ width: "100%", height: "100%", display: "block" }} />}
               </div>
             </div>

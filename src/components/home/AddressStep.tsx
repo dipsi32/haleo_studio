@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, type Intent } from "@/lib/homeIntent";
 import { HOME_PRICE } from "@/lib/billing";
+import { teaserHeadline, type CardTeaser } from "@/lib/cardArrival";
 
 const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
 
@@ -20,8 +21,20 @@ const HISTORY_SAMPLE = [
 
 
 /** Step two: written for their answer. One address, then the page made for it. */
-export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; onBack?: () => void; onGo: (to: string) => void }) {
+export default function AddressStep({
+  intent,
+  onBack,
+  onGo,
+  arrival,
+}: {
+  intent: Intent;
+  onBack?: () => void;
+  onGo: (to: string) => void;
+  /** Opened from a friend's house card: what was found on that home ("plain" for an old link without it). */
+  arrival?: CardTeaser | "plain" | null;
+}) {
   const c = INTENT_COPY[intent];
+  const teaser = arrival && arrival !== "plain" ? teaserHeadline(arrival) : null;
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
@@ -35,7 +48,7 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
   const read = (s: string, z: string, via: "form" | "example") => {
     if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
     if (!/^\d{5}$/.test(z.trim())) return setNudge("Add the 5-digit ZIP.");
-    track("home_door_clicked", { door: "house", where: via === "example" ? `${intent}_example` : intent });
+    track("home_door_clicked", { door: "house", where: arrival ? "card" : via === "example" ? `${intent}_example` : intent });
     // Outside San José: no dead end, a vote for their city.
     if (!isSanJoseZip(z)) return onGo(`/next?${new URLSearchParams({ zip: z.trim(), from: "home" }).toString()}`);
     onGo(intentDestination(intent, s.trim(), z.trim()));
@@ -50,7 +63,7 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="mx-auto grid max-w-6xl gap-8 px-5 pb-16 pt-5 sm:px-6 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-24"
+      className={`mx-auto grid gap-8 px-5 pb-16 pt-5 sm:px-6 md:pt-12 lg:items-center lg:gap-14 lg:pb-24 ${arrival ? "max-w-3xl" : "max-w-6xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"}`}
     >
       <div>
         {onBack && (
@@ -63,8 +76,23 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
             <ArrowLeft className="h-3.5 w-3.5" /> {c.answer}
           </button>
         )}
-        <h1 className={`${onBack ? "mt-5" : ""} font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] min-[390px]:text-[26px] md:text-[26px]`}>{c.headline}</h1>
-        <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#4b5049] md:mt-4 md:text-[16px]">{c.sub}</p>
+        {arrival && <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">From a house card someone shared</p>}
+        <h1 className={`${onBack ? "mt-5" : ""} font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] min-[390px]:text-[26px] md:text-[26px]`}>
+          {teaser ? (
+            <>
+              {teaser.lead} <em className="not-italic text-muted-foreground">{teaser.turn}</em>
+            </>
+          ) : arrival ? (
+            <>
+              Someone shared a home's city record with you. <em className="not-italic text-muted-foreground">What's on file for yours?</em>
+            </>
+          ) : (
+            c.headline
+          )}
+        </h1>
+        <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#4b5049] md:mt-4 md:text-[16px]">
+          {arrival ? "Every permit on your home, what the city signed off, who did the work, and its fire, flood and quake maps. Type your address and it's yours in about a minute." : c.sub}
+        </p>
 
         <form
           onSubmit={(e) => {
@@ -102,7 +130,7 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
               type="submit"
               className="col-span-2 inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-foreground px-6 text-[16px] font-semibold text-background transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 sm:col-span-1 sm:h-14"
             >
-              {c.cta} <ArrowRight className="h-4 w-4" />
+              {arrival ? "Show me mine" : c.cta} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
           {nudge && <p className="px-1 pt-2.5 text-[14px] text-destructive">{nudge}</p>}
@@ -111,6 +139,8 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
       </div>
 
       {/* Quietly, beside the main task: what a home's history holds, and that it's theirs for a small, one-time price. */}
+      {/* From a friend's card, the one thing on the page is their own address. */}
+      {!arrival && (
       <aside className="rounded-3xl border border-border bg-card/70 p-5 md:p-6">
         <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Inside a home's history</p>
         <p className="mt-1.5 font-display text-[22px] font-semibold leading-snug">
@@ -140,6 +170,7 @@ export default function AddressStep({ intent, onBack, onGo }: { intent: Intent; 
           See a sample home's history <ArrowRight className="h-3.5 w-3.5 transition-smooth group-hover:translate-x-0.5" />
         </button>
       </aside>
+      )}
     </motion.section>
   );
 }

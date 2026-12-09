@@ -4,6 +4,7 @@
 // report as the page, so the card never says more than the page does.
 // Pure; tested in houseCard.test.ts. Drawn by components/house/HouseCard.tsx.
 import { topKinds, type HouseReport, type Tone } from "./houseReport";
+import { streetName, teaserParams, type CardTeaser } from "./cardArrival";
 
 export type HouseCardModel = {
   /** "2844 Lexford Ave", or "Lexford Ave" when they hide the house number. */
@@ -28,6 +29,9 @@ export type HouseCardModel = {
   highlight: { text: string; tone: Tone | "unknown" } | null;
   checkedOn: string;
   sources: string;
+  /** What the card's link tells a friend about this home (street name only), and how many permits were signed off. */
+  teaser: CardTeaser;
+  done: number;
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -127,7 +131,12 @@ export const houseCard = (
   }));
   const crewNames = [...new Set(r.rows.map((x) => x.contractor).filter((c): c is string => !!c))].map(tidyCrew);
 
+  const years = real.map((x) => x.year).filter((y): y is number => typeof y === "number");
+  const teaser: CardTeaser = { on: streetName(o.street), permits: real.length, since: years.length ? Math.min(...years) : null, open: unfinished.length };
+
   return {
+    teaser,
+    done: real.filter((x) => x.state === "finaled").length,
     history,
     historyMore: Math.max(0, real.length - HISTORY_ROWS),
     crew: crewNames.slice(0, 3),
@@ -146,7 +155,8 @@ export const houseCard = (
 };
 
 /** The way back for whoever sees the card: the tool, never this address. */
-export const cardLink = (origin: string) => `${origin.replace(/\/$/, "")}/house?ref=card`;
+export const cardLink = (origin: string, teaser?: CardTeaser) =>
+  `${origin.replace(/\/$/, "")}/house?${new URLSearchParams(teaser ? teaserParams(teaser) : { ref: "card" }).toString()}`;
 export const cardLinkLabel = (origin: string) => `${origin.replace(/^https?:\/\//, "").replace(/\/$/, "")}/house`;
 
 /** A file name that says what it is: "haleo-lexford-ave.png". */
