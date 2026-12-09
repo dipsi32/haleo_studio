@@ -4,9 +4,9 @@
 // anything paid. See docs/billing.md.
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { CATALOG, centsLabel, homeKey, priceLabel, projectCredit } from "../../supabase/functions/_shared/billing";
+import { CATALOG, cardLabel, centsLabel, homeKey, priceLabel, projectCredit } from "../../supabase/functions/_shared/billing";
 
-export { centsLabel, homeKey };
+export { cardLabel, centsLabel, homeKey };
 export const PROJECT_CENTS = CATALOG.project.cents;
 export const HOME_CENTS = CATALOG.home.cents;
 /** Prices to show (Stripe's prices, found by lookup key, are what's charged). */
@@ -20,7 +20,7 @@ export type CheckoutRequest =
   | { kind: "home"; street: string; zip: string; returnPath?: string; code?: string }
   | { kind: "realtor"; returnPath?: string; code?: string; teamId?: string }
   | { kind: "lead"; sendId: string; code?: string }
-  | { kind: "project"; batchId: string; street?: string; zip?: string; returnPath?: string; code?: undefined };
+  | { kind: "project"; batchId: string; street?: string; zip?: string; returnPath?: string; code?: undefined; oneTap?: boolean };
 
 export type CheckoutResult = { granted: true; why: string } | { redirecting: true } | { error: string };
 
@@ -65,6 +65,17 @@ export async function homeCredit(street: string, zip: string): Promise<number> {
   const { data } = await db.from("home_unlocks").select("source, amount").eq("address_key", homeKey(street, zip)).maybeSingle();
   return projectCredit(data);
 }
+
+export type SavedCard = { brand: string; last4: string };
+
+/** The card Stripe keeps for them from an earlier payment: the next one is a tap, not a second checkout. */
+export async function savedCard(): Promise<SavedCard | null> {
+  const { data, error } = await supabase.functions.invoke("billing-checkout", { body: { kind: "card" } });
+  if (error) return null;
+  const c = (data as { card?: SavedCard | null } | null)?.card;
+  return c?.last4 ? c : null;
+}
+
 
 /** Open Stripe's billing portal (realtors: card, invoices, cancel). */
 export async function openBillingPortal(returnPath = "/account"): Promise<string | null> {

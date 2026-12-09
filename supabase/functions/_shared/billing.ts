@@ -22,6 +22,10 @@ export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole
 /** "$199" for the app's buttons. */
 export const priceLabel = (kind: BillingKind) => centsLabel(CATALOG[kind].cents);
 
+const BRANDS: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", amex: "Amex", discover: "Discover", jcb: "JCB", diners: "Diners", unionpay: "UnionPay" };
+/** "Visa •••• 4242", for the one-tap button. Never more of the card than Stripe's last four. */
+export const cardLabel = (c: { brand: string; last4: string }) => `${BRANDS[c.brand.toLowerCase()] ?? "Card"} •••• ${c.last4}`;
+
 /** "$30" from cents. */
 export function centsLabel(cents: number): string {
   return `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;

@@ -29,6 +29,11 @@ export class StripeError extends Error {
   }
 }
 
+// Prices change rarely: keep each lookup for ten minutes, so a checkout makes one less round trip to Stripe.
+type Price = { id: string; unit_amount: number | null; recurring: unknown };
+const prices = new Map<string, { at: number; price: Price }>();
+const PRICE_TTL = 10 * 60 * 1000;
+
 export function stripe(secretKey: string, fetchImpl: typeof fetch = fetch) {
   const call = async <T = Record<string, unknown>>(method: "GET" | "POST" | "DELETE", path: string, params: StripeParams = {}, idempotencyKey?: string): Promise<T> => {
     const body = formEncode(params);
@@ -50,10 +55,14 @@ export function stripe(secretKey: string, fetchImpl: typeof fetch = fetch) {
   return {
     call,
     /** The active price for a lookup key ("home_report_v1"), so no price IDs live in config. */
-    async priceFor(lookupKey: string): Promise<{ id: string; unit_amount: number | null; recurring: unknown }> {
-      const list = await call<{ data: { id: string; unit_amount: number | null; recurring: unknown }[] }>("GET", "prices", { lookup_keys: [lookupKey], active: true, limit: 1 });
+    async priceFor(lookupKey: string): Promise<Price> {
+      const k = `${secretKey.slice(-8)}:${lookupKey}`;
+      const hit = prices.get(k);
+      if (hit && Date.now() - hit.at < PRICE_TTL) return hit.price;
+      const list = await call<{ data: Price[] }>("GET", "prices", { lookup_keys: [lookupKey], active: true, limit: 1 });
       const price = list.data[0];
       if (!price) throw new StripeError(`No active Stripe price with lookup key "${lookupKey}". Create it in the Stripe dashboard (docs/billing.md).`, 500);
+      prices.set(k, { at: Date.now(), price });
       return price;
     },
   };

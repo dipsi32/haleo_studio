@@ -2,7 +2,7 @@
 // form encoding, and what each Stripe event grants.
 import { describe, expect, it } from "vitest";
 import { formEncode, signStripePayload, verifyStripeSignature } from "../../supabase/functions/_shared/stripe";
-import { CATALOG, centsLabel, grantFor, homeKey, priceLabel, projectCredit, safeReturnPath, subscriptionRow, withParam } from "../../supabase/functions/_shared/billing";
+import { CATALOG, cardLabel, centsLabel, grantFor, homeKey, priceLabel, projectCredit, safeReturnPath, subscriptionRow, withParam } from "../../supabase/functions/_shared/billing";
 
 const SECRET = "whsec_test_secret";
 const body = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
@@ -159,5 +159,12 @@ describe("projectCredit", () => {
     expect(projectCredit({ source: "coupon", amount: 0 })).toBe(0);
     expect(projectCredit({ source: "stripe", amount: 99999 })).toBe(CATALOG.home.cents);
     expect(projectCredit(null)).toBe(0);
+  });
+});
+
+describe("cardLabel", () => {
+  it("names the card by brand and last four only", () => {
+    expect(cardLabel({ brand: "visa", last4: "4242" })).toBe("Visa •••• 4242");
+    expect(cardLabel({ brand: "something_new", last4: "0005" })).toBe("Card •••• 0005");
   });
 });

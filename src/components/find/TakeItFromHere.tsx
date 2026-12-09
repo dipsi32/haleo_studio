@@ -21,11 +21,13 @@ type Props = {
   since: number | null;
   /** Cents they already paid for this home's history: it comes off (projectCredit). */
   credit?: number;
+  /** "Visa •••• 4242": the card Stripe kept from their first payment. Paying is then one tap. */
+  card?: string | null;
   className?: string;
 };
 
 /** The ref is the button, so the page can bring its sticky copy in once this one has scrolled away. */
-const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromHere({ count, onTake, address, permits, since, credit = 0, className = "" }, ref) {
+const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromHere({ count, onTake, address, permits, since, credit = 0, card = null, className = "" }, ref) {
   const price = credit ? centsLabel(PROJECT_CENTS - credit) : PROJECT_PRICE;
   // The history line in this home's own numbers, when we have them.
   const history =
@@ -63,6 +65,7 @@ const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromH
             <CreditReceipt credit={credit} className="mt-3" />
           </>
         )}
+        {card && <p className="mt-2 text-[14px] leading-snug text-muted-foreground">One tap on your {card} when you're ready. No second checkout.</p>}
         {CONCIERGE.guarantee && <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground">{CONCIERGE.guarantee}</p>}
         <button
           ref={ref}

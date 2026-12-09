@@ -15,7 +15,7 @@ import CreditReceipt from "@/components/find/CreditReceipt";
 
 type Row = { state: string; year?: number | null };
 
-export default function PlanWork({ street, zip, rows, credit = 0, paidLabel }: { street: string; zip: string; rows: Row[]; credit?: number; paidLabel?: string }) {
+export default function PlanWork({ street, zip, rows, credit = 0, paidLabel, card = null }: { street: string; zip: string; rows: Row[]; credit?: number; paidLabel?: string; card?: string | null }) {
   const navigate = useNavigate();
   const loose = unsignedLine(rows);
   return (
@@ -50,6 +50,7 @@ export default function PlanWork({ street, zip, rows, credit = 0, paidLabel }: {
             Once you've picked your three, we can do the chasing for you: reach them, line up the visits, get the bids side by side. This history is part of that, so you'd only pay the difference.
           </p>
           <CreditReceipt credit={credit} className="mt-3 max-w-sm" />
+          {card && <p className="mt-2 text-[14px] text-muted-foreground">One tap on your {card}. No second checkout.</p>}
         </div>
       )}
     </section>

@@ -19,7 +19,7 @@ import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
-import { hasHomeAccess, homeCredit, HOME_PRICE } from "@/lib/billing";
+import { cardLabel, hasHomeAccess, homeCredit, HOME_PRICE, savedCard } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
 import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
@@ -103,10 +103,12 @@ export default function HouseHistory() {
 
   // What they've already paid for this home comes off "we take it from here".
   const [credit, setCredit] = useState(0);
+  const [card, setCard] = useState<string | null>(null);
   useEffect(() => {
     if (!access || !member) return;
     let alive = true;
     homeCredit(street, zip).then((c) => alive && setCredit(c));
+    savedCard().then((c) => alive && setCard(c ? cardLabel(c) : null));
     return () => {
       alive = false;
     };
@@ -232,7 +234,7 @@ export default function HouseHistory() {
               </div>
             )}
             {/* They've read the whole record. If work is next, the address comes with them, and so does what they've paid. */}
-            {shown && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} />}
+            {shown && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} card={card} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>
           </>
         )}
