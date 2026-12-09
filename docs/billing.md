@@ -15,6 +15,8 @@ Create these four products and prices in the Stripe dashboard → **Product cata
 
 The $49 (kind `project`, docs/concierge.md) carries `role: homeowner`, `product: project` and `batch_id` in its metadata. The webhook's grant is `hire_concierge`: it marks the request paid, unlocks the home's history, and emails the team and the homeowner. Guests can buy it (the request belongs to their guest session); an admin gets it free, for testing.
 
+**The $19 counts toward the $49.** "We take it from here" includes the home's history, so someone who already paid for that home's history (a `home_unlocks` row with `source = stripe` and an amount) pays only the difference: $30. `billing-checkout` makes a one-time Stripe coupon for the amount they paid (never more than $19; `projectCredit` in `_shared/billing.ts`) and applies it to the Checkout session; the session's metadata carries `credit`. Free unlocks (admin, codes, a 100%-off coupon) earn no credit. Stripe takes a discount or promotion codes, not both, so a credited Checkout has no promo-code box. The app shows the same number: a three-line receipt on the history page (`PlanWork`) and the struck-through $49 on `/find` (`TakeItFromHere`, `CreditReceipt`).
+
 - The backend looks prices up by lookup key (`supabase/functions/_shared/billing.ts`, `CATALOG`); no `price_…` IDs live in code or config. Each active price in an environment needs a unique lookup key.
 - To change a price later: create a new price on the product and use **Transfer lookup key** from the old one. The code doesn't change. Update `cents` in `CATALOG` so the app shows the new amount (it's display only; Stripe's price is what's charged).
 

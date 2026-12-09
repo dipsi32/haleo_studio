@@ -9,6 +9,7 @@
 //   WORKDESCRIPTION, PERMITAPPROVALS, ISSUEDATE, FINALDATE, DWELLINGUNITS,
 //   PERMITVALUATION, SQUAREFOOTAGE, FOLDERRSN
 import { permitDescription } from "../_shared/permitText.ts";
+import { specialtyOf } from "../_shared/workKind.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
 const corsHeaders = {
@@ -223,14 +224,8 @@ Deno.serve(async (req) => {
       for (const [z, n] of zipCounts.entries()) {
         if (n > maxZipCount) { maxZipCount = n; representativeZip = z }
       }
-      const allWork = c.records.map(r => `${r.SUBTYPEDESCRIPTION ?? ''} ${r.WORKDESCRIPTION ?? ''}`).join(' ').toLowerCase()
-      let specialty = 'General'
-      if (/kitchen/.test(allWork)) specialty = 'Kitchen'
-      else if (/bath/.test(allWork)) specialty = 'Bathroom'
-      else if (/addition|new construction/.test(allWork)) specialty = 'Additions'
-      else if (/remodel|alteration/.test(allWork)) specialty = 'Remodel'
-      else if (/electric/.test(allWork)) specialty = 'Electrical'
-      else if (/plumb/.test(allWork)) specialty = 'Plumbing'
+      // The kind of work most of their permits are for (a solar company is "Solar", not "Additions").
+      const specialty = specialtyOf(c.records.map(r => ({ description: r.WORKDESCRIPTION ?? null, subtype: r.SUBTYPEDESCRIPTION ?? null })))
 
       contractorRows.push({
         license_number: c.companyKey,

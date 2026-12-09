@@ -50,7 +50,7 @@ import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } f
 import { readOf } from "@/lib/spaceFindings";
 import { buildBriefSnapshot, projectTypeLabel } from "@/lib/contractors";
 import { canBeReached, sendBrief } from "@/lib/sendBrief";
-import { homeKey, PROJECT_PRICE, startCheckout } from "@/lib/billing";
+import { centsLabel, homeCredit, homeKey, PROJECT_CENTS, PROJECT_PRICE, startCheckout } from "@/lib/billing";
 import { CONCIERGE, VISIT_TIMES } from "../../supabase/functions/_shared/concierge";
 
 type Step = "crews" | "more" | "preview" | "sent";
@@ -251,6 +251,17 @@ function Flow({
   const [visitTimes, setVisitTimes] = useState<string[]>([]);
   const [nudge, setNudge] = useState(false);
   const [sending, setSending] = useState(false);
+  // Already bought this home's history? It's part of "we take it from here", so it comes off (the checkout applies the same credit).
+  const [credit, setCredit] = useState(0);
+  useEffect(() => {
+    if (!user || user.is_anonymous) return setCredit(0);
+    let alive = true;
+    homeCredit(street, zip).then((c) => alive && setCredit(c));
+    return () => {
+      alive = false;
+    };
+  }, [user, street, zip]);
+  const projectPrice = credit ? centsLabel(PROJECT_CENTS - credit) : PROJECT_PRICE;
   const [sent, setSent] = useState<Sent | null>(() => readSent(hk));
   const projectLabel = scopeLabel(scope) || projectTypeLabel(data);
   const homeownerName = (user?.user_metadata?.full_name as string | undefined) ?? undefined;
@@ -475,6 +486,7 @@ function Flow({
                       address={recordReady ? addressOf(street) : null}
                       permits={recordReady ? realRows.length : 0}
                       since={since}
+                      credit={credit}
                       className="mt-6"
                     />
                     {/* An ADU is a bigger decision than who builds it: where it'd go and how big, coming as a premium planner. */}
@@ -510,7 +522,7 @@ function Flow({
                         }}
                         className={primary}
                       >
-                        {chosenCrews.length ? `Yes, take it from here · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
+                        {chosenCrews.length ? `Yes, take it from here · ${projectPrice}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
                       </button>
                     </Sticky>
                     <p className="mt-6 text-[12px] leading-snug text-muted-foreground">Ranked by San José's permit records, not reviews. We don't vet or endorse anyone.</p>
@@ -638,7 +650,7 @@ function Flow({
                 </div>
                 <Sticky>
                   <button type="button" onClick={send} disabled={sending} className={primary}>
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Opening checkout…" : `Pay ${PROJECT_PRICE}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? "Opening checkout…" : `Pay ${projectPrice}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
                   </button>
                   <p className="mt-2 text-center text-[12px] text-muted-foreground">Secure checkout by Stripe. {CONCIERGE.guarantee}</p>
                 </Sticky>

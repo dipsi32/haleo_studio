@@ -2,7 +2,7 @@
 // form encoding, and what each Stripe event grants.
 import { describe, expect, it } from "vitest";
 import { formEncode, signStripePayload, verifyStripeSignature } from "../../supabase/functions/_shared/stripe";
-import { CATALOG, grantFor, homeKey, priceLabel, safeReturnPath, subscriptionRow, withParam } from "../../supabase/functions/_shared/billing";
+import { CATALOG, centsLabel, grantFor, homeKey, priceLabel, projectCredit, safeReturnPath, subscriptionRow, withParam } from "../../supabase/functions/_shared/billing";
 
 const SECRET = "whsec_test_secret";
 const body = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
@@ -145,5 +145,19 @@ describe("CATALOG", () => {
   it("the database's realtor check matches the realtor key", () => {
     // has_realtor_plan(): price_lookup_key like '%realtor%'
     expect(CATALOG.realtor.lookupKey).toContain("realtor");
+  });
+});
+
+describe("projectCredit", () => {
+  it("takes what they paid for the history off 'we take it from here'", () => {
+    expect(projectCredit({ source: "stripe", amount: 1900 })).toBe(1900);
+    expect(centsLabel(CATALOG.project.cents - projectCredit({ source: "stripe", amount: 1900 }))).toBe("$30");
+  });
+  it("never credits a free unlock or more than the history's price", () => {
+    expect(projectCredit({ source: "admin", amount: 0 })).toBe(0);
+    expect(projectCredit({ source: "code", amount: 0 })).toBe(0);
+    expect(projectCredit({ source: "coupon", amount: 0 })).toBe(0);
+    expect(projectCredit({ source: "stripe", amount: 99999 })).toBe(CATALOG.home.cents);
+    expect(projectCredit(null)).toBe(0);
   });
 });

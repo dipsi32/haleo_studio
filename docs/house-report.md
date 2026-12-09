@@ -181,3 +181,15 @@ The lookup result is now one experience (`HouseReport.tsx`).
 - "Play its story" opens House Wrapped. "PDF" opens the printable page, which is also signed-in only.
 
 Events: `house_gate_viewed`, `house_gate_google`, `house_gate_email`, `house_unlocked` (counted once on return), `house_sheet_opened`.
+
+## The paid history page (`/house/history`), after Stripe
+
+- **Never the pay screen after paying.** Back from Checkout (`?paid=1`), the page says "Payment received. Opening your home's history…" and checks access every 2.5 seconds for a minute while Stripe's webhook lands. If it's slower than that: "Stripe sent you back, so the payment went through… You won't be charged twice", a **Check again** button (no page reload) and hello@haleo.studio. Before, a slow webhook or a session still loading showed the $19 pay screen again, which read as the page reloading and asking for money twice.
+- **Confirmed once, then quiet.** "Paid. This history is yours for good." at the top; `?paid=1` leaves the address bar so a refresh doesn't confirm again.
+- **One load, not a stream.** The rows show once the record is read (or after 20 seconds with whatever's in hand), with a calm placeholder before. No rows arriving and reshuffling one by one.
+- **Download works from the first tap.** Before the record is read, "Download everything (PDF)" says "Getting every page ready…" and opens the PDF by itself when it is. It's never greyed out.
+- **The upgrade, as a credit.** Under "Find contractors for this home": "Your $19 already counts", and a receipt: We take it from here $49, Your home's history, already paid −$19, Just the difference $30 (docs/billing.md).
+
+## Address suggestions (`address-suggest`)
+
+Every address box that starts a lookup (the homepage, `/house`, the project questions) suggests addresses from San José's own list as they type: "1532 Ch" → "1532 Cherry Ave, San José, 95125". Picking one fills the street and ZIP exactly as the city files the record and goes straight on; an address the city lists without a ZIP fills the street and moves to the ZIP box. The edge function asks the city's permit portal (`/property/search?houseNumber=`) once per house number and the app narrows by street locally (`_shared/addressSuggest.ts`), so typing stays instant. Addresses only, nothing else about the property. Event: `address_suggestion_picked` (`where`: buy, sell, own, card, house, project).

@@ -3,10 +3,13 @@
 // page that downloads as one PDF in one click. Before the unlock, the same
 // page shows what's waiting (HistoryUnlock). Access is the server's call
 // (has_home_access); after Stripe, the webhook can take a few seconds, so a
-// return with ?paid=1 checks again until it lands.
-import { useEffect, useMemo, useState } from "react";
+// return with ?paid=1 checks again until it lands. Someone back from paying
+// never sees the pay screen again: they see "confirming", then their history.
+// The record shows once it's read, not row by row, and the download button
+// works from the first second (it waits for the record, then opens).
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Download, Loader2 } from "lucide-react";
+import { Check, Download, Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
@@ -16,7 +19,7 @@ import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
-import { hasHomeAccess } from "@/lib/billing";
+import { hasHomeAccess, homeCredit, HOME_PRICE } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
 import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
@@ -39,35 +42,93 @@ export default function HouseHistory() {
     () => (address ? houseReport({ street, zip, signal: data.signal, parcel: data.parcel, inspections: data.inspections, reader: as === "buyer" ? "deal" : "owner" }) : null),
     [address, street, zip, data.signal, data.parcel, data.inspections, as],
   );
-  const rows = r?.rows ?? [];
+  const rows = useMemo(() => r?.rows ?? [], [r]);
   const steps = (r?.steps ?? []).filter((x) => !(as === "seller" && x.action.kind === "project"));
   const ready = !!address && (data.settled || !!(data.parcel && data.cityDone));
   const { user, loading } = useAuth();
   const member = !!user && !user.is_anonymous;
   const [access, setAccess] = useState<boolean | null>(null);
+  // Back from Stripe and confirmed: said once, at the top.
+  const [justPaid, setJustPaid] = useState(false);
+  // Back from Stripe, and the confirmation is slower than usual.
+  const [slow, setSlow] = useState(false);
+  const [round, setRound] = useState(0);
 
-  // Theirs? Back from paying, the webhook may still be on its way: ask again for a little while.
+  // Theirs? Back from paying, the webhook may still be on its way: ask again for a minute.
   useEffect(() => {
     if (loading) return;
-    if (!member || !ok) return setAccess(false);
+    if (!ok) return setAccess(false);
+    // Signed out and not back from paying: the pay screen. Back from paying: keep confirming, never the pay screen.
+    if (!member && !paid) return setAccess(false);
     let alive = true;
     let tries = 0;
+    setAccess(null);
+    setSlow(false);
     const check = async () => {
-      const yes = await hasHomeAccess(street, zip);
+      const yes = member ? await hasHomeAccess(street, zip) : false;
       if (!alive) return;
-      if (yes || !paid || ++tries >= 10) return setAccess(yes);
+      if (yes) {
+        if (paid) {
+          setJustPaid(true);
+          // A refresh shouldn't confirm the payment all over again.
+          const u = new URL(window.location.href);
+          u.searchParams.delete("paid");
+          window.history.replaceState(window.history.state, "", u.pathname + u.search);
+        }
+        return setAccess(true);
+      }
+      if (!paid) return setAccess(false);
+      if (++tries >= 24) return setSlow(true);
       setTimeout(check, 2500);
     };
     check();
     return () => {
       alive = false;
     };
-  }, [loading, member, ok, street, zip, paid]);
+  }, [loading, member, ok, street, zip, paid, round]);
 
   useEffect(() => {
-    if (access) track("house_history_opened", { from: paid ? "paid" : "return", permits: rows.length });
+    if (access) track("house_history_opened", { from: justPaid ? "paid" : "return", permits: rows.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [access]);
+
+  // The record shows when it's read. If a slow source is still out after 20 seconds, what's in hand is the record.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!access) return;
+    const t = setTimeout(() => setWaited(true), 20000);
+    return () => clearTimeout(t);
+  }, [access]);
+  const shown = ready || (waited && rows.length > 0);
+
+  // What they've already paid for this home comes off "we take it from here".
+  const [credit, setCredit] = useState(0);
+  useEffect(() => {
+    if (!access || !member) return;
+    let alive = true;
+    homeCredit(street, zip).then((c) => alive && setCredit(c));
+    return () => {
+      alive = false;
+    };
+  }, [access, member, street, zip]);
+
+  // Download works from the first tap: before the record is read, it waits, then opens.
+  const [wantPrint, setWantPrint] = useState(false);
+  const printed = useRef(false);
+  const print = useCallback(() => {
+    track("house_history_downloaded", { permits: rows.length, docs: rows.reduce((n, x) => n + x.docs.length, 0), waited: !shown });
+    window.print();
+  }, [rows, shown]);
+  useEffect(() => {
+    if (!wantPrint || !shown || printed.current) return;
+    printed.current = true;
+    setWantPrint(false);
+    // One frame for the rows to paint before the print dialog takes the page.
+    requestAnimationFrame(() => {
+      print();
+      printed.current = false;
+    });
+  }, [wantPrint, shown, print]);
 
   if (!ok)
     return (
@@ -83,10 +144,7 @@ export default function HouseHistory() {
   const docs = rows.reduce((n, x) => n + x.docs.length, 0);
   const since = rows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null);
   const place = street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
-  const download = () => {
-    track("house_history_downloaded", { permits: rows.length, docs });
-    window.print();
-  };
+  const download = () => (shown ? print() : setWantPrint(true));
 
   return (
     <div className="min-h-screen bg-cream print:bg-white">
@@ -96,32 +154,62 @@ export default function HouseHistory() {
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-6 print:max-w-none print:px-0">
         {access === null ? (
-          <p className="mt-10 flex items-center gap-2 text-[15px] text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> {paid ? "Confirming your payment…" : "Opening your home's history…"}
-          </p>
+          <div className="mt-10 max-w-xl">
+            <p className="flex items-center gap-2 text-[16px] font-semibold">
+              <Loader2 className="h-4 w-4 animate-spin" /> {paid ? "Payment received. Opening your home's history…" : "Opening your home's history…"}
+            </p>
+            {paid && !slow && <p className="mt-2 text-[14px] text-muted-foreground">Stripe is confirming it with us. This usually takes a few seconds; you don't need to do anything.</p>}
+            {paid && slow && (
+              <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed">
+                Stripe sent you back, so the payment went through. Their confirmation is taking longer than usual to reach us. You won't be charged twice.
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <button type="button" onClick={() => setRound((n) => n + 1)} className="min-h-[44px] rounded-xl bg-foreground px-4 text-[15px] font-semibold text-background">
+                    Check again
+                  </button>
+                  {!member && (
+                    <Link to={`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} className="text-[14px] font-semibold underline underline-offset-4">
+                      Sign in with the account you paid with
+                    </Link>
+                  )}
+                  <a href="mailto:hello@haleo.studio?subject=My%20home%20history" className="text-[14px] underline underline-offset-4">
+                    Or write to hello@haleo.studio
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
         ) : !access ? (
           <div className="mt-4">
-            {paid && <p className="mb-4 rounded-2xl bg-card p-4 text-[14px] shadow-soft">Your payment is still on its way to us. Refresh in a minute; if it doesn't show, write to us and we'll sort it out.</p>}
             <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready} as={as} from="history" />
           </div>
         ) : (
           <>
+            {justPaid && (
+              <p className="mb-5 flex items-start gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-[15px] leading-snug shadow-soft print:hidden">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} />
+                <span>
+                  <span className="font-semibold">Paid. This history is yours for good.</span> It's saved to your account, so you can open it or download it again anytime.
+                </span>
+              </p>
+            )}
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your home's history · City of San José records</p>
             <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[26px]">{place}</h1>
             <p className="mt-2 text-[16px] text-foreground/75">
-              {ready ? `${historyCounts({ permits: rows.length, inspections, docs, since })}.` : "Reading the city's record…"} Read {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
+              {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}.` : "Reading every permit the city has on this home…"} Read {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
             </p>
             <button
               type="button"
               onClick={download}
-              disabled={!ready}
-              className="mt-5 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-50 sm:w-auto print:hidden"
+              aria-busy={wantPrint}
+              className="mt-5 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 sm:w-auto print:hidden"
             >
-              <Download className="h-4 w-4" /> Download everything (PDF)
+              {wantPrint ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {wantPrint ? "Getting every page ready…" : "Download everything (PDF)"}
             </button>
-            <p className="mt-2 text-[12px] text-muted-foreground print:hidden">Every permit and inspection note in one file, with a link to each of the city's documents.</p>
+            <p className="mt-2 text-[12px] text-muted-foreground print:hidden">
+              {wantPrint ? "It opens on its own in a moment, with every permit in it." : "Every permit and inspection note in one file, with a link to each of the city's documents."}
+            </p>
 
-            {as && ready && steps.length > 0 && (
+            {as && shown && steps.length > 0 && (
               <div className="mt-8 print:break-inside-avoid">
                 <NextSteps
                   title={as === "buyer" ? "What to ask before you offer" : "Before you list"}
@@ -133,9 +221,18 @@ export default function HouseHistory() {
               </div>
             )}
 
-            <HistoryRows rows={rows} />
-            {/* They've read the whole record. If work is next, the address comes with them. */}
-            {ready && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} />}
+            {shown ? (
+              <HistoryRows rows={rows} />
+            ) : (
+              // One calm placeholder while the city's record is read, instead of rows arriving one by one.
+              <div className="mt-8 space-y-3" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-[92px] animate-pulse rounded-2xl border border-border bg-card/60" />
+                ))}
+              </div>
+            )}
+            {/* They've read the whole record. If work is next, the address comes with them, and so does what they've paid. */}
+            {shown && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>
           </>
         )}

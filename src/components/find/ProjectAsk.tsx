@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ChoiceTile from "@/components/ChoiceTile";
 import { ArrowLeft, ArrowRight, Bath, Car, ClipboardPaste, CookingPot, Home, HousePlus, PenLine, Plus, Search, Umbrella, UserCheck, Wrench, X, type LucideIcon } from "lucide-react";
+import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { shortlistUrl } from "@/lib/homeGateway";
@@ -272,18 +273,34 @@ function VisionBuilder({ onGo, known }: { onGo: (to: string) => void; known?: Kn
     next(said);
   };
 
-  const go = (sc: Scope = scope) => {
+  const go = (sc: Scope = scope, at = { street, zip }) => {
+    const { street: st, zip: z } = at;
     if (!sc.length) return setAsk("job");
-    if (!looksLikeStreet(street)) {
+    if (!looksLikeStreet(st)) {
       streetRef.current?.focus();
       return setNudge("Add the house number and street, like 123 Sample St.");
     }
-    if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
+    if (!/^\d{5}$/.test(z.trim())) return setNudge("Add the 5-digit ZIP.");
     const first = sc[0];
     track("find_started", { job: first.key, rooms: sc.length, vibe: ownWords(first.words) ? "own_words" : (first.vibe ?? "none"), address: known ? "carried" : "typed" });
-    if (!isSanJoseZip(zip)) return onGo(`/next?${new URLSearchParams({ zip: zip.trim(), from: "home" }).toString()}`);
-    onGo(scopeUrl(street, zip, sc));
+    if (!isSanJoseZip(z)) return onGo(`/next?${new URLSearchParams({ zip: z.trim(), from: "home" }).toString()}`);
+    onGo(scopeUrl(st, z, sc));
   };
+
+  // Picked from the city's list: street and ZIP exact, so straight on to the three. No ZIP on file: they add it.
+  const zipRef = useRef<HTMLInputElement>(null);
+  const suggest = useStreetSuggest(
+    street,
+    (a) => {
+      setStreet(a.street);
+      setNudge(null);
+      if (a.zip) {
+        setZip(a.zip);
+        go(scope, { street: a.street, zip: a.zip });
+      } else zipRef.current?.focus();
+    },
+    "project",
+  );
 
   // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
   const slot = (id: string, text: string | null, blank: string, onTap: () => void, active: boolean, peek?: string | null, ghosts?: string[]) => (
@@ -537,20 +554,25 @@ function VisionBuilder({ onGo, known }: { onGo: (to: string) => void; known?: Kn
               <p className="text-[16px] font-semibold">Where's home?</p>
               <p className="text-[14px] text-muted-foreground">We match it to who's done this work near you.</p>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_100px] gap-2">
+                <div className="relative min-w-0">
+                  <input
+                    ref={streetRef}
+                    value={street}
+                    onChange={(e) => {
+                      setStreet(e.target.value);
+                      setNudge(null);
+                    }}
+                    placeholder="Street address"
+                    aria-label="House number and street"
+                    autoComplete="off"
+                    enterKeyHint="next"
+                    {...suggest.inputProps}
+                    className={`${input} w-full`}
+                  />
+                  {suggest.list}
+                </div>
                 <input
-                  ref={streetRef}
-                  value={street}
-                  onChange={(e) => {
-                    setStreet(e.target.value);
-                    setNudge(null);
-                  }}
-                  placeholder="Street address"
-                  aria-label="House number and street"
-                  autoComplete="address-line1"
-                  enterKeyHint="next"
-                  className={input}
-                />
-                <input
+                  ref={zipRef}
                   value={zip}
                   onChange={(e) => {
                     setZip(e.target.value.replace(/\D/g, "").slice(0, 5));

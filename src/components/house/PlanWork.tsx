@@ -3,16 +3,19 @@
 // contractors have a record like this too, and we read those the same way.
 // One fact from this home's own record (permits without a final sign-off,
 // worth raising at the first visit), then one button into the project
-// questions with the address already filled in: never asked twice.
+// questions with the address already filled in: never asked twice. When
+// they've paid for this history, what comes next costs only the difference:
+// the receipt says so, quietly, under the free step.
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { unsigned, unsignedLine } from "@/lib/planWork";
 import { projectAskUrl } from "@/lib/projectScope";
+import CreditReceipt from "@/components/find/CreditReceipt";
 
 type Row = { state: string; year?: number | null };
 
-export default function PlanWork({ street, zip, rows }: { street: string; zip: string; rows: Row[] }) {
+export default function PlanWork({ street, zip, rows, credit = 0, paidLabel }: { street: string; zip: string; rows: Row[]; credit?: number; paidLabel?: string }) {
   const navigate = useNavigate();
   const loose = unsignedLine(rows);
   return (
@@ -40,6 +43,15 @@ export default function PlanWork({ street, zip, rows }: { street: string; zip: s
         Find contractors for this home <ArrowRight className="h-4 w-4" />
       </button>
       <p className="mt-2 text-[14px] text-muted-foreground">Free. You won't type this address again.</p>
+      {credit > 0 && (
+        <div className="mt-6 border-t border-border pt-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your {paidLabel ?? "payment"} already counts</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-foreground/80">
+            Once you've picked your three, we can do the chasing for you: reach them, line up the visits, get the bids side by side. This history is part of that, so you'd only pay the difference.
+          </p>
+          <CreditReceipt credit={credit} className="mt-3 max-w-sm" />
+        </div>
+      )}
     </section>
   );
 }

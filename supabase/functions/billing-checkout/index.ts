@@ -10,7 +10,7 @@
 // by lookup key (_shared/billing.ts CATALOG), so no price IDs live in config.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { stripe, StripeError } from "../_shared/stripe.ts";
-import { CATALOG, homeKey, safeReturnPath, withParam, type BillingKind } from "../_shared/billing.ts";
+import { CATALOG, homeKey, projectCredit, safeReturnPath, withParam, type BillingKind } from "../_shared/billing.ts";
 import { hireConcierge } from "../_shared/conciergeHire.ts";
 
 const cors = {
@@ -151,13 +151,27 @@ Deno.serve(async (req) => {
       const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
       const price = await s.priceFor(CATALOG.project.lookupKey);
       const back = safeReturnPath(body.returnPath, "/");
-      const meta = { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, ...(key ? { property_id: key } : {}), street, zip };
+      // Already paid for this home's history? It's part of this, so it comes off (projectCredit).
+      const { data: unlock } = key
+        ? await admin.from("home_unlocks").select("source, amount").eq("user_id", user.id).eq("address_key", key).maybeSingle()
+        : { data: null };
+      const credit = projectCredit(unlock);
+      const coupon = credit
+        ? await s.call<{ id: string }>(
+            "POST",
+            "coupons",
+            { amount_off: credit, currency: "usd", duration: "once", max_redemptions: 1, name: "Your home's history, already paid", metadata: { user_id: user.id, batch_id: batchId } },
+            `home-credit-${batchId}-${credit}`,
+          )
+        : null;
+      const meta = { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, ...(key ? { property_id: key } : {}), street, zip, ...(credit ? { credit: String(credit) } : {}) };
       const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
         mode: "payment",
         line_items: [{ price: price.id, quantity: 1 }],
         client_reference_id: user.id,
         customer_email: user.email ?? batch.homeowner_email ?? undefined,
-        allow_promotion_codes: true,
+        // Stripe takes either a discount or promotion codes, not both.
+        ...(coupon ? { discounts: [{ coupon: coupon.id }] } : { allow_promotion_codes: true }),
         metadata: meta,
         payment_intent_data: { metadata: { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId } },
         success_url: `${base}${withParam(withParam(back, "step", "sent"), "paid", "1")}`,

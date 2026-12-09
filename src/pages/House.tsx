@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
+import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
 import AddressStep from "@/components/home/AddressStep";
 import { areaForZip } from "../../supabase/functions/_shared/serviceArea";
@@ -80,15 +81,31 @@ export default function House() {
     setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
   }, [address]);
 
-  const lookUp = () => {
-    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 123 Sample St.");
-    if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add your 5-digit ZIP.");
+  const lookUp = (at = { street, zip }) => {
+    const { street: st, zip: z } = at;
+    if (!looksLikeStreet(st)) return setNudge("Add the house number and street, like 123 Sample St.");
+    if (!/^\d{5}$/.test(z.trim())) return setNudge("Add your 5-digit ZIP.");
     // Outside San José: no dead end. The page says so and saves their spot (OutsideSanJose).
-    if (!isSanJoseZip(zip)) track("house_lookup", { zip: zip.trim(), outside: true });
+    if (!isSanJoseZip(z)) track("house_lookup", { zip: z.trim(), outside: true });
     setNudge(null);
     setFormOpen(false);
-    navigate(`${houseUrl(street, zip)}&for=${reader}${as ? `&as=${as}` : ""}${job ? `&job=${job}` : ""}${wrap ? "&wrap=1" : ""}`);
+    navigate(`${houseUrl(st, z)}&for=${reader}${as ? `&as=${as}` : ""}${job ? `&job=${job}` : ""}${wrap ? "&wrap=1" : ""}`);
   };
+
+  // Picked from the city's list: exact, so straight to the house. No ZIP on file: they add it.
+  const zipRef = useRef<HTMLInputElement>(null);
+  const suggest = useStreetSuggest(
+    street,
+    (a) => {
+      setStreet(a.street);
+      setNudge(null);
+      if (a.zip) {
+        setZip(a.zip);
+        lookUp({ street: a.street, zip: a.zip });
+      } else zipRef.current?.focus();
+    },
+    "house",
+  );
 
   // Their address is already known: the brief starts with it filled in.
   const planProject = (job?: JobStart) => {
@@ -166,17 +183,25 @@ export default function House() {
 
           <div className="mt-8 rounded-3xl border border-border bg-card p-4 shadow-soft md:p-5">
             <div className="flex flex-col gap-2.5 sm:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <Input
+                  ref={streetRef}
+                  aria-label="Street address"
+                  autoComplete="off"
+                  placeholder="Street address, like 123 Sample St"
+                  value={street}
+                  onChange={(e) => setStreet(e.target.value)}
+                  {...suggest.inputProps}
+                  onKeyDown={(e) => {
+                    suggest.inputProps.onKeyDown(e);
+                    if (!e.defaultPrevented && e.key === "Enter") lookUp();
+                  }}
+                  className="h-12 w-full rounded-full px-5 text-[16px]"
+                />
+                {suggest.list}
+              </div>
               <Input
-                ref={streetRef}
-                aria-label="Street address"
-                autoComplete="address-line1"
-                placeholder="Street address, like 123 Sample St"
-                value={street}
-                onChange={(e) => setStreet(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && lookUp()}
-                className="h-12 flex-1 rounded-full px-5 text-[16px]"
-              />
-              <Input
+                ref={zipRef}
                 aria-label="ZIP"
                 inputMode="numeric"
                 autoComplete="postal-code"
@@ -189,7 +214,7 @@ export default function House() {
               />
               <button
                 type="button"
-                onClick={lookUp}
+                onClick={() => lookUp()}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-smooth hover:opacity-90"
               >
                 Look it up <ArrowRight className="h-4 w-4" />

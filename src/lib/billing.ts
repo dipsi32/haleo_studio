@@ -4,9 +4,11 @@
 // anything paid. See docs/billing.md.
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { CATALOG, homeKey, priceLabel } from "../../supabase/functions/_shared/billing";
+import { CATALOG, centsLabel, homeKey, priceLabel, projectCredit } from "../../supabase/functions/_shared/billing";
 
-export { homeKey };
+export { centsLabel, homeKey };
+export const PROJECT_CENTS = CATALOG.project.cents;
+export const HOME_CENTS = CATALOG.home.cents;
 /** Prices to show (Stripe's prices, found by lookup key, are what's charged). */
 export const HOME_PRICE = priceLabel("home");
 export const REALTOR_PRICE = `${priceLabel("realtor")}/month`;
@@ -53,6 +55,15 @@ export async function startCheckout(req: CheckoutRequest): Promise<CheckoutResul
 export async function hasHomeAccess(street: string, zip: string): Promise<boolean> {
   const { data } = await supabase.rpc("has_home_access", { p_address_key: homeKey(street, zip) });
   return data === true;
+}
+
+/** What this account already paid for this home's history, in cents: it comes off "we take it from here" (projectCredit). */
+export async function homeCredit(street: string, zip: string): Promise<number> {
+  if (!/^\d/.test(street.trim()) || !/^\d{5}$/.test(zip.trim())) return 0;
+  // home_unlocks isn't in the generated types; row-level security returns only their own row.
+  const db = supabase as unknown as { from: (t: string) => { select: (c: string) => { eq: (k: string, v: string) => { maybeSingle: () => Promise<{ data: { source: string; amount: number } | null }> } } } };
+  const { data } = await db.from("home_unlocks").select("source, amount").eq("address_key", homeKey(street, zip)).maybeSingle();
+  return projectCredit(data);
 }
 
 /** Open Stripe's billing portal (realtors: card, invoices, cancel). */

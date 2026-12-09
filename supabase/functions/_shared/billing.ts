@@ -20,7 +20,24 @@ export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole
 };
 
 /** "$199" for the app's buttons. */
-export const priceLabel = (kind: BillingKind) => `$${(CATALOG[kind].cents / 100).toFixed(CATALOG[kind].cents % 100 ? 2 : 0)}`;
+export const priceLabel = (kind: BillingKind) => centsLabel(CATALOG[kind].cents);
+
+/** "$30" from cents. */
+export function centsLabel(cents: number): string {
+  return `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+}
+
+/**
+ * "We take it from here" includes the home's history. Someone who already paid
+ * for that history pays only the difference: what they paid for it comes off,
+ * never more than the history's price. Free unlocks (admin, a code, a 100%-off
+ * coupon) earn no credit. The checkout applies it (billing-checkout); the app
+ * shows it (TakeItFromHere, the history page's PlanWork).
+ */
+export function projectCredit(unlock: { source?: string | null; amount?: number | null } | null | undefined): number {
+  if (!unlock || unlock.source !== "stripe") return 0;
+  return Math.max(0, Math.min(unlock.amount ?? 0, CATALOG.home.cents, CATALOG.project.cents));
+}
 
 const SUFFIX: Record<string, string> = { avenue: "ave", av: "ave", street: "st", drive: "dr", road: "rd", court: "ct", lane: "ln", boulevard: "blvd", place: "pl", circle: "cir", terrace: "ter", parkway: "pkwy" };
 

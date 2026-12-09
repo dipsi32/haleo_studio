@@ -9,6 +9,7 @@ import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, type Intent } from "@/lib/homeIntent";
 import { HOME_PRICE } from "@/lib/billing";
 import { teaserHeadline, type CardTeaser } from "@/lib/cardArrival";
+import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 
 // The kinds of documents a home's history holds, from the made-up sample home (src/lib/sampleHistory.ts).
 const HISTORY_SAMPLE = [
@@ -37,6 +38,7 @@ export default function AddressStep({
   const [zip, setZip] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
   const streetRef = useRef<HTMLInputElement>(null);
+  const zipRef = useRef<HTMLInputElement>(null);
 
   // On a computer, the cursor waits in the address box. On a phone, no surprise keyboard.
   useEffect(() => {
@@ -51,6 +53,20 @@ export default function AddressStep({
     if (!isSanJoseZip(z)) return onGo(`/next?${new URLSearchParams({ zip: z.trim(), from: "home" }).toString()}`);
     onGo(intentDestination(intent, s.trim(), z.trim()));
   };
+
+  // Picked from the city's list: the street and ZIP are exact, so straight on. No ZIP on file: they add it.
+  const suggest = useStreetSuggest(
+    street,
+    (a) => {
+      setStreet(a.street);
+      setNudge(null);
+      if (a.zip) {
+        setZip(a.zip);
+        read(a.street, a.zip, "form");
+      } else zipRef.current?.focus();
+    },
+    arrival ? "card" : intent,
+  );
 
   const field =
     "h-[52px] min-w-0 rounded-xl border border-[#d9dcd5] bg-white px-4 text-[16px] outline-none transition-smooth placeholder:text-[#8b9089] focus:border-foreground focus:ring-2 focus:ring-foreground/10 sm:h-14";
@@ -100,19 +116,24 @@ export default function AddressStep({
           className={`mt-6 max-w-xl rounded-[18px] border border-border bg-white p-3 shadow-[0_1px_2px_rgba(20,24,20,0.05),0_20px_50px_-26px_rgba(20,24,20,0.3)]`}
         >
           <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2 sm:grid-cols-[minmax(0,1fr)_104px_auto]">
+            <div className="relative min-w-0">
+              <input
+                ref={streetRef}
+                value={street}
+                onChange={(e) => {
+                  setStreet(e.target.value);
+                  setNudge(null);
+                }}
+                placeholder={c.placeholder}
+                aria-label="House number and street"
+                autoComplete="off"
+                {...suggest.inputProps}
+                className={`${field} w-full`}
+              />
+              {suggest.list}
+            </div>
             <input
-              ref={streetRef}
-              value={street}
-              onChange={(e) => {
-                setStreet(e.target.value);
-                setNudge(null);
-              }}
-              placeholder={c.placeholder}
-              aria-label="House number and street"
-              autoComplete={intent === "buy" ? "off" : "address-line1"}
-              className={field}
-            />
-            <input
+              ref={zipRef}
               value={zip}
               onChange={(e) => {
                 setZip(e.target.value.replace(/\D/g, "").slice(0, 5));
