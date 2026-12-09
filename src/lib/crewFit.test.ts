@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workKind } from "./houseReport";
-import { bare, checkTally, crewChecks, crewGlance, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordHook, recordLead, signoffs, type CrewCheck, type HomeWork } from "./crewFit";
+import { bare, checkTally, crewChecks, crewGlance, forContractor, headsUps, leadLine, onThisHome, rankSteps, recordHook, recordLead, signoffs, type CrewCheck, type HomeWork, recordStat } from "./crewFit";
 import { crewsForJob, jobOf } from "./projectCrews";
 import type { AreaCrew } from "./areaContractors";
 
@@ -181,5 +181,12 @@ describe("crewGlance", () => {
   });
   it("counts what lines up and what's worth asking", () => {
     expect(checkTally([row("job", "x"), row("near", "x", "plain"), row("recent", "x"), row("license", "x", "unknown"), row("signoffs", "x", "note")])).toEqual({ good: 2, ask: 2 });
+  });
+});
+
+describe("recordStat", () => {
+  it("says it as a share of the record", () => {
+    expect(recordStat({ permits: 14, since: 1960, count: 2, project: "ADU or addition" })).toEqual({ big: "2 of 14", small: "permits on your home matter for your ADU or addition" });
+    expect(recordStat({ permits: 1, since: 2016, count: 1, project: "" })).toEqual({ big: "1 permit", small: "on your home matters for this job" });
   });
 });
