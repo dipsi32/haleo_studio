@@ -428,7 +428,10 @@ function Lane({ who, chapter, lt }: { who: Who; chapter: number; lt: number }) {
   );
 }
 
-export default function PremiumStory({ from = "find", className = "" }: { from?: "find" | "home"; className?: string }) {
+/** Two acts, said above the clock: what's already done (the finding), then what's next (everything after). */
+export type StoryActs = { done: string; next: string };
+
+export default function PremiumStory({ from = "find", className = "", acts }: { from?: "find" | "home"; className?: string; acts?: StoryActs }) {
   const still = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.5 });
@@ -500,6 +503,12 @@ export default function PremiumStory({ from = "find", className = "" }: { from?:
 
   return (
     <figure ref={ref} aria-label={label} className={`w-full rounded-3xl bg-secondary p-3 sm:p-4 ${className}`}>
+      {/* On /find: "this part's done" while they watch the finding, then "now what?" for the rest. */}
+      {acts && (
+        <p aria-live="polite" className={`mb-3 min-h-[2.6em] px-1 text-[15px] font-semibold leading-snug transition-opacity duration-500 ${outro ? "opacity-0" : "opacity-100"}`}>
+          {ci === 0 ? acts.done : acts.next}
+        </p>
+      )}
       {/* The clock: which week, the weeks you can tap back to, and pause. */}
       <div className="flex items-center justify-between gap-3 px-1">
         <p className="min-w-0">

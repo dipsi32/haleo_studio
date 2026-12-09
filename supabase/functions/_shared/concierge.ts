@@ -18,11 +18,11 @@ export const CONCIERGE = {
 
 /** What the $49 buys, in the order it happens. One line each, no fine print. */
 export const OFFER = [
-  { title: "We write your scope", line: "From your photos and notes, in seconds. All three quote the same job, so the numbers finally compare." },
-  { title: "We get the bids in", line: `We call each one ${CONCIERGE.within}, book site visits when you're free, and chase the ones who go quiet.` },
-  { title: "We read every bid as it lands", line: "What's in, what's missing, how the price compares here, and where to push back before you sign." },
-  { title: "Your home's full history", line: "Every permit and inspection note the city holds on your home, what to deal with first, and any of it to download." },
-  { title: "We watch your permit", line: "Once it's filed, we tell you the day the city moves it, so a correction never sits for weeks." },
+  { title: "We write your scope", line: "From your photos and notes, so all three quote the same job and the numbers actually compare." },
+  { title: "We get the bids in", line: `We call each one ${CONCIERGE.within}, book visits when you're free, and chase anyone who goes quiet.` },
+  { title: "We read every bid as it lands", line: "What's in, what's missing, how the price compares here, and where to push back." },
+  { title: "Your home's full history", line: "Every permit and inspection note the city holds on your home, to download." },
+  { title: "We watch your permit", line: "Once it's filed, you hear the day the city moves it." },
 ] as const;
 
 /** Why only here, said honestly: it runs on the city's own records, and San José's are the ones we've read. */

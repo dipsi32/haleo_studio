@@ -23,7 +23,7 @@ import { useContractorJump } from "@/components/house/ContractorJump";
 import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
-import TakeItFromHere, { OfferAsk } from "@/components/find/TakeItFromHere";
+import TakeItFromHere from "@/components/find/TakeItFromHere";
 import BeforeYouCall from "@/components/find/BeforeYouCall";
 import PremiumStory from "@/components/find/PremiumStory";
 import PermitReadCard from "@/components/find/PermitReadCard";
@@ -170,18 +170,14 @@ function Flow({
   // The inline ask and the sticky one are the same button: only one shows at a time.
   // (Watched by element, not ref: the button only appears once the list has loaded.)
   const [askEl, askRef] = useState<HTMLButtonElement | null>(null);
-  const [askInView, setAskInView] = useState(false);
+  const [hideSticky, setHideSticky] = useState(true);
   useEffect(() => {
-    if (!askEl || typeof IntersectionObserver === "undefined") return setAskInView(false);
-    const io = new IntersectionObserver(([e]) => setAskInView(e.isIntersecting), { threshold: 0.6 });
+    if (!askEl || typeof IntersectionObserver === "undefined") return setHideSticky(true);
+    // Hidden until they've scrolled past the offer: before it, the offer is the next thing they read.
+    const io = new IntersectionObserver(([e]) => setHideSticky(e.isIntersecting || e.boundingClientRect.top > 0), { threshold: 0.6 });
     io.observe(askEl);
     return () => io.disconnect();
   }, [askEl]);
-  // "your kitchen", "your house": what they'd come out to see.
-  const seeWhat = (() => {
-    const sp = scopeSpace(scope);
-    return sp === "the area" ? "the job" : sp.replace(/^the /, "your ");
-  })();
   const jump = useContractorJump({ from: window.location.pathname + window.location.search, zip, street: streetName });
 
   // The brief they're building, fresh for this project.
@@ -461,23 +457,29 @@ function Flow({
                         </button>
                       )}
                     </div>
-                    {/* The ask comes the moment they have names: one question, one button. */}
-                    <OfferAsk
+                    {/* The moment they have names: everything we'd do, said once, and one button. */}
+                    <TakeItFromHere
                       ref={askRef}
-                      space={seeWhat}
                       count={chosenCrews.length}
                       onTake={() => {
                         track("find_offer_clicked", { job: jobKey, count: chosenCrews.length, where: "inline" });
                         setDetails(true);
                       }}
+                      address={recordReady ? addressOf(street) : null}
+                      permits={recordReady ? realRows.length : 0}
+                      since={since}
                       className="mt-6"
                     />
-                    {/* Then the story, for anyone who wants to see what that changes, and what the $49 covers. */}
-                    <h2 className="mt-12 font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em]">
-                      Same kitchen, two neighbors. <span className="text-muted-foreground">Mike does it all himself. John hands it to us. Watch whose work starts first.</span>
-                    </h2>
-                    <PremiumStory from="find" className="mt-4" />
-                    <TakeItFromHere address={recordReady ? addressOf(street) : null} permits={recordReady ? realRows.length : 0} since={since} className="mt-4" />
+                    {/* Then the story, in two acts: what we just did for them, then what's next. */}
+                    <p className="mt-12 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Two neighbors, the same remodel</p>
+                    <PremiumStory
+                      from="find"
+                      className="mt-3"
+                      acts={{
+                        done: "This part's done. Mike's still reading 40 replies. You got your three in seconds.",
+                        next: "You've got your three. Now what? Here's how the rest goes, with us and without.",
+                      }}
+                    />
                     {/* Last, what we noticed reading the records, left with them like a friend would. */}
                     <BeforeYouCall
                       timeline={rooms === 1 && TIMELINE_WORDS[jobKey] ? { zip, job: jobKey, permits: job.permits } : null}
@@ -489,7 +491,7 @@ function Flow({
                       className="mt-12"
                     />
                     {/* The same button, at the bottom of the screen, whenever the one above is out of sight. */}
-                    <Sticky hidden={askInView}>
+                    <Sticky hidden={hideSticky}>
                       <button
                         type="button"
                         disabled={!chosenCrews.length}
@@ -501,8 +503,8 @@ function Flow({
                       >
                         {chosenCrews.length ? `Yes, take it from here · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
                       </button>
-                      <p className="mt-2 text-center text-[12px] text-muted-foreground">Or tap a name to call them yourself. That part's free.</p>
                     </Sticky>
+                    <p className="mt-6 text-[12px] leading-snug text-muted-foreground">Ranked by San José's permit records, not reviews. We don't vet or endorse anyone.</p>
                   </>
                 )}
               </>
