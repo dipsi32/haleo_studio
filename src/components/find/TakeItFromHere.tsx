@@ -5,7 +5,8 @@
 import { forwardRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { CONCIERGE, OFFER } from "../../../supabase/functions/_shared/concierge";
-import { PROJECT_PRICE } from "@/lib/billing";
+import { centsLabel, PROJECT_CENTS, PROJECT_PRICE } from "@/lib/billing";
+import CreditReceipt from "@/components/find/CreditReceipt";
 
 const HISTORY = "Your home's full history";
 
@@ -18,11 +19,16 @@ type Props = {
   /** Permits on file for this home, and the oldest year, once the record has loaded. */
   permits: number;
   since: number | null;
+  /** Cents they already paid for this home's history: it comes off (projectCredit). */
+  credit?: number;
+  /** "Visa •••• 4242": the card Stripe kept from their first payment. Paying is then one tap. */
+  card?: string | null;
   className?: string;
 };
 
 /** The ref is the button, so the page can bring its sticky copy in once this one has scrolled away. */
-const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromHere({ count, onTake, address, permits, since, className = "" }, ref) {
+const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromHere({ count, onTake, address, permits, since, credit = 0, card = null, className = "" }, ref) {
+  const price = credit ? centsLabel(PROJECT_CENTS - credit) : PROJECT_PRICE;
   // The history line in this home's own numbers, when we have them.
   const history =
     permits && address ? `All ${permits} permit${permits === 1 ? "" : "s"} on ${address}${since && permits > 1 ? `, back to ${since}` : ""}, with every inspection note, to download.` : null;
@@ -49,9 +55,17 @@ const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromH
 
       <div className="mt-6 border-t border-border pt-5">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-display text-[30px] font-semibold leading-none tracking-[-0.02em]">{PROJECT_PRICE}</span>
-          <span className="text-[15px] text-foreground/80">once, for all of it.</span>
+          {credit > 0 && <s className="font-display text-[20px] leading-none text-muted-foreground">{PROJECT_PRICE}</s>}
+          <span className="font-display text-[30px] font-semibold leading-none tracking-[-0.02em]">{price}</span>
+          <span className="text-[15px] text-foreground/80">{credit ? "for you, once, for all of it." : "once, for all of it."}</span>
         </p>
+        {credit > 0 && (
+          <>
+            <p className="mt-1.5 text-[14px] leading-snug text-foreground/80">You already have this home's history, so it comes off.</p>
+            <CreditReceipt credit={credit} className="mt-3" />
+          </>
+        )}
+        {card && <p className="mt-2 text-[14px] leading-snug text-muted-foreground">One tap on your {card} when you're ready. No second checkout.</p>}
         {CONCIERGE.guarantee && <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground">{CONCIERGE.guarantee}</p>}
         <button
           ref={ref}
@@ -60,7 +74,7 @@ const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromH
           onClick={onTake}
           className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-50"
         >
-          {count ? `Yes, take it from here · ${PROJECT_PRICE}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
+          {count ? `Yes, take it from here · ${price}` : "Pick who we should reach"} <ArrowRight className="h-4 w-4" />
         </button>
         <p className="mt-3 text-center text-[13px] leading-snug text-muted-foreground">You still choose who to hire. Rather call them yourself? Tap a name, that's free.</p>
       </div>

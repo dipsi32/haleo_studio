@@ -210,6 +210,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
                 .replace(/, ([^,]*)$/, " and $1")}
               {extra} in one download. Yours to keep.
             </p>
+            <p className="mt-1.5 text-center text-[12px] leading-snug text-background/50">Paid through Stripe, who keep your card on file, so if you'd like us to take it from here later, that's one tap.</p>
           </>
         ) : (
           <div>

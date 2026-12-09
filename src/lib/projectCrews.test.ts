@@ -79,3 +79,17 @@ describe("crewsForJob", () => {
     expect(leadLine(out[0], out, job, "95124", { now: new Date("2026-06-01") })).toBe("They have 2 kitchen and 1 bathroom permit in 95124 and pulled one as recently as Jan 2026.");
   });
 });
+
+describe("installers never pass as remodelers", () => {
+  it("leaves a solar company with one stray remodel permit out of a kitchen's remodel fill", () => {
+    const tesla = crew("solar-co", { Solar: 58, "EV charger or panel": 1, Remodel: 1 }, ["Elm St"], 67);
+    const out = crewsForJob([crew("k", { Kitchen: 2 }), crew("r", { Remodel: 3 }), tesla], jobOf("kitchen")!, null);
+    expect(out.map((c) => c.id)).toEqual(["k", "r"]);
+  });
+
+  it("leaves installers out of 'who's built near you'", () => {
+    const other = jobOf("other")!;
+    const out = crewsForJob([crew("a", { Remodel: 2 }), crew("b", { Kitchen: 1 }), crew("c", { Roof: 4 }), crew("solar-co", { Solar: 40, Remodel: 1 })], other, null);
+    expect(out.map((c) => c.id)).not.toContain("solar-co");
+  });
+});

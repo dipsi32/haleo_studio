@@ -211,6 +211,8 @@ export type AnalyticsEvent =
   | "adu_planner_interest"
   | "house_history_sample_opened"
   | "house_history_sample_cta"
+  // The address box: they picked one of the city's addresses instead of typing it out (where: which box).
+  | "address_suggestion_picked"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"

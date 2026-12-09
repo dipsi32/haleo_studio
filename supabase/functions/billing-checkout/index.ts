@@ -2,15 +2,17 @@
 // POST { kind: "home", street, zip, returnPath?, code? }
 //      { kind: "realtor", returnPath?, code?, teamId? }
 //      { kind: "lead", sendId, code? }
-//      { kind: "project", batchId, street?, zip?, returnPath? }  (we take it from here, /find)
+//      { kind: "project", batchId, street?, zip?, returnPath?, oneTap? }  (we take it from here, /find)
+//      { kind: "card" }  → { card: { brand, last4 } | null }: the card Stripe keeps for them
 // → { url }      Stripe Checkout to send the browser to, or
-// → { granted }  already theirs: admin, an access code, or bought before.
+// → { granted }  already theirs: admin, an access code, bought before, or
+//                paid just now with one tap on their saved card (oneTap).
 // Signed-in users only. Nothing is marked paid here: Stripe's webhook
 // (stripe-webhook) does that once the payment clears. Prices come from Stripe
 // by lookup key (_shared/billing.ts CATALOG), so no price IDs live in config.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { stripe, StripeError } from "../_shared/stripe.ts";
-import { CATALOG, homeKey, safeReturnPath, withParam, type BillingKind } from "../_shared/billing.ts";
+import { CATALOG, homeKey, projectCredit, safeReturnPath, withParam, type BillingKind } from "../_shared/billing.ts";
 import { hireConcierge } from "../_shared/conciergeHire.ts";
 
 const cors = {
@@ -47,6 +49,34 @@ Deno.serve(async (req) => {
   } catch {
     return reply({ error: "Send JSON." }, 400);
   }
+  // One Stripe customer per account: the portal shows their whole history, and a card
+  // saved with the first payment makes the next one a tap, not a second checkout.
+  const customerFor = async (s: ReturnType<typeof stripe>): Promise<string> => {
+    const { data: cust } = await admin.from("billing_customers").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+    if (cust?.stripe_customer_id) return cust.stripe_customer_id;
+    const created = await s.call<{ id: string }>("POST", "customers", { email: user.email ?? undefined, metadata: { user_id: user.id } }, `customer-${user.id}`);
+    await admin.from("billing_customers").upsert({ user_id: user.id, stripe_customer_id: created.id });
+    return created.id;
+  };
+  // The card Stripe keeps for them, if any (saved with an earlier payment).
+  const savedCard = async (s: ReturnType<typeof stripe>) => {
+    const { data: cust } = await admin.from("billing_customers").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+    if (!cust?.stripe_customer_id) return null;
+    const list = await s.call<{ data: { id: string; card?: { brand?: string; last4?: string } }[] }>("GET", `customers/${cust.stripe_customer_id}/payment_methods`, { type: "card", limit: 1 });
+    const pm = list.data[0];
+    return pm?.card?.last4 ? { customer: cust.stripe_customer_id, id: pm.id, brand: pm.card.brand ?? "card", last4: pm.card.last4 } : null;
+  };
+
+  if (body.kind === "card") {
+    if (user.is_anonymous) return reply({ card: null });
+    try {
+      const c = await savedCard(stripe(Deno.env.get("STRIPE_SECRET_KEY")!));
+      return reply({ card: c ? { brand: c.brand, last4: c.last4 } : null });
+    } catch {
+      return reply({ card: null });
+    }
+  }
+
   const kind = body.kind as BillingKind;
   if (!(kind in CATALOG)) return reply({ error: "kind must be home, realtor, lead or project." }, 400);
   // Homes and plans belong to a real account, so they open on any device.
@@ -79,17 +109,18 @@ Deno.serve(async (req) => {
       }
 
       const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
-      const price = await s.priceFor(CATALOG.home.lookupKey);
+      const [price, customer] = await Promise.all([s.priceFor(CATALOG.home.lookupKey), customerFor(s)]);
       const back = safeReturnPath(body.returnPath, `/house?street=${encodeURIComponent(street)}&zip=${zip}`);
       const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
         mode: "payment",
         line_items: [{ price: price.id, quantity: 1 }],
         client_reference_id: user.id,
-        customer_email: user.email ?? undefined,
+        customer,
         allow_promotion_codes: true,
         // docs/billing.md section 2: role, user_id, property_id (the home's key). Street and ZIP for the record.
         metadata: { role: "homeowner", user_id: user.id, property_id: key, street, zip },
-        payment_intent_data: { metadata: { role: "homeowner", user_id: user.id, property_id: key } },
+        // Stripe keeps the card (and says so on its page), so "we take it from here" later is one tap, not a second checkout.
+        payment_intent_data: { setup_future_usage: "off_session", metadata: { role: "homeowner", user_id: user.id, property_id: key } },
         success_url: `${base}${withParam(back, "paid", "1")}`,
         cancel_url: `${base}${back}`,
       });
@@ -102,13 +133,7 @@ Deno.serve(async (req) => {
       if (has || isAdmin) return reply({ granted: true, why: isAdmin ? "admin" : "owned" });
 
       const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
-      // One Stripe customer per account, so the portal shows their whole history.
-      let { data: cust } = await admin.from("billing_customers").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
-      if (!cust) {
-        const created = await s.call<{ id: string }>("POST", "customers", { email: user.email ?? undefined, metadata: { user_id: user.id } }, `customer-${user.id}`);
-        await admin.from("billing_customers").upsert({ user_id: user.id, stripe_customer_id: created.id });
-        cust = { stripe_customer_id: created.id };
-      }
+      const cust = { stripe_customer_id: await customerFor(s) };
       const price = await s.priceFor(CATALOG.realtor.lookupKey);
       const team = typeof body.teamId === "string" && /^[\w-]{1,64}$/.test(body.teamId) ? body.teamId : null;
       const back = safeReturnPath(body.returnPath, "/account");
@@ -151,13 +176,66 @@ Deno.serve(async (req) => {
       const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
       const price = await s.priceFor(CATALOG.project.lookupKey);
       const back = safeReturnPath(body.returnPath, "/");
-      const meta = { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, ...(key ? { property_id: key } : {}), street, zip };
+      // Already paid for this home's history? It's part of this, so it comes off (projectCredit).
+      const { data: unlock } = key
+        ? await admin.from("home_unlocks").select("source, amount").eq("user_id", user.id).eq("address_key", key).maybeSingle()
+        : { data: null };
+      const credit = projectCredit(unlock);
+      const amount = (price.unit_amount ?? CATALOG.project.cents) - credit;
+
+      // One tap: they already gave Stripe a card (with the history). Charge it here, no second checkout.
+      // Anything unusual (their bank wants a check, a decline) falls through to Checkout below.
+      if (body.oneTap === true && !user.is_anonymous && amount > 0) {
+        const card = await savedCard(s).catch(() => null);
+        if (card) {
+          let paid: { id: string } | null = null;
+          try {
+            const pi = await s.call<{ id: string; status: string }>(
+              "POST",
+              "payment_intents",
+              {
+                amount,
+                currency: "usd",
+                customer: card.customer,
+                payment_method: card.id,
+                off_session: true,
+                confirm: true,
+                description: credit ? "Haleo: we take it from here (your home's history already paid)" : "Haleo: we take it from here",
+                metadata: { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, one_tap: "1", ...(credit ? { credit: String(credit) } : {}) },
+              },
+              `onetap-${batchId}-${amount}`,
+            );
+            if (pi.status === "succeeded") paid = pi;
+            // Needs their bank's check, which only Checkout can show: let it go and use Checkout.
+            else await s.call("POST", `payment_intents/${pi.id}/cancel`).catch(() => undefined);
+          } catch (e) {
+            console.warn("one-tap charge fell back to Checkout", e instanceof StripeError ? e.code ?? e.message : e);
+          }
+          // Charged: never a second checkout from here, whatever happens next. Opening the request is retried once,
+          // then it's ours to finish (the charge is in Stripe with the request's id), not theirs to pay again.
+          if (paid) {
+            const hire = { batchId, userId: user.id, addressKey: key, street, zip, email: user.email ?? batch.homeowner_email ?? null, source: "stripe" as const, amount, sessionId: paid.id };
+            await hireConcierge(admin, hire).catch(() => hireConcierge(admin, hire)).catch((e) => console.error("one-tap paid, request not opened", batchId, paid?.id, e));
+            return reply({ granted: true, why: "one_tap" });
+          }
+        }
+      }
+      const coupon = credit
+        ? await s.call<{ id: string }>(
+            "POST",
+            "coupons",
+            { amount_off: credit, currency: "usd", duration: "once", max_redemptions: 1, name: "Your home's history, already paid", metadata: { user_id: user.id, batch_id: batchId } },
+            `home-credit-${batchId}-${credit}`,
+          )
+        : null;
+      const meta = { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId, ...(key ? { property_id: key } : {}), street, zip, ...(credit ? { credit: String(credit) } : {}) };
       const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
         mode: "payment",
         line_items: [{ price: price.id, quantity: 1 }],
         client_reference_id: user.id,
         customer_email: user.email ?? batch.homeowner_email ?? undefined,
-        allow_promotion_codes: true,
+        // Stripe takes either a discount or promotion codes, not both.
+        ...(coupon ? { discounts: [{ coupon: coupon.id }] } : { allow_promotion_codes: true }),
         metadata: meta,
         payment_intent_data: { metadata: { role: "homeowner", product: "project", user_id: user.id, batch_id: batchId } },
         success_url: `${base}${withParam(withParam(back, "step", "sent"), "paid", "1")}`,

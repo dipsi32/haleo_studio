@@ -124,3 +124,12 @@ The certificate, the story tiles, the permit and lot sheets and the project chip
 The funnel is `find_started` → `find_request_sent` → `find_history_unlock_clicked`. The second step is quote requests sent; the last is willingness to pay.
 
 Logic: `src/lib/findFlow.ts` and `src/lib/projectScope.ts` (tested). Page: `src/pages/Find.tsx`. Send: `src/lib/sendBrief.ts`, shared with `/contractors`.
+
+## Who counts as a remodeler (data quality)
+
+A homeowner asking for a kitchen saw a solar company (Tesla Energy Operations) among the remodelers. Its record: 67 permits, 58 of them solar and batteries, a few EV chargers, and one permit whose only description was its address plus the city's subtype "Single-Family — Additions/Alterations". The city files nearly any work on a house under that subtype (solar, foundation repair, a new meter), and we read the word "alteration" in it as a remodel. That one permit put a solar installer in the remodel fill.
+
+Fixed in three places:
+- **What a permit is** (`supabase/functions/_shared/workKind.ts`, shared by the app and the permit import): the catch-all subtype alone never makes a permit a remodel or an addition. A description that says it does ("wall removal", "add/alt", "reconfigure interior", "remodel") still counts. Battery and solar shorthand (`pvsf`, `ess`) reads as solar, `evcs` as an EV charger, split systems as heating and cooling, meters as electrical.
+- **Installers never fill a builder list** (`isInstaller` in `projectCrews.ts`): five or more permits, 80% or more of them equipment (solar, chargers, HVAC, water heaters, pools, plumbing, electrical). They still show for the work they do.
+- **The directory's "specialty"** is the kind of work most of a contractor's permits are for (a third or more), else "General" (`specialtyOf`). The import used to label anyone with a single matching permit, so the same solar company read as "Additions". Migration `20261209120000_contractor_specialty.sql` recomputes every contractor's specialty from their permits on file (Tesla: Solar).

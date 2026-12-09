@@ -11,6 +11,7 @@
 // line is a public-record fact, or our read of one, labelled as such.
 // Pure; tested in houseReport.test.ts.
 import { floodMinimal, type ParcelHistory, type RiskSignal, type StreetPermit } from "./homeData";
+import { workKind } from "../../supabase/functions/_shared/workKind";
 import { homeRecord, whatOf, type InspectionIn, type RecordRow, CITY_PERMIT_ARCHIVE, HAZARD_MAPS } from "./homeRecord";
 
 export type Reader = "owner" | "project" | "deal";
@@ -83,27 +84,8 @@ export type HouseReport = {
   street: StreetSummary | null;
 };
 
-// What kind of work a permit is, in the words a homeowner uses. Our read of the city's description.
-const KINDS: [string, RegExp][] = [
-  ["Solar", /solar|photovolt|\bpv\b/i],
-  ["Roof", /re-?roof|roof/i],
-  ["Kitchen", /kitchen/i],
-  ["Bathroom", /bath/i],
-  // "Additions/Alterations" is the city's catch-all subtype for any work on a house, not an addition.
-  ["ADU or addition", /\badu\b|accessory dwelling|\baddition(?!s?\/alteration)|garage conv/i],
-  ["EV charger or panel", /ev charg|electric vehicle|panel upgrade|service upgrade|main panel/i],
-  ["Heating and cooling", /hvac|furnace|heat pump|a\/c|air cond|mechanical/i],
-  ["Water heater", /water heater/i],
-  ["Windows and doors", /window|door/i],
-  ["Pool or spa", /pool|spa\b/i],
-  ["Plumbing", /plumb|sewer|repipe/i],
-  ["Electrical", /electric/i],
-  ["Remodel", /remodel|alteration|tenant improvement|\bti\b/i],
-];
-export const workKind = (p: { description?: string | null; subtype?: string | null; type?: string | null }): string => {
-  const hay = `${p.description ?? ""} ${p.subtype ?? ""} ${p.type ?? ""}`;
-  return KINDS.find(([, re]) => re.test(hay))?.[0] ?? "Other work";
-};
+// What kind of work a permit is, in the words a homeowner uses (shared with the permit import).
+export { workKind };
 
 // The same kinds, said the way a neighbor would ("new roofs", "ADUs and additions").
 const KIND_SAID: Record<string, string> = {

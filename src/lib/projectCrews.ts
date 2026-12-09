@@ -7,6 +7,7 @@
 // kitchen specialists.
 import { onStreet, type AreaCrew } from "./areaContractors";
 import type { ProjectGoal, Room } from "./intake";
+import { EQUIPMENT } from "../../supabase/functions/_shared/workKind";
 
 export type JobKey = "kitchen" | "bathroom" | "adu" | "garage" | "roof" | "other";
 
@@ -53,6 +54,16 @@ export type ProjectCrew = AreaCrew & {
   breadth?: number;
 };
 
+/**
+ * An installer: nearly all their permits are equipment (solar, chargers, HVAC).
+ * One stray remodel permit doesn't make a solar company a remodeler, so they
+ * never fill a remodel or "who's built near you" list.
+ */
+export const isInstaller = (c: Pick<AreaCrew, "count" | "kindCounts">): boolean => {
+  const eq = Object.entries(c.kindCounts ?? {}).reduce((n, [k, v]) => n + (EQUIPMENT.has(k) ? v : 0), 0);
+  return c.count >= 5 && eq / c.count >= 0.8;
+};
+
 /** Worked in the last three years: a crew that's still doing this, not one that was. */
 const STALE_YEARS = 3;
 export const isCurrent = (iso: string | null, now = new Date()) => !!iso && now.getTime() - new Date(iso).getTime() < STALE_YEARS * 365.25 * 864e5;
@@ -94,7 +105,7 @@ export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, 
     // Ranked by building work (remodels, kitchens, baths, additions, roofs); everyone else only if that's thin.
     const built = (c: AreaCrew) => BUILDING.reduce((n, k) => n + (c.kindCounts?.[k] ?? 0), 0);
     const builders = crews
-      .filter((c) => built(c) > 0)
+      .filter((c) => built(c) > 0 && !isInstaller(c))
       .map((c) => ({ ...tag(c, false), jobPermits: built(c), jobLatest: BUILDING.map((k) => c.kindLatest?.[k] ?? "").sort().pop() || c.latest }))
       .sort(rank);
     if (builders.length >= 3) return builders.slice(0, limit);
@@ -108,7 +119,7 @@ export function crewsForJob(crews: AreaCrew[], job: Job, street: string | null, 
   if (exact.length >= 3 || !fills) return exact.slice(0, limit);
   const seen = new Set(exact.map((c) => c.id));
   const general = crews
-    .filter((c) => !seen.has(c.id) && (c.kindCounts?.Remodel ?? 0) > 0)
+    .filter((c) => !seen.has(c.id) && (c.kindCounts?.Remodel ?? 0) > 0 && !isInstaller(c))
     .map((c) => tag(c, true))
     .sort(rank);
   return [...exact, ...general].slice(0, limit);
