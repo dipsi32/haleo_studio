@@ -1,7 +1,7 @@
 // Who works in your area: every contractor with permitted work in the ZIP,
 // what kind of work, and the streets they've worked on. From San José's
 // permit records (contractor_permits). Streets, never house numbers: the
-// homeowner sees "worked on Lenora Ave", not a neighbor's address.
+// homeowner sees "worked on Sample St", not a neighbor's address.
 // Pure; tested in areaContractors.test.ts. Loaded by useAreaContractors.ts.
 import { workKind } from "./houseReport";
 
@@ -29,7 +29,7 @@ export type AreaCrew = {
 
 const SUFFIX: Record<string, string> = { av: "Ave", ave: "Ave", st: "St", dr: "Dr", rd: "Rd", ln: "Ln", ct: "Ct", wy: "Way", way: "Way", bl: "Blvd", blvd: "Blvd", pl: "Pl", cr: "Cir", cir: "Cir", pkwy: "Pkwy", ter: "Ter" };
 
-/** "5343 LENORA AV" → "Lenora Ave". The house number never leaves this function. */
+/** "123 SAMPLE ST" → "Sample St". The house number never leaves this function. */
 export const streetOf = (address: string | null | undefined): string | null => {
   if (!address) return null;
   const rest = address
@@ -50,7 +50,7 @@ export const streetOf = (address: string | null | undefined): string | null => {
     .join(" ");
 };
 
-/** "5343 LENORA AV" → "5343 Lenora Ave": the whole address, as the public permit record has it. */
+/** "123 SAMPLE ST" → "123 Sample St": the whole address, as the public permit record has it. */
 export const addressOf = (address: string | null | undefined): string | null => {
   const num = address?.trim().match(/^(\d+[a-z]?(?:-\d+)?)\s+/i)?.[1];
   const street = streetOf(address);

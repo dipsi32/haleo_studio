@@ -22,7 +22,7 @@ const badge = "inline-flex items-center rounded-full bg-sage-soft px-2 py-0.5 te
 
 type CrewsProps = {
   zip: string;
-  /** Their street ("Lenora Ave"), so crews who've worked on it come first. */
+  /** Their street ("Sample St"), so crews who've worked on it come first. */
   street: string | null;
   /** The project (?job=kitchen). None: everyone building nearby, builders first. */
   job: Job | null;

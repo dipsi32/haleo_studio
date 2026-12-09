@@ -4,7 +4,7 @@
 //     they answer, from a whole-home gut to a few rooms (each its own goal) to
 //     just one trade like flooring or plumbing. One question at a time, the answers always in view, and the
 //     sentence above writes itself (its waiting blank cycles real answers in light grey, so it explains itself): "I'd love my kitchen to feel like the heart
-//     of the house. It's at 1553 Ilikai Ave." They can say it in their own words,
+//     of the house. It's at 123 Sample St." They can say it in their own words,
 //     and tap any word in the sentence to change it. Then "Show me contractors
 //     who best fit my project".
 //   • I already have someone in mind: paste a thread from WhatsApp, Nextdoor or
@@ -23,7 +23,7 @@ import { canAddRoom, goalOf, laterGoal, MAX_VIBES, PARTS, toggleVibe, vibesOf, P
 type Known = { street: string; zip: string };
 type Props = { answer: string; onBack: () => void; onGo: (to: string) => void; known?: Known };
 
-/** "5343 LENORA AVE" as a person writes it: "5343 Lenora Ave". */
+/** "123 SAMPLE ST" as a person writes it: "123 Sample St". */
 const asWritten = (street: string) => street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
 
 export default function ProjectAsk({ answer, onBack, onGo, known }: Props) {
@@ -276,7 +276,7 @@ function VisionBuilder({ onGo, known }: { onGo: (to: string) => void; known?: Kn
     if (!sc.length) return setAsk("job");
     if (!looksLikeStreet(street)) {
       streetRef.current?.focus();
-      return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+      return setNudge("Add the house number and street, like 123 Sample St.");
     }
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
     const first = sc[0];

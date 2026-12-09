@@ -53,7 +53,7 @@ export default function WatchStart() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 123 Sample St.");
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
     if (!isSanJoseZip(zip)) return setNudge("Permit alerts work for San José addresses for now.");
     setNudge(null);

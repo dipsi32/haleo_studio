@@ -64,7 +64,7 @@ const fmtMoney = (v?: number) => (v == null ? "" : v >= 500 ? "$500K+" : `$${v}K
 // Falls back gracefully when the homeowner skipped the address.
 export const buildProjectTitle = (d: IntakeData): { title: string; sub: string } => {
   const scope = scopeFor(d.scope);
-  // Pull just the first token of the street ("742 Lenora Ave" → "Lenora").
+  // Pull just the first token of the street ("742 Sample St" → "Sample").
   const street = (() => {
     const raw = d.address?.street?.trim();
     if (!raw || d.address?.skipped) return "";

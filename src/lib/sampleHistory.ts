@@ -5,7 +5,8 @@
 // the sample is drawn by the same component as the real thing.
 import type { RecordRow } from "./homeRecord";
 
-export const SAMPLE_HOME = { place: "A sample San José home", area: "Three bedrooms, built 1962" };
+/** A made-up address on a made-up street: a sample looks like the real thing, and points at no one. */
+export const SAMPLE_HOME = { place: "123 Sample St", area: "San José · three bedrooms, built 1962" };
 
 const row = (r: Omit<RecordRow, "signoffs" | "contractors" | "detail"> & { detail: Partial<RecordRow["detail"]> & Pick<RecordRow["detail"], "inspections"> }): RecordRow => ({
   ...r,

@@ -193,7 +193,7 @@ const and = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1)
 
 /**
  * The answer first: "Start with Bay Builders & Remodeling." and why, in one
- * sentence ("They worked on Lenora Ave, have the most kitchen permits in
+ * sentence ("They worked on Sample St, have the most kitchen permits in
  * 95124 (7) and pulled one as recently as Sep 2026.").
  */
 export function leadLine(top: ProjectCrew, ranked: ProjectCrew[], job: Job | null, zip: string, opts: { home?: HomeWork[]; street?: string | null; now?: Date } = {}): string {
@@ -302,7 +302,7 @@ export const forContractor = (h: HeadsUp[]) => {
 
 /**
  * Above the heads-ups: that we read the whole record, and how much of it
- * matters. "We read all 14 permits on file for 5343 Lenora Ave, back to 1978.
+ * matters. "We read all 14 permits on file for 123 Sample St, back to 1978.
  * One thing matters for your kitchen remodel:"
  */
 export function recordLead(o: { permits: number; since: number | null; address: string | null; project: string; count: number }): string {

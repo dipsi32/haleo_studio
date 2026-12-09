@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_HOME, SAMPLE_ROWS } from "./sampleHistory";
 
 describe("the sample home", () => {
-  it("has no address and no real links", () => {
-    expect(SAMPLE_HOME.place).not.toMatch(/\d/);
+  it("has a made-up address and no real links", () => {
+    expect(SAMPLE_HOME.place).toBe("123 Sample St");
     expect(SAMPLE_ROWS.flatMap((r) => r.docs).every((d) => d.url === "")).toBe(true);
   });
   it("labels every named contractor as a sample", () => {

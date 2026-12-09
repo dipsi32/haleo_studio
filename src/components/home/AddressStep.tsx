@@ -44,7 +44,7 @@ export default function AddressStep({
   }, [intent]);
 
   const read = (s: string, z: string, via: "form" | "example") => {
-    if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+    if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 123 Sample St.");
     if (!/^\d{5}$/.test(z.trim())) return setNudge("Add the 5-digit ZIP.");
     track("home_door_clicked", { door: "house", where: arrival ? "card" : via === "example" ? `${intent}_example` : intent });
     // Outside San José: no dead end, a vote for their city.

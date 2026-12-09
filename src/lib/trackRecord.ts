@@ -44,7 +44,7 @@ const hay = (p: RecordPermit) => `${p.work_type ?? ""} ${p.description ?? ""}`.t
 const titleCase = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-/** "1553 ILIKAI AV" → "Ilikai Av". Never the house number. */
+/** "123 SAMPLE ST" → "Sample St". Never the house number. */
 export const streetOf = (address: string | null | undefined): string | null => {
   const a = (address ?? "").split(",")[0].replace(/\s+/g, " ").trim();
   if (!a) return null;
