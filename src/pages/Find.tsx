@@ -25,6 +25,7 @@ import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import TakeItFromHere from "@/components/find/TakeItFromHere";
 import BeforeYouCall from "@/components/find/BeforeYouCall";
+import AduPlannerSoon from "@/components/find/AduPlannerSoon";
 import PremiumStory from "@/components/find/PremiumStory";
 import PermitReadCard from "@/components/find/PermitReadCard";
 import { closeOutNote } from "@/lib/closeOut";
@@ -105,6 +106,8 @@ function Flow({
   const job = useMemo(() => scopeJob(scope), [scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // For the events: the first thing they named ("kitchen", "whole", "flooring") and how many rooms.
   const jobKey = scope[0].key;
+  // An ADU (or a garage turned into a home): the ADU planner offer follows the names.
+  const isAdu = jobKey === "adu" || jobKey === "garage";
   const rooms = scope.length;
   const scopeParts = useMemo(() => scope.map((x) => x.key), [scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Arrived from /house to close out an unfinished permit: keep that reason in view.
@@ -412,9 +415,13 @@ function Flow({
                 ) : area.status === "failed" ? (
                   <p className="mt-8 rounded-2xl bg-card p-5 text-[14px] text-muted-foreground shadow-soft">We couldn't read {zip}'s permits just now. Try again in a minute.</p>
                 ) : !ranked.length ? (
+                  <>
                   <p className="mt-8 rounded-2xl bg-card p-5 text-[14px] leading-relaxed text-muted-foreground shadow-soft">
                     No one has pulled {job.permits} in {zip} in the records we hold yet. We won't pad the list.
                   </p>
+                  {/* No names yet, but the bigger question still stands: where it'd go and how big. */}
+                  {isAdu && <AduPlannerSoon street={street} zip={zip} place={addressOf(street) ?? "your lot"} className="mt-6" />}
+                  </>
                 ) : (
                   <>
                     {area.status === "growing" && (
@@ -470,6 +477,8 @@ function Flow({
                       since={since}
                       className="mt-6"
                     />
+                    {/* An ADU is a bigger decision than who builds it: where it'd go and how big, coming as a premium planner. */}
+                    {isAdu && <AduPlannerSoon street={street} zip={zip} place={addressOf(street) ?? "your lot"} className="mt-10" />}
                     {/* Then the story, in two acts: what we just did for them, then what's next. */}
                     <p className="mt-12 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Two neighbors, the same remodel</p>
                     <PremiumStory

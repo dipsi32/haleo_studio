@@ -206,6 +206,9 @@ export type AnalyticsEvent =
   // Opened a shared house card's link (/house?ref=card…): the homeowner → homeowner loop. Then home_door_clicked with where: "card".
   | "house_card_arrived"
   // The made-up sample history (/house/history/sample): opened, then "Look up your home".
+  // The ADU planner (premium, coming soon) on /find for ADU jobs: seen, then "Tell me when it's ready" with who it's for and what they want answered.
+  | "adu_planner_viewed"
+  | "adu_planner_interest"
   | "house_history_sample_opened"
   | "house_history_sample_cta"
   | "house_job_started"
