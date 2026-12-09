@@ -20,9 +20,13 @@ import { shortlistUrl } from "@/lib/homeGateway";
 import { ownWords } from "@/lib/findFlow";
 import { canAddRoom, goalOf, laterGoal, MAX_VIBES, PARTS, toggleVibe, vibesOf, PROJECT_TILES, roomsLeft, scopeUrl, MATCHED_TRADES, type PartKey, type Pick, type Scope } from "@/lib/projectScope";
 
-type Props = { answer: string; onBack: () => void; onGo: (to: string) => void };
+type Known = { street: string; zip: string };
+type Props = { answer: string; onBack: () => void; onGo: (to: string) => void; known?: Known };
 
-export default function ProjectAsk({ answer, onBack, onGo }: Props) {
+/** "5343 LENORA AVE" as a person writes it: "5343 Lenora Ave". */
+const asWritten = (street: string) => street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
+
+export default function ProjectAsk({ answer, onBack, onGo, known }: Props) {
   const [mode, setMode] = useState<"find" | "someone">("find");
   return (
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mx-auto max-w-2xl px-5 pb-16 pt-5 sm:px-6 md:pt-12 lg:pb-24">
@@ -35,8 +39,18 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
         <ArrowLeft className="h-3.5 w-3.5" /> {answer}
       </button>
       <h1 className="mt-5 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] min-[390px]:text-[26px] md:text-[26px]">
-        Got a project in mind? <em className="not-italic text-muted-foreground">Let's find the three who fit.</em>
+        {known ? (
+          <>
+            Planning work on {asWritten(known.street)}? <em className="not-italic text-muted-foreground">Let's find the three who fit.</em>
+          </>
+        ) : (
+          <>
+            Got a project in mind? <em className="not-italic text-muted-foreground">Let's find the three who fit.</em>
+          </>
+        )}
       </h1>
+      {/* Don't ask twice: they already gave us the house, so say so, and only ask about the work. */}
+      {known && <p className="mt-2 text-[16px] leading-snug text-muted-foreground">We already have the address and its permit history. Just tell us about the work.</p>}
 
       {/* The two answers, asked as a question: picking one isn't a submit. */}
       <p id="start-q" className="mt-7 text-[14px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Where are you starting?</p>
@@ -77,7 +91,7 @@ export default function ProjectAsk({ answer, onBack, onGo }: Props) {
 
       <AnimatePresence mode="wait">
         {mode === "find" ? (
-          <VisionBuilder key="find" onGo={onGo} />
+          <VisionBuilder key="find" onGo={onGo} known={known} />
         ) : (
           <SomeoneInMind key="someone" onGo={onGo} />
         )}
@@ -169,15 +183,16 @@ type Ask = "job" | "vibe" | "where";
  * above is theirs. The whole range fits in it: a whole home, a few rooms (each
  * with its own goal, "my bathroom like a spa"), one big job, or just one trade.
  */
-function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
+function VisionBuilder({ onGo, known }: { onGo: (to: string) => void; known?: Known }) {
   const [ask, setAsk] = useState<Ask>("job");
   const [scope, setScope] = useState<Scope>([]);
   // The part whose goal is being asked: the first, or a room they added.
   const [cur, setCur] = useState(0);
   const [words, setWords] = useState("");
   const [writing, setWriting] = useState(false);
-  const [street, setStreet] = useState("");
-  const [zip, setZip] = useState("");
+  // A home they came from: the address is already theirs, filled in, never asked again.
+  const [street, setStreet] = useState(known ? asWritten(known.street) : "");
+  const [zip, setZip] = useState(known?.zip ?? "");
   const [nudge, setNudge] = useState<string | null>(null);
   // Hovering an answer (on a computer) tries it in the sentence first.
   const [peekPart, setPeekPart] = useState<PartKey | null>(null);
@@ -197,6 +212,9 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
     // On a computer, straight into the address. On a phone, no surprise keyboard.
     if (fine()) setTimeout(() => streetRef.current?.focus(), 250);
   };
+  // With the address already known, the last answer about the work is the last question.
+  const knownOk = looksLikeStreet(street) && /^\d{5}$/.test(zip.trim()) && !!known;
+  const next = (sc: Scope = scope) => (knownOk ? go(sc) : toWhere());
   const askGoal = (i: number) => {
     setCur(i);
     const p = scope[i];
@@ -243,26 +261,28 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   };
   const toWhole = () => {
     track("find_whole_home_chosen", { from: scope.map((p) => p.key).join("+") });
-    setScope([{ key: "whole", vibe: "rooms" }]);
+    const whole: Scope = [{ key: "whole", vibe: "rooms" }];
+    setScope(whole);
     setCur(0);
-    toWhere();
+    next(whole);
   };
   const saveWords = () => {
-    if (part && ownWords(words)) setPick(cur, { key: part.key, words: ownWords(words) });
-    toWhere();
+    const said = part && ownWords(words) ? scope.map((x, j) => (j === cur ? { key: part.key, words: ownWords(words) } : x)) : scope;
+    setScope(said);
+    next(said);
   };
 
-  const go = () => {
-    if (!scope.length) return setAsk("job");
+  const go = (sc: Scope = scope) => {
+    if (!sc.length) return setAsk("job");
     if (!looksLikeStreet(street)) {
       streetRef.current?.focus();
       return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
     }
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add the 5-digit ZIP.");
-    const first = scope[0];
-    track("find_started", { job: first.key, rooms: scope.length, vibe: ownWords(first.words) ? "own_words" : (first.vibe ?? "none") });
+    const first = sc[0];
+    track("find_started", { job: first.key, rooms: sc.length, vibe: ownWords(first.words) ? "own_words" : (first.vibe ?? "none"), address: known ? "carried" : "typed" });
     if (!isSanJoseZip(zip)) return onGo(`/next?${new URLSearchParams({ zip: zip.trim(), from: "home" }).toString()}`);
-    onGo(scopeUrl(street, zip, scope));
+    onGo(scopeUrl(street, zip, sc));
   };
 
   // A word in their sentence: filled, it's theirs (tap to change); empty, a soft blank waiting.
@@ -313,7 +333,7 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
   });
 
   const place = street.trim() ? `${street.trim().replace(/\s+/g, " ")}${zip.length === 5 ? `, ${zip}` : ""}` : null;
-  const steps: Ask[] = ["job", "vibe", "where"];
+  const steps: Ask[] = knownOk && ask !== "where" ? ["job", "vibe"] : ["job", "vibe", "where"];
   const input =
     "h-[54px] min-w-0 rounded-2xl border border-border bg-background px-4 text-[16px] outline-none transition-smooth placeholder:text-muted-foreground/70 focus:border-foreground focus:ring-2 focus:ring-foreground/10";
   const chip = (on: boolean) => `min-h-[46px] rounded-full border px-4 text-[15px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`;
@@ -497,14 +517,14 @@ function VisionBuilder({ onGo }: { onGo: (to: string) => void }) {
                   type="button"
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  onClick={toWhere}
+                  onClick={() => next()}
                   className="mt-4 inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-foreground px-6 text-[15px] font-semibold text-background transition-smooth hover:bg-foreground/90"
                 >
-                  {chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
+                  {knownOk ? "Show me the three who fit" : chosen.length >= MAX_VIBES ? "That's it" : "Next"} <ArrowRight className="h-4 w-4" />
                 </motion.button>
               ) : (
                 !writing && (
-                  <button type="button" onClick={toWhere} className="mt-3 min-h-[40px] text-[14px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  <button type="button" onClick={() => next()} className="mt-3 min-h-[40px] text-[14px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                     Skip, I'll explain later
                   </button>
                 )

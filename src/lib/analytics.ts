@@ -193,7 +193,7 @@ export type AnalyticsEvent =
   | "find_offer_clicked"
   | "find_concierge_paid"
   | "find_history_opened_after_paid"
-  // The $49 story (PremiumStory, /find and the homepage): started in view, watched to the end, replayed.
+  // The $49 story (PremiumStory, on /find): started in view, watched to the end, replayed.
   | "premium_story_started"
   | "premium_story_finished"
   | "premium_story_replayed"
@@ -201,6 +201,8 @@ export type AnalyticsEvent =
   | "find_history_signin"
   // The unlocked history (/house/history): downloaded as one PDF.
   | "house_history_downloaded"
+  // Read their home's history, then asked for contractors: the address carries into the project questions (never asked twice).
+  | "history_project_clicked"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"

@@ -8,7 +8,7 @@
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
 // /find: docs/find-flow.md). The other answers (?for=buy|sell) shape the
 // headline, the button, the sample, and the view of the house page they land
-// on (src/lib/homeIntent.ts). "Just curious" goes straight to /house, the one place to look a home up. The answer lives in the URL, so Back returns to
+// on (src/lib/homeIntent.ts). "Curious about a home's history?" goes straight to /house, the one place to look a home up. The answer lives in the URL, so Back returns to
 // the question and a link can open straight at one answer (?for=buy).
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -22,7 +22,13 @@ import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
 import ChoiceTile from "@/components/ChoiceTile";
 import TwoWays from "@/components/home/TwoWays";
-import PremiumStory from "@/components/find/PremiumStory";
+
+/** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
+const knownHome = (p: URLSearchParams) => {
+  const street = p.get("street")?.trim() ?? "";
+  const zip = p.get("zip")?.trim() ?? "";
+  return street && /^\d{5}$/.test(zip) ? { street, zip } : undefined;
+};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -42,7 +48,7 @@ const Index = () => {
       <SiteHeader floating={false} />
       <main className="flex-1">
         {intent === "project" ? (
-          <ProjectAsk answer={INTENT_COPY.project.answer} onBack={() => setParams({})} onGo={navigate} />
+          <ProjectAsk answer={INTENT_COPY.project.answer} onBack={() => setParams({})} onGo={navigate} known={knownHome(params)} />
         ) : intent === "look" ? (
           // One place to look up a home: the house page (old links to ?for=look land there too).
           <Navigate to="/house" replace />
@@ -105,7 +111,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
         </div>
         <p className="mt-4 text-[14px] text-muted-foreground">
-          Just curious about your house?{" "}
+          Curious about a home's history?{" "}
           <button type="button" onClick={() => onChoose("look")} className="hit font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
             Look it up
           </button>
@@ -114,22 +120,6 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
 
       <div className="hidden lg:block">
         <TwoWays />
-      </div>
-
-      {/* After the three: what $49 does, as a story. Permit alerts live here now, inside the $49. */}
-      {/* On a computer the words sit beside the story, so neither half of the page sits empty. */}
-      <div className="lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-start lg:gap-16">
-        <div className="lg:sticky lg:top-24">
-          <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] lg:text-[26px]">
-            Found them? <span className="text-muted-foreground">We can take it from there.</span>
-          </h2>
-          <p className="mt-2 hidden max-w-sm text-[16px] leading-relaxed text-muted-foreground lg:block">
-            The calls, the site visits, bids that finally compare. Same kitchen, two neighbors: watch whose work starts first.
-          </p>
-        </div>
-        <div className="mt-4 max-w-xl lg:mt-0 lg:max-w-none">
-          <PremiumStory from="home" />
-        </div>
       </div>
 
       {/* Proof: where every line comes from. */}

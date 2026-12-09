@@ -10,7 +10,9 @@ import { Check, Download, ExternalLink, Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
+import PlanWork from "@/components/house/PlanWork";
 import { shortlistUrl } from "@/lib/homeGateway";
+import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { hasHomeAccess } from "@/lib/billing";
@@ -126,7 +128,7 @@ export default function HouseHistory() {
                   title={as === "buyer" ? "What to ask before you offer" : "Before you list"}
                   sub={as === "buyer" ? "From this home's record, each written for you to send to the seller or their agent." : "Close these out on your schedule, so they don't come up for the first time in escrow."}
                   steps={steps}
-                  onProject={() => navigate("/?for=project")}
+                  onProject={() => navigate(projectAskUrl(street, zip))}
                   onCheck={(name) => navigate(shortlistUrl({ name, project: null, zip }))}
                 />
               </div>
@@ -181,6 +183,8 @@ export default function HouseHistory() {
                 </li>
               ))}
             </ol>
+            {/* They've read the whole record. If work is next, the address comes with them. */}
+            {ready && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>
           </>
         )}
