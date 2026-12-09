@@ -10,7 +10,7 @@ The homepage answer step for a project. It reads like Haleo talking: "Got a proj
 - **Primary, highlighted: "Find me contractors who fit".** Their vision, written as they answer. A sentence sits at the top of the card and writes itself as they answer, one question at a time:
   1. "Which part of your home?" Six tiles, biggest scope first (Whole home, Kitchen, Bathroom, ADU or addition, Garage conversion, Roof). Under them, quieter: "Or just one part of it", a row of trade chips (Flooring, Cabinets & counters, Painting, Plumbing, Electrical, Heating & cooling, Windows & doors, Landscaping, Fence or deck, Something else).
   2. The job's own question ("How do you want it to feel?", "What should it become?"). They tap any chips that fit, up to three ("brighter and easier to cook in", `&vibe=bright,cook`), then Next. Or they answer "In my own words", which types straight into the sentence ("I'd love my kitchen to feel like the heart of the house"). It can be skipped.
-  3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 5343 Lenora Ave, 95124").
+  3. "Where's home?" Street and ZIP, written into the sentence as they type ("It's at 123 Sample St, 95124").
   - **More than one room.** Right under a room's feelings (before the address, never after) sits "Doing more rooms too? + Bathroom + Living room + Bedroom". One tap adds a room and asks just "And the bathroom?", with the room before's goal as the first chip ("brighter, too"). The sentence grows without repeating itself: "I'd love my kitchen to feel more open, my bathroom like a spa, and my bedroom too." Each added room has an ×. Up to three rooms; then "More than that? Make it the whole home".
   - **A whole home**: "I'd love my whole home redone, [down to the studs / with a new layout / room by room / ready to sell]".
   - **One trade**: "I just need [new flooring] in [the living areas]", "I just need [a plumber] for [a leak]". Trades, ADUs, garages and roofs don't combine with rooms.
@@ -76,6 +76,7 @@ The button reads **Continue**, whether or not they added anything.
 - It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.
 - One button: "Get all of it in one PDF · $19". Signing in comes first, because checkout needs a real account.
 - What they get is `/house/history`: every permit and inspection note, with a link to each city document, downloadable as one PDF. It is locked behind `has_home_access`.
+- **The sample** ("See a sample home's history", beside the address box) opens `/house/history/sample`: a made-up home (`src/lib/sampleHistory.ts`: invented names marked "(sample)", invented permit numbers, documents named but not linked), drawn by the same `HistoryRows` as a real history. It says it's a sample at the top and in the footer, points to the one thing it turns up (the 2016 reroof that never got its final), and ends with "Look up your home". No real address is ever used as the example. Events: `house_history_sample_opened`, `house_history_sample_cta`.
 - At the end of the history, **"Planning work on this home?"** (`PlanWork`, not for sellers, not in the PDF): "Every contractor has a record like this one. *We read theirs, too.*" If this home has permits without a final sign-off, one line from its own record ("Two permits here don't have a final sign-off yet (1998, 2004). Mention them at the first visit…", `src/lib/planWork.ts`). One button, "Find contractors for this home", and under it "Free. You won't type this address again." Logs `history_project_clicked`.
 
 ### Don't ask twice (context carry-over)
@@ -83,7 +84,7 @@ The button reads **Continue**, whether or not they added anything.
 What someone has told us, or what we've already read, carries into the next step. The industry names for it: progressive profiling and "don't ask twice" (NN/g: don't make people re-enter information the system already has). Here it means the address:
 
 - `/house/history`, the buyer/owner next steps there, and Back from `/find` all open the project questions with `projectAskUrl(street, zip)`, i.e. `/?for=project&street=…&zip=…`.
-- `ProjectAsk` then says so: "Planning work on 5343 Lenora Ave? Let's find the three who fit." and "We already have the address and its permit history. Just tell us about the work." The sentence already ends "It's at 5343 Lenora Ave, 95124." (tap to change it).
+- `ProjectAsk` then says so: "Planning work on 123 Sample St? Let's find the three who fit." and "We already have the address and its permit history. Just tell us about the work." The sentence already ends "It's at 123 Sample St, 95124." (tap to change it).
 - Two questions, not three: the last answer about the work goes straight to `/find`, and its button says where: "Show me the three who fit". `find_started` carries `address: carried | typed`, so we can see how often this path is used.
 - The house page's project view shows only the contractors.
 

@@ -19,7 +19,7 @@ export type RequestInput = {
   contractorName: string;
   /** "kitchen remodel", "new roof"; null when they haven't said. */
   job: string | null;
-  /** "Lenora Ave": the street, never the house number, until they choose to share it. */
+  /** "Sample St": the street, never the house number, until they choose to share it. */
   street: string | null;
   zip: string;
   timing: Timing | null;

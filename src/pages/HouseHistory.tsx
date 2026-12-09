@@ -6,11 +6,12 @@
 // return with ?paid=1 checks again until it lands.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Download, ExternalLink, Loader2 } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
 import PlanWork from "@/components/house/PlanWork";
+import HistoryRows from "@/components/house/HistoryRows";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
@@ -21,8 +22,6 @@ import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
 
-const DONE = new Set(["finaled"]);
-const LOOSE = new Set(["expired", "open"]);
 
 export default function HouseHistory() {
   const [params] = useSearchParams();
@@ -134,55 +133,7 @@ export default function HouseHistory() {
               </div>
             )}
 
-            <ol className="mt-8 space-y-3">
-              {rows.map((x, i) => (
-                <li key={`${x.permit}-${i}`} className="break-inside-avoid rounded-2xl border border-border bg-card p-4 shadow-soft print:rounded-none print:border-0 print:border-b print:p-0 print:pb-3 print:shadow-none">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <p className="text-[16px] font-semibold">
-                      <span className="mr-2 tabular-nums">{x.year ?? "—"}</span>
-                      {x.what}
-                    </p>
-                    <span className={`text-[14px] font-semibold ${DONE.has(x.state) ? "text-sage" : LOOSE.has(x.state) ? "text-[#b4532a]" : "text-muted-foreground"}`}>
-                      {DONE.has(x.state) && <Check className="mr-1 inline h-3.5 w-3.5" strokeWidth={2.5} />}
-                      {x.stateLabel}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[14px] text-muted-foreground">
-                    {[x.permit && `Permit ${x.permit}`, x.contractor, x.detail.issued && `Issued ${x.detail.issued.slice(0, 10)}`, x.detail.finaled && `Final ${x.detail.finaled.slice(0, 10)}`]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                  {x.detail.description && <p className="mt-1.5 text-[14px] leading-snug text-foreground/85">{x.detail.description}</p>}
-                  {x.detail.inspections.length > 0 && (
-                    <div className="mt-2.5">
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Inspections</p>
-                      <ul className="mt-1 space-y-0.5 text-[14px]">
-                        {x.detail.inspections.map((n, j) => (
-                          <li key={j}>
-                            {n.label}: <span className="text-foreground/70">{n.status}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {x.docs.length > 0 && (
-                    <div className="mt-2.5">
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">City documents</p>
-                      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
-                        {x.docs.map((d) => (
-                          <li key={d.id}>
-                            <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
-                              {d.kind}
-                              {d.date ? ` (${d.date.slice(0, 10)})` : ""} <ExternalLink className="h-3 w-3 print:hidden" />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <HistoryRows rows={rows} />
             {/* They've read the whole record. If work is next, the address comes with them. */}
             {ready && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>

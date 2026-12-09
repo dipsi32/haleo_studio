@@ -34,7 +34,7 @@ Free, without Stripe: **you (admin)** have everything; **pilot users** use a pro
 
 | Flow | Metadata |
 | :--- | :--- |
-| Homeowner Permit Unlock | `role: homeowner`, `user_id`, `property_id` (the home's key, e.g. `5343 lenora ave\|95124`), plus `street`, `zip` |
+| Homeowner Permit Unlock | `role: homeowner`, `user_id`, `property_id` (the home's key, e.g. `123 sample st\|95124`), plus `street`, `zip` |
 | Realtor Pro Subscription | `role: realtor`, `user_id`, `org_or_team_id` (optional) |
 | Contractor Remodel Lead | `role: contractor`, `user_id`, `lead_id` (the `outreach_sends` id), plus `contractor_id` |
 

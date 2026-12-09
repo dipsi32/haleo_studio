@@ -10,9 +10,7 @@ import { INTENT_COPY, intentDestination, type Intent } from "@/lib/homeIntent";
 import { HOME_PRICE } from "@/lib/billing";
 import { teaserHeadline, type CardTeaser } from "@/lib/cardArrival";
 
-const EXAMPLE = { street: "5343 Lenora Ave", zip: "95124" };
-
-// The kinds of documents a home's history holds, from the example house's real record.
+// The kinds of documents a home's history holds, from the made-up sample home (src/lib/sampleHistory.ts).
 const HISTORY_SAMPLE = [
   { kind: "Permit · 2025", what: "Addition and remodel" },
   { kind: "Inspection notice · 2025", what: "Final inspection, signed off" },
@@ -46,7 +44,7 @@ export default function AddressStep({
   }, [intent]);
 
   const read = (s: string, z: string, via: "form" | "example") => {
-    if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+    if (!looksLikeStreet(s)) return setNudge("Add the house number and street, like 123 Sample St.");
     if (!/^\d{5}$/.test(z.trim())) return setNudge("Add the 5-digit ZIP.");
     track("home_door_clicked", { door: "house", where: arrival ? "card" : via === "example" ? `${intent}_example` : intent });
     // Outside San José: no dead end, a vote for their city.
@@ -163,7 +161,7 @@ export default function AddressStep({
           type="button"
           onClick={() => {
             track("home_door_clicked", { door: "house", where: `${intent}_history_sample` });
-            onGo(`/house/history?${new URLSearchParams({ street: EXAMPLE.street, zip: EXAMPLE.zip, ...(intent === "buy" ? { as: "buyer" } : intent === "sell" ? { as: "seller" } : {}) }).toString()}`);
+            onGo(`/house/history/sample${intent === "buy" ? "?as=buyer" : intent === "sell" ? "?as=seller" : ""}`);
           }}
           className="group mt-2 inline-flex min-h-[40px] items-center gap-1 text-[14px] font-semibold text-accent-soft-foreground underline-offset-4 hover:underline"
         >

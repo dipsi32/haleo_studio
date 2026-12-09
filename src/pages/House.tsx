@@ -81,7 +81,7 @@ export default function House() {
   }, [address]);
 
   const lookUp = () => {
-    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 1553 Ilikai Ave.");
+    if (!looksLikeStreet(street)) return setNudge("Add the house number and street, like 123 Sample St.");
     if (!/^\d{5}$/.test(zip.trim())) return setNudge("Add your 5-digit ZIP.");
     // Outside San José: no dead end. The page says so and saves their spot (OutsideSanJose).
     if (!isSanJoseZip(zip)) track("house_lookup", { zip: zip.trim(), outside: true });
@@ -170,7 +170,7 @@ export default function House() {
                 ref={streetRef}
                 aria-label="Street address"
                 autoComplete="address-line1"
-                placeholder="Street address, like 1553 Ilikai Ave"
+                placeholder="Street address, like 123 Sample St"
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && lookUp()}

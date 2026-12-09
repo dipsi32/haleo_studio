@@ -19,7 +19,7 @@ type Props = {
   /** How many permits are on file for this home, and the earliest year. */
   permits: number;
   since: number | null;
-  /** "5343 Lenora Ave", or null when we only know the street. */
+  /** "123 Sample St", or null when we only know the street. */
   address: string | null;
   /** "whole-home remodel", or "" for something else. */
   project: string;

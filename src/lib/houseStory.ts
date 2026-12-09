@@ -146,7 +146,7 @@ export const houseStory = (permits: StoryPermit[], looseEnds = 0, now = new Date
   };
 };
 
-/** The share line: "Lenora Ave. On the books since 1960. 17 permits. New roof in 2016. Solar went up in 2015." */
+/** The share line: "Sample St. On the books since 1960. 17 permits. New roof in 2016. Solar went up in 2015." */
 export const storyLine = (place: string, s: HouseStory): string =>
   [
     `${place}.`,

@@ -46,9 +46,9 @@ Events: `house_card_shared` (via share_sheet / download), `house_card_downloaded
 
 The card is built to be forwarded, so its last block is the friend's turn, not ours: "Your home has a file too. *What's in it?*" over three blank chips (? permits · ? signed off · ? zones), with "Free, one minute" and a QR. This home's numbers are filled in above; theirs are blanks. That gap is the reason to tap.
 
-- **The link carries the teaser** (`src/lib/cardArrival.ts`): `/house?ref=card&on=Lenora+Ave&p=14&y=1960&u=2`. The street name only, never the house number (even when it shows on the card), the permit count, the earliest year and how many lack a final sign-off. `readTeaser` drops anything odd in an edited link.
-- **The message is in the sender's voice:** "Just looked up the city's file on 5343 Lenora Ave: 14 permits back to 1960, every one signed off. Took a minute, free. What's on file for yours? <link>". It says "every one signed off" only when every one was.
-- **The link preview** (`functions/house.ts`) leads with the same line: "A home on Lenora Ave: 14 permits on file, back to 1960. What's on file for yours?"
+- **The link carries the teaser** (`src/lib/cardArrival.ts`): `/house?ref=card&on=Sample+St&p=14&y=1960&u=2`. The street name only, never the house number (even when it shows on the card), the permit count, the earliest year and how many lack a final sign-off. `readTeaser` drops anything odd in an edited link.
+- **The message is in the sender's voice:** "Just looked up the city's file on 123 Sample St: 14 permits back to 1960, every one signed off. Took a minute, free. What's on file for yours? <link>". It says "every one signed off" only when every one was.
+- **The link preview** (`functions/house.ts`) leads with the same line: "A home on Sample St: 14 permits on file, back to 1960. What's on file for yours?"
 - **The friend lands on one thing to do** (`AddressStep arrival`): that line as the headline, what they'll get for their own home, the address box, and "Show me mine". No sample, no price. An old link with no teaser reads "Someone shared a home's city record with you. *What's on file for yours?*"
 - Loop events: `house_card_shared` → `house_card_arrived` (`teaser`, `permits`) → `home_door_clicked` with `where: "card"` → `house_lookup`.
 

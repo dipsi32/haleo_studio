@@ -2,7 +2,7 @@
 // shared card. The link carries three public facts about the shared home (its
 // street name, never the house number; how many permits; the earliest year;
 // how many lack a final sign-off), so the page and the link preview can say
-// "A home on Lenora Ave: 14 permits on file, back to 1960. What's on yours?"
+// "A home on Sample St: 14 permits on file, back to 1960. What's on yours?"
 // No imports: functions/house.ts (the link preview) uses this too.
 
 export type CardTeaser = { on: string; permits: number; since: number | null; open: number };
