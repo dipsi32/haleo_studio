@@ -108,6 +108,7 @@ Stripe → Settings → Billing → **Customer portal** → Activate. Allow upda
 - `home_unlocks`, `subscriptions`, `billing_customers`, `stripe_events`, `access_codes`.
 - `has_home_access(property_id)` and `has_realtor_plan()`, called from the app.
 - Only the server writes grants; users can read their own rows.
+- `20261209130000_home_access_by_email.sql`: a home paid for (Stripe or coupon) also opens for any signed-in user whose confirmed email (read from `auth.users`, never the token) matches the email it was paid with. A guest who pays $49 on `/find` can open their history anywhere by signing in with that email.
 - Contractors can no longer write their own "paid" payment. A trigger ignores anyone but the server, an admin or the SQL editor setting `outreach_sends.unlocked_at`.
 
 ## 8. Test it (sandbox)

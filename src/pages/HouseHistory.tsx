@@ -31,6 +31,8 @@ export default function HouseHistory() {
   const street = params.get("street") ?? "";
   const zip = params.get("zip") ?? "";
   const paid = params.get("paid") === "1";
+  // Arrived from "we take it from here" (/find, after the $49): the history is part of what they bought.
+  const withUs = params.get("with") === "us";
   // A buyer or seller: what to ask, or what to close out, leads their copy.
   const qAs = params.get("as");
   const as = qAs === "buyer" || qAs === "seller" ? qAs : null;
@@ -47,6 +49,8 @@ export default function HouseHistory() {
   const ready = !!address && (data.settled || !!(data.parcel && data.cityDone));
   const { user, loading } = useAuth();
   const member = !!user && !user.is_anonymous;
+  // Who, not the session object: a token refresh shouldn't re-check and flash the page.
+  const uid = user?.id ?? null;
   const [access, setAccess] = useState<boolean | null>(null);
   // Back from Stripe and confirmed: said once, at the top.
   const [justPaid, setJustPaid] = useState(false);
@@ -58,14 +62,15 @@ export default function HouseHistory() {
   useEffect(() => {
     if (loading) return;
     if (!ok) return setAccess(false);
-    // Signed out and not back from paying: the pay screen. Back from paying: keep confirming, never the pay screen.
-    if (!member && !paid) return setAccess(false);
+    // Any session is asked, a guest's too: a guest who paid $49 on /find has this history on their guest session.
+    // No session and not back from paying: the pay screen. Back from paying: keep confirming, never the pay screen.
+    if (!uid && !paid) return setAccess(false);
     let alive = true;
     let tries = 0;
     setAccess(null);
     setSlow(false);
     const check = async () => {
-      const yes = member ? await hasHomeAccess(street, zip) : false;
+      const yes = uid ? await hasHomeAccess(street, zip) : false;
       if (!alive) return;
       if (yes) {
         if (paid) {
@@ -85,7 +90,7 @@ export default function HouseHistory() {
     return () => {
       alive = false;
     };
-  }, [loading, member, ok, street, zip, paid, round]);
+  }, [loading, uid, ok, street, zip, paid, round]);
 
   useEffect(() => {
     if (access) track("house_history_opened", { from: justPaid ? "paid" : "return", permits: rows.length });
@@ -168,7 +173,7 @@ export default function HouseHistory() {
                   <button type="button" onClick={() => setRound((n) => n + 1)} className="min-h-[44px] rounded-xl bg-foreground px-4 text-[15px] font-semibold text-background">
                     Check again
                   </button>
-                  {!member && (
+                  {!user && (
                     <Link to={`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} className="text-[14px] font-semibold underline underline-offset-4">
                       Sign in with the account you paid with
                     </Link>
@@ -190,7 +195,18 @@ export default function HouseHistory() {
               <p className="mb-5 flex items-start gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-[15px] leading-snug shadow-soft print:hidden">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} />
                 <span>
-                  <span className="font-semibold">Paid. This history is yours for good.</span> It's saved to your account, so you can open it or download it again anytime.
+                  {withUs ? (
+                    <>
+                      <span className="font-semibold">Part of your $49, and yours for good.</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold">Paid. This history is yours for good.</span>
+                    </>
+                  )}{" "}
+                  {member
+                    ? "It's saved to your account, so you can open it or download it again anytime."
+                    : "Saved in this browser. To open it anywhere, sign in with the email you paid with."}
                 </span>
               </p>
             )}
@@ -234,7 +250,7 @@ export default function HouseHistory() {
               </div>
             )}
             {/* They've read the whole record. If work is next, the address comes with them, and so does what they've paid. */}
-            {shown && as !== "seller" && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} card={card} />}
+            {shown && as !== "seller" && !withUs && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} card={card} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>
           </>
         )}
