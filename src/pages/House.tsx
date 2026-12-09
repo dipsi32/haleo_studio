@@ -23,6 +23,7 @@ import { track } from "@/lib/analytics";
 import { houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { startOwnSearch } from "@/lib/homeStart";
 import { saveIntakeStart } from "@/lib/intake";
+import { readTeaser } from "@/lib/cardArrival";
 
 export default function House() {
   const navigate = useNavigate();
@@ -41,6 +42,12 @@ export default function House() {
   const address = useMemo(() => (ready && !outside ? houseAddress(qStreet, qZip) : undefined), [ready, outside, qStreet, qZip]);
   const home = useHomeData(address);
   const qFor = params.get("for");
+  // Arrived from a friend's house card: what they found on that home leads, and the address box waits for theirs.
+  const fromCard = useMemo(() => (params.get("ref") === "card" ? readTeaser(params) ?? "plain" : null), [params]);
+  useEffect(() => {
+    if (fromCard && !ready) track("house_card_arrived", { teaser: fromCard !== "plain", permits: fromCard === "plain" ? null : fromCard.permits });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Arrived from someone's House Wrapped (/wrapped): the story plays once it's read.
   const wrap = params.get("wrap") === "1";
   // Who they are, from the homepage: a buyer (not their home yet: "this home") or a seller.
@@ -114,7 +121,7 @@ export default function House() {
     return (
       <main className="min-h-screen bg-cream">
         <SiteHeader floating={false} />
-        <AddressStep intent={as === "buyer" ? "buy" : as === "seller" ? "sell" : "look"} onGo={navigate} />
+        <AddressStep intent={as === "buyer" ? "buy" : as === "seller" ? "sell" : "look"} onGo={navigate} arrival={fromCard} />
       </main>
     );
 
