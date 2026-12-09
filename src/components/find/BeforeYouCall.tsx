@@ -1,5 +1,5 @@
 // /find, last on the crews step: what we noticed reading the records, left
-// with them like a friend would before they pick up the phone. How long a
+// with them because it'll help on the call ("Since you're here"). How long a
 // permit like theirs takes here (our read, from the city's dates) and what
 // their own home's record means for this job (opened if they want it).
 // Hidden until there's at least one thing to say.
@@ -23,11 +23,18 @@ type Props = {
 export default function BeforeYouCall({ timeline, heads, permits, since, address, project, className = "" }: Props) {
   const [timed, setTimed] = useState(false);
   const any = timed || heads.length > 0;
+  // Say plainly what's below, so they know if it's worth their minute.
+  const what =
+    timed && heads.length
+      ? "how long the permit takes here, and what your home's record means for this job."
+      : timed
+        ? "how long a permit like yours takes here."
+        : "what your home's record means for this job.";
   return (
     <section aria-labelledby="before-you-call" className={`${any ? "" : "hidden"} ${className}`}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Between us</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-soft-foreground">Since you're here</p>
       <h2 id="before-you-call" className="mt-1.5 font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em]">
-        Before you call anyone, <span className="text-muted-foreground">here's what we'd tell a friend.</span>
+        This might help when you call: <span className="text-muted-foreground">{what}</span>
       </h2>
       <div className="mt-4 divide-y divide-border rounded-3xl border border-border bg-card px-5 md:px-6">
         {timeline && <PermitTimeline {...timeline} variant="item" onReady={setTimed} className={timed ? "py-5" : ""} />}
