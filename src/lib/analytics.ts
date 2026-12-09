@@ -205,6 +205,9 @@ export type AnalyticsEvent =
   | "history_project_clicked"
   // Opened a shared house card's link (/house?ref=card…): the homeowner → homeowner loop. Then home_door_clicked with where: "card".
   | "house_card_arrived"
+  // The made-up sample history (/house/history/sample): opened, then "Look up your home".
+  | "house_history_sample_opened"
+  | "house_history_sample_cta"
   | "house_job_started"
   // A next step on the house page used: a note copied, the city's site opened, a record checked
   | "house_step_used"
