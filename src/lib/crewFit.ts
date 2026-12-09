@@ -318,6 +318,13 @@ export function recordLead(o: { permits: number; since: number | null; address: 
  * through all 14 permits on your home, back to 1978." / "One of them matters
  * for your kitchen remodel." Tested in crewFit.test.ts.
  */
+/** The record finding as one figure, for /find's insight tiles: "2 of 14" / "permits on your home matter for this job". */
+export function recordStat(o: { permits: number; since: number | null; count: number; project: string }): { big: string; small: string } {
+  const job = o.project ? `your ${o.project}` : "this job";
+  if (o.permits <= 1) return { big: "1 permit", small: `on your home matters for ${job}` };
+  return { big: `${o.count} of ${o.permits}`, small: `permits on your home matter for ${job}` };
+}
+
 export function recordHook(o: { permits: number; since: number | null; project: string; count: number }): { lead: string; turn: string } {
   const all = o.permits === 1 ? "the one permit" : o.permits > 1 ? `all ${o.permits} permits` : "the permits";
   const back = o.since && o.permits > 1 ? `, back to ${o.since}` : "";

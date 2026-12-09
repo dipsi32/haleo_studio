@@ -30,7 +30,7 @@ type Props = {
   className?: string;
 };
 
-const Findings = ({ heads }: { heads: HeadsUp[] }) => (
+export const Findings = ({ heads }: { heads: HeadsUp[] }) => (
   <ul className="space-y-4">
     {heads.map((h) => (
       <li key={h.id}>

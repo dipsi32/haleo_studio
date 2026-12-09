@@ -70,3 +70,21 @@ describe("daysBetween", () => {
     expect(TIMELINE_WORDS.whole).toBeUndefined();
   });
 });
+
+describe("timelineLine stat", () => {
+  const days = (n: number, d: number) => Array.from({ length: n }, () => d);
+  it("leads with the wait when most go through review", () => {
+    const t = timelineLine({ days: days(34, 150), zip: "95124", permits: "ADU and addition permits" })!;
+    expect(t.stat).toEqual({ big: "~5 months", small: "for ADU and addition permits in 95124 to get approved" });
+    expect(t.ask).toBe("The clock starts when they file. Ask each one when that'd be.");
+  });
+  it("leads with same-day when nearly all are", () => {
+    const t = timelineLine({ days: days(25, 0), zip: "95125", permits: "roof permits" })!;
+    expect(t.stat.big).toBe("Same day");
+  });
+  it("leads with the share when it's mixed", () => {
+    const t = timelineLine({ days: [...days(14, 0), ...days(10, 56)], zip: "95124", permits: "kitchen permits" })!;
+    expect(t.stat).toEqual({ big: "6 in 10", small: "kitchen permits in 95124 approved the same day" });
+    expect(t.ask).toBe("The rest took ~8 weeks. Ask which yours is.");
+  });
+});

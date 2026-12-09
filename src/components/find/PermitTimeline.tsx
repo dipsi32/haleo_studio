@@ -15,8 +15,8 @@ type Props = {
   zip: string;
   job: string;
   permits: string;
-  /** "item": one entry in /find's "Before you call anyone" (BeforeYouCall). */
-  variant?: "line" | "card" | "item";
+  /** "item": one entry in a list. "stat": one insight tile on /find (BeforeYouCall): a figure, a few words, one ask. */
+  variant?: "line" | "card" | "item" | "stat";
   className?: string;
   /** Told once the numbers are in (or aren't), so a section around it can show or stay hidden. */
   onReady?: (shown: boolean) => void;
@@ -42,6 +42,18 @@ export default function PermitTimeline({ zip, job, permits, variant = "line", cl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zip, job, permits]);
   if (!line) return null;
+  if (variant === "stat")
+    return (
+      <div className={`flex flex-col rounded-2xl border border-border bg-card p-4 ${className ?? ""}`}>
+        <Clock className="h-4 w-4 text-accent" />
+        <p className="mt-2 font-display text-[28px] font-semibold leading-none tracking-[-0.02em]">{line.stat.big}</p>
+        <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground">{line.stat.small}</p>
+        <p className="mt-3 text-[14px] font-medium leading-snug">{line.ask}</p>
+        <p className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-muted-foreground" title={line.detail}>
+          <SourceBadge source="ours" /> {line.n} permits
+        </p>
+      </div>
+    );
   if (variant === "item")
     return (
       <div className={`flex gap-3 ${className ?? ""}`}>
