@@ -62,7 +62,8 @@ export const CHECK_LABEL: Record<CrewCheck["id"], string> = {
  */
 export function crewGlance(checks: CrewCheck[]): string {
   const job = checks.find((c) => c.id === "job")?.value;
-  const recent = checks.find((c) => c.id === "recent")?.value;
+  // Just the date: the busy count ("3 permits this past year") waits in the full checks.
+  const recent = checks.find((c) => c.id === "recent")?.value.split(" · ")[0];
   return [job, recent && recent[0].toLowerCase() + recent.slice(1)].filter(Boolean).join(" · ");
 }
 

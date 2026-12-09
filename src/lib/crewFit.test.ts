@@ -173,6 +173,9 @@ describe("crewGlance", () => {
   it("says the job and how lately, in one line", () => {
     expect(crewGlance([row("job", "1 kitchen permit in 95124"), row("near", "In 95124: Hilary Dr", "plain"), row("recent", "Latest Nov 2026")])).toBe("1 kitchen permit in 95124 · latest Nov 2026");
   });
+  it("keeps only the date from how recent", () => {
+    expect(crewGlance([row("job", "2 remodel permits in 95124"), row("recent", "Latest Nov 2026 · 3 permits this past year")])).toBe("2 remodel permits in 95124 · latest Nov 2026");
+  });
   it("leaves out what it doesn't have", () => {
     expect(crewGlance([row("job", "2 bathroom permits in 95124")])).toBe("2 bathroom permits in 95124");
   });
