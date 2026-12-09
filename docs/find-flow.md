@@ -76,6 +76,15 @@ The button reads **Continue**, whether or not they added anything.
 - It leads with the home's own numbers ("17 permits. 4 inspection notes. *One click.*") and crosses out doing it yourself: searching the portal permit by permit, opening each permit for its inspection notes, downloading each scan.
 - One button: "Get all of it in one PDF · $19". Signing in comes first, because checkout needs a real account.
 - What they get is `/house/history`: every permit and inspection note, with a link to each city document, downloadable as one PDF. It is locked behind `has_home_access`.
+- At the end of the history, **"Planning work on this home?"** (`PlanWork`, not for sellers, not in the PDF): "Every contractor has a record like this one. *We read theirs, too.*" If this home has permits without a final sign-off, one line from its own record ("Two permits here don't have a final sign-off yet (1998, 2004). Mention them at the first visit…", `src/lib/planWork.ts`). One button, "Find contractors for this home", and under it "Free. You won't type this address again." Logs `history_project_clicked`.
+
+### Don't ask twice (context carry-over)
+
+What someone has told us, or what we've already read, carries into the next step. The industry names for it: progressive profiling and "don't ask twice" (NN/g: don't make people re-enter information the system already has). Here it means the address:
+
+- `/house/history`, the buyer/owner next steps there, and Back from `/find` all open the project questions with `projectAskUrl(street, zip)`, i.e. `/?for=project&street=…&zip=…`.
+- `ProjectAsk` then says so: "Planning work on 5343 Lenora Ave? Let's find the three who fit." and "We already have the address and its permit history. Just tell us about the work." The sentence already ends "It's at 5343 Lenora Ave, 95124." (tap to change it).
+- Two questions, not three: the last answer about the work goes straight to `/find`, and its button says where: "Show me the three who fit". `find_started` carries `address: carried | typed`, so we can see how often this path is used.
 - The house page's project view shows only the contractors.
 
 ## The house page (`/house`) for owners, buyers and sellers

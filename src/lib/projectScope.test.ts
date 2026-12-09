@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canAddRoom,
+  projectAskUrl,
   headJobs,
   partSize,
   PARTS,
@@ -196,3 +197,14 @@ describe("MATCHED_TRADES", () => {
   });
 });
 
+
+describe("projectAskUrl", () => {
+  it("carries a known address so it's never asked again", () => {
+    expect(projectAskUrl("5343  Lenora Ave ", "95124")).toBe("/?for=project&street=5343+Lenora+Ave&zip=95124");
+  });
+  it("falls back to the plain questions without a full address", () => {
+    expect(projectAskUrl("", "95124")).toBe("/?for=project");
+    expect(projectAskUrl("5343 Lenora Ave", "951")).toBe("/?for=project");
+    expect(projectAskUrl(null, undefined)).toBe("/?for=project");
+  });
+});

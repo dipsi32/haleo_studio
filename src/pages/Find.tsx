@@ -41,7 +41,7 @@ import { crewsForJob, jobOf, type Job } from "@/lib/projectCrews";
 import { forContractor, headsUps, homeWork, leadLine, type HeadsUp } from "@/lib/crewFit";
 import { addressOf, streetOf } from "@/lib/areaContractors";
 import { nameList, START_OPTIONS } from "@/lib/findFlow";
-import { headJobs, partSize, PARTS, permitNote, recordWork, scopeBrief, scopeFromParams, scopeJob, scopeLabel, scopeSentence, scopeSpace, scopeTitle, sizesLine, type PartKey, type Scope } from "@/lib/projectScope";
+import { headJobs, partSize, PARTS, permitNote, projectAskUrl, recordWork, scopeBrief, scopeFromParams, scopeJob, scopeLabel, scopeSentence, scopeSpace, scopeTitle, sizesLine, type PartKey, type Scope } from "@/lib/projectScope";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { painOptionsFor, useIntake, type IntakeData, type Timeline } from "@/lib/intake";
 import type { RoomSize } from "@/lib/roomFacts";
@@ -343,7 +343,7 @@ function Flow({
         {step !== "sent" && (
           <button
             type="button"
-            onClick={() => (step === "crews" ? (window.location.href = "/?for=project") : window.history.back())}
+            onClick={() => (step === "crews" ? (window.location.href = projectAskUrl(street, zip)) : window.history.back())}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[14px] text-foreground/70 transition-smooth hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back

@@ -507,3 +507,15 @@ export function sizesLine(scope: Scope, sizes: Partial<Record<PartKey, RoomSize[
 export function scopeBrief(street: string, zip: string, scope: Scope) {
   return { ...intakeFor({ street, zip, job: "other" }), ...scopeIntake(scope), goalNote: scopeSentence(scope) };
 }
+
+/**
+ * The project questions, for a home we already know. The address rides along,
+ * so the person is never asked for it twice ("don't ask twice": what they've
+ * told us, or what we've already read, carries into the next step).
+ */
+export function projectAskUrl(street?: string | null, zip?: string | null): string {
+  const s = (street ?? "").trim().replace(/\s+/g, " ");
+  const z = (zip ?? "").trim();
+  if (!s || !/^\d{5}$/.test(z)) return "/?for=project";
+  return `/?${new URLSearchParams({ for: "project", street: s, zip: z }).toString()}`;
+}
