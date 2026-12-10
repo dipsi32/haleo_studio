@@ -14,6 +14,7 @@
 // /find: docs/find-flow.md). ?for=buy|sell open the address step for that
 // view of the house page (src/lib/homeIntent.ts). The answer lives in the URL,
 // so Back returns here and a link can open straight at one answer.
+import { useLayoutEffect, useRef } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -39,25 +40,43 @@ const Index = () => {
   const [params, setParams] = useSearchParams();
   const intent = parseIntent(params.get("for"));
 
+  // Where they were on the homepage when they chose, so Back puts them there again
+  // (the browser's own guess on a same-page Back landed ~330px down from the top).
+  const leftAt = useRef<number | null>(null);
   const choose = (i: Intent) => {
     track("home_intent_chosen", { intent: i });
     // Just curious: straight to the house page, the one place to look a home up.
     if (i === "look") return navigate("/house");
+    leftAt.current = window.scrollY;
     setParams({ for: i });
     window.scrollTo({ top: 0 });
   };
+  // Back to the homepage from a step: exactly where they left it, or the top.
+  const was = useRef(intent);
+  useLayoutEffect(() => {
+    if (was.current && !intent) {
+      const y = leftAt.current ?? 0;
+      window.scrollTo({ top: y });
+      // The browser restores its own guess just after a Back; set ours once more after it.
+      requestAnimationFrame(() => window.scrollTo({ top: y }));
+    }
+    was.current = intent;
+  }, [intent]);
+  // The step's own back button: the same as the browser's Back when they came from here,
+  // so Back after it doesn't bounce them into the step again.
+  const back = () => (leftAt.current !== null ? navigate(-1) : setParams({}));
 
   return (
     <div className="flex min-h-screen flex-col bg-cream">
       <SiteHeader floating={false} />
       <main className="flex-1">
         {intent === "project" ? (
-          <ProjectAsk answer={INTENT_COPY.project.answer} onBack={() => setParams({})} onGo={navigate} known={knownHome(params)} />
+          <ProjectAsk answer={INTENT_COPY.project.answer} onBack={back} onGo={navigate} known={knownHome(params)} />
         ) : intent === "look" ? (
           // One place to look up a home: the house page (old links to ?for=look land there too).
           <Navigate to="/house" replace />
         ) : intent ? (
-          <AddressStep intent={intent} onBack={() => setParams({})} onGo={navigate} />
+          <AddressStep intent={intent} onBack={back} onGo={navigate} />
         ) : (
           <Ask onChoose={choose} />
         )}
@@ -90,8 +109,8 @@ const DOORS: Door[] = [
   { id: "quote", label: "Check a quote", href: NAV.quote.href },
   { id: "names", label: "Check names from neighbors", href: NAV.names.href },
   { id: "house", label: "Look up a home's permits", intent: "look" },
-  { id: "buy", label: "Buying a home", intent: "buy" },
-  { id: "sell", label: "Selling a home", intent: "sell" },
+  { id: "buy", label: INTENT_COPY.buy.answer, intent: "buy" },
+  { id: "sell", label: INTENT_COPY.sell.answer, intent: "sell" },
 ];
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {

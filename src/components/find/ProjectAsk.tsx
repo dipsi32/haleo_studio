@@ -1,4 +1,4 @@
-// The homepage's answer to "Fixing up or building out" (/?for=project): Haleo
+// The homepage's "Start with my project" (/?for=project): Haleo
 // asks like a person would. "Got a project in mind?" Then:
 //   • Find me contractors who fit (the main path): their vision, written as
 //     they answer, from a whole-home gut to a few rooms (each its own goal) to
@@ -34,7 +34,7 @@ export default function ProjectAsk({ answer, onBack, onGo, known }: Props) {
       <button
         type="button"
         onClick={onBack}
-        aria-label={`${answer}. Change your answer`}
+        aria-label="Back to the homepage"
         className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-border bg-secondary/60 py-1.5 pl-3 pr-4 text-[14px] text-foreground/80 transition-smooth hover:border-foreground/40"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> {answer}

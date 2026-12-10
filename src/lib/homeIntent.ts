@@ -34,7 +34,7 @@ export function intentDestination(intent: Intent, street: string, zip: string, j
 }
 
 export type IntentCopy = {
-  /** Their answer, in their words: the card on step 1 and the pill on step 2. */
+  /** The back pill on the step, in the homepage's words (the door they tapped), so it always matches what they chose. */
   answer: string;
   /** The card's second line: so they recognise themselves. */
   hint: string;
@@ -49,7 +49,7 @@ export type IntentCopy = {
 
 export const INTENT_COPY: Record<Intent, IntentCopy> = {
   project: {
-    answer: "Fixing up or building out",
+    answer: "Back",
     hint: "A kitchen, a roof, an addition, a fix that can't wait",
     headline: "Let's find the three who fit.",
     sub: "Start with your address. We'll show who has done work like yours on homes near you, and what's on your home's own record, before anyone quotes.",
@@ -59,7 +59,7 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
     sampleLink: "See who's built near here",
   },
   buy: {
-    answer: "Buying a place",
+    answer: "Buying a home",
     hint: "Touring this weekend, or close to an offer",
     headline: "Know what's been done before you make an offer.",
     sub: "Send us the address. We'll read what was built, what the city signed off and what was never finished, so you know exactly what you're offering on.",
@@ -69,7 +69,7 @@ export const INTENT_COPY: Record<Intent, IntentCopy> = {
     sampleLink: "See what to ask the seller",
   },
   sell: {
-    answer: "Getting ready to sell",
+    answer: "Selling a home",
     hint: "Listing soon, or just starting to think",
     headline: "Find the unfinished permits before your buyer does.",
     sub: "We'll spot anything on your home's record that was never closed out, while there's still time to fix it on your terms. And we'll gather every upgrade the city signed off, to show buyers.",

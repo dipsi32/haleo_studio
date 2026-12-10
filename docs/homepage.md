@@ -43,3 +43,11 @@ The founder's read after it shipped: "much better, a bit too wordy and cluttered
 ## Events
 
 `home_start_project {from: "hero" | "who"}`, `home_door_chosen {door}`. The metric to watch: homepage → `/find` starts, and starts → `find_concierge_paid`.
+
+## Navigation, checked
+
+A browser walkthrough (phone and laptop, signed in and out, 166 checks) covers every button on the page, both menus, the logo, links people may have saved (`/?for=look|project|buy|sell`, `/?for=project&street=…&zip=…`, `/find` with no address, a nonsense `for`), and Back, both the browser's and each step's own back pill. What it found and fixed:
+
+- The project step's back pill still said "Fixing up or building out", the old homepage tile nobody can tap any more. It now says "Back". The buying and selling pills use the same words as the buttons they came from ("Buying a home", "Selling a home"): both read `INTENT_COPY.*.answer`.
+- A step's back pill now does what the browser's Back does when they came from the homepage. It used to push a new homepage entry, so a browser Back afterwards bounced them into the step again.
+- Back to the homepage lands exactly where they tapped, not wherever the browser guesses.
