@@ -2,7 +2,42 @@
 
 ## What it's for
 
-One breath: **Finding a contractor is easy. Hiring the right one is the hard part.** Then what Haleo does about it, shown, and one button: **Start with my project**.
+Haleo reads what a homeowner can't easily read: the city's permit records and every bid they get. The page leads with that job, not with the records.
+
+In five seconds a visitor should know three things: **what Haleo does for them** ("Hiring a contractor? Know what every bid really says."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up shortlist beside the promise, with one thing a bid left out).
+
+**Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
+
+## Third pass: what Haleo reads (Dec 2026)
+
+Built from the founder's concept and copy. The page, top to bottom:
+
+1. **The promise.** Headline, one sentence, one button, the price line. Beside it, `ShortlistExample`: three made-up contractors in order of recent, similar work nearby, a "City signed off" fact labelled Public record, and "One thing to ask Contractor B", labelled Our read.
+2. **The pain** in one line ("A dozen calls. Bids that don't match. A gut feeling."), then **how it goes** in four steps: describe it once, see who's done it nearby, add every bid you get, push back with confidence.
+3. **The price**: $49 once, what it includes (`PRICE.includes`) and the refund promise (`CONCIERGE.guarantee`).
+4. **Fair questions**, closed until tapped (`home_faq_opened`), then one trust line: public records, not ads or ratings; nobody pays to be on your list; you make the final call.
+5. **The free doors**, unchanged.
+
+The words live in `src/lib/homeCopy.ts`. `homeCopy.test.ts` keeps them honest: none of the banned words (including "automated", "best", "rated", "compare" and "line by line"); nothing that sounds like hiring a person; the price matches the checkout; the refund question only shows while the offer makes that promise; the decision stays with the homeowner; the example is labelled made up and names no real business.
+
+**What's real, line by line** (checked in the code, Dec 2026):
+
+| On the page | Where it runs |
+|---|---|
+| A clear scope from photos and notes | `ProjectAsk`, `SharperQuotes`, `analyze-space`, the brief preview on `/find` |
+| Shortlist in order of recent, similar work nearby | `crewsForJob` (`src/lib/projectCrews.ts`): your street, then current, then most permits for this job, then most recent. "Nearby" is the same ZIP. |
+| Every bid read in minutes: what's missing, a deposit over the legal limit, payment terms, price against permits nearby | `/proposal` and `/roast` (one bid at a time; free, no sign-in) |
+| Questions drafted, ready to send by text or email | `QuoteDetails` (`questionMessage`): copy, or open a filled text or email |
+| Full permit history and inspection notes, saved as a PDF | `/house/history` (paid; included in the $49) |
+| Permit alerts whenever the city updates | `/watch`, `check-permit-watches` every 3 hours |
+
+**Left off on purpose:** comparing several bids side by side (backlogged: uploaded bids don't reach `/account/proposals/compare` yet, and the "Compare with other bids" link points to `/proposal/compare`), "line by line", "we negotiate", a promised saving, and real-sounding business names.
+
+**Still to line up:** what the $49 checkout on `/find` sells (`OFFER` in `_shared/concierge.ts`, the receipt email) still describes the calls a person makes. Until that changes, the homepage's list is true but not the whole of it.
+
+Design values held: white canvas, charcoal type, hairline cards, one typeface, colour only on facts (green for signed off, amber for the thing to ask). Two exceptions on purpose, written into `docs/design-values.md`: the headline (30–40px) and the $49 (40px). The concept's dark band, cream wash and amber italic headline are left out; they're decoration, and our trust comes from looking like a reference, not an ad.
+
+On a phone, a "Start with my project" bar appears at the bottom once the hero button scrolls off. It steps aside at the price box, which has its own button (`from: "price"`). It's measured on scroll, so a fast fling to the bottom can't leave it stuck up.
 
 ## Why it changed (tester, Dec 2026)
 
@@ -13,7 +48,7 @@ A homeowner in her 50s, remodeling, couldn't tell what the old page was for. Wha
 | "I don't see what I want immediately, am I in the right place?" | The headline names the job (hiring, not finding) and the button says what happens next. |
 | "Day 41, I don't understand it." The race read as clutter and as a younger person's page. | The "Day 41" story (`TwoWays`) is gone. No animation to decode. |
 | "Find kar lenge. Hire nahi karenge." (People can find 20 names online. Hiring is the problem.) | The page leads with the $49 work: scope, bids, reading every bid, the home's history, the permit watch (`OFFER`). |
-| "Before paying, I want to see an example. Like a picture on a menu." | Every step in "What we do for you" has a small picture of what it looks like, labelled as a made-up kitchen (`components/home/WhatWeDo.tsx`). |
+| "Before paying, I want to see an example. Like a picture on a menu." | Every step in "What we do for you" has a small picture of what it looks like, labelled as a made-up kitchen (`WhatWeDo`, since replaced by one shortlist example beside the promise). |
 | "Your best fit 3, what is that? How do you know my best fit?" | "Who we call, and why them": the three things the ranking actually uses (`crewsForJob`), in plain words, and "Nobody pays to be on your list." |
 | "Isn't this going to push big, pricey contractors on me?" | Same section: picked from permit records, not who paid for a spot. |
 | The amber number on the bell pulled her eye away from the page. | The unread count is charcoal now. Amber stays for the mark and the one fact that matters. |
@@ -31,7 +66,7 @@ The founder's read after it shipped: "much better, a bit too wordy and cluttered
 ## The order
 
 1. The promise, the button, and the price said up front: the three names are free; $49, once, if they want us to take it from there; the refund if nobody comes out.
-2. What we do for you (`WhatWeDo`), sticky beside the promise on a laptop.
+2. What we do for you (`WhatWeDo`), sticky beside the promise on a laptop. (Replaced in the third pass.)
 3. Who we call, and why them.
 4. Already have something in hand? Start there, free: a quote, names from neighbors, buying, selling, a home's permits.
 

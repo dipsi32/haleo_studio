@@ -1,19 +1,19 @@
-// The homepage says what Haleo is for in one breath, then shows it.
+// The homepage: Haleo is on the homeowner's side from "I want to remodel" to
+// "I signed with confidence". The permit records are one of the tools, not the pitch.
 //
-// What we learned (docs/homepage.md): finding contractors is easy, hiring the
-// right one is the hard part, and that's where Haleo earns its keep: the scope
-// written, the bids chased, every bid read, the permit watched. A tester in
-// her 50s, remodeling, couldn't find that on the old page (a "Day 41" race,
-// "Skip the asking around", "your best fit 3"). So now:
-//   1. The promise, said plainly, and one button: start with my project.
-//   2. What $49 gets you, step by step, each with a small example (WhatWeDo).
-//   3. Who we call, in one sentence, and that nobody pays to be on the list.
-//   4. The free doors, as one row of buttons.
-// Second pass: "too wordy and cluttered". Every block is one line or a picture.
-// A project (?for=project) goes to its own conversation (ProjectAsk, then
-// /find: docs/find-flow.md). ?for=buy|sell open the address step for that
-// view of the house page (src/lib/homeIntent.ts). The answer lives in the URL,
-// so Back returns here and a link can open straight at one answer.
+// What we learned (docs/homepage.md): a tester in her 50s, remodeling, couldn't
+// tell what we do; the next pass was too wordy. This one is built to land in five
+// seconds:
+//   1. The promise (who we are for them), the price, one button, and beside it a
+//      made-up shortlist with the one thing a bid left out: what they'd get.
+//   2. Why it's hard alone, then how it goes in four steps.
+//   3. The price, with exactly what it includes (OFFER) and the refund promise.
+//   4. Fair questions: "how is this only $49?" and the rest.
+//   5. The free doors, for people who arrive holding a quote or a name.
+// Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
+// goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
+// ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
+// the URL, so Back returns here and a link can open straight at one answer.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -25,8 +25,8 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import WhatWeDo from "@/components/home/WhatWeDo";
-import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
+import { Doubts, HowItGoes, Pain, Price, ShortlistExample } from "@/components/home/HomeSections";
+import { HERO } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -115,32 +115,39 @@ const DOORS: Door[] = [
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = (from: "hero" | "sticky") => {
+  const start = (from: "hero" | "sticky" | "price") => {
     track("home_start_project", { from });
     onChoose("project");
   };
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
   // button has scrolled away, the same button waits at the bottom of the screen.
   const heroButton = useRef<HTMLButtonElement>(null);
-  // It steps aside again at the end, where the free doors are the choice and the footer needs the room.
-  const doors = useRef<HTMLElement>(null);
-  const [away, setAway] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
+  // It steps aside at the price, which has its own button, and stays aside below it.
+  const price = useRef<HTMLDivElement>(null);
+  // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
+  // past the price without it ever intersecting, and the bar would stay up.
+  const [sticky, setSticky] = useState(false);
   useEffect(() => {
-    const el = heroButton.current;
-    const end = doors.current;
-    if (!el || !end || typeof IntersectionObserver === "undefined") return;
-    const hero = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
-    const last = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting || e.boundingClientRect.top < 0));
-    hero.observe(el);
-    last.observe(end);
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const el = heroButton.current;
+      const end = price.current;
+      if (!el || !end) return;
+      setSticky(el.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > window.innerHeight);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      hero.disconnect();
-      last.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
-  const sticky = away && !atEnd;
-  const h2 = "text-balance font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]";
 
   return (
     <div className="mx-auto max-w-6xl px-5 pb-16 pt-4 sm:px-6 md:pt-10 lg:pt-14">
@@ -151,43 +158,48 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         }`}
       >
         <button type="button" tabIndex={sticky ? 0 : -1} onClick={() => start("sticky")} className={primary}>
-          Start with my project <ArrowRight className="h-4 w-4" />
+          {HERO.button} <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">Seeing the three is free.</p>
+        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">
+          {HERO.sticky}
+        </p>
       </div>
-      <section className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
-        {/* The promise, and the one thing to do. */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="lg:sticky lg:top-24">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Remodeling in San José</p>
-          <h1 className="mt-2 text-balance font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
-            Finding a contractor is easy. <span className="text-muted-foreground">Hiring the right one is the hard part.</span>
+
+      {/* The promise and the one thing to do, beside what they'd get. */}
+      <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{HERO.eyebrow}</p>
+          {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
+          <h1 className="mt-3 text-balance font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[36px] lg:text-[40px]">
+            {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
-          <p className="mt-3 max-w-[30rem] text-[16px] leading-[1.45]">
-            Haleo does the hard part for you. We find three contractors who've done work like yours nearby, get their bids, and tell you what's fair and what's wrong in each one.
-          </p>
+          <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.45]">{HERO.sub}</p>
           <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-6`}>
-            Start with my project <ArrowRight className="h-4 w-4" />
+            {HERO.button} <ArrowRight className="h-4 w-4" />
           </button>
-          <p className="mt-3 max-w-[30rem] text-[14px] leading-snug text-muted-foreground">
-            <span className="font-semibold text-foreground">Seeing the three is free.</span> Having us get and read their bids is {CONCIERGE.price}, refunded if none of them comes out.
+          <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
+            <span className="font-semibold text-foreground">{HERO.priceLead}</span> {HERO.priceRest}
           </p>
         </motion.div>
-
-        <WhatWeDo />
+        <ShortlistExample />
       </section>
 
-      {/* How the three are chosen, in one breath: the ranking crewsForJob (src/lib/projectCrews.ts) uses. */}
-      <section aria-labelledby="who-we-call" className="mt-12 border-t border-border pt-8 lg:mt-14 lg:pt-10">
-        <h2 id="who-we-call" className={h2}>Who we call</h2>
-        <p className="mt-2 max-w-[40rem] text-[16px] leading-[1.45] text-muted-foreground">
-          Three contractors from San José's permit records: who's worked on your street, done the most work like yours, and is still doing it.{" "}
-          <span className="font-semibold text-foreground">Nobody pays to be on your list.</span>
-        </p>
-      </section>
+      <div className="mt-12 lg:mt-16">
+        <Pain />
+        <HowItGoes />
+      </div>
+
+      <div ref={price} className="mt-12 lg:mt-16">
+        <Price onStart={() => start("price")} />
+      </div>
+
+      <div className="mt-12 lg:mt-16">
+        <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
+      </div>
 
       {/* Some people arrive holding something already. */}
-      <section ref={doors} aria-labelledby="have-something" className="mt-10 border-t border-border pt-8 lg:pt-10">
-        <h2 id="have-something" className={h2}>
+      <section aria-labelledby="have-something" className="mt-12 border-t border-border pt-8 lg:mt-16 lg:pt-10">
+        <h2 id="have-something" className="text-balance font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]">
           Already have a quote or a name? <span className="text-muted-foreground">Start there, free.</span>
         </h2>
         <ul className="mt-4 flex flex-wrap gap-2">
