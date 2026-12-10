@@ -24,7 +24,7 @@ export const EXAMPLE = {
   title: "Kitchen remodel · 95124",
   why: "In order of recent, similar work nearby",
   rows: [
-    { name: "Contractor A", fact: "Worked on your street · latest permit in October", sign: "City signed off" },
+    { name: "Contractor A", fact: "Worked on your street · latest permit in October" },
     { name: "Contractor B", fact: "4 kitchen permits in your ZIP" },
     { name: "Contractor C", fact: "3 kitchen permits nearby, the latest this year" },
   ],
@@ -61,6 +61,10 @@ export const PRICE = {
   ],
   button: "Start my project",
 };
+
+/** The free hook beside the doors: a name from the thread, read against the city's own feeds (docs/contractor-city-record.md). */
+export const NAMES_LINE =
+  "Got names from a neighborhood thread? See each one's city record: jobs under inspection now, and any permit that expired before the city signed off.";
 
 /** The doubts a careful first-timer has, answered plainly. */
 export const FAQ = [

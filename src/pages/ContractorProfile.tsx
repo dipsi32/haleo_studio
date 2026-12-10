@@ -15,6 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { cslbDeepLink, type Contractor, type LicenseStatus, type Permit } from "@/lib/contractors";
 import { contractorSummary } from "@/lib/contractorSummary";
+import { FRESH_DAYS, contractorRecord } from "@/lib/contractorRecord";
+import CityRecord from "@/components/contractors/CityRecord";
 import { readLicense } from "@/lib/jobFit";
 import { isRealLicense } from "@/lib/shortlist";
 import { tidyName } from "@/lib/houseReport";
@@ -42,8 +44,12 @@ const Badge = ({ children, tone = "record" }: { children: string; tone?: "record
   </span>
 );
 
-const DOT = { finaled: "bg-sage", expired: "bg-destructive", open: "bg-amber-500" } as const;
-const STATE_WORD = { finaled: "Signed off", expired: "Expired, no final", open: "Open" } as const;
+const seenLately = (seen: string | null) => !!seen && Date.now() - new Date(seen).getTime() <= FRESH_DAYS * 864e5;
+
+const DOT = { finaled: "bg-sage", expired: "bg-destructive", open: "bg-amber-500", unknown: "bg-foreground/25" } as const;
+const STATE_WORD = { finaled: "Signed off", expired: "Expired, no sign-off", open: "Open with the city", unknown: "On file" } as const;
+/** A sign-off date is permanent; any other status only counts if we saw it in the city's feeds lately. */
+const shownState = (r: { state: "finaled" | "expired" | "open"; seen: string | null }) => (r.state === "finaled" || seenLately(r.seen) ? r.state : "unknown");
 
 const LICENSE_READ = {
   active: { word: "Active", tone: "text-sage", line: "In good standing with the state board." },
@@ -86,6 +92,22 @@ const ContractorProfile = () => {
       setPermits((p ?? []) as Permit[]);
       if (pp) setProfile(pp as unknown as PublicProfile);
       setLoading(false);
+      if (new URLSearchParams(window.location.search).get("ref") === "record") track("contractor_record_opened", { contractor_id: id });
+
+      // Statuses go stale (a signed-off permit just leaves the city's feeds): read them fresh
+      // when none were seen lately, so "under inspection now" and "expired" are true today.
+      const rows = (p ?? []) as Permit[];
+      const fresh = rows.some((x) => x.seen_at && Date.now() - new Date(x.seen_at).getTime() <= FRESH_DAYS * 864e5);
+      const who = (c.company ?? c.name ?? "").trim();
+      if (rows.length && !fresh && who) {
+        try {
+          await supabase.functions.invoke("fetch-sj-permits", { body: { contractor: who, limit: 200 } });
+          const { data: again } = await supabase.from("contractor_permits").select("*").eq("contractor_id", id).order("issued_date", { ascending: false }).limit(500);
+          if (alive && again?.length) setPermits(again as Permit[]);
+        } catch {
+          // Keeps what we had; stale statuses stay unsaid.
+        }
+      }
 
       // The license, from the state board, only when we hold a real number.
       if (!isRealLicense(c.license_number)) return;
@@ -118,7 +140,8 @@ const ContractorProfile = () => {
   const looking = licenseLoading || (!!contractor && !realLicense && stateLic === undefined);
   const licNumber = realLicense ? contractor!.license_number : named?.number ?? null;
   const yourStreet = s.streets.find((x) => x.yours);
-  const done = s.finaled + s.expired;
+  // The city publishes no finished permits, so no "signed off X of Y" here (docs/contractor-city-record.md).
+  const rec = useMemo(() => contractorRecord(permits), [permits]);
 
   // The answer, in one line, before any detail.
   const answer = (() => {
@@ -139,7 +162,7 @@ const ContractorProfile = () => {
   const questions = [
     named ? `Is your CSLB license #${named.number}? I found it by your business name.` : !realLicense || lic === "not_checked" ? "What's your CSLB license number? I'd like to check it with the state board." : null,
     lic === "inactive" ? "The state board doesn't show your license as active. Can you explain?" : null,
-    s.expired > 0 ? `I saw ${s.expired === 1 ? "one of your permits" : `${s.expired} of your permits`} expired without a final inspection. What happened there?` : null,
+    rec.expired.length > 0 ? `I saw ${rec.expired.length === 1 ? "one of your permits" : `${rec.expired.length} of your permits`} expired before the city signed off. What happened there?` : null,
     s.kinds[0] ? `How many ${s.kinds[0].kind.toLowerCase()} jobs like mine have you finished in the last two years? Can I see one?` : null,
     "Who pulls the permit and books the final inspection, you or me?",
   ].filter((q): q is string => !!q).slice(0, 3);
@@ -204,9 +227,9 @@ const ContractorProfile = () => {
                 <p className="mt-1 text-[12px] text-muted-foreground">State board</p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
-                <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Signed off</p>
-                <p className="mt-1 font-display text-[22px] leading-tight">{done ? `${s.finaled} of ${done}` : "—"}</p>
-                <p className="mt-1 text-[12px] text-muted-foreground">{done ? "finished permits" : "none finished yet"}</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Underway</p>
+                <p className="mt-1 font-display text-[22px] leading-tight">{rec.current ? rec.underway : "—"}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">{rec.current ? "under city inspection now" : "status not read yet"}</p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-3.5 shadow-soft">
                 <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Latest</p>
@@ -245,11 +268,10 @@ const ContractorProfile = () => {
               </a>
             </section>
 
-            {s.expired > 0 && (
-              <p className="mt-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-[14px] leading-relaxed">
-                {plural(s.expired, "permit")} expired without a final inspection. That's worth asking about: unfinished permits stay with the house they were pulled on.
-              </p>
-            )}
+            {/* What the city's feeds say now, the question worth asking, and a way to share it. */}
+            <div className="mt-3">
+              <CityRecord name={name} permits={permits} contractorId={contractor?.id} surface="profile" />
+            </div>
 
             {/* 3. Near you: each home, its whole address, from the public permit record. */}
             {s.places.length > 0 && (
@@ -280,9 +302,15 @@ const ContractorProfile = () => {
                           {pl.yours ? " · your street" : ""}
                         </span>
                       </span>
-                      <span className={`shrink-0 text-[12px] font-semibold ${pl.state === "finaled" ? "text-sage" : pl.state === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
-                        {pl.state === "finaled" ? "Signed off" : pl.state === "expired" ? "No final sign-off" : "In progress"}
-                      </span>
+                      {/* A sign-off date is permanent; any other status only counts if we saw it lately. */}
+                      {(() => {
+                        const state = shownState(pl);
+                        return (
+                          <span className={`shrink-0 text-[12px] font-semibold ${state === "finaled" ? "text-sage" : state === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
+                            {state === "finaled" ? "Signed off" : state === "expired" ? "Expired, no sign-off" : state === "open" ? "Open with the city" : "On file"}
+                          </span>
+                        );
+                      })()}
                     </li>
                   ))}
                 </ul>
@@ -319,11 +347,11 @@ const ContractorProfile = () => {
                 <ol className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
                   {recent.map((r, i) => (
                     <li key={i} className="flex items-center gap-3 px-4 py-3">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[r.state]}`} />
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[shownState(r)]}`} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] font-semibold">{r.kind}</p>
                         <p className="truncate text-[12px] text-muted-foreground">
-                          {[r.street, STATE_WORD[r.state]].filter(Boolean).join(" · ")}
+                          {[r.street, STATE_WORD[shownState(r)]].filter(Boolean).join(" · ")}
                         </p>
                       </div>
                       <span className="shrink-0 text-[12px] text-muted-foreground">{monthYear(r.date)}</span>

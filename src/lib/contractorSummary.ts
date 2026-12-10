@@ -15,6 +15,8 @@ export type SummaryPermit = {
   issued_date: string | null;
   completed_date: string | null;
   status: string | null;
+  /** When Haleo last saw it in the city's feeds (contractorRecord.ts). */
+  seen_at?: string | null;
 };
 
 export type ContractorSummary = {
@@ -32,8 +34,8 @@ export type ContractorSummary = {
   streets: { name: string; count: number; yours: boolean }[];
   inZip: number;
   /** Each home they worked on, nearest first (on your street, then your ZIP), latest first. */
-  places: { address: string; zip: string | null; kind: string; year: number | null; state: "finaled" | "expired" | "open"; yours: boolean; inZip: boolean; jobs: number }[];
-  recent: { kind: string; street: string | null; date: string | null; state: "finaled" | "expired" | "open" }[];
+  places: { address: string; zip: string | null; kind: string; year: number | null; state: "finaled" | "expired" | "open"; seen: string | null; yours: boolean; inZip: boolean; jobs: number }[];
+  recent: { kind: string; street: string | null; date: string | null; state: "finaled" | "expired" | "open"; seen: string | null }[];
 };
 
 const stateOf = (p: SummaryPermit): "finaled" | "expired" | "open" =>
@@ -75,7 +77,7 @@ export const contractorSummary = (
     places: placesOf(sorted, o.zip ?? null, yours),
     recent: sorted.slice(0, o.recent ?? 8).map((p) => {
       const k = workKind({ description: p.description, type: p.work_type });
-      return { kind: k === "Other work" ? (p.work_type || "Permitted work") : k, street: streetOf(p.address), date: p.issued_date, state: stateOf(p) };
+      return { kind: k === "Other work" ? (p.work_type || "Permitted work") : k, street: streetOf(p.address), date: p.issued_date, state: stateOf(p), seen: p.seen_at ?? null };
     }),
   };
 };
@@ -100,6 +102,7 @@ function placesOf(sorted: SummaryPermit[], zip: string | null, yours: string): C
       kind: k === "Other work" ? (p.work_type || "Permitted work") : k,
       year: Number.isFinite(y) && y > 1900 ? y : null,
       state: stateOf(p),
+      seen: p.seen_at ?? null,
       yours: !!yours && streetOf(p.address)?.toLowerCase() === yours,
       inZip: !!zip && p.zip === zip,
       jobs: 1,

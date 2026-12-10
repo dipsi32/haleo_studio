@@ -653,6 +653,7 @@ export type Database = {
           lng: number | null
           permit_number: string
           raw_data: Json | null
+          seen_at: string | null
           source: string
           status: string | null
           valuation: number | null
@@ -672,6 +673,7 @@ export type Database = {
           lng?: number | null
           permit_number: string
           raw_data?: Json | null
+          seen_at?: string | null
           source?: string
           status?: string | null
           valuation?: number | null
@@ -691,6 +693,7 @@ export type Database = {
           lng?: number | null
           permit_number?: string
           raw_data?: Json | null
+          seen_at?: string | null
           source?: string
           status?: string | null
           valuation?: number | null

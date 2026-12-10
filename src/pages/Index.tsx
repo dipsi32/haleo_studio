@@ -26,7 +26,7 @@ import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
 import { Doubts, HowItGoes, Pain, Price, ShortlistExample } from "@/components/home/HomeSections";
-import { HERO } from "@/lib/homeCopy";
+import { HERO, NAMES_LINE } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -202,6 +202,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <h2 id="have-something" className="text-balance font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]">
           Already have a quote or a name? <span className="text-muted-foreground">Start there, free.</span>
         </h2>
+        <p className="mt-2 max-w-[40rem] text-[15px] leading-[1.45] text-muted-foreground">{NAMES_LINE}</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {DOORS.map((d) => (
             <li key={d.id}>

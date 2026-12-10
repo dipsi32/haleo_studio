@@ -14,6 +14,7 @@ Homeowners don't lack names. A Nextdoor or Reddit post returns dozens. The work 
    - **CSLB**, when there's a license number: theirs, or one on the permit record (`verify-cslb-license`).
    - **San Jose permits**, searched by business name (`fetch-sj-permits` with `contractor`), then matched strictly (`pickPermitMatch`). The card shows the exact record name matched, with a "Not them?" button.
    - The same public-record trust score as Discovery (`computeTrustScore`).
+   - **Their city record** (`CityRecord`, docs/contractor-city-record.md): permits since when, jobs under inspection now, permits that expired before the city signed off, the question worth asking, and **Share this record** for the thread.
    Order: red flags last (license not active or expired, CSLB discipline, negative neighbor comments), then a verified license, then permits like this project, then the score, then neighbors who vouched. The headline names the one to start with and why, in facts.
 4. **Request bids.** Pick two or three. Each gets a message the homeowner sends from their own phone or email (text, email or copy), asking for an itemized bid, their CSLB number and timing. If the homeowner has described their project in `/brief`, its scope goes into every message, so bids come back comparable. If not, a nudge offers the brief, and the shortlist is saved so they come back to it (the brief's main button becomes "Back to my shortlist").
 5. **When bids come back,** a link into `/proposal` to check them.

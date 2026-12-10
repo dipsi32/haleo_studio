@@ -136,6 +136,10 @@ Deno.serve(async (req) => {
 
     const jobs = area
       ? SJ_FEEDS.map((id) => ({ id, q: String(zip), n: Math.min(Math.max(limit, 500), 1500) }))
+      // A contractor by name: all three feeds, so their expired and under-inspection
+      // permits count too (the city publishes no feed of finished ones).
+      : contractor
+      ? SJ_FEEDS.map((id) => ({ id, q: contractor, n: perQuery }))
       : queries.map((q) => ({ id: SJ_RESOURCE, q, n: perQuery }))
     const results = await Promise.allSettled(jobs.map(async ({ id, q, n }) => {
       const apiUrl = `${SJ_API}?resource_id=${id}&q=${encodeURIComponent(q)}&limit=${n}`
@@ -256,6 +260,7 @@ Deno.serve(async (req) => {
 
     // Build all permit rows
     const permitRows: Array<Record<string, unknown>> = []
+    const seenAt = new Date().toISOString()
     for (const [key, records] of recordsByKey.entries()) {
       const contractorId = idByKey.get(key)
       if (!contractorId) continue
@@ -275,6 +280,8 @@ Deno.serve(async (req) => {
           issued_date: parseDate(r.ISSUEDATE),
           completed_date: parseDate(r.FINALDATE),
           status: r.Status ?? null,
+          // Seen in the city's feed just now: the status is current (docs/contractor-city-record.md).
+          seen_at: seenAt,
           source: 'san_jose',
         })
       }
