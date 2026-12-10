@@ -84,7 +84,7 @@ export default function AddressStep({
           <button
             type="button"
             onClick={onBack}
-            aria-label={`${c.answer}. Change your answer`}
+            aria-label={`${c.answer}. Back to the homepage`}
             className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-border bg-secondary/60 py-1.5 pl-3 pr-4 text-[14px] text-foreground/80 transition-smooth hover:border-foreground/40"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {c.answer}

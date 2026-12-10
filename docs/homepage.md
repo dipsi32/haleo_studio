@@ -43,3 +43,21 @@ The founder's read after it shipped: "much better, a bit too wordy and cluttered
 ## Events
 
 `home_start_project {from: "hero" | "who"}`, `home_door_chosen {door}`. The metric to watch: homepage → `/find` starts, and starts → `find_concierge_paid`.
+
+## Navigation, checked
+
+A browser walkthrough (phone and laptop, signed in and out, 166 checks) covers every button on the page, both menus, the logo, links people may have saved (`/?for=look|project|buy|sell`, `/?for=project&street=…&zip=…`, `/find` with no address, a nonsense `for`), and Back, both the browser's and each step's own back pill. What it found and fixed:
+
+- The project step's back pill still said "Fixing up or building out", the old homepage tile nobody can tap any more. It now says "Back". The buying and selling pills use the same words as the buttons they came from ("Buying a home", "Selling a home"): both read `INTENT_COPY.*.answer`.
+- A step's back pill now does what the browser's Back does when they came from the homepage. It used to push a new homepage entry, so a browser Back afterwards bounced them into the step again.
+- Back to the homepage lands exactly where they tapped, not wherever the browser guesses.
+
+## On a phone, checked
+
+Checked at 320, 375, 390 and 430px wide, with no sideways scroll at any width.
+
+- **One action stays in reach.** Once the hero's "Start with my project" scrolls off, the same button waits at the bottom of the screen. It steps aside when the free doors come into view, so it never competes with them or covers the footer. It is phones only (`lg:hidden`) and is tracked as `home_start_project` with `from: "sticky"`.
+- **Examples get the full width.** On a phone, "What $49 gets you" is a flat list, not a card inside a card. Each example sits under its step title instead of beside an indent.
+- **No gradients.** The bid's price bar is three flat bands with a marker.
+- **Headlines balance** (`text-balance`), so no line ends on a single word.
+- **Footer links wrap whole**, never mid-phrase.
