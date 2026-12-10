@@ -18,6 +18,15 @@ A homeowner in her 50s, remodeling, couldn't tell what the old page was for. Wha
 | "Isn't this going to push big, pricey contractors on me?" | Same section: picked from permit records, not who paid for a spot. |
 | The amber number on the bell pulled her eye away from the page. | The unread count is charcoal now. Amber stays for the mark and the one fact that matters. |
 
+## Second pass: fewer words
+
+The founder's read after it shipped: "much better, a bit too wordy and cluttered." So every block is now one line or a picture:
+
+- The hero is the headline, one sentence, the button, and one line on price.
+- "What $49 gets you" shows the step titles and their pictures, without the paragraph under each.
+- "Who we call" is one sentence instead of three cards.
+- The free doors are one row of buttons, without the hints.
+
 ## The order
 
 1. The promise, the button, and the price said up front: the three names are free; $49, once, if they want us to take it from there; the refund if nobody comes out.
