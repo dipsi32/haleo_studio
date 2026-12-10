@@ -34,7 +34,10 @@ const SHOTS = [
       <span className="whitespace-nowrap font-semibold">Contractor B · $84,200</span>
       <span className="text-[12px] text-muted-foreground">Higher than most here</span>
     </div>
-    <div className="relative mt-2 h-1.5 rounded-full bg-gradient-to-r from-sage via-accent to-danger" aria-hidden>
+    <div className="relative mt-2 grid h-1.5 grid-cols-3 gap-0.5" aria-hidden>
+      <span className="rounded-l-full bg-sage" />
+      <span className="bg-accent" />
+      <span className="rounded-r-full bg-danger" />
       <span className="absolute -top-1 h-3.5 w-1 rounded-full bg-foreground" style={{ left: "72%" }} />
     </div>
     <p className="mt-2.5 flex items-start gap-1.5">
@@ -64,21 +67,22 @@ const SHOTS = [
 
 export default function WhatWeDo() {
   return (
-    <section aria-labelledby="what-we-do" className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="what-we-do" className="border-t border-border pt-8 sm:rounded-3xl sm:border sm:bg-card sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
         <h2 id="what-we-do" className="font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]">
           What $49 gets you
         </h2>
         <span className="text-[12px] text-muted-foreground">Made-up examples</span>
       </div>
-      <ol className="mt-4 space-y-4">
+      <ol className="mt-5 space-y-5">
         {OFFER.map((o, i) => (
-          <li key={o.title} className="flex gap-3">
-            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary text-[12px] font-semibold">{i + 1}</span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[16px] font-semibold leading-snug">{o.title}</p>
-              {SHOTS[i]}
-            </div>
+          <li key={o.title}>
+            <p className="flex items-center gap-3 text-[16px] font-semibold leading-snug">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary text-[12px] font-semibold">{i + 1}</span>
+              {o.title}
+            </p>
+            {/* On a phone the example takes the full width; beside the number from sm up. */}
+            <div className="sm:pl-9">{SHOTS[i]}</div>
           </li>
         ))}
       </ol>

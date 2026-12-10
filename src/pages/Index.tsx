@@ -14,7 +14,7 @@
 // /find: docs/find-flow.md). ?for=buy|sell open the address step for that
 // view of the house page (src/lib/homeIntent.ts). The answer lives in the URL,
 // so Back returns here and a link can open straight at one answer.
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -84,7 +84,7 @@ const Index = () => {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7">
           <Logo />
-          <div className="flex items-center gap-6 text-[14px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 whitespace-nowrap text-[14px] text-muted-foreground">
             <Link to="/pro" className="transition-smooth hover:text-foreground">
               {NAV.pro.label}
             </Link>
@@ -115,25 +115,57 @@ const DOORS: Door[] = [
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = () => {
-    track("home_start_project", { from: "hero" });
+  const start = (from: "hero" | "sticky") => {
+    track("home_start_project", { from });
     onChoose("project");
   };
-  const h2 = "font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]";
+  // One primary action per screen (docs/design-values.md): on a phone, once the hero's
+  // button has scrolled away, the same button waits at the bottom of the screen.
+  const heroButton = useRef<HTMLButtonElement>(null);
+  // It steps aside again at the end, where the free doors are the choice and the footer needs the room.
+  const doors = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    const el = heroButton.current;
+    const end = doors.current;
+    if (!el || !end || typeof IntersectionObserver === "undefined") return;
+    const hero = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    const last = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting || e.boundingClientRect.top < 0));
+    hero.observe(el);
+    last.observe(end);
+    return () => {
+      hero.disconnect();
+      last.disconnect();
+    };
+  }, []);
+  const sticky = away && !atEnd;
+  const h2 = "text-balance font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]";
 
   return (
     <div className="mx-auto max-w-6xl px-5 pb-16 pt-4 sm:px-6 md:pt-10 lg:pt-14">
+      <div
+        aria-hidden={!sticky}
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-all duration-200 ease-out lg:hidden ${
+          sticky ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
+        }`}
+      >
+        <button type="button" tabIndex={sticky ? 0 : -1} onClick={() => start("sticky")} className={primary}>
+          Start with my project <ArrowRight className="h-4 w-4" />
+        </button>
+        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">Seeing the three is free.</p>
+      </div>
       <section className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
         {/* The promise, and the one thing to do. */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="lg:sticky lg:top-24">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Remodeling in San José</p>
-          <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
+          <h1 className="mt-2 text-balance font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
             Finding a contractor is easy. <span className="text-muted-foreground">Hiring the right one is the hard part.</span>
           </h1>
           <p className="mt-3 max-w-[30rem] text-[16px] leading-[1.45]">
             Haleo does the hard part for you. We find three contractors who've done work like yours nearby, get their bids, and tell you what's fair and what's wrong in each one.
           </p>
-          <button type="button" onClick={start} className={`${primary} mt-6`}>
+          <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-6`}>
             Start with my project <ArrowRight className="h-4 w-4" />
           </button>
           <p className="mt-3 max-w-[30rem] text-[14px] leading-snug text-muted-foreground">
@@ -145,7 +177,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       {/* How the three are chosen, in one breath: the ranking crewsForJob (src/lib/projectCrews.ts) uses. */}
-      <section aria-labelledby="who-we-call" className="mt-14 border-t border-border pt-10">
+      <section aria-labelledby="who-we-call" className="mt-12 border-t border-border pt-8 lg:mt-14 lg:pt-10">
         <h2 id="who-we-call" className={h2}>Who we call</h2>
         <p className="mt-2 max-w-[40rem] text-[16px] leading-[1.45] text-muted-foreground">
           Three contractors from San José's permit records: who's worked on your street, done the most work like yours, and is still doing it.{" "}
@@ -154,7 +186,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       {/* Some people arrive holding something already. */}
-      <section aria-labelledby="have-something" className="mt-10 border-t border-border pt-10">
+      <section ref={doors} aria-labelledby="have-something" className="mt-10 border-t border-border pt-8 lg:pt-10">
         <h2 id="have-something" className={h2}>
           Already have a quote or a name? <span className="text-muted-foreground">Start there, free.</span>
         </h2>
