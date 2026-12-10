@@ -101,6 +101,8 @@ export type AnalyticsEvent =
   | "home_door_clicked"
   // The homepage question, "So, what's the plan?": project, buy, sell or look
   | "home_intent_chosen"
+  | "home_start_project"
+  | "home_door_chosen"
   | "record_highlight_shown"
   | "record_companion_opened"
   | "record_glance_opened"

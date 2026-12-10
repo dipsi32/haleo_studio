@@ -591,7 +591,7 @@ function VisionBuilder({ onGo, known }: { onGo: (to: string) => void; known?: Kn
                 type="submit"
                 className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-center text-[16px] font-semibold leading-tight text-background shadow-lift transition-smooth hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
               >
-                Show me contractors who best fit my project <ArrowRight className="h-4 w-4 shrink-0" />
+                Show me three who've done work like mine <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
               <p className="mt-3 text-center text-[14px] text-muted-foreground">Free. From San José's permit records. No ads, no ratings.</p>
             </motion.div>
