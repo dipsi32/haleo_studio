@@ -111,12 +111,14 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
             Finding a contractor is easy. <span className="text-muted-foreground">Hiring the right one is the hard part.</span>
           </h1>
-          <p className="mt-3 max-w-[30rem] text-[16px] leading-[1.45]">We write up your project, get the bids in, and tell you what's wrong with each one.</p>
+          <p className="mt-3 max-w-[30rem] text-[16px] leading-[1.45]">
+            Haleo does the hard part for you. We find three contractors who've done work like yours nearby, get their bids, and tell you what's fair and what's wrong in each one.
+          </p>
           <button type="button" onClick={start} className={`${primary} mt-6`}>
             Start with my project <ArrowRight className="h-4 w-4" />
           </button>
           <p className="mt-3 max-w-[30rem] text-[14px] leading-snug text-muted-foreground">
-            Your three names are free. <span className="font-semibold text-foreground">{CONCIERGE.price}</span> if we take it from there, back if no one comes out.
+            <span className="font-semibold text-foreground">Seeing the three is free.</span> Having us get and read their bids is {CONCIERGE.price}, refunded if none of them comes out.
           </p>
         </motion.div>
 

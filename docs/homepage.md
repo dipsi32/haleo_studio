@@ -26,6 +26,7 @@ The founder's read after it shipped: "much better, a bit too wordy and cluttered
 - "What $49 gets you" shows the step titles and their pictures, without the paragraph under each.
 - "Who we call" is one sentence instead of three cards.
 - The free doors are one row of buttons, without the hints.
+- "Your three names are free" read as blurry to a first-time visitor: which names? The hero now says what Haleo does in one sentence (find three who've done work like yours nearby, get their bids, say what's fair and what's wrong in each), and the price line names what's free and what the $49 buys.
 
 ## The order
 
