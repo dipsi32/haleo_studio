@@ -103,6 +103,7 @@ export type AnalyticsEvent =
   | "home_intent_chosen"
   | "home_start_project"
   | "home_door_chosen"
+  | "home_faq_opened"
   | "record_highlight_shown"
   | "record_companion_opened"
   | "record_glance_opened"
