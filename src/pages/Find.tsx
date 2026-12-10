@@ -50,6 +50,7 @@ import { useSpaceAnalysis, getSessionId as mediaSession, uploadMediaIfNeeded } f
 import { readOf } from "@/lib/spaceFindings";
 import { buildBriefSnapshot, projectTypeLabel } from "@/lib/contractors";
 import { canBeReached, sendBrief } from "@/lib/sendBrief";
+import { unsignedLine } from "@/lib/planWork";
 import { cardLabel, centsLabel, homeCredit, homeKey, PROJECT_CENTS, PROJECT_PRICE, savedCard, startCheckout, type SavedCard } from "@/lib/billing";
 import { CONCIERGE, VISIT_TIMES } from "../../supabase/functions/_shared/concierge";
 
@@ -251,6 +252,8 @@ function Flow({
   const [visitTimes, setVisitTimes] = useState<string[]>([]);
   const [nudge, setNudge] = useState(false);
   const [sending, setSending] = useState(false);
+  // What's happening right now, said on the button: saving the request, then paying.
+  const [stage, setStage] = useState<string | null>(null);
   // Already bought this home's history? It's part of "we take it from here", so it comes off (the checkout applies the same credit).
   const [credit, setCredit] = useState(0);
   // The card Stripe kept from their first payment: then paying is one tap here, never a second checkout.
@@ -293,10 +296,12 @@ function Flow({
     if (!chosenCrews.length) return go("crews");
     if (!canBeReached(user, guest)) return setNudge(true);
     setSending(true);
+    let paying = false;
     try {
       const names = chosenCrews.map((c) => c.name);
       let batchId = sent && sent.names.join("|") === names.join("|") ? sent.batchId : undefined;
       if (!batchId) {
+        setStage(data.media.length ? "Saving your request and photos…" : "Saving your request…");
         // Their photos travel with the brief: uploaded once, linked in it.
         const session = mediaSession();
         const media = await Promise.all(data.media.map(async (m) => ({ ...m, uploadedUrl: m.uploadedUrl ?? (await uploadMediaIfNeeded(m, session)) ?? undefined })));
@@ -329,6 +334,8 @@ function Flow({
       const back = new URLSearchParams(params);
       back.delete("step");
       back.delete("paid");
+      paying = true;
+      setStage(card ? `Paying ${projectPrice} on ${cardLabel(card)}…` : "Opening secure checkout…");
       const res = await startCheckout({ kind: "project", batchId: batchId!, street, zip, returnPath: `/find?${back.toString()}`, oneTap: !!card });
       if ("granted" in res) {
         if (res.why === "one_tap") track("find_concierge_paid", { job: jobKey, count: chosenCrews.length, one_tap: true, credit });
@@ -337,11 +344,18 @@ function Flow({
       else if ("error" in res) {
         toast({ title: "We couldn't open the payment", description: res.error, variant: "destructive" });
         setSending(false);
+        setStage(null);
       }
     } catch (e) {
       track("error_edge_function", { where: "find_send", message: e instanceof Error ? e.message : String(e) });
-      toast({ title: "That didn't go through", description: "Nothing was charged. Try again in a moment.", variant: "destructive" });
+      // Paying on a saved card can't charge twice: a retry reuses the same payment.
+      toast({
+        title: "That didn't go through",
+        description: paying && card ? "Try again in a moment. You won't be charged twice." : "Nothing was charged. Try again in a moment.",
+        variant: "destructive",
+      });
       setSending(false);
+      setStage(null);
     }
   };
 
@@ -661,7 +675,7 @@ function Flow({
                 </div>
                 <Sticky>
                   <button type="button" onClick={send} disabled={sending} className={primary}>
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? (card ? "Paying…" : "Opening checkout…") : card ? `Pay ${projectPrice} · ${cardLabel(card)}` : `Pay ${projectPrice}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? (stage ?? (card ? "Paying…" : "Opening checkout…")) : card ? `Pay ${projectPrice} · ${cardLabel(card)}` : `Pay ${projectPrice}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
                   </button>
                   <p className="mt-2 text-center text-[12px] text-muted-foreground">
                     {card ? "One tap, on the card you used for your home's history. No second checkout." : "Secure checkout by Stripe."} {CONCIERGE.guarantee}
@@ -701,10 +715,23 @@ function Flow({
                 <p className="mt-5 text-[16px] leading-relaxed text-foreground/80">
                   We call each of them {CONCIERGE.within} and set up site visits. You'll hear from us as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
                 </p>
+                {/* One thing from their own record worth raising at every visit, read, not guessed. */}
+                {unsignedLine(realRows) && (
+                  <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Bring this up at each visit</span>
+                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Public record</span>
+                    </div>
+                    <p className="mt-2 text-[16px] leading-snug">{unsignedLine(realRows)}</p>
+                    <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground">
+                      Ask each of them whether it touches the work you want done. A good contractor will want to know before they quote.
+                    </p>
+                  </div>
+                )}
                 {/* Theirs now: the home's whole record, one tap away. */}
                 {/^\d/.test(street) && (
                   <Link
-                    to={`/house/history?${new URLSearchParams({ street, zip, paid: "1" }).toString()}`}
+                    to={`/house/history?${new URLSearchParams({ street, zip, paid: "1", with: "us" }).toString()}`}
                     onClick={() => track("find_history_opened_after_paid", { job: jobKey })}
                     className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 transition-smooth hover:border-foreground/40"
                   >

@@ -16,6 +16,15 @@ type Notification = {
   type: string;
 };
 
+// Both tables share this shape; a narrow view of the client keeps the query typed without the generated union.
+type Db = {
+  from: (t: string) => {
+    select: (c: string) => { eq: (k: string, v: string) => { order: (c: string, o: { ascending: boolean }) => { limit: (n: number) => Promise<{ data: Notification[] | null }> } } };
+    update: (v: Record<string, unknown>) => { in: (k: string, ids: string[]) => Promise<unknown> };
+  };
+};
+const db = supabase as unknown as Db;
+
 interface Props {
   table: "contractor_notifications" | "homeowner_notifications";
   filter: { column: string; value: string };
@@ -30,7 +39,7 @@ export default function NotificationBell({ table, filter, onItemClick }: Props) 
     let active = true;
 
     const load = async () => {
-      const { data } = await (supabase as any)
+      const { data } = await db
         .from(table)
         .select("id, title, body, read, created_at, outreach_send_id, type")
         .eq(filter.column, filter.value)
@@ -60,7 +69,7 @@ export default function NotificationBell({ table, filter, onItemClick }: Props) 
   const markAllRead = async () => {
     const ids = items.filter((i) => !i.read).map((i) => i.id);
     if (!ids.length) return;
-    await (supabase as any).from(table).update({ read: true, read_at: new Date().toISOString() }).in("id", ids);
+    await db.from(table).update({ read: true, read_at: new Date().toISOString() }).in("id", ids);
     setItems((cur) => cur.map((i) => ({ ...i, read: true })));
   };
 
@@ -70,7 +79,7 @@ export default function NotificationBell({ table, filter, onItemClick }: Props) 
         <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-accent-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[12px] font-semibold text-background">
               {unread}
             </span>
           )}

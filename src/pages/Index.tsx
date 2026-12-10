@@ -1,18 +1,21 @@
-// The homepage is a short conversation. First the value, in as few words as it
-// takes: "Hiring a contractor" / "Skip the asking around." / "We do the digging.
-// You choose from the few who fit your home." The picture does the rest
-// (components/home/TwoWays): two neighbors, one asking around for weeks, one
-// using Haleo, done in seconds. Once, never looping. Then it hands off:
-// "Let's find yours. What are you working on?", as three tiles (the project tile leads), with the
-// picture beside it and the three public sources under it.
+// The homepage says what Haleo is for in one breath, then shows it.
+//
+// What we learned (docs/homepage.md): finding contractors is easy, hiring the
+// right one is the hard part, and that's where Haleo earns its keep: the scope
+// written, the bids chased, every bid read, the permit watched. A tester in
+// her 50s, remodeling, couldn't find that on the old page (a "Day 41" race,
+// "Skip the asking around", "your best fit 3"). So now:
+//   1. The promise, said plainly, and one button: start with my project.
+//   2. What we do for you, step by step, each with a small example (WhatWeDo).
+//   3. How we pick who to call, and that nobody pays to be on the list.
+//   4. The free doors, for people who'd rather start with what they have.
 // A project (?for=project) goes to its own conversation (ProjectAsk, then
-// /find: docs/find-flow.md). The other answers (?for=buy|sell) shape the
-// headline, the button, the sample, and the view of the house page they land
-// on (src/lib/homeIntent.ts). "Curious about a home's history?" goes straight to /house, the one place to look a home up. The answer lives in the URL, so Back returns to
-// the question and a link can open straight at one answer (?for=buy).
+// /find: docs/find-flow.md). ?for=buy|sell open the address step for that
+// view of the house page (src/lib/homeIntent.ts). The answer lives in the URL,
+// so Back returns here and a link can open straight at one answer.
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BadgeCheck, ClipboardCheck, FileSearch, Hammer, KeyRound, Signpost } from "lucide-react";
+import { ArrowRight, BadgeCheck, ClipboardCheck, FileSearch, FileText, House, KeyRound, ListChecks, Signpost } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -20,8 +23,8 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import ChoiceTile from "@/components/ChoiceTile";
-import TwoWays from "@/components/home/TwoWays";
+import WhatWeDo from "@/components/home/WhatWeDo";
+import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -76,73 +79,123 @@ const Index = () => {
   );
 };
 
-const TILES: { intent: Intent; Icon: typeof Hammer }[] = [
-  { intent: "project", Icon: Hammer },
-  { intent: "buy", Icon: KeyRound },
-  { intent: "sell", Icon: Signpost },
+const primary =
+  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 sm:w-auto";
+
+type Door = { id: string; Icon: typeof FileText; label: string; hint: string; href?: string; intent?: Intent };
+
+/** The free doors: start with what you already have. Words from NAV where they exist, so the menu and this agree. */
+const DOORS: Door[] = [
+  { id: "quote", Icon: FileText, label: "I have a quote", hint: "We'll read it line by line, free", href: NAV.quote.href },
+  { id: "names", Icon: ListChecks, label: "I have names from neighbors", hint: "Paste the thread. We'll check each one's city record", href: NAV.names.href },
+  { id: "buy", Icon: KeyRound, label: NAV.buy.label, hint: NAV.buy.hint, intent: "buy" },
+  { id: "sell", Icon: Signpost, label: NAV.sell.label, hint: NAV.sell.hint, intent: "sell" },
+  { id: "house", Icon: House, label: "Look up a home's permits", hint: NAV.house.hint, intent: "look" },
 ];
 
-/** Step one: the promise in two lines, the one question as the hero, and the product beside it. */
+/** Who we call: the order crewsForJob (src/lib/projectCrews.ts) ranks by, said the way a neighbor would. */
+const WHY = [
+  { Icon: FileSearch, t: "Near you, your street first", d: "Who has worked on your street comes first: they know homes like yours, and it's a short drive" },
+  { Icon: ClipboardCheck, t: "The kind of work you need", d: "Who has pulled the most permits for work like yours, in your ZIP" },
+  { Icon: BadgeCheck, t: "Still doing it", d: "A permit for this work in the last three years, not one job long ago" },
+]
+
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const [primary, ...rest] = TILES;
-  const tile = (t: (typeof TILES)[number], big: boolean) => {
-    const c = INTENT_COPY[t.intent];
-    return <ChoiceTile Icon={t.Icon} title={c.answer} hint={c.hint} layout={big ? "row" : "stack"} lead={big} onClick={() => onChoose(t.intent)} />;
+  const start = (from: string) => {
+    track("home_start_project", { from });
+    onChoose("project");
   };
+  const h2 = "font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]";
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-4 sm:px-6 md:pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-20 lg:pt-14">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Hiring a contractor</p>
-        <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">Skip the asking around.</h1>
-        <p className="mt-2 max-w-[34rem] text-[16px] leading-[1.45] text-muted-foreground">We do the digging. You choose from the few who fit your home.</p>
+    <div className="mx-auto max-w-6xl px-5 pb-16 pt-4 sm:px-6 md:pt-10 lg:pt-14">
+      <section className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
+        {/* The promise, and the one thing to do. */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="lg:sticky lg:top-24">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Remodeling a home in San José</p>
+          <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]">
+            Finding a contractor is easy. <span className="text-muted-foreground">Hiring the right one is the hard part.</span>
+          </h1>
+          <p className="mt-3 max-w-[34rem] text-[16px] leading-[1.45]">
+            We do the hard part with you. We write up your project, get the bids in, and read every bid for what's missing, what's overpriced and where to push back.
+          </p>
+          <div className="mt-6">
+            <button type="button" onClick={() => start("hero")} className={primary}>
+              Start with my project <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="mt-3 max-w-[34rem] text-[14px] leading-snug text-muted-foreground">
+            First, you see the three contractors we'd call, free. If you want us to take it from there, it's{" "}
+            <span className="font-semibold text-foreground">{CONCIERGE.price}, once.</span> {CONCIERGE.guarantee}
+          </p>
+        </motion.div>
 
-        {/* On a phone the picture sits right under the promise, so the story lands before the choice. */}
-        <div className="mt-6 lg:hidden">
-          <TwoWays />
-        </div>
+        <WhatWeDo />
+      </section>
 
-        {/* The picture ends on "your best fit 3"; this picks the thread up and hands them the first step. */}
-        <h2 className="mt-10 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em]">Let's find yours.</h2>
-        <p className="mt-1 text-[16px] text-muted-foreground">What are you working on?</p>
-        <div className="mt-4 grid gap-2.5">
-          {tile(primary, true)}
-          <div className="grid grid-cols-2 gap-2.5">{rest.map((t) => <div key={t.intent}>{tile(t, false)}</div>)}</div>
-        </div>
-        <p className="mt-4 text-[14px] text-muted-foreground">
-          Curious about a home's history?{" "}
-          <button type="button" onClick={() => onChoose("look")} className="hit font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground">
-            Look it up
-          </button>
+      {/* How the three are chosen: the question every tester asks, and where we differ from a directory. */}
+      <section aria-labelledby="who-we-call" className="mt-14 border-t border-border pt-10">
+        <h2 id="who-we-call" className={h2}>
+          Who we call, and why them
+        </h2>
+        <p className="mt-2 max-w-[40rem] text-[16px] leading-[1.45] text-muted-foreground">
+          Not whoever paid for a spot, and not whoever replies first on Nextdoor. We read San José's permit records and pick three who have done work like yours:
         </p>
-      </motion.div>
-
-      <div className="hidden lg:block">
-        <TwoWays />
-      </div>
-
-      {/* Proof: where every line comes from. */}
-      <div className="lg:col-span-2">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">We did the homework, from three public sources</p>
-        <ul className="mt-3 grid gap-2.5 sm:grid-cols-3">
-          {[
-            { Icon: FileSearch, t: "San José permit records", d: "Who has done work like yours, and where" },
-            { Icon: ClipboardCheck, t: "City inspection sign-offs", d: "Whether the city signed the work off" },
-            { Icon: BadgeCheck, t: "State license board", d: "Whether a license is active" },
-          ].map(({ Icon, t, d }) => (
-            <li key={t} className="flex items-start gap-3 rounded-2xl border border-[#EBEBEB] bg-card/70 p-4">
+        <ul className="mt-5 grid gap-2.5 sm:grid-cols-3">
+          {WHY.map(({ Icon, t, d }) => (
+            <li key={t} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft-foreground" strokeWidth={1.9} />
               <span>
-                <span className="block text-[14px] font-semibold">{t}</span>
-                <span className="block text-[14px] leading-snug text-muted-foreground">{d}</span>
+                <span className="block text-[16px] font-semibold leading-snug">{t}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">{d}</span>
               </span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[14px] text-muted-foreground">Free. No ads, no ratings. Your call, always.</p>
-      </div>
-    </section>
+        <p className="mt-4 text-[14px] text-muted-foreground">
+          <span className="font-semibold text-foreground">Nobody pays to be on your list.</span> No ads, no ratings, and every decision is yours.
+        </p>
+        <button
+          type="button"
+          onClick={() => start("who")}
+          className="hit mt-6 inline-flex items-center gap-1.5 text-[16px] font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground"
+        >
+          See the three for my project <ArrowRight className="h-4 w-4" />
+        </button>
+      </section>
+
+      {/* The free doors: some people arrive holding something already. */}
+      <section aria-labelledby="have-something" className="mt-14 border-t border-border pt-10">
+        <h2 id="have-something" className={h2}>
+          Already have something in hand? <span className="text-muted-foreground">Start there, free.</span>
+        </h2>
+        <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {DOORS.map((d) => (
+            <li key={d.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  track("home_door_chosen", { door: d.id });
+                  if (d.intent) onChoose(d.intent);
+                  else if (d.href) navigate(d.href);
+                }}
+                className="flex h-full w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-smooth hover:border-foreground/40"
+              >
+                <d.Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-semibold leading-snug">{d.label}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">{d.hint}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-[14px] text-muted-foreground">
+          Everything we show comes from public records: San José's permits, the city's inspection sign-offs and the state license board.
+        </p>
+      </section>
+    </div>
   );
 }
 

@@ -188,6 +188,8 @@ Events: `house_gate_viewed`, `house_gate_google`, `house_gate_email`, `house_unl
 - **Confirmed once, then quiet.** "Paid. This history is yours for good." at the top; `?paid=1` leaves the address bar so a refresh doesn't confirm again.
 - **One load, not a stream.** The rows show once the record is read (or after 20 seconds with whatever's in hand), with a calm placeholder before. No rows arriving and reshuffling one by one.
 - **Download works from the first tap.** Before the record is read, "Download everything (PDF)" says "Getting every page ready…" and opens the PDF by itself when it is. It's never greyed out.
+- **After the $49 (from `/find`).** The sent step links here with `?paid=1&with=us`. The banner reads "Part of your $49, and yours for good.", and "Find contractors for this home" is hidden: they already did that.
+- **Guests too.** A guest (anonymous session) who paid on `/find` is checked like anyone else, so the history opens in that browser. Their banner says "Saved in this browser. To open it anywhere, sign in with the email you paid with." `has_home_access` also grants a signed-in user whose confirmed email matches the email a paid row was paid with (`20261209130000_home_access_by_email.sql`), so the emailed link works on any device.
 - **The upgrade, as a credit.** Under "Find contractors for this home": "Your $19 already counts", and a receipt: We take it from here $49, Your home's history, already paid −$19, Just the difference $30 (docs/billing.md).
 
 ## Address suggestions (`address-suggest`)
