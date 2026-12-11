@@ -18,6 +18,11 @@ export type StateLicense = {
   classes: string[];
   /** "Workers' Compensation Insurance", "Exempt", … */
   workersComp: string | null;
+  /** The surety holding their contractor's bond, when the list names one. */
+  bondCompany?: string | null;
+  /** Their workers' comp insurer, and when that policy ends. */
+  wcCompany?: string | null;
+  wcExpires?: string | null;
 };
 
 /** The board's classes, as a homeowner says them. */

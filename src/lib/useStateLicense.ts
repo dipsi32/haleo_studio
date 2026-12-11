@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { StateLicense } from "./stateLicense";
 
-type Row = { license_number: string; business_name: string | null; license_status: string | null; expiration_date: string | null; classifications: string[] | null; workers_comp_status: string | null };
-const COLS = "license_number, business_name, license_status, expiration_date, classifications, workers_comp_status";
+type Row = { license_number: string; business_name: string | null; license_status: string | null; expiration_date: string | null; classifications: string[] | null; workers_comp_status: string | null; bond_company: string | null; wc_company: string | null; wc_expires: string | null };
+const COLS = "license_number, business_name, license_status, expiration_date, classifications, workers_comp_status, bond_company, wc_company, wc_expires";
 const real = (v: string | null | undefined) => (v && /^\d{5,8}$/.test(v.trim()) ? v.trim() : null);
 const cache = new Map<string, StateLicense | null>();
 
@@ -24,7 +24,7 @@ async function lookUp(contractorId: string): Promise<StateLicense | null> {
   }
   if (!number) return null;
   const { data: row } = await supabase.from("cslb_licenses").select(COLS).eq("license_number", number).eq("data_source", "bulk_import").maybeSingle();
-  const r = row as Row | null;
+  const r = row as unknown as Row | null;
   if (!r && via === "name") return null;
   return {
     number,
@@ -35,6 +35,9 @@ async function lookUp(contractorId: string): Promise<StateLicense | null> {
     expires: r?.expiration_date ?? null,
     classes: r?.classifications ?? [],
     workersComp: r?.workers_comp_status ?? null,
+    bondCompany: r?.bond_company ?? null,
+    wcCompany: r?.wc_company ?? null,
+    wcExpires: r?.wc_expires ?? null,
   };
 }
 
