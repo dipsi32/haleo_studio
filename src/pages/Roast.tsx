@@ -16,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
+import VerdictCard from "@/components/quote/VerdictCard";
+import { quoteVerdict, type QuoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
 import {
   Tooltip,
   TooltipContent,
@@ -52,6 +54,8 @@ interface RoastResult {
   comparableProjects?: { address: string; zipCode: string; cost: number; type: string; workDescription?: string }[];
   pricing?: any; // full pricing payload for the audit handoff
   confidence?: "high" | "medium" | "low";
+  /** The four-part verdict (roast-proposal). Missing from older responses: then only the price is read. */
+  verdict?: QuoteVerdict;
 }
 
 const fileToBase64 = (file: File): Promise<string> =>
@@ -177,7 +181,7 @@ export default function Roast() {
       clearInterval(phaseInterval);
       setResult(data);
       setStage("result");
-      track("roast_completed", { score: data?.score, tier: data?.tier?.label, confidence: data?.confidence });
+      track("roast_completed", { score: data?.score, tier: data?.tier?.label, confidence: data?.confidence, headline: data?.verdict?.headline, findings: data?.verdict?.findings?.length ?? 0 });
     } catch (e: any) {
       clearInterval(phaseInterval);
       track("error_proposal_upload", { message: e?.message ?? "unknown" });
@@ -293,6 +297,10 @@ export default function Roast() {
       },
     });
   };
+
+  const verdict: QuoteVerdict | null = result
+    ? result.verdict ?? quoteVerdict({ total: result.summary.total, low: result.summary.marketLow, high: result.summary.marketHigh }, null)
+    : null;
 
   const reset = () => {
     setResult(null);
@@ -504,28 +512,43 @@ export default function Roast() {
           </div>
         )}
 
-        {stage === "result" && result && (
+        {stage === "result" && result && verdict && (
           <div className="max-w-3xl mx-auto px-5 sm:px-6 pt-24 md:pt-28 pb-12 md:pb-20">
             <motion.div key="result" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              {/* Verdict card — lead with the call, not a numeric score */}
-              <Card className={`relative overflow-hidden rounded-3xl border-0 shadow-2xl p-7 sm:p-9 md:p-10 text-white bg-gradient-to-br ${tierGradient(result.tier.color)}`}>
-                <div className="relative z-10 flex flex-col gap-4">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] backdrop-blur">
-                    The verdict
-                  </span>
-                  <div>
-                    <p className="font-serif text-[26px] sm:text-5xl font-semibold leading-[1.15] tracking-tight">
-                      {result.tier.label}.
-                    </p>
-                    <p className="mt-3 text-[15px] sm:text-lg leading-snug max-w-xl opacity-95 text-pretty">
-                      {result.roast.headline}
-                    </p>
-                  </div>
-                </div>
-                <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-              </Card>
+              {/* The verdict in four parts. A price can sit in range while the terms
+                  cost thousands, so it never says "Fair" about the whole quote
+                  (docs/quote-verdict.md). The biggest finding is free. */}
+              <VerdictCard
+                verdict={verdict}
+                eyebrow={[result.summary.spaceType, result.summary.zipCode].filter(Boolean).join(" · ") || "Your quote"}
+              />
 
-
+              {/* What to send: the biggest finding, as a message, then the rest. */}
+              {verdict.findings.length > 0 && (
+                <Card className="rounded-3xl p-6 sm:p-8">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">What to send them</p>
+                  <ul className="mt-3 divide-y divide-border">
+                    {verdict.findings.map((f, i) => (
+                      <li key={i} className="py-4 first:pt-1 last:pb-0">
+                        <p className="text-[15px] font-semibold leading-snug">{f.title}</p>
+                        <p className="mt-1 text-[14px] leading-snug text-muted-foreground">{f.detail}</p>
+                        <p className="mt-3 rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-snug">{f.ask}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(f.ask).catch(() => {});
+                            track("roast_ask_copied", { rank: i });
+                            toast({ title: "Copied", description: "Paste it in your text or email to them." });
+                          }}
+                          className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold underline decoration-border underline-offset-4 hover:decoration-foreground"
+                        >
+                          <Copy className="h-4 w-4" /> Copy this
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
 
               {/* Where your quote lands — the intuitive bar */}
               <Card className="p-6 sm:p-8 rounded-3xl bg-white/85 backdrop-blur">
@@ -592,7 +615,7 @@ export default function Roast() {
 
                       <div className={`rounded-2xl px-4 py-3 text-sm font-semibold ${within ? "bg-emerald-50 text-emerald-800" : above ? "bg-rose-50 text-rose-800" : "bg-sky-50 text-sky-800"}`}>
                         {within
-                          ? `Your ${fmt(total)} quote sits inside the local fair range of ${fmt(lo)}–${fmt(hi)}.`
+                          ? `Your ${fmt(total)} quote sits inside the local range of ${fmt(lo)}–${fmt(hi)}.`
                           : above
                             ? `Your quote is ${fmt(total - hi)} above the top of the local fair range (${fmt(lo)}–${fmt(hi)}).`
                             : `Your quote is ${fmt(lo - total)} below the bottom of the local fair range (${fmt(lo)}–${fmt(hi)}).`}
@@ -601,6 +624,11 @@ export default function Roast() {
                   );
                 })()}
 
+                {verdict.wideRange && (
+                  <p className="mt-4 text-[14px] leading-snug text-muted-foreground">
+                    This range is wide, so landing in it says less than it looks. The scope and the terms above matter more.
+                  </p>
+                )}
                 <p className="mt-5 text-sm text-foreground/75 leading-relaxed">
                   {result.roast.oneLiner}
                 </p>
@@ -707,23 +735,6 @@ export default function Roast() {
                   </div>
                 </Card>
               )}
-
-              {/* What to do next — warm advice card */}
-              <Card className="relative overflow-hidden p-6 sm:p-7 rounded-3xl border border-border bg-secondary">
-                <div className="flex items-start gap-4">
-                  <div className="shrink-0 w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-xl" aria-hidden>
-                    💡
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-amber-700 mb-1.5">
-                      What to do next
-                    </p>
-                    <p className="text-base sm:text-lg font-serif leading-snug text-foreground">
-                      {result.roast.advice}
-                    </p>
-                  </div>
-                </div>
-              </Card>
 
               {/* Deeper read — full audit handoff, soft not loud */}
               <Card className="p-6 sm:p-7 rounded-3xl border border-foreground/10 bg-white/85 backdrop-blur">

@@ -3,6 +3,7 @@
 
 import { aiFetch } from "../_shared/ai.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { article, quoteVerdict, type QuoteTerms } from "../_shared/quoteVerdict.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +16,93 @@ const RequestSchema = z.object({
   fileName: z.string().min(1),
   fileType: z.string().min(1),
 });
+
+// The terms, read from the document itself: payment steps, what's left out, and
+// clauses worth changing. The four-part verdict is decided from these in code
+// (_shared/quoteVerdict.ts), not by the model.
+async function extractTerms(fileBase64: string, fileName: string, apiKey: string): Promise<QuoteTerms | null> {
+  const content: any[] = [
+    {
+      type: "text",
+      text: `Read this contractor quote or contract (${fileName}) for a California homeowner. Pull out only what the document actually says. Never guess.
+- payments: every payment step in order, as a percent of the total (convert dollar amounts). beforeWork is true for anything due at signing, on a start date, at mobilization or on demolition day before construction. atFinal is true only for money due at final inspection or final completion.
+- excluded: things the quote says it does not include or leaves to the owner (for example "finishes", "permit fees", "structural beams", "electrical panel upgrade"). Short nouns. Empty if none.
+- clauses: up to 4 contract clauses that take away the homeowner's protection (waivers of claims, markups on changes without a written price, verbal change orders, arbitration far away, owner pays for contractor delays). quote: the clause's words, under 14 words. why: what it means for the homeowner in one plain sentence. ask: one polite sentence to send the contractor. Empty if none.
+- statedTotal and linesTotal: the total the quote states, and the sum of its priced lines, or null if either isn't readable.`,
+    },
+  ];
+  if (/\.(jpg|jpeg|png|webp)$/i.test(fileName)) content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${fileBase64}` } });
+  else if (/\.pdf$/i.test(fileName)) content.push({ type: "image_url", image_url: { url: `data:application/pdf;base64,${fileBase64}` } });
+  else {
+    try {
+      content.push({ type: "text", text: `Document:\n${atob(fileBase64).slice(0, 50000)}` });
+    } catch {
+      return null;
+    }
+  }
+  const resp = await aiFetch({
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: "fast",
+      messages: [{ role: "user", content }],
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "quote_terms",
+            description: "The payment steps, exclusions and risky clauses in a contractor quote",
+            parameters: {
+              type: "object",
+              properties: {
+                payments: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: { label: { type: "string" }, percent: { type: "number" }, beforeWork: { type: "boolean" }, atFinal: { type: "boolean" } },
+                    required: ["label", "percent", "beforeWork", "atFinal"],
+                  },
+                },
+                excluded: { type: "array", items: { type: "string" } },
+                clauses: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: { quote: { type: "string" }, why: { type: "string" }, ask: { type: "string" } },
+                    required: ["quote", "why", "ask"],
+                  },
+                },
+                statedTotal: { type: ["number", "null"] },
+                linesTotal: { type: ["number", "null"] },
+              },
+              required: ["payments", "excluded", "clauses"],
+            },
+          },
+        },
+      ],
+      tool_choice: { type: "function", function: { name: "quote_terms" } },
+      temperature: 0,
+      max_tokens: 2000,
+    }),
+  });
+  if (!resp.ok) return null;
+  try {
+    const d = await resp.json();
+    const args = d.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+    const t = typeof args === "string" ? JSON.parse(args) : args;
+    if (!t || !Array.isArray(t.payments)) return null;
+    return {
+      payments: t.payments.map((p: any) => ({ label: String(p.label ?? ""), percent: Number(p.percent) || 0, beforeWork: !!p.beforeWork, atFinal: !!p.atFinal })),
+      excluded: Array.isArray(t.excluded) ? t.excluded.map(String).slice(0, 12) : [],
+      clauses: Array.isArray(t.clauses) ? t.clauses.slice(0, 4).map((c: any) => ({ quote: String(c.quote ?? ""), why: String(c.why ?? ""), ask: String(c.ask ?? "") })) : [],
+      statedTotal: typeof t.statedTotal === "number" ? t.statedTotal : null,
+      linesTotal: typeof t.linesTotal === "number" ? t.linesTotal : null,
+    };
+  } catch (e) {
+    console.error("terms parse failed", e);
+    return null;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -30,6 +118,9 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // The terms are read alongside the price, so the verdict covers both.
+    const termsPromise = extractTerms(parsed.data.fileBase64, parsed.data.fileName, apiKey).catch(() => null);
 
     // 1. Run the full pricing analysis (extracts line items, builds market range, captures benchmark)
     const pricingResp = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/analyze-pricing`, {
@@ -124,7 +215,7 @@ Generate 3 to 5 lineRoasts, picking the items that move the score most. If no li
     });
 
     let roast = {
-      headline: `${tier.label} for a ${extractedProposal.spaceType} ${extractedProposal.scope}.`,
+      headline: `${tier.label} for ${article(String(extractedProposal.spaceType ?? ""))} ${extractedProposal.spaceType} ${extractedProposal.scope}.`,
       oneLiner: `Your $${total.toLocaleString()} quote lands in the ${tier.label.toLowerCase()} band. Local fair range for this scope is $${marketRange.low.toLocaleString()} to $${marketRange.high.toLocaleString()}.`,
       lineRoasts: [] as any[],
       shareCaption: `My contractor quote scored ${score}/100 on Haleo. ${tier.label}.`,
@@ -144,7 +235,12 @@ Generate 3 to 5 lineRoasts, picking the items that move the score most. If no li
       } catch (e) { console.error("Roast parse failed:", e); }
     }
 
+    const terms = await termsPromise;
+    const verdict = quoteVerdict({ total, low: marketRange.low, high: marketRange.high }, terms);
+
     return new Response(JSON.stringify({
+      verdict,
+      terms,
       score,
       tier,
       roast,

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, DISCLAIMER, EXAMPLE, FAQ, HERO, HOW, NAMES_LINE, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
+import { BID_EXAMPLE, CHATBOT, CHECKS, DISCLAIMER, EXAMPLE, FAQ, HERO, HOW, NAMES_LINE, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
+import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, TRUST, NAMES_LINE, DISCLAIMER]);
+const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, CHECKS, CHATBOT, WHY, PRICE, FAQ, TRUST, NAMES_LINE, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -34,20 +35,22 @@ describe("homepage copy", () => {
     expect(EXAMPLE.label).toMatch(/made-up/i);
     expect(BID_EXAMPLE.label).toMatch(/made-up/i);
     expect(EXAMPLE.rows.every((r) => /^Contractor [A-Z]$/.test(r.name))).toBe(true);
-    expect(BID_EXAMPLE.bid).toMatch(/^Contractor [A-Z] /);
+    expect(BID_EXAMPLE.eyebrow).toMatch(/^Contractor [A-Z] /);
   });
 
   it("keeps the shortlist example to the shortlist: the bid read is its own example", () => {
     expect(Object.keys(EXAMPLE)).not.toContain("ask");
   });
 
-  it("draws the bid example the way its verdict says", () => {
-    const b = BID_EXAMPLE;
-    expect(b.verdict).toBe("Fair.");
-    expect(b.quote).toBeGreaterThan(b.low);
-    expect(b.quote).toBeLessThan(b.high);
-    expect(b.scale[0]).toBeLessThan(b.low);
-    expect(b.scale[1]).toBeGreaterThan(b.high);
+  it("shows the bid example through the real verdict: a fair price, terms that aren't", () => {
+    const v = quoteVerdict(BID_EXAMPLE.price, BID_EXAMPLE.terms);
+    expect(v.headline).toBe("Price looks fair. The terms don't.");
+    expect(v.biggest?.title).toMatch(/before any construction starts/);
+  });
+
+  it("never claims Haleo isn't paid by contractors while contractors can pay to unlock a lead (billing.ts)", () => {
+    expect(page.filter((l) => /not paid by contractors|no lead selling/i.test(l))).toEqual([]);
+    expect(HERO.side).toMatch(/can't pay to be on your list/);
   });
 
   it("puts Haleo's column first, with a cell for every column", () => {
@@ -69,7 +72,12 @@ describe("homepage voice", () => {
   it("takes bids apart and says what to do, never just 'reads' them", () => {
     expect(page.filter((l) => /\bread(s)? (each|every)( one| bid)|bid, read\b/i.test(l))).toEqual([]);
     expect(STEPS[2].line).toMatch(/what to do/);
-    expect(BID_EXAMPLE.turn).toMatch(/what to do/);
+  });
+
+  it("says why it isn't a chatbot without naming anyone else's product", () => {
+    expect(CHATBOT.points.map((p) => p.title)).toEqual(["Your home", "The contractor", "The prices near you", "After you sign"]);
+    expect(page.filter((l) => /chatgpt|gemini|perplexity|copilot/i.test(l))).toEqual([]);
+    expect(FAQ[0].q).toMatch(/chatbot/);
   });
 
   it("never says Haleo negotiates: it drafts the questions, you send them", () => {

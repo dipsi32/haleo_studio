@@ -8,6 +8,16 @@ In five seconds a visitor should know three things: **what Haleo does for them**
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
 
+## Fifth pass: the four-part verdict on the page (Dec 2026)
+
+The bid section now leads with "A fair price can still cost you thousands." Beside it is a made-up quote run through the real verdict code (`BID_EXAMPLE` into `quoteVerdict`, shown by `VerdictCard`): "Price looks fair. The terms don't.", four tiles, and the biggest finding. Under it, "What Haleo checks" boxes six things the quote check does today (`CHECKS`). Under the hero button, in bold: "Contractors can't pay to be on your list, or to change what Haleo tells you."
+
+**Not on the page, on purpose:** "Not paid by contractors" and "no lead selling". Contractors can pay $199 to unlock a homeowner's remodel lead (`billing.ts`, the `lead` product), so that line would be false today. A test keeps it off the page until that changes.
+
+## Why not a chatbot (Dec 2026)
+
+A section after "Every bid, taken apart" (`CHATBOT`) and the first FAQ answer the question every smart homeowner asks: why not paste the bid into a chat app? The answer is what Haleo holds that a pasted page doesn't: your home's permits, the contractor's license and city record, permit values in your ZIP, and the watch after signing. All four run today. The line to tell a friend: "a chatbot reads your quote. Haleo knows your house, the contractor, and what jobs like yours cost nearby." What comes next, and the rule that nothing goes on the page before it runs: `docs/owner-copilot-roadmap.md`.
+
 ## Fourth pass: easy to take in (Dec 2026)
 
 **Headline (founder's):** "The contractor knows the job. Now you can too." It names the imbalance a homeowner feels without saying "trust" or "scam". **Bids are taken apart, not "read":** reading is nothing; Haleo pulls a bid apart and says what to do about each thing it finds. A test keeps "reads every bid" off the page.

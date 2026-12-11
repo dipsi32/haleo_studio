@@ -6,8 +6,10 @@
 // seconds:
 //   1. The promise, the price, one button, and beside it a made-up shortlist.
 //   2. How it works, in four cards.
-//   3. Every bid, taken apart: a made-up verdict on one bid, and a free way to try it.
-//   4. Why Haleo: beside lead sites and the city portal, Haleo's column first.
+//   3. A fair price can still cost you thousands: a made-up quote through the real
+//      four-part verdict (VerdictCard), then what Haleo checks in every bid (CHECKS).
+//   4. Why not a chatbot: what Haleo knows that a pasted page doesn't (CHATBOT).
+//   5. Why Haleo: beside lead sites and the city portal, Haleo's column first.
 //   5. The price, with exactly what it includes and the refund promise.
 //   6. Fair questions, then the free doors for people holding a quote or a name.
 //   The footer says what Haleo is and isn't (DISCLAIMER).
@@ -18,7 +20,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -26,7 +28,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { BidExample, Doubts, HowItWorks, Price, ShortlistExample, WhyHaleo } from "@/components/home/HomeSections";
+import { BidExample, Checks, Doubts, HowItWorks, NotAChatbot, Price, ShortlistExample, WhyHaleo } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, NAMES_LINE } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
@@ -184,6 +186,9 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
             <span className="font-semibold text-foreground">{HERO.priceLead}</span> {HERO.priceRest}
           </p>
+          <p className="mt-2 flex items-start gap-2 text-[15px] font-semibold leading-snug">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden /> {HERO.side}
+          </p>
         </motion.div>
         <ShortlistExample />
       </section>
@@ -199,6 +204,14 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
             navigate(NAV.quote.href);
           }}
         />
+      </div>
+
+      <div className="mt-14 lg:mt-20">
+        <Checks />
+      </div>
+
+      <div className="mt-14 lg:mt-20">
+        <NotAChatbot />
       </div>
 
       <div className="mt-14 lg:mt-20">
