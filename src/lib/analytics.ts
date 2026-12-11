@@ -104,6 +104,8 @@ export type AnalyticsEvent =
   | "home_start_project"
   | "home_door_chosen"
   | "home_faq_opened"
+  | "contractor_record_shared"
+  | "contractor_record_opened"
   | "record_highlight_shown"
   | "record_companion_opened"
   | "record_glance_opened"

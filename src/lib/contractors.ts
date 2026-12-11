@@ -42,6 +42,8 @@ export type Permit = {
   issued_date: string | null;
   completed_date: string | null;
   status: string | null;
+  /** When Haleo last saw it in the city's open data. A status is current only if seen recently. */
+  seen_at?: string | null;
 };
 
 export type LicenseStatus = {

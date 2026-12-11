@@ -36,6 +36,7 @@ import { useIntake, type IntakeData } from "@/lib/intake";
 import { buildBriefSnapshot, cslbDeepLink } from "@/lib/contractors";
 import { useJobFit } from "@/lib/useJobFit";
 import JobFitBreakdown from "@/components/contractors/JobFitBreakdown";
+import CityRecord from "@/components/contractors/CityRecord";
 import {
   bidRequestMessage,
   type Candidate,
@@ -920,6 +921,17 @@ const ResultCard = ({
 
       <dl className="mt-5 space-y-3 border-t border-border pt-4 text-[14px]">
         <JobFitBreakdown fit={fit} who={c.name} defaultOpen={rank === 1} surface="shortlist" />
+
+        {/* What the city's feeds say now: underway, expired, long open. Shareable back to the thread. */}
+        {r.contractor && r.permits.length > 0 && (
+          <CityRecord
+            name={c.name}
+            permits={r.permits}
+            contractorId={r.contractor.id}
+            likeYours={projectWord ? { count: r.likeYours, word: "jobs like yours" } : null}
+            surface="shortlist"
+          />
+        )}
 
         {/* Which record we read, and where to see it */}
         <p className="text-[14px] text-muted-foreground">

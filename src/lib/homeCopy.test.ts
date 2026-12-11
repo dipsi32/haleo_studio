@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE, FAQ, HERO, NEVER, PAIN, PRICE, STEPS, TRUST } from "./homeCopy";
+import { EXAMPLE, FAQ, HERO, NAMES_LINE, NEVER, PAIN, PRICE, STEPS, TRUST } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, PAIN, STEPS, PRICE, FAQ, TRUST]);
+const page = all([HERO, EXAMPLE, PAIN, STEPS, PRICE, FAQ, TRUST, NAMES_LINE]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -39,5 +39,11 @@ describe("homepage copy", () => {
 describe("homepage voice", () => {
   it("lets Haleo do the reading, never a person they hire", () => {
     expect(page.filter((l) => /\b(our team|an expert|a person|someone on your side|advocate)\b/i.test(l))).toEqual([]);
+  });
+});
+
+describe("homepage claims match what the product shows", () => {
+  it("never claims a contractor's sign-offs: the city publishes no finished permits (docs/contractor-city-record.md)", () => {
+    expect(page.filter((l) => /signed off/i.test(l) && !/before the city signed off/i.test(l))).toEqual([]);
   });
 });

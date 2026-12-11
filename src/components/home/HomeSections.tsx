@@ -18,7 +18,9 @@ export function ShortlistExample() {
         <span className="text-[12px] text-muted-foreground">{EXAMPLE.label}</span>
       </div>
       <p className="mt-3 text-[18px] font-semibold leading-tight">{EXAMPLE.title}</p>
-      <p className="mt-1 text-[14px] text-muted-foreground">{EXAMPLE.why}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-[14px] text-muted-foreground">
+        {EXAMPLE.why} <SourceBadge source="record" />
+      </p>
       <ol className="mt-4 divide-y divide-border border-y border-border">
         {EXAMPLE.rows.map((r, i) => (
           <li key={r.name} className="flex items-start gap-3 py-3">
@@ -26,13 +28,6 @@ export function ShortlistExample() {
             <div className="min-w-0">
               <p className="text-[15px] font-semibold leading-snug">{r.name}</p>
               <p className="text-[14px] leading-snug text-muted-foreground">{r.fact}</p>
-              {"sign" in r && r.sign && (
-                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
-                  <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.5} aria-hidden />
-                  {r.sign}
-                  <SourceBadge source="record" />
-                </p>
-              )}
             </div>
           </li>
         ))}

@@ -12,11 +12,11 @@ In five seconds a visitor should know three things: **what Haleo does for them**
 
 Built from the founder's concept and copy. The page, top to bottom:
 
-1. **The promise.** Headline, one sentence, one button, the price line. Beside it, `ShortlistExample`: three made-up contractors in order of recent, similar work nearby, a "City signed off" fact labelled Public record, and "One thing to ask Contractor B", labelled Our read.
+1. **The promise.** Headline, one sentence, one button, the price line. Beside it, `ShortlistExample`: three made-up contractors in order of recent, similar work nearby (Public record), and "One thing to ask Contractor B" (Our read). It used to show "City signed off" for one of them. The shortlist never shows that, and the city publishes no finished permits for a contractor (docs/contractor-city-record.md), so it went, and a test keeps it out.
 2. **The pain** in one line ("A dozen calls. Bids that don't match. A gut feeling."), then **how it goes** in four steps: describe it once, see who's done it nearby, add every bid you get, push back with confidence.
 3. **The price**: $49 once, what it includes (`PRICE.includes`) and the refund promise (`CONCIERGE.guarantee`).
 4. **Fair questions**, closed until tapped (`home_faq_opened`), then one trust line: public records, not ads or ratings; nobody pays to be on your list; you make the final call.
-5. **The free doors**, unchanged.
+5. **The free doors**, with one line on the free city record: jobs under inspection now, and any permit that expired before the city signed off (`NAMES_LINE`, docs/contractor-city-record.md).
 
 The words live in `src/lib/homeCopy.ts`. `homeCopy.test.ts` keeps them honest: none of the banned words (including "automated", "best", "rated", "compare" and "line by line"); nothing that sounds like hiring a person; the price matches the checkout; the refund question only shows while the offer makes that promise; the decision stays with the homeowner; the example is labelled made up and names no real business.
 
