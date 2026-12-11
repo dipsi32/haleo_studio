@@ -12,11 +12,9 @@ export const HERO = {
   eyebrow: "Hiring a contractor in San José",
   title: "The contractor knows the job.",
   turn: "Now you can too.",
-  sub: "Haleo takes apart every bid you get, checks it against your city's records, and writes what to send back before you sign. You make every decision.",
-  /** For people already holding a quote: the free way in, right under the button. */
-  quoteLink: "Holding a quote already? Check it free",
+  sub: "Haleo takes apart every bid you get, checks it against the city's records, and writes what to send back. You make every decision.",
   priceLead: "$49 once, for the whole project.",
-  priceRest: "Your shortlist takes seconds, and it's free to see.",
+  priceRest: "Your shortlist is free to see.",
   button: "Start with my project",
   sticky: "$49 once. Your shortlist is free to see.",
   /** Said right under the button: whose side Haleo is on. */
@@ -42,16 +40,16 @@ export const HOW = {
 
 /** How it goes, in four steps. Each one is something Haleo does today. */
 export const STEPS = [
-  { title: "Tell us the job", line: "Add photos and a few notes. Haleo writes the scope, so you only explain it once." },
+  { title: "Tell us the job", line: "Add photos and a few notes. Haleo writes the scope." },
   {
     title: "See who's done it nearby",
-    line: "Contractors who pulled city permits for your kind of job, near you. No weeks of asking around, no going on gut feel.",
+    line: "Contractors with recent city permits for jobs like yours, near you.",
   },
   {
     title: "Add every bid you get",
-    line: "Haleo takes each one apart: what's missing, terms worth questioning, how the price sits against local cost guides and permit values in your ZIP, and what to do about each.",
+    line: "Haleo takes each one apart: what's missing, what's off, and what to do about each.",
   },
-  { title: "Sign with confidence", line: "Haleo drafts your questions, ready to send. You decide what to send, and who to hire." },
+  { title: "Sign with confidence", line: "Haleo drafts your questions. You decide what to send, and who to hire." },
 ] as const;
 
 /**
@@ -100,7 +98,7 @@ export const WHY = {
 };
 
 /** The free ways in, for people who arrive holding something. One line, under the promise. */
-export const DOORS_LINE = "Start where you are, free:";
+export const DOORS_LINE = "Already holding something? Start free";
 
 export const PRICE = {
   amount: "$49",

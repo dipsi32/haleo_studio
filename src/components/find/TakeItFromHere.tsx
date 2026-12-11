@@ -35,10 +35,10 @@ const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromH
   return (
     <section aria-labelledby="take-it-title" className={`rounded-3xl border border-border bg-card p-5 shadow-soft md:p-7 ${className}`}>
       <h2 id="take-it-title" className="font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">
-        You've got your {count === 1 ? "one" : count === 2 ? "two" : "three"}. <span className="text-muted-foreground">Now let us do the chasing.</span>
+        You've got your {count === 1 ? "one" : count === 2 ? "two" : "three"}. <span className="text-muted-foreground">Now Haleo does the chasing.</span>
       </h2>
       <p className="mt-2.5 text-[16px] leading-relaxed text-foreground/80">
-        The calls, the visits, the bids that never quite line up: this is the part that eats your evenings. Here's what we'd take off your plate.
+        The back-and-forth, the visits, the bids that never quite line up: this is the part that eats your evenings. Here's what Haleo takes off your plate.
       </p>
 
       <ol className="mt-5 space-y-3.5">

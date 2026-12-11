@@ -8,6 +8,17 @@ In five seconds a visitor should know three things: **what Haleo does for them**
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
 
+## Seventh pass: the design system, applied (Dec 2026)
+
+The page read cluttered and text heavy. Same order, cleaner build (docs/design-values.md):
+
+- **Space does the separating.** Sections sit 96–144px apart, with no boxes around them. Hairlines, not cards, carry the steps and the FAQ.
+- **One frame for "what you get".** Both made-up examples (the verdict in the hero, the shortlist beside How it works) sit on the same grey panel, like screenshots of the product.
+- **The hero has one button.** Under it: the price, then whose side we're on, both at 14px. The free ways in are quiet underlined links under a hairline, not chips.
+- **Fewer words.** The step lines are one short sentence each. In Why Haleo a plain "No" is a dash, so your eye lands on what Haleo has.
+- **The price is the card that floats.** It has a hairline border and `shadow-lift` instead of a 2px charcoal frame, with the number and button on the left and what's included on the right. The checks are charcoal; amber is kept for the Haleo column and the biggest finding.
+- **The FAQ** puts its heading on the left and the questions on the right on a laptop, like an editorial index.
+
 ## Sixth pass: hierarchy (Dec 2026)
 
 The page was saying a lot and none of it led. Following a hierarchy lesson (decide what they notice first, then next, then how they leave, and cut the rest), the page now reads in one order:

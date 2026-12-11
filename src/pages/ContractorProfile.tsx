@@ -23,6 +23,7 @@ import { tidyName } from "@/lib/houseReport";
 import { copyText } from "@/lib/copyText";
 import { toLicenseStatus } from "@/lib/useContractors";
 import { useStateLicense } from "@/lib/useStateLicense";
+import LicenseChecks from "@/components/contractor/LicenseChecks";
 import { asLicenseStatus, classWords, licenseLine } from "@/lib/stateLicense";
 import type { HouseJob } from "@/components/house/ContractorJump";
 
@@ -134,7 +135,8 @@ const ContractorProfile = () => {
   const name = contractor ? tidyName(contractor.company || contractor.name) : tidyName(ctx?.name ?? "");
   const realLicense = !!contractor && isRealLicense(contractor.license_number);
   // No number of their own: the one license on the state's list that carries their business name, if any.
-  const stateLic = useStateLicense(id, !!contractor && !realLicense);
+  // Read for every contractor: their own number first, else the one license carrying their business name.
+  const stateLic = useStateLicense(id, !!contractor);
   const named = !realLicense && stateLic ? stateLic : null;
   const lic = readLicense(license ?? (named ? asLicenseStatus(named, cslbDeepLink(named.number)) : null));
   const looking = licenseLoading || (!!contractor && !realLicense && stateLic === undefined);
@@ -238,7 +240,13 @@ const ContractorProfile = () => {
               </div>
             </section>
 
-            {/* License, said plainly */}
+            {/* License, bond and workers' comp, from the state board's list. A number of their own
+                that isn't on the lists we hold falls back to the board's live page (verify-cslb-license). */}
+            {stateLic || !realLicense ? (
+              <div className="mt-3">
+                <LicenseChecks license={contractor ? stateLic : null} link={licNumber ? cslbDeepLink(licNumber) : CSLB_NAME_SEARCH} surface="profile" />
+              </div>
+            ) : (
             <section className="mt-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-[14px] leading-relaxed">
@@ -267,6 +275,7 @@ const ContractorProfile = () => {
                 {licNumber ? `License #${licNumber} on the state board` : "Look them up on the state board"} <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </section>
+            )}
 
             {/* What the city's feeds say now, the question worth asking, and a way to share it. */}
             <div className="mt-3">

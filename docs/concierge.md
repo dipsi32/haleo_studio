@@ -1,9 +1,9 @@
-# Stage 1: we take it from here ($49)
+# Stage 1: Haleo takes it from here ($49)
 
 The pilot's paid offer. A homeowner gets their best-fit 3 on `/find` for free, and the names stay free: tap one, call them yourself. Under them, one paid thing, **$49 up front**:
 
 - **A brief that gets them real numbers.** Their photos and project, turned into one clear scope in seconds, so every contractor quotes the same job from what's actually there.
-- **We reach them and set up site visits.** We call each one within one business day and book visits when they're free.
+- **Haleo texts them and sets up site visits.** Each one gets the brief by text within one business day, with a one-tap reply, and visits are booked when the homeowner is free. Until SMS sending is wired up (`notify-contractor-brief` stubs it), the text goes out from the reach-out queue (`/admin/reach-out`), written there by `contractorScript`.
 - **We line up their bids.** Side by side, in plain words.
 - **Their home's full history.** Every permit on file, one download (the $19 Full Home Report, included).
 - **We watch their permit.** Once it's filed, we tell them each time the city moves it.
@@ -26,7 +26,7 @@ Why this shape: the names are the quick part; the weeks after them (voicemails, 
 - **Under the three** (`/find`, crews step): the offer card (`src/components/find/TakeItFromHere.tsx`) and one button, "Take it off my hands · $49". Under it: "Or tap a name to call them yourself. That part's free."
 - **Already bought the home's history?** The $19 comes off: the card shows ~~$49~~ $30 and a three-line receipt ("Your home's history, already paid −$19"), and the checkout applies it (docs/billing.md, section 1). With the card Stripe kept from that $19, paying is one tap: "Pay $30 · Visa •••• 4242", no second checkout. The history page itself says so first, under "Find contractors for this home": "Your $19 already counts."
 - **Two quick things, photos (optional), then the preview:** what each contractor will see, how to reach them, when a visit works (optional). The button: "Pay $49, we take it from here", with the promise under it.
-- **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. We've got it from here.", the three names, when we call, and their home's history, one tap away.
+- **Stripe Checkout**, then back to `/find` on the sent step: "Thank you. Haleo takes it from here.", the three names, when Haleo texts them, and their home's history, one tap away.
 - **An email** once the payment lands: the same, in writing, with the history link and "Questions? Just reply."
 
 Nothing goes to a contractor before they pay. The brief is saved without notifying anyone; you take it to them.

@@ -622,8 +622,8 @@ function Flow({
 
                 {!user?.email && (
                   <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-soft">
-                    <p className="text-[15px] font-semibold">Where should we reach you?</p>
-                    <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email, so we can tell you who's coming, and when.</p>
+                    <p className="text-[15px] font-semibold">Where should Haleo reach you?</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email, so you hear who's coming, and when.</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       {(
                         [
@@ -695,7 +695,7 @@ function Flow({
                   <Check className="h-7 w-7" strokeWidth={2.5} />
                 </motion.span>
                 <h1 className={`${headline} mt-5`}>
-                  Thank you. <em className="not-italic text-muted-foreground">We've got it from here.</em>
+                  Thank you. <em className="not-italic text-muted-foreground">Haleo takes it from here.</em>
                 </h1>
                 {sent && (
                   <ul className="mt-5 space-y-2">
@@ -713,7 +713,7 @@ function Flow({
                   </ul>
                 )}
                 <p className="mt-5 text-[16px] leading-relaxed text-foreground/80">
-                  We call each of them {CONCIERGE.within} and set up site visits. You'll hear from us as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
+                  Haleo texts each of them your brief {CONCIERGE.within} and sets up the visits. You'll hear from Haleo as visits get booked and bids come in{sent?.reach ? `, at ${sent.reach}` : ""}.
                 </p>
                 {/* One thing from their own record worth raising at every visit, read, not guessed. */}
                 {unsignedLine(realRows) && (

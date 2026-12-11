@@ -184,7 +184,7 @@ export default function AdminReachOut() {
           Every paid request, every contractor. <span className="text-muted-foreground">You make the calls.</span>
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-          They paid {CONCIERGE.price} up front. Promise: first contact {CONCIERGE.within}, visits set up, bids lined up side by side.{CONCIERGE.guarantee ? ` ${CONCIERGE.guarantee}` : ""} Playbook: docs/concierge.md.
+          They paid {CONCIERGE.price} up front. Promise: first text {CONCIERGE.within}, visits set up, every bid taken apart.{CONCIERGE.guarantee ? ` ${CONCIERGE.guarantee}` : ""} Playbook: docs/concierge.md.
         </p>
 
         {/* The scorecard: how far requests get. */}

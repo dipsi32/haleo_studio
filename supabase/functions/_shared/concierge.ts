@@ -1,6 +1,8 @@
-// Stage 1 concierge (docs/concierge.md): "we take it from here", $49 on /find.
-// A person at Haleo reaches each contractor on the homeowner's behalf, sets up
-// visits and lines up the bids. The words live here, once, for the app (/find,
+// Stage 1 concierge (docs/concierge.md): "Haleo takes it from here", $49 on /find.
+// Haleo texts each contractor the homeowner's brief, sets up visits and follows
+// up; the homeowner adds each bid and Haleo takes it apart. Never "we call you",
+// never a person: the homeowner hears from Haleo. (Texts go out from the
+// reach-out queue, /admin/reach-out, until SMS sending is wired up.) The words live here, once, for the app (/find,
 // /admin/reach-out) and the emails sent when a payment lands. Pure: no imports,
 // so Deno and Vite both read it. Tested in src/lib/concierge.test.ts.
 
@@ -18,11 +20,11 @@ export const CONCIERGE = {
 
 /** What the $49 buys, in the order it happens. One line each, no fine print. */
 export const OFFER = [
-  { title: "We write your scope", line: "From your photos and notes, so all three quote the same job and the numbers actually compare." },
-  { title: "We get the bids in", line: `We call each one ${CONCIERGE.within}, book visits when you're free, and chase anyone who goes quiet.` },
-  { title: "We read every bid as it lands", line: "What's in, what's missing, how the price compares here, and where to push back." },
+  { title: "Haleo writes your scope", line: "From your photos and notes, so every contractor quotes the same job." },
+  { title: "Haleo texts each contractor", line: `Your brief goes to each one by text ${CONCIERGE.within}, with a one-tap reply. Haleo sets up visits when you're free and follows up with anyone who goes quiet.` },
+  { title: "Every bid, taken apart", line: "Add each bid as it lands. Haleo shows what's missing, what's off, and what to send back." },
   { title: "Your home's full history", line: "Every permit and inspection note the city holds on your home, to download." },
-  { title: "We watch your permit", line: "Once it's filed, you hear the day the city moves it." },
+  { title: "Haleo watches your permit", line: "Once it's filed, you hear the day the city moves it." },
 ] as const;
 
 /** Why only here, said honestly: it runs on the city's own records, and San José's are the ones we've read. */
@@ -69,7 +71,7 @@ export type ScriptInput = {
 export const contractorScript = (i: ScriptInput): string => {
   const where = i.street ? `near ${i.street} in San José${i.zip ? ` (${i.zip})` : ""}` : `in San José${i.zip ? ` (${i.zip})` : ""}`;
   const lines = [
-    `Hi, I'm calling from Haleo. A homeowner ${where} is planning ${aJob(i.project)} and is looking for quotes.`,
+    `Hi, this is Haleo. A homeowner ${where} is planning ${aJob(i.project)} and is looking for quotes.`,
     "You came up because the city's permit records show you've done work like this nearby.",
     i.visitTimes?.length ? `They're open to a visit on ${listed(i.visitTimes.map((t) => t.toLowerCase()))}.` : "",
     "Would you like to see it? It's free for you.",
@@ -88,10 +90,10 @@ export const homeownerUpdate = (i: { name?: string | null; project: string; cont
   const passed = by(["passed"]);
   const lines = [
     `Hi${i.name ? ` ${i.name}` : ""}, an update from Haleo on your ${lowerFirst(i.project)}.`,
-    bids.length ? `Bid in: ${listed(bids)}. We'll line them up side by side once the others are in.` : "",
+    bids.length ? `Bid in: ${listed(bids)}. Add it to Haleo and it's taken apart for you.` : "",
     booked.length ? `Visit booked: ${listed(booked)}.` : "",
-    keen.length ? `Wants to see it: ${listed(keen)}. We'll set up a time that suits you.` : "",
-    waiting.length ? `Still waiting to hear from ${listed(waiting)}. We'll keep trying.` : "",
+    keen.length ? `Wants to see it: ${listed(keen)}. Haleo will set up a time that suits you.` : "",
+    waiting.length ? `Still waiting to hear from ${listed(waiting)}. Haleo will follow up.` : "",
     passed.length ? `${listed(passed)} can't take it on this time.` : "",
   ];
   return lines.filter(Boolean).join(" ");
@@ -134,18 +136,18 @@ ${button ? `<p style="margin:20px 0"><a href="${esc(button.href)}" style="displa
 
 /** To the homeowner, once the payment lands: what happens now, and their home's history. */
 export const homeownerEmail = (i: { name?: string | null; project: string; contractors: string[]; history?: string | null }): Email => {
-  const lead = "Thank you. We've got it from here.";
+  const lead = "Thank you. Haleo takes it from here.";
   const body = [
-    `Hi${i.name ? ` ${i.name}` : ""}, thanks for trusting us with your ${lowerFirst(i.project)}.`,
-    `We'll take your brief to ${i.contractors.length ? listed(i.contractors) : "each of them"} ${CONCIERGE.within}, and set up site visits at times that suit you.`,
-    "When their bids come in, we'll line them up side by side, in plain words.",
+    `Hi${i.name ? ` ${i.name}` : ""}, thanks for trusting Haleo with your ${lowerFirst(i.project)}.`,
+    `Haleo will text your brief to ${i.contractors.length ? listed(i.contractors) : "each of them"} ${CONCIERGE.within}, and set up visits at times that suit you.`,
+    "When a bid comes in, add it to Haleo. It takes each one apart: what's missing, what's off, and what to send back.",
     i.history ? "Your home's full permit history is unlocked. It's one tap below, whenever you want it." : "",
-    "Once your permit is filed, we'll watch it and tell you each time the city moves it.",
+    "Once your permit is filed, Haleo watches it and tells you each time the city moves it.",
     CONCIERGE.guarantee,
     "Questions? Just reply to this email.",
   ].filter(Boolean);
   return {
-    subject: `Your ${lowerFirst(i.project)}: we've got it from here`,
+    subject: `Your ${lowerFirst(i.project)}: Haleo takes it from here`,
     text: [lead, ...body, i.history ?? ""].filter(Boolean).join("\n\n"),
     html: shell("Haleo · your project", lead, body, i.history ? { label: "Open your home's history", href: i.history } : null, "Haleo reads public records to find who fits your job. We don't vet, rate or endorse contractors: you choose."),
   };
@@ -154,7 +156,7 @@ export const homeownerEmail = (i: { name?: string | null; project: string; contr
 /** To the team: a new request to work, with the link to the queue. */
 export const teamEmail = (i: { project: string; neighborhood: string; contractors: string[]; homeowner?: string | null; queue: string }): Email => {
   const lead = `Paid: ${aJob(i.project)}, ${i.neighborhood}`;
-  const body = [`${i.homeowner ? `${i.homeowner} paid` : "A homeowner paid"} ${CONCIERGE.price} for us to reach ${listed(i.contractors)}.`, `Promise made: first contact ${CONCIERGE.within}.`];
+  const body = [`${i.homeowner ? `${i.homeowner} paid` : "A homeowner paid"} ${CONCIERGE.price}. Text ${listed(i.contractors)} from the queue.`, `Promise made: first text ${CONCIERGE.within}.`];
   return {
     subject: lead,
     text: [lead, ...body, i.queue].join("\n\n"),
