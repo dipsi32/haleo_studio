@@ -3,7 +3,7 @@
 // only where it carries meaning (docs/design-values.md, "On purpose" notes for the homepage).
 import { AlertTriangle, ArrowRight, Check, ChevronDown } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
-import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
+import { BID_EXAMPLE, CHATBOT, EXAMPLE, FAQ, HOW, PRICE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
 const h2 = "text-balance font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[30px]";
@@ -139,6 +139,27 @@ export function BidExample({ onCheck }: { onCheck: () => void }) {
         </button>
       </div>
       <BidCard />
+    </section>
+  );
+}
+
+/** Why not a chatbot: what Haleo knows that a pasted page doesn't, and the line to tell a friend. */
+export function NotAChatbot() {
+  return (
+    <section aria-labelledby="chatbot">
+      <h2 id="chatbot" className={h2}>
+        {CHATBOT.title}
+      </h2>
+      <p className={turn}>{CHATBOT.turn}</p>
+      <ul className="mt-6 grid gap-x-8 gap-y-5 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        {CHATBOT.points.map((p) => (
+          <li key={p.title}>
+            <p className="text-[16px] font-semibold leading-snug">{p.title}</p>
+            <p className="mt-1 text-[15px] leading-[1.45] text-muted-foreground">{p.line}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 rounded-2xl bg-muted px-5 py-4 text-[16px] leading-snug">{CHATBOT.friend}</p>
     </section>
   );
 }

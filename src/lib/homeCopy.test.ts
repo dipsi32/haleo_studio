@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, DISCLAIMER, EXAMPLE, FAQ, HERO, HOW, NAMES_LINE, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
+import { BID_EXAMPLE, CHATBOT, DISCLAIMER, EXAMPLE, FAQ, HERO, HOW, NAMES_LINE, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, TRUST, NAMES_LINE, DISCLAIMER]);
+const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, CHATBOT, WHY, PRICE, FAQ, TRUST, NAMES_LINE, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -70,6 +70,12 @@ describe("homepage voice", () => {
     expect(page.filter((l) => /\bread(s)? (each|every)( one| bid)|bid, read\b/i.test(l))).toEqual([]);
     expect(STEPS[2].line).toMatch(/what to do/);
     expect(BID_EXAMPLE.turn).toMatch(/what to do/);
+  });
+
+  it("says why it isn't a chatbot without naming anyone else's product", () => {
+    expect(CHATBOT.points.map((p) => p.title)).toEqual(["Your home", "The contractor", "The prices near you", "After you sign"]);
+    expect(page.filter((l) => /chatgpt|gemini|perplexity|copilot/i.test(l))).toEqual([]);
+    expect(FAQ[0].q).toMatch(/chatbot/);
   });
 
   it("never says Haleo negotiates: it drafts the questions, you send them", () => {

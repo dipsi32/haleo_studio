@@ -68,6 +68,22 @@ export const BID_EXAMPLE = {
   ask: "The bid lists new cabinets but not taking out the old ones. Ask for it in writing.",
 };
 
+/**
+ * The line a homeowner can repeat to a friend: why this isn't the same as pasting a
+ * bid into a chat window. Each point is something Haleo holds today (docs/homepage.md).
+ */
+export const CHATBOT = {
+  title: "Why not just paste it into a chatbot?",
+  turn: "A chatbot sees the page you give it. Haleo sees what's behind it.",
+  points: [
+    { title: "Your home", line: "Every permit the city has on your house, so Haleo knows what the job is walking into." },
+    { title: "The contractor", line: "Their state license, and their San José permits: jobs under inspection now, and any that expired before sign-off." },
+    { title: "The prices near you", line: "Each bid set against local cost guides and the values filed on permits in your ZIP, not a guess." },
+    { title: "After you sign", line: "Haleo keeps watching the city, and tells you when your permit moves. A chat ends when you close the tab." },
+  ],
+  friend: "The short version for a friend: a chatbot reads your quote. Haleo knows your house, the contractor, and what jobs like yours cost nearby.",
+};
+
 /** Why Haleo, beside the two places people look today. Haleo's column comes first. */
 export const WHY = {
   title: "Why Haleo",
@@ -107,6 +123,10 @@ export const NAMES_LINE =
 
 /** The doubts a careful first-timer has, answered plainly. */
 export const FAQ = [
+  {
+    q: "Can't I just ask a chatbot?",
+    a: "You can, and it'll read the page. It won't know your home's permits, the contractor's license and city record, or what jobs like yours cost in your ZIP. And it stops when you close the tab. Haleo keeps watching the city after you sign.",
+  },
   {
     q: "How is all this only $49?",
     a: "Haleo does the digging that used to take evenings: every permit on your home and on theirs, and every page of every bid, in minutes. That's why it's one fee for the project, never a cut of the job.",
