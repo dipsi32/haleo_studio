@@ -8,10 +8,10 @@
 // a promised saving, and the word "automated".
 
 export const HERO = {
-  eyebrow: "Remodeling in San José",
-  title: "Hiring a contractor?",
-  turn: "Know what every bid really says.",
-  sub: "Haleo reads your city's permit records and every bid you get. It shows you who's done your kind of job nearby, what each bid leaves out, and what to ask before you sign. You make every decision.",
+  eyebrow: "Hiring a contractor in San José",
+  title: "The contractor knows the job.",
+  turn: "Now you can too.",
+  sub: "Haleo digs through your city's permit records and takes apart every bid you get. It shows you who's done your kind of job nearby, what each bid leaves out, and exactly what to do about it before you sign. You make every decision.",
   priceLead: "$49 once, for the whole project.",
   priceRest: "Your shortlist takes seconds, and it's free to see.",
   button: "Start with my project",
@@ -44,16 +44,16 @@ export const STEPS = [
   },
   {
     title: "Add every bid you get",
-    line: "Haleo reads each one: what's missing, terms worth questioning, and how the price sits against local cost guides and permit values in your ZIP.",
+    line: "Haleo takes each one apart: what's missing, terms worth questioning, how the price sits against local cost guides and permit values in your ZIP, and what to do about each.",
   },
   { title: "Sign with confidence", line: "Haleo drafts your questions, ready to send. You decide what to send, and who to hire." },
 ] as const;
 
 /** What reading one bid looks like (the verdict on /proposal), made up. Whole dollars. */
 export const BID_EXAMPLE = {
-  title: "Every bid, read.",
-  turn: "Here's what you see when you add one.",
-  line: "Haleo checks the price against local cost guides and permit values in your ZIP, and tells you what the bid leaves out.",
+  title: "Every bid, taken apart.",
+  turn: "And what to do about it.",
+  line: "Haleo checks the price against local cost guides and permit values in your ZIP, finds what the bid leaves out, and tells you what to do before you sign.",
   free: "Check a quote now, free",
   label: "Made-up example",
   bid: "Contractor B · Kitchen remodel",
@@ -64,7 +64,7 @@ export const BID_EXAMPLE = {
   high: 81000,
   scale: [40000, 95000] as const,
   bands: ["Below", "Local range", "Above"] as const,
-  askTitle: "One thing to ask before you sign",
+  askTitle: "Do this before you sign",
   ask: "The bid lists new cabinets but not taking out the old ones. Ask for it in writing.",
 };
 
@@ -76,8 +76,8 @@ export const WHY = {
   rows: [
     { label: "Who it works for", cells: ["Only you", "Contractors pay them", "Neutral records"] },
     { label: "Who's done your kind of job nearby", cells: ["From permit records", "Ads and reviews", "One address at a time"] },
-    { label: "Reads every bid", cells: ["Yes", "No", "No"] },
-    { label: "Drafts what to ask", cells: ["Yes", "No", "No"] },
+    { label: "Takes apart every bid", cells: ["Yes", "No", "No"] },
+    { label: "Tells you what to do, and drafts it", cells: ["Yes", "No", "No"] },
     { label: "Your home's permit history and alerts", cells: ["One tap", "No", "Hard to find"] },
   ],
   note: "No contractor pays to be featured here.",
@@ -89,7 +89,7 @@ export const PRICE = {
   includes: [
     "A clear scope from your photos and notes",
     "A shortlist in order of recent, similar work nearby",
-    "Every bid you add, read, with what's missing flagged",
+    "Every bid you add, taken apart: what's missing, what's off, what to do",
     "Each price set against local cost guides and permits in your ZIP",
     "Questions to ask each contractor, drafted for you",
     "Your home's full permit history and inspection notes, saved as a PDF",
@@ -109,7 +109,7 @@ export const NAMES_LINE =
 export const FAQ = [
   {
     q: "How is all this only $49?",
-    a: "Haleo does the reading that used to take evenings: every permit on your home and on theirs, and every page of every bid, in minutes. That's why it's one fee for the project, never a cut of the job.",
+    a: "Haleo does the digging that used to take evenings: every permit on your home and on theirs, and every page of every bid, in minutes. That's why it's one fee for the project, never a cut of the job.",
   },
   {
     q: "Do contractors pay to be on my list?",

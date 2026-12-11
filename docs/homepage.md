@@ -4,17 +4,19 @@
 
 Haleo reads what a homeowner can't easily read: the city's permit records and every bid they get. The page leads with that job, not with the records.
 
-In five seconds a visitor should know three things: **what Haleo does for them** ("Hiring a contractor? Know what every bid really says."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up shortlist beside the promise, with one thing a bid left out).
+In five seconds a visitor should know three things: **what Haleo does for them** ("The contractor knows the job. Now you can too."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up shortlist beside the promise, with one thing a bid left out).
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
 
 ## Fourth pass: easy to take in (Dec 2026)
 
+**Headline (founder's):** "The contractor knows the job. Now you can too." It names the imbalance a homeowner feels without saying "trust" or "scam". **Bids are taken apart, not "read":** reading is nothing; Haleo pulls a bid apart and says what to do about each thing it finds. A test keeps "reads every bid" off the page.
+
 From the founder, after a concept round in another tool: keep what reads in one glance, in our voice and with our facts. Top to bottom now:
 
 1. **The promise**, beside `ShortlistExample`, which is now only the shortlist (no bid advice in it; a test keeps `ask` out of `EXAMPLE`).
 2. **How it works**: four cards, two by two, each a small amber number, a title and one line (tell us the job, see who's done it nearby, add every bid you get, sign with confidence). The pain line is gone; the cards say it.
-3. **Every bid, read.** `BID_EXAMPLE`: a made-up verdict on one bid, laid out like the real one on `/proposal` ("Fair.", where the price lands against the local range, one thing to ask). Flat bands, not the gradient card `/roast` still has. A link tries it free (`home_door_chosen`, `door: "quote_example"`).
+3. **Every bid, taken apart.** `BID_EXAMPLE`: a made-up verdict on one bid, laid out like the real one on `/proposal` ("Fair.", where the price lands against the local range, what to do before you sign). Flat bands, not the gradient card `/roast` still has. A link tries it free (`home_door_chosen`, `door: "quote_example"`).
 4. **Why Haleo**: a table beside lead sites and the city portal, Haleo's column first and tinted amber at 8%. Under it: "No contractor pays to be featured here." Subtitle: built by a homeowner who lived through a big remodel.
 5. **The price**: a charcoal-bordered box, $49 large, one button, amber checks, the refund line.
 6. Fair questions and the free doors, as before. The footer now says what Haleo is and isn't (`DISCLAIMER`): it reads public records, doesn't rate contractor quality, and permit alerts follow the city's data updates.
