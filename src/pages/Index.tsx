@@ -1,18 +1,16 @@
 // The homepage: Haleo is on the homeowner's side from "I want to remodel" to
 // "I signed with confidence". The permit records are one of the tools, not the pitch.
 //
-// What we learned (docs/homepage.md): a tester in her 50s, remodeling, couldn't
-// tell what we do; the next pass was too wordy. This one is built to land in five
-// seconds:
-//   1. The promise, the price, one button, and beside it a made-up shortlist.
-//   2. How it works, in four cards.
-//   3. A fair price can still cost you thousands: a made-up quote through the real
-//      four-part verdict (VerdictCard), then what Haleo checks in every bid (CHECKS).
-//   4. Why not a chatbot: what Haleo knows that a pasted page doesn't (CHATBOT).
-//   5. Why Haleo: beside lead sites and the city portal, Haleo's column first.
-//   5. The price, with exactly what it includes and the refund promise.
-//   6. Fair questions, then the free doors for people holding a quote or a name.
-//   The footer says what Haleo is and isn't (DISCLAIMER).
+// Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
+// next, and where they leave. Everything else is cut.
+//   1. First: the promise beside the four-part verdict on a made-up quote.
+//   2. Then: one sentence, one button, the price, whose side we're on, and the free
+//      quote check for people already holding one.
+//   3. The free ways in, on one line.
+//   4. How it works (step 2 shows the made-up shortlist).
+//   5. Why Haleo: beside a chatbot and lead sites, and the line to tell a friend.
+//   6. Fair questions.
+//   7. The exit: $49, what it includes, and the button.
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -28,8 +26,8 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { BidExample, Checks, Doubts, HowItWorks, NotAChatbot, Price, ShortlistExample, WhyHaleo } from "@/components/home/HomeSections";
-import { DISCLAIMER, HERO, NAMES_LINE } from "@/lib/homeCopy";
+import { Doubts, HeroVerdict, HowItWorks, Price, WhyHaleo } from "@/components/home/HomeSections";
+import { DISCLAIMER, DOORS_LINE, HERO } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -110,13 +108,12 @@ const primary =
 
 type Door = { id: string; label: string; href?: string; intent?: Intent };
 
-/** For people who arrive holding something: a quote, a name, a home. Free, one tap each. */
+/** For people who arrive holding something: a quote, a name, a home. Free, one tap each.
+ *  Buying and selling live in the nav (NAV.buy, NAV.sell); this page is for the remodel. */
 const DOORS: Door[] = [
   { id: "quote", label: "Check a quote", href: NAV.quote.href },
   { id: "names", label: "Check names from neighbors", href: NAV.names.href },
   { id: "house", label: "Look up a home's permits", intent: "look" },
-  { id: "buy", label: INTENT_COPY.buy.answer, intent: "buy" },
-  { id: "sell", label: INTENT_COPY.sell.answer, intent: "sell" },
 ];
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
@@ -189,67 +186,55 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <p className="mt-2 flex items-start gap-2 text-[15px] font-semibold leading-snug">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden /> {HERO.side}
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              track("home_door_chosen", { door: "quote_hero" });
+              navigate(NAV.quote.href);
+            }}
+            className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold underline decoration-border underline-offset-4 transition-smooth hover:decoration-foreground"
+          >
+            {HERO.quoteLink} <ArrowRight className="h-4 w-4" />
+          </button>
         </motion.div>
-        <ShortlistExample />
+        <HeroVerdict />
       </section>
+
+      {/* The free ways in, for people already holding something. One quiet line. */}
+      <nav aria-label="Free ways in" className="mt-10 flex flex-wrap items-center gap-2 border-t border-border pt-6 lg:mt-14">
+        <span className="mr-1 text-[14px] text-muted-foreground">{DOORS_LINE}</span>
+        {DOORS.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            onClick={() => {
+              track("home_door_chosen", { door: d.id });
+              if (d.intent) onChoose(d.intent);
+              else if (d.href) navigate(d.href);
+            }}
+            className="min-h-[44px] rounded-full border border-border bg-card px-4 text-[14px] font-semibold transition-smooth hover:border-foreground/40"
+          >
+            {d.label}
+          </button>
+        ))}
+      </nav>
 
       <div className="mt-14 lg:mt-20">
         <HowItWorks />
       </div>
 
       <div className="mt-14 lg:mt-20">
-        <BidExample
-          onCheck={() => {
-            track("home_door_chosen", { door: "quote_example" });
-            navigate(NAV.quote.href);
-          }}
-        />
-      </div>
-
-      <div className="mt-14 lg:mt-20">
-        <Checks />
-      </div>
-
-      <div className="mt-14 lg:mt-20">
-        <NotAChatbot />
-      </div>
-
-      <div className="mt-14 lg:mt-20">
         <WhyHaleo />
       </div>
 
-      <div ref={price} className="mt-14 lg:mt-20">
-        <Price onStart={() => start("price")} />
-      </div>
-
-      <div className="mt-12 lg:mt-16">
+      <div className="mt-14 lg:mt-20">
         <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
       </div>
 
-      {/* Some people arrive holding something already. */}
-      <section aria-labelledby="have-something" className="mt-12 border-t border-border pt-8 lg:mt-16 lg:pt-10">
-        <h2 id="have-something" className="text-balance font-display text-[22px] font-semibold leading-tight tracking-[-0.015em]">
-          Already have a quote or a name? <span className="text-muted-foreground">Start there, free.</span>
-        </h2>
-        <p className="mt-2 max-w-[40rem] text-[15px] leading-[1.45] text-muted-foreground">{NAMES_LINE}</p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {DOORS.map((d) => (
-            <li key={d.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  track("home_door_chosen", { door: d.id });
-                  if (d.intent) onChoose(d.intent);
-                  else if (d.href) navigate(d.href);
-                }}
-                className="min-h-[44px] rounded-full border border-border bg-card px-4 text-[15px] font-semibold transition-smooth hover:border-foreground/40"
-              >
-                {d.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* The exit: the price and the one button, the thing they'll remember. */}
+      <div ref={price} className="mt-14 lg:mt-20">
+        <Price onStart={() => start("price")} />
+      </div>
     </div>
   );
 }

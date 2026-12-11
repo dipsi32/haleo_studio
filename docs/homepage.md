@@ -4,9 +4,23 @@
 
 Haleo reads what a homeowner can't easily read: the city's permit records and every bid they get. The page leads with that job, not with the records.
 
-In five seconds a visitor should know three things: **what Haleo does for them** ("The contractor knows the job. Now you can too."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up shortlist beside the promise, with one thing a bid left out).
+In five seconds a visitor should know three things: **what Haleo does for them** ("The contractor knows the job. Now you can too."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up quote, taken apart, beside the promise).
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
+
+## Sixth pass: hierarchy (Dec 2026)
+
+The page was saying a lot and none of it led. Following a hierarchy lesson (decide what they notice first, then next, then how they leave, and cut the rest), the page now reads in one order:
+
+1. **First:** the headline beside a made-up quote run through the real verdict ("Price looks fair. The terms don't." and the biggest finding). The promise and the proof sit side by side, so the visitor sees what Haleo does without reading about it. On a phone the card sits right under the hero.
+2. **Next:** one sentence on what Haleo does, the button, the price line, "Contractors can't pay to be on your list, or to change what Haleo tells you.", and "Holding a quote already? Check it free" for the visitor who is mid-decision right now.
+3. **Free doors** in one line: check a quote, check names from neighbors, look up a home's permits.
+4. **How it works:** four cards. Step 2 holds the made-up shortlist inline, so the example sits where it explains something.
+5. **Why Haleo:** the table (Haleo, a chatbot, lead sites) and the line to tell a friend.
+6. **Fair questions.**
+7. **Exit:** the $49 box.
+
+**Cut, and where it went.** The standalone shortlist example now sits inside step 2. The bid example section and "What Haleo checks" are gone because the hero card shows the same thing. "Why not a chatbot" moved into the Why Haleo table and the first FAQ. The buying and selling doors live in the nav ("Your home"), not on the homepage. The page is about a third shorter on a phone (4,888px at 375 wide, down from about 7,100).
 
 ## Fifth pass: the four-part verdict on the page (Dec 2026)
 

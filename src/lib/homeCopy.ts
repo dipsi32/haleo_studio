@@ -12,7 +12,9 @@ export const HERO = {
   eyebrow: "Hiring a contractor in San José",
   title: "The contractor knows the job.",
   turn: "Now you can too.",
-  sub: "Haleo digs through your city's permit records and takes apart every bid you get. It shows you who's done your kind of job nearby, what each bid leaves out, and exactly what to do about it before you sign. You make every decision.",
+  sub: "Haleo takes apart every bid you get, checks it against your city's records, and writes what to send back before you sign. You make every decision.",
+  /** For people already holding a quote: the free way in, right under the button. */
+  quoteLink: "Holding a quote already? Check it free",
   priceLead: "$49 once, for the whole project.",
   priceRest: "Your shortlist takes seconds, and it's free to see.",
   button: "Start with my project",
@@ -53,13 +55,10 @@ export const STEPS = [
 ] as const;
 
 /**
- * The bid check, shown with a made-up quote run through the same verdict code the
+ * The picture beside the promise: a made-up quote run through the same verdict code the
  * quote check uses (_shared/quoteVerdict.ts), so the example is exactly what people get.
  */
 export const BID_EXAMPLE = {
-  title: "A fair price can still cost you thousands.",
-  turn: "Price is one question. Haleo also checks what the bid leaves out, when you pay, and what the fine print gives away.",
-  free: "Check a quote now, free",
   label: "Made-up example",
   eyebrow: "Contractor B · Kitchen + addition",
   price: { total: 212350, low: 175000, high: 255000 },
@@ -80,50 +79,28 @@ export const BID_EXAMPLE = {
   } satisfies QuoteTerms,
 };
 
-/** What Haleo checks in every bid. Each box is something the quote check does today. */
-export const CHECKS = {
-  title: "What Haleo checks",
-  turn: "The things a quote never tells you.",
-  boxes: [
-    { tag: "Price", title: "Against permits near you", line: "The total, set against local cost guides and the values filed on permits in your ZIP." },
-    { tag: "Scope", title: "What it leaves out", line: "Every exclusion and every item left to you, listed so you can get each one priced." },
-    { tag: "Payments", title: "When money moves", line: "How much is due before work starts, how much waits for the end, and California's deposit limit." },
-    { tag: "Contract", title: "Fine print, in plain words", line: "Clauses that waive your claims, mark up changes, or put their delays on you." },
-    { tag: "Contractor", title: "Their record", line: "Their state license, and their San José permits, including any that expired before sign-off." },
-    { tag: "Next step", title: "What to send", line: "Each finding written as a message to the contractor, ready to copy." },
-  ],
-};
-
 /**
- * The line a homeowner can repeat to a friend: why this isn't the same as pasting a
- * bid into a chat window. Each point is something Haleo holds today (docs/homepage.md).
+ * Why Haleo, beside the two things people try instead: asking a chatbot, and lead
+ * sites. Haleo's column first. Each Haleo cell is something it does today.
  */
-export const CHATBOT = {
-  title: "Why not just paste it into a chatbot?",
-  turn: "A chatbot sees the page you give it. Haleo sees what's behind it.",
-  points: [
-    { title: "Your home", line: "Every permit the city has on your house, so Haleo knows what the job is walking into." },
-    { title: "The contractor", line: "Their state license, and their San José permits: jobs under inspection now, and any that expired before sign-off." },
-    { title: "The prices near you", line: "Each bid set against local cost guides and the values filed on permits in your ZIP, not a guess." },
-    { title: "After you sign", line: "Haleo keeps watching the city, and tells you when your permit moves. A chat ends when you close the tab." },
-  ],
-  friend: "The short version for a friend: a chatbot reads your quote. Haleo knows your house, the contractor, and what jobs like yours cost nearby.",
-};
-
-/** Why Haleo, beside the two places people look today. Haleo's column comes first. */
 export const WHY = {
   title: "Why Haleo",
-  turn: "Built by a homeowner who lived through a big remodel.",
-  cols: ["Haleo", "Lead sites", "City portal"] as const,
+  turn: "A chatbot sees the page you give it. Haleo sees what's behind it.",
+  cols: ["Haleo", "A chatbot", "Lead sites"] as const,
   rows: [
-    { label: "Who it works for", cells: ["Only you", "Contractors pay them", "Neutral records"] },
-    { label: "Who's done your kind of job nearby", cells: ["From permit records", "Ads and reviews", "One address at a time"] },
-    { label: "Takes apart every bid", cells: ["Yes", "No", "No"] },
-    { label: "Tells you what to do, and drafts it", cells: ["Yes", "No", "No"] },
-    { label: "Your home's permit history and alerts", cells: ["One tap", "No", "Hard to find"] },
+    { label: "Your home's permit history", cells: ["Every permit", "No", "No"] },
+    { label: "The contractor's license and city record", cells: ["Both", "No", "Reviews"] },
+    { label: "Prices from permits in your ZIP", cells: ["Yes", "A guess", "No"] },
+    { label: "Every bid taken apart, with what to send", cells: ["Yes", "If you paste it", "No"] },
+    { label: "Keeps watching after you sign", cells: ["Permit alerts", "No", "No"] },
+    { label: "Who it works for", cells: ["Only you", "Anyone", "Contractors who pay them"] },
   ],
-  note: "No contractor pays to be featured here.",
+  friend: "The short version for a friend: a chatbot reads your quote. Haleo knows your house, the contractor, and what jobs like yours cost nearby.",
+  note: "Built by a homeowner who lived through a big remodel. No contractor pays to be featured here.",
 };
+
+/** The free ways in, for people who arrive holding something. One line, under the promise. */
+export const DOORS_LINE = "Start where you are, free:";
 
 export const PRICE = {
   amount: "$49",
