@@ -85,7 +85,7 @@ Choice tiles (any grid of "pick one" cards with an icon) use `src/components/Cho
 
 ## Known gaps
 
-- `/roast`'s result card still uses coloured gradients per score tier. It should become a white card with a large number, with the tier said in words.
+- **Fixed (Dec 2026):** `/roast`'s gradient verdict card is now the flat four-part `VerdictCard` (docs/quote-verdict.md). Its tiles are tinted by meaning (sage for good, amber for watch, red for risk, grey for not checked), and the biggest finding sits in one charcoal panel: the one thing to read first.
 - Share images and keepsakes (`HouseCard`, `HouseWrapped`, `BirthCertificate`, `shareImage.ts`) keep their own serif look on purpose: they're objects people post, not screens.
 - The homepage hero story (`hero-story.css`) has its own stylesheet; fold it into the tokens.
 - **On purpose:** the homepage's one headline (30–40px), its section titles (26–30px) and its price ($49 at 56–64px, in a charcoal-bordered box with amber checks) go past the 26px cap and the amber-once rule. They are the five-second read: who we are for you, how it works, and what it costs. The How it works numbers and the Haleo column in Why Haleo also use amber (a tint at 8%). Nowhere else.

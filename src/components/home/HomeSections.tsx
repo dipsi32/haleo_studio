@@ -1,15 +1,16 @@
 // The homepage's sections under the promise (src/pages/Index.tsx). Words live in
 // src/lib/homeCopy.ts, checked by homeCopy.test.ts. Flat cards, one typeface, colour
 // only where it carries meaning (docs/design-values.md, "On purpose" notes for the homepage).
-import { AlertTriangle, ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
-import { BID_EXAMPLE, CHATBOT, EXAMPLE, FAQ, HOW, PRICE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
+import VerdictCard from "@/components/quote/VerdictCard";
+import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
+import { BID_EXAMPLE, CHATBOT, CHECKS, EXAMPLE, FAQ, HOW, PRICE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
 const h2 = "text-balance font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[30px]";
 const turn = "mt-1.5 text-[17px] leading-snug text-muted-foreground";
 const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground";
-const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /** What they'd get, before they read a word more: a made-up shortlist. */
 export function ShortlistExample() {
@@ -59,86 +60,47 @@ export function HowItWorks() {
   );
 }
 
-/** The bid read: a verdict, where the price lands, and one thing to ask. Made up. */
-function BidCard() {
-  const b = BID_EXAMPLE;
-  const [lo, hi] = b.scale;
-  const at = (n: number) => ((n - lo) / (hi - lo)) * 100;
-  const left = at(b.low);
-  const right = at(b.high);
-  const mark = at(b.quote);
-  return (
-    <figure className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className={eyebrow}>Your bid, taken apart</span>
-        <span className="text-[12px] text-muted-foreground">{b.label}</span>
-      </div>
-      <p className="mt-3 text-[14px] text-muted-foreground">{b.bid}</p>
-      <p className="mt-1 font-display text-[30px] font-semibold leading-none tracking-[-0.02em]">{b.verdict}</p>
-      <p className="mt-2 text-[15px] leading-snug">{b.verdictLine}</p>
-
-      {/* Where the price lands: three flat bands, the bid marked on them. */}
-      <div className="mt-10" role="img" aria-label={`Their bid, ${usd(b.quote)}, inside the local range of ${usd(b.low)} to ${usd(b.high)}`}>
-        <div className="relative">
-          <span
-            className="absolute -top-8 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-[12px] font-semibold text-background"
-            style={{ left: `${mark}%` }}
-          >
-            {usd(b.quote)}
-          </span>
-          <div className="flex h-3 overflow-hidden rounded-full">
-            <div className="bg-muted" style={{ width: `${left}%` }} />
-            <div className="bg-sage-soft ring-1 ring-inset ring-sage/30" style={{ width: `${right - left}%` }} />
-            <div className="flex-1 bg-muted" />
-          </div>
-          <span className="absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded-full bg-foreground" style={{ left: `${mark}%` }} />
-        </div>
-        <div className="relative mt-2 h-10 text-[12px] text-muted-foreground">
-          <span className="absolute left-0">{b.bands[0]}</span>
-          <span className="absolute -translate-x-1/2 whitespace-nowrap font-semibold text-sage" style={{ left: `${(left + right) / 2}%` }}>
-            {b.bands[1]}
-          </span>
-          <span className="absolute right-0">{b.bands[2]}</span>
-          <span className="absolute top-5 -translate-x-1/2 tabular-nums" style={{ left: `${left}%` }}>
-            {usd(b.low)}
-          </span>
-          <span className="absolute top-5 -translate-x-1/2 tabular-nums" style={{ left: `${right}%` }}>
-            {usd(b.high)}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-4 flex items-start gap-2.5 border-t border-border pt-4">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-        <div className="min-w-0 text-[14px] leading-snug">
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            {b.askTitle} <SourceBadge source="ours" />
-          </p>
-          <p className="mt-1 text-muted-foreground">{b.ask}</p>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
+/** The bid check: a made-up quote through the real verdict, beside what it means. */
 export function BidExample({ onCheck }: { onCheck: () => void }) {
+  const b = BID_EXAMPLE;
+  const verdict = quoteVerdict(b.price, b.terms);
   return (
     <section aria-labelledby="bid-read" className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
       <div>
         <h2 id="bid-read" className={h2}>
-          {BID_EXAMPLE.title}
+          {b.title}
         </h2>
-        <p className={turn}>{BID_EXAMPLE.turn}</p>
-        <p className="mt-4 max-w-[30rem] text-[16px] leading-[1.45]">{BID_EXAMPLE.line}</p>
+        <p className={`${turn} max-w-[32rem]`}>{b.turn}</p>
         <button
           type="button"
           onClick={onCheck}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold underline decoration-border underline-offset-4 transition-smooth hover:decoration-foreground"
+          className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold underline decoration-border underline-offset-4 transition-smooth hover:decoration-foreground"
         >
-          {BID_EXAMPLE.free} <ArrowRight className="h-4 w-4" />
+          {b.free} <ArrowRight className="h-4 w-4" />
         </button>
       </div>
-      <BidCard />
+      <VerdictCard verdict={verdict} eyebrow={b.eyebrow} label={b.label} />
+    </section>
+  );
+}
+
+/** What Haleo checks in every bid, boxed: a tag, a title, one line. */
+export function Checks() {
+  return (
+    <section aria-labelledby="checks">
+      <h2 id="checks" className={h2}>
+        {CHECKS.title}
+      </h2>
+      <p className={turn}>{CHECKS.turn}</p>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {CHECKS.boxes.map((c) => (
+          <li key={c.tag} className="rounded-2xl border border-border bg-card p-5">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">{c.tag}</p>
+            <p className="mt-2 text-[17px] font-semibold leading-snug">{c.title}</p>
+            <p className="mt-1.5 text-[15px] leading-[1.45] text-muted-foreground">{c.line}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
