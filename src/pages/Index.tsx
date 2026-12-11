@@ -6,7 +6,7 @@
 // seconds:
 //   1. The promise, the price, one button, and beside it a made-up shortlist.
 //   2. How it works, in four cards.
-//   3. Every bid, read: a made-up verdict on one bid, and a free way to try it.
+//   3. Every bid, taken apart: a made-up verdict on one bid, and a free way to try it.
 //   4. Why Haleo: beside lead sites and the city portal, Haleo's column first.
 //   5. The price, with exactly what it includes and the refund promise.
 //   6. Fair questions, then the free doors for people holding a quote or a name.

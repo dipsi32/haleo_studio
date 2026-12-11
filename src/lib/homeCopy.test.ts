@@ -62,6 +62,16 @@ describe("homepage copy", () => {
 });
 
 describe("homepage voice", () => {
+  it("leads with the founder's headline", () => {
+    expect(`${HERO.title} ${HERO.turn}`).toBe("The contractor knows the job. Now you can too.");
+  });
+
+  it("takes bids apart and says what to do, never just 'reads' them", () => {
+    expect(page.filter((l) => /\bread(s)? (each|every)( one| bid)|bid, read\b/i.test(l))).toEqual([]);
+    expect(STEPS[2].line).toMatch(/what to do/);
+    expect(BID_EXAMPLE.turn).toMatch(/what to do/);
+  });
+
   it("never says Haleo negotiates: it drafts the questions, you send them", () => {
     expect(page.filter((l) => /negotiat/i.test(l))).toEqual([]);
   });

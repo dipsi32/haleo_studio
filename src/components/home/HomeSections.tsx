@@ -70,7 +70,7 @@ function BidCard() {
   return (
     <figure className="rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <span className={eyebrow}>Your bid, read</span>
+        <span className={eyebrow}>Your bid, taken apart</span>
         <span className="text-[12px] text-muted-foreground">{b.label}</span>
       </div>
       <p className="mt-3 text-[14px] text-muted-foreground">{b.bid}</p>
