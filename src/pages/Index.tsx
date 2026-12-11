@@ -4,12 +4,13 @@
 // What we learned (docs/homepage.md): a tester in her 50s, remodeling, couldn't
 // tell what we do; the next pass was too wordy. This one is built to land in five
 // seconds:
-//   1. The promise (who we are for them), the price, one button, and beside it a
-//      made-up shortlist with the one thing a bid left out: what they'd get.
-//   2. Why it's hard alone, then how it goes in four steps.
-//   3. The price, with exactly what it includes (OFFER) and the refund promise.
-//   4. Fair questions: "how is this only $49?" and the rest.
-//   5. The free doors, for people who arrive holding a quote or a name.
+//   1. The promise, the price, one button, and beside it a made-up shortlist.
+//   2. How it works, in four cards.
+//   3. Every bid, read: a made-up verdict on one bid, and a free way to try it.
+//   4. Why Haleo: beside lead sites and the city portal, Haleo's column first.
+//   5. The price, with exactly what it includes and the refund promise.
+//   6. Fair questions, then the free doors for people holding a quote or a name.
+//   The footer says what Haleo is and isn't (DISCLAIMER).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -25,8 +26,8 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Doubts, HowItGoes, Pain, Price, ShortlistExample } from "@/components/home/HomeSections";
-import { HERO, NAMES_LINE } from "@/lib/homeCopy";
+import { BidExample, Doubts, HowItWorks, Price, ShortlistExample, WhyHaleo } from "@/components/home/HomeSections";
+import { DISCLAIMER, HERO, NAMES_LINE } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -82,7 +83,10 @@ const Index = () => {
         )}
       </main>
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7">
+        <div className="mx-auto max-w-6xl px-6 pt-7">
+          <p className="max-w-[44rem] text-[14px] leading-snug text-muted-foreground">{DISCLAIMER}</p>
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 pb-7 pt-5">
           <Logo />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 whitespace-nowrap text-[14px] text-muted-foreground">
             <Link to="/pro" className="transition-smooth hover:text-foreground">
@@ -184,12 +188,24 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <ShortlistExample />
       </section>
 
-      <div className="mt-12 lg:mt-16">
-        <Pain />
-        <HowItGoes />
+      <div className="mt-14 lg:mt-20">
+        <HowItWorks />
       </div>
 
-      <div ref={price} className="mt-12 lg:mt-16">
+      <div className="mt-14 lg:mt-20">
+        <BidExample
+          onCheck={() => {
+            track("home_door_chosen", { door: "quote_example" });
+            navigate(NAV.quote.href);
+          }}
+        />
+      </div>
+
+      <div className="mt-14 lg:mt-20">
+        <WhyHaleo />
+      </div>
+
+      <div ref={price} className="mt-14 lg:mt-20">
         <Price onStart={() => start("price")} />
       </div>
 
