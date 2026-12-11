@@ -8,6 +8,19 @@ In five seconds a visitor should know three things: **what Haleo does for them**
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
 
+## Fourth pass: easy to take in (Dec 2026)
+
+From the founder, after a concept round in another tool: keep what reads in one glance, in our voice and with our facts. Top to bottom now:
+
+1. **The promise**, beside `ShortlistExample`, which is now only the shortlist (no bid advice in it; a test keeps `ask` out of `EXAMPLE`).
+2. **How it works**: four cards, two by two, each a small amber number, a title and one line (tell us the job, see who's done it nearby, add every bid you get, sign with confidence). The pain line is gone; the cards say it.
+3. **Every bid, read.** `BID_EXAMPLE`: a made-up verdict on one bid, laid out like the real one on `/proposal` ("Fair.", where the price lands against the local range, one thing to ask). Flat bands, not the gradient card `/roast` still has. A link tries it free (`home_door_chosen`, `door: "quote_example"`).
+4. **Why Haleo**: a table beside lead sites and the city portal, Haleo's column first and tinted amber at 8%. Under it: "No contractor pays to be featured here." Subtitle: built by a homeowner who lived through a big remodel.
+5. **The price**: a charcoal-bordered box, $49 large, one button, amber checks, the refund line.
+6. Fair questions and the free doors, as before. The footer now says what Haleo is and isn't (`DISCLAIMER`): it reads public records, doesn't rate contractor quality, and permit alerts follow the city's data updates.
+
+Changed from the concept on purpose: "Negotiates for you" and "price and payment terms negotiated" became "drafts what to ask" (Haleo drafts, the homeowner sends; a test bans "negotiat"). "Permit-proofed" and "in a similar home" became "pulled city permits for your kind of job, near you": the ranking matches job type and ZIP, not the house, and a permit shows the work was filed, not that it was good. "Land a safe contract" became what the bid read actually does. The pricing line names its sources (local cost guides, permit values in your ZIP), which is what `analyze-pricing` uses.
+
 ## Third pass: what Haleo reads (Dec 2026)
 
 Built from the founder's concept and copy. The page, top to bottom:

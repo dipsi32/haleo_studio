@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE, FAQ, HERO, NAMES_LINE, NEVER, PAIN, PRICE, STEPS, TRUST } from "./homeCopy";
+import { BID_EXAMPLE, DISCLAIMER, EXAMPLE, FAQ, HERO, HOW, NAMES_LINE, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, PAIN, STEPS, PRICE, FAQ, TRUST, NAMES_LINE]);
+const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, TRUST, NAMES_LINE, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -30,13 +30,42 @@ describe("homepage copy", () => {
     expect(TRUST).toMatch(/You make the final call/);
   });
 
-  it("labels the example as made up", () => {
+  it("labels the examples as made up", () => {
     expect(EXAMPLE.label).toMatch(/made-up/i);
+    expect(BID_EXAMPLE.label).toMatch(/made-up/i);
     expect(EXAMPLE.rows.every((r) => /^Contractor [A-Z]$/.test(r.name))).toBe(true);
+    expect(BID_EXAMPLE.bid).toMatch(/^Contractor [A-Z] /);
+  });
+
+  it("keeps the shortlist example to the shortlist: the bid read is its own example", () => {
+    expect(Object.keys(EXAMPLE)).not.toContain("ask");
+  });
+
+  it("draws the bid example the way its verdict says", () => {
+    const b = BID_EXAMPLE;
+    expect(b.verdict).toBe("Fair.");
+    expect(b.quote).toBeGreaterThan(b.low);
+    expect(b.quote).toBeLessThan(b.high);
+    expect(b.scale[0]).toBeLessThan(b.low);
+    expect(b.scale[1]).toBeGreaterThan(b.high);
+  });
+
+  it("puts Haleo's column first, with a cell for every column", () => {
+    expect(WHY.cols[0]).toBe("Haleo");
+    expect(WHY.rows.every((r) => r.cells.length === WHY.cols.length)).toBe(true);
+  });
+
+  it("says what Haleo is and isn't, under everything", () => {
+    expect(DISCLAIMER).toMatch(/doesn't rate contractor quality/);
+    expect(DISCLAIMER).toMatch(/follow the city's data updates/);
   });
 });
 
 describe("homepage voice", () => {
+  it("never says Haleo negotiates: it drafts the questions, you send them", () => {
+    expect(page.filter((l) => /negotiat/i.test(l))).toEqual([]);
+  });
+
   it("lets Haleo do the reading, never a person they hire", () => {
     expect(page.filter((l) => /\b(our team|an expert|a person|someone on your side|advocate)\b/i.test(l))).toEqual([]);
   });

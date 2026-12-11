@@ -18,7 +18,7 @@ export const HERO = {
   sticky: "$49 once. Your shortlist is free to see.",
 };
 
-/** The picture next to the promise: a made-up shortlist and one thing a bid left out. */
+/** The picture next to the promise: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
 export const EXAMPLE = {
   label: "Made-up example",
   title: "Kitchen remodel · 95124",
@@ -28,39 +28,78 @@ export const EXAMPLE = {
     { name: "Contractor B", fact: "4 kitchen permits in your ZIP" },
     { name: "Contractor C", fact: "3 kitchen permits nearby, the latest this year" },
   ],
-  askTitle: "One thing to ask Contractor B",
-  ask: "The bid lists new cabinets but not taking out the old ones. Ask for it in writing before you sign.",
-  askSource: "Our read",
 };
 
-export const PAIN = {
-  title: "A dozen calls. Bids that don't match. A gut feeling.",
-  turn: "Haleo reads each bid the moment you add it, so you know what's missing and what to ask.",
+export const HOW = {
+  title: "How it works",
+  turn: "From your idea to a signed contract.",
 };
 
 /** How it goes, in four steps. Each one is something Haleo does today. */
 export const STEPS = [
-  { tag: "Your job", title: "Describe it once.", line: "Add photos and a few notes. Haleo turns them into one clear scope for contractors to quote against." },
-  { tag: "Your shortlist", title: "See who's done it nearby.", line: "Contractors in order of recent, similar work near you, from San José's permit records. Nobody pays to be on it." },
-  { tag: "Your bids", title: "Add every bid you get.", line: "Haleo reads each one in minutes: what's missing, a deposit over the legal limit, payment terms worth questioning, and how the price sits against permits nearby." },
-  { tag: "Your decision", title: "Push back with confidence.", line: "Haleo drafts the questions, ready to send by text or email. You decide what to send, and who to hire." },
+  { title: "Tell us the job", line: "Add photos and a few notes. Haleo writes the scope, so you only explain it once." },
+  {
+    title: "See who's done it nearby",
+    line: "Contractors who pulled city permits for your kind of job, near you. No weeks of asking around, no going on gut feel.",
+  },
+  {
+    title: "Add every bid you get",
+    line: "Haleo reads each one: what's missing, terms worth questioning, and how the price sits against local cost guides and permit values in your ZIP.",
+  },
+  { title: "Sign with confidence", line: "Haleo drafts your questions, ready to send. You decide what to send, and who to hire." },
 ] as const;
 
+/** What reading one bid looks like (the verdict on /proposal), made up. Whole dollars. */
+export const BID_EXAMPLE = {
+  title: "Every bid, read.",
+  turn: "Here's what you see when you add one.",
+  line: "Haleo checks the price against local cost guides and permit values in your ZIP, and tells you what the bid leaves out.",
+  free: "Check a quote now, free",
+  label: "Made-up example",
+  bid: "Contractor B · Kitchen remodel",
+  verdict: "Fair.",
+  verdictLine: "The price sits inside the local range for a kitchen like this.",
+  quote: 68400,
+  low: 52000,
+  high: 81000,
+  scale: [40000, 95000] as const,
+  bands: ["Below", "Local range", "Above"] as const,
+  askTitle: "One thing to ask before you sign",
+  ask: "The bid lists new cabinets but not taking out the old ones. Ask for it in writing.",
+};
+
+/** Why Haleo, beside the two places people look today. Haleo's column comes first. */
+export const WHY = {
+  title: "Why Haleo",
+  turn: "Built by a homeowner who lived through a big remodel.",
+  cols: ["Haleo", "Lead sites", "City portal"] as const,
+  rows: [
+    { label: "Who it works for", cells: ["Only you", "Contractors pay them", "Neutral records"] },
+    { label: "Who's done your kind of job nearby", cells: ["From permit records", "Ads and reviews", "One address at a time"] },
+    { label: "Reads every bid", cells: ["Yes", "No", "No"] },
+    { label: "Drafts what to ask", cells: ["Yes", "No", "No"] },
+    { label: "Your home's permit history and alerts", cells: ["One tap", "No", "Hard to find"] },
+  ],
+  note: "No contractor pays to be featured here.",
+};
+
 export const PRICE = {
-  eyebrow: "One project, one fee",
   amount: "$49",
-  per: "once",
-  line: "From the first idea to the signed contract.",
+  line: "One fee, from your first idea to the signed contract.",
   includes: [
     "A clear scope from your photos and notes",
     "A shortlist in order of recent, similar work nearby",
     "Every bid you add, read, with what's missing flagged",
+    "Each price set against local cost guides and permits in your ZIP",
     "Questions to ask each contractor, drafted for you",
     "Your home's full permit history and inspection notes, saved as a PDF",
     "Permit alerts whenever the city updates yours",
   ],
-  button: "Start my project",
+  button: "Start with my project",
 };
+
+/** In the footer, under everything: what Haleo is and isn't. */
+export const DISCLAIMER = "Haleo reads public records. It doesn't rate contractor quality. Permit alerts follow the city's data updates.";
 
 /** The free hook beside the doors: a name from the thread, read against the city's own feeds (docs/contractor-city-record.md). */
 export const NAMES_LINE =
