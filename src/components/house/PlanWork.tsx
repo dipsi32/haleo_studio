@@ -47,7 +47,7 @@ export default function PlanWork({ street, zip, rows, credit = 0, paidLabel, car
         <div className="mt-6 border-t border-border pt-5">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your {paidLabel ?? "payment"} already counts</p>
           <p className="mt-1.5 text-[15px] leading-relaxed text-foreground/80">
-            Once you've picked your three, we can do the chasing for you: reach them, line up the visits, get the bids side by side. This history is part of that, so you'd only pay the difference.
+            Once you've picked your three, Haleo can do the chasing: text each one your brief, set up the visits, and take every bid apart. This history is part of that, so you'd only pay the difference.
           </p>
           <CreditReceipt credit={credit} className="mt-3 max-w-sm" />
           {card && <p className="mt-2 text-[14px] text-muted-foreground">One tap on your {card}. No second checkout.</p>}

@@ -41,9 +41,11 @@ describe("concierge words", () => {
 
   it("after paying: what happens now, the history link, and the promise", () => {
     const e = homeownerEmail({ name: "Pat", project: "Kitchen remodel", contractors: ["A", "B", "C"], history: "https://haleo.studio/house/history?street=1" });
-    expect(e.text).toContain("We'll take your brief to A, B and C within one business day");
+    expect(e.text).toContain("Haleo will text your brief to A, B and C within one business day");
+    // The app does the work: never a call, never a person, never a promise to compare side by side.
+    expect(`${e.text} ${OFFER.map((o) => `${o.title} ${o.line}`).join(" ")}`).not.toMatch(/\b(call|calls|calling|we'll|our team)\b/i);
     expect(`${e.text} ${e.html}`).not.toMatch(/Deepa/);
-    expect(e.text).toContain("side by side");
+    expect(e.text).toContain("takes each one apart");
     expect(e.text).toContain(CONCIERGE.guarantee);
     expect(e.html).toContain("Open your home's history");
     expect(e.html).not.toContain("<script");

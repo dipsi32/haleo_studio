@@ -60,9 +60,16 @@ export async function hasHomeAccess(street: string, zip: string): Promise<boolea
 /** What this account already paid for this home's history, in cents: it comes off "we take it from here" (projectCredit). */
 export async function homeCredit(street: string, zip: string): Promise<number> {
   if (!/^\d/.test(street.trim()) || !/^\d{5}$/.test(zip.trim())) return 0;
-  // home_unlocks isn't in the generated types; row-level security returns only their own row.
-  const db = supabase as unknown as { from: (t: string) => { select: (c: string) => { eq: (k: string, v: string) => { maybeSingle: () => Promise<{ data: { source: string; amount: number } | null }> } } } };
-  const { data } = await db.from("home_unlocks").select("source, amount").eq("address_key", homeKey(street, zip)).maybeSingle();
+  const { data: auth } = await supabase.auth.getUser();
+  const uid = auth.user && !auth.user.is_anonymous ? auth.user.id : null;
+  if (!uid) return 0;
+  // Their own row only, the same filter the checkout uses (billing-checkout). Row-level
+  // security alone isn't enough: admins can read everyone's unlocks, so an admin starting
+  // a project saw someone else's purchase of the home as their own credit.
+  // home_unlocks isn't in the generated types.
+  type Q = { eq: (k: string, v: string) => Q; maybeSingle: () => Promise<{ data: { source: string; amount: number } | null }> };
+  const db = supabase as unknown as { from: (t: string) => { select: (c: string) => Q } };
+  const { data } = await db.from("home_unlocks").select("source, amount").eq("user_id", uid).eq("address_key", homeKey(street, zip)).maybeSingle();
   return projectCredit(data);
 }
 
