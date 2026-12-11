@@ -4,10 +4,9 @@
 // Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
 // next, and where they leave. Everything else is cut.
 //   1. First: the promise beside the four-part verdict on a made-up quote.
-//   2. Then: one sentence, one button, the price, whose side we're on, and the free
-//      quote check for people already holding one.
-//   3. The free ways in, on one line.
-//   4. How it works (step 2 shows the made-up shortlist).
+//   2. Then: one sentence, one button, the price and whose side we're on.
+//   3. The free ways in, as quiet links under it, for people already holding something.
+//   4. How it works, beside the made-up shortlist.
 //   5. Why Haleo: beside a chatbot and lead sites, and the line to tell a friend.
 //   6. Fair questions.
 //   7. The exit: $49, what it includes, and the button.
@@ -153,7 +152,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-16 pt-4 sm:px-6 md:pt-10 lg:pt-14">
+    <div className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-6 md:pt-12 lg:pb-28 lg:pt-20">
       <div
         aria-hidden={!sticky}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-all duration-200 ease-out lg:hidden ${
@@ -169,70 +168,65 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </div>
 
       {/* The promise and the one thing to do, beside what they'd get. */}
-      <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+      <section className="grid gap-10 lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center lg:gap-16">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{HERO.eyebrow}</p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
-          <h1 className="mt-3 text-balance font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[36px] lg:text-[40px]">
+          <h1 className="mt-4 text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[42px]">
             {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
-          <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.45]">{HERO.sub}</p>
-          <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-6`}>
+          <p className="mt-5 max-w-[30rem] text-[17px] leading-[1.45]">{HERO.sub}</p>
+          <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-8`}>
             {HERO.button} <ArrowRight className="h-4 w-4" />
           </button>
-          <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
-            <span className="font-semibold text-foreground">{HERO.priceLead}</span> {HERO.priceRest}
-          </p>
-          <p className="mt-2 flex items-start gap-2 text-[15px] font-semibold leading-snug">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden /> {HERO.side}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              track("home_door_chosen", { door: "quote_hero" });
-              navigate(NAV.quote.href);
-            }}
-            className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold underline decoration-border underline-offset-4 transition-smooth hover:decoration-foreground"
-          >
-            {HERO.quoteLink} <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="mt-4 space-y-1.5 text-[14px] leading-snug">
+            <p className="text-muted-foreground">
+              <span className="font-semibold text-foreground">{HERO.priceLead}</span> {HERO.priceRest}
+            </p>
+            <p className="flex items-start gap-1.5 font-semibold">
+              <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-sage" aria-hidden /> {HERO.side}
+            </p>
+          </div>
+
+          {/* The free ways in, for people already holding something: quiet links, not more buttons. */}
+          <nav aria-label="Free ways in" className="mt-10 max-w-[36rem] border-t border-border pt-5">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{DOORS_LINE}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-5">
+              {DOORS.map((d) => (
+                <li key={d.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      track("home_door_chosen", { door: d.id });
+                      if (d.intent) onChoose(d.intent);
+                      else if (d.href) navigate(d.href);
+                    }}
+                    className="inline-flex min-h-[44px] items-center text-[15px] font-semibold underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground"
+                  >
+                    {d.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </motion.div>
         <HeroVerdict />
       </section>
 
-      {/* The free ways in, for people already holding something. One quiet line. */}
-      <nav aria-label="Free ways in" className="mt-10 flex flex-wrap items-center gap-2 border-t border-border pt-6 lg:mt-14">
-        <span className="mr-1 text-[14px] text-muted-foreground">{DOORS_LINE}</span>
-        {DOORS.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            onClick={() => {
-              track("home_door_chosen", { door: d.id });
-              if (d.intent) onChoose(d.intent);
-              else if (d.href) navigate(d.href);
-            }}
-            className="min-h-[44px] rounded-full border border-border bg-card px-4 text-[14px] font-semibold transition-smooth hover:border-foreground/40"
-          >
-            {d.label}
-          </button>
-        ))}
-      </nav>
-
-      <div className="mt-14 lg:mt-20">
+      <div className="mt-24 lg:mt-36">
         <HowItWorks />
       </div>
 
-      <div className="mt-14 lg:mt-20">
+      <div className="mt-24 lg:mt-36">
         <WhyHaleo />
       </div>
 
-      <div className="mt-14 lg:mt-20">
+      <div className="mt-24 lg:mt-36">
         <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
       </div>
 
       {/* The exit: the price and the one button, the thing they'll remember. */}
-      <div ref={price} className="mt-14 lg:mt-20">
+      <div ref={price} className="mt-24 lg:mt-36">
         <Price onStart={() => start("price")} />
       </div>
     </div>
