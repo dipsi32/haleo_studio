@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, DISCLAIMER, DOORS_LINE, EXAMPLE, FAQ, HERO, HOW, NEVER, PRICE, STEPS, TRUST, WHY } from "./homeCopy";
+import { BID_EXAMPLE, DISCLAIMER, DOORS_LINE, EXAMPLE, FAQ, HERO, HOW, NEVER, PRICE, SCOPE_EXAMPLE, STEPS, TRUST, WHY } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, TRUST, DOORS_LINE, DISCLAIMER]);
+const page = all([HERO, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, TRUST, DOORS_LINE, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -34,6 +34,7 @@ describe("homepage copy", () => {
   it("labels the examples as made up", () => {
     expect(EXAMPLE.label).toMatch(/made-up/i);
     expect(BID_EXAMPLE.label).toMatch(/made-up/i);
+    expect(SCOPE_EXAMPLE.label).toMatch(/made-up/i);
     expect(EXAMPLE.rows.every((r) => /^Contractor [A-Z]$/.test(r.name))).toBe(true);
     expect(BID_EXAMPLE.eyebrow).toMatch(/^Contractor [A-Z] /);
   });
@@ -78,6 +79,13 @@ describe("homepage voice", () => {
     expect(WHY.cols).toEqual(["Haleo", "A chatbot", "Lead sites"]);
     expect(page.filter((l) => /chatgpt|gemini|perplexity|copilot/i.test(l))).toEqual([]);
     expect(FAQ[0].q).toMatch(/chatbot/);
+  });
+
+  it("tells one made-up job across the four step pictures", () => {
+    expect(STEPS).toHaveLength(4);
+    expect(BID_EXAMPLE.eyebrow).toContain(EXAMPLE.job);
+    expect(BID_EXAMPLE.title).toMatch(/^Contractor B/);
+    expect(EXAMPLE.rows.map((r) => r.name)).toContain(BID_EXAMPLE.eyebrow.split(" · ")[0]);
   });
 
   it("keeps the hero to one sentence under the headline", () => {
