@@ -8,6 +8,17 @@ In five seconds a visitor should know three things: **what Haleo does for them**
 
 **Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
 
+## Eighth pass: a picture for every step (Dec 2026)
+
+The examples used to float beside the steps, so a visitor had to work out which picture went with which step. Now each step sits beside its own picture, all from one made-up kitchen ("Follow one made-up kitchen, start to finish"):
+
+1. **Tell us the job** → "Your scope": three photos and the scope lines Haleo writes from them (`SCOPE_EXAMPLE`).
+2. **See who's done it nearby** → "Your shortlist": Contractors A, B and C (`EXAMPLE`).
+3. **Add every bid you get** → "Contractor B's bid": the real verdict on `BID_EXAMPLE`, its four parts and the biggest finding.
+4. **Sign with confidence** → "To Contractor B": the message that finding produces (`biggest.ask`), ready to copy.
+
+Card titles name the step's thing in two or three words. Contractor B carries through from the shortlist to the bid to the message, and a test keeps the four in step. The hero still shows the full verdict card, so the idea is shown once, then followed through.
+
 ## Seventh pass: the design system, applied (Dec 2026)
 
 The page read cluttered and text heavy. Same order, cleaner build (docs/design-values.md):

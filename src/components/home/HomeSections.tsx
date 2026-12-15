@@ -1,13 +1,13 @@
 // The homepage's sections under the promise (src/pages/Index.tsx). Words live in
 // src/lib/homeCopy.ts, checked by homeCopy.test.ts. White canvas, hairlines, one
 // typeface, two weights; colour only where it carries meaning (docs/design-values.md).
-// The two made-up examples sit on the same grey panel, so they read as "what you get",
-// not as more page.
+// Every made-up example sits on the same grey panel, so it reads as "what you get",
+// not as more page. How it works pairs each step with its own picture of one made-up job.
 import type { ReactNode } from "react";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, Image as ImageIcon } from "lucide-react";
 import VerdictCard from "@/components/quote/VerdictCard";
 import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
-import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
+import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, SCOPE_EXAMPLE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
 const h2 = "text-balance font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[30px]";
@@ -28,46 +28,114 @@ export function HeroVerdict() {
   );
 }
 
-/** Four steps down the left; the made-up shortlist they'd see at step 2 on the right. */
-export function HowItWorks() {
+/** The small card each step's picture sits in: what it is on the left, "Made-up example" on the right. */
+function Mini({ title, label, children }: { title: string; label: string; children: ReactNode }) {
   return (
-    <section aria-labelledby="how" className="grid gap-10 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-20">
-      <div>
-        <h2 id="how" className={h2}>
-          {HOW.title}
-        </h2>
-        <p className={turn}>{HOW.turn}</p>
-        <ol className="mt-8 border-t border-border">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-5 border-b border-border py-5">
-              <span className="w-5 shrink-0 pt-px text-[15px] font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
-              <div>
-                <p className="text-[17px] font-semibold leading-snug">{s.title}</p>
-                <p className="mt-1 max-w-[30rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
-              </div>
+    <Specimen>
+      <figure className="rounded-2xl border border-border bg-card p-4 sm:p-5" aria-label={`${label}: ${title}`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className={micro}>{title}</span>
+          {/* On a phone the section's note already says it's made up; keep the title on one line. */}
+          <span className="shrink-0 text-[12px] text-muted-foreground">
+            <span className="sm:hidden">Example</span>
+            <span className="hidden sm:inline">{label}</span>
+          </span>
+        </div>
+        {children}
+      </figure>
+    </Specimen>
+  );
+}
+
+const TONE_DOT: Record<string, string> = { good: "bg-sage", watch: "bg-accent", risk: "bg-destructive", unknown: "bg-muted-foreground/40" };
+
+/** Each step's picture, in order: the scope, the shortlist, the bid taken apart, the message to send. One made-up job throughout. */
+function StepPicture({ step }: { step: number }) {
+  const v = quoteVerdict(BID_EXAMPLE.price, BID_EXAMPLE.terms);
+  if (step === 0)
+    return (
+      <Mini title={SCOPE_EXAMPLE.title} label={SCOPE_EXAMPLE.label}>
+        <div className="mt-3 flex items-center gap-2" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="grid h-12 w-12 place-items-center rounded-xl bg-muted">
+              <ImageIcon className="h-4 w-4 text-muted-foreground" />
+            </span>
+          ))}
+          <span className="ml-1 text-[13px] text-muted-foreground">{SCOPE_EXAMPLE.from}</span>
+        </div>
+        <ul className="mt-3 space-y-1.5 border-t border-border pt-3">
+          {SCOPE_EXAMPLE.lines.map((l) => (
+            <li key={l} className="flex items-start gap-2 text-[14px] leading-snug">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> {l}
+            </li>
+          ))}
+        </ul>
+      </Mini>
+    );
+  if (step === 1)
+    return (
+      <Mini title={EXAMPLE.title} label={EXAMPLE.label}>
+        <ol className="mt-2 divide-y divide-border">
+          {EXAMPLE.rows.map((r) => (
+            <li key={r.name} className="py-2.5 last:pb-0">
+              <p className="text-[15px] font-semibold leading-snug">{r.name}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{r.fact}</p>
             </li>
           ))}
         </ol>
-      </div>
-      <div className="lg:pt-24">
-        <Specimen>
-          <figure className="rounded-2xl border border-border bg-card p-5 sm:p-6" aria-label={`${EXAMPLE.label}: ${EXAMPLE.title}`}>
-            <div className="flex items-baseline justify-between gap-3">
-              <span className={micro}>{EXAMPLE.title}</span>
-              <span className="shrink-0 text-[12px] text-muted-foreground">{EXAMPLE.label}</span>
+      </Mini>
+    );
+  if (step === 2)
+    return (
+      <Mini title={BID_EXAMPLE.title} label={BID_EXAMPLE.label}>
+        <p className="mt-2 text-[17px] font-semibold leading-snug">{v.headline}</p>
+        <ul className="mt-2 divide-y divide-border">
+          {v.axes.map((a) => (
+            <li key={a.key} className="flex items-center gap-2.5 py-1.5 text-[14px] leading-snug">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[a.tone]}`} aria-hidden />
+              <span className="text-muted-foreground">{a.label}</span>
+              <span className="ml-auto text-right font-semibold">{a.value}</span>
+            </li>
+          ))}
+        </ul>
+        {v.biggest && <p className="mt-3 rounded-xl bg-foreground px-3.5 py-3 text-[14px] font-semibold leading-snug text-background">{v.biggest.title}</p>}
+      </Mini>
+    );
+  return (
+    <Mini title={`To ${BID_EXAMPLE.eyebrow.split(" · ")[0]}`} label={BID_EXAMPLE.label}>
+      <p className="mt-3 rounded-2xl rounded-bl-md bg-muted px-4 py-3 text-[15px] leading-snug">{v.biggest?.ask}</p>
+      <p className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold">
+        <Copy className="h-3.5 w-3.5" aria-hidden /> Copy, then send it yourself
+      </p>
+    </Mini>
+  );
+}
+
+/** Four steps, each beside its own picture, so the words and the example read as one thing. */
+export function HowItWorks() {
+  return (
+    <section aria-labelledby="how">
+      <h2 id="how" className={h2}>
+        {HOW.title}
+      </h2>
+      <p className={turn}>{HOW.turn}</p>
+      <p className="mt-1 text-[14px] text-muted-foreground">{HOW.note}</p>
+      <ol className="mt-8 border-t border-border">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="grid gap-5 border-b border-border py-7 md:grid-cols-2 md:items-center md:gap-12 lg:py-10">
+            <div className="flex gap-5">
+              <span className="w-5 shrink-0 pt-px text-[15px] font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
+              <div>
+                <p className="text-[19px] font-semibold leading-snug">{s.title}</p>
+                <p className="mt-1.5 max-w-[26rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
+              </div>
             </div>
-            <p className="mt-3 text-[14px] leading-snug text-muted-foreground">{EXAMPLE.why}</p>
-            <ol className="mt-3 divide-y divide-border">
-              {EXAMPLE.rows.map((r) => (
-                <li key={r.name} className="py-3 last:pb-0">
-                  <p className="text-[16px] font-semibold leading-snug">{r.name}</p>
-                  <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{r.fact}</p>
-                </li>
-              ))}
-            </ol>
-          </figure>
-        </Specimen>
-      </div>
+            <div className="w-full max-w-[25rem] pl-10 md:pl-0">
+              <StepPicture step={i} />
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

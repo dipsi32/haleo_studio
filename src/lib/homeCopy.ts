@@ -24,7 +24,9 @@ export const HERO = {
 /** The picture next to the promise: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
 export const EXAMPLE = {
   label: "Made-up example",
-  title: "Kitchen remodel · 95124",
+  title: "Your shortlist",
+  /** The made-up job all four step pictures share. */
+  job: "Kitchen + addition",
   why: "In order of recent, similar work nearby",
   rows: [
     { name: "Contractor A", fact: "Worked on your street · latest permit in October" },
@@ -36,6 +38,16 @@ export const EXAMPLE = {
 export const HOW = {
   title: "How it works",
   turn: "From your idea to a signed contract.",
+  /** Under the title: the four pictures are one made-up job, so they read as a story. */
+  note: "Follow one made-up kitchen, start to finish.",
+};
+
+/** Step 1's picture: what "Haleo writes the scope" looks like. Made up, like the rest. */
+export const SCOPE_EXAMPLE = {
+  label: "Made-up example",
+  title: "Your scope",
+  from: "From 6 photos and your notes",
+  lines: ["Open the kitchen into a new 12 × 16 ft addition", "New cabinets and quartz counters", "Move the sink to an island"],
 };
 
 /** How it goes, in four steps. Each one is something Haleo does today. */
@@ -59,6 +71,8 @@ export const STEPS = [
 export const BID_EXAMPLE = {
   label: "Made-up example",
   eyebrow: "Contractor B · Kitchen + addition",
+  /** Step 3's card title. */
+  title: "Contractor B's bid",
   price: { total: 212350, low: 175000, high: 255000 },
   terms: {
     payments: [
