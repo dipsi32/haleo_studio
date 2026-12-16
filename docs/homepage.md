@@ -157,3 +157,10 @@ Checked at 320, 375, 390 and 430px wide, with no sideways scroll at any width.
 - **No gradients.** The bid's price bar is three flat bands with a marker.
 - **Headlines balance** (`text-balance`), so no line ends on a single word.
 - **Footer links wrap whole**, never mid-phrase.
+
+## Ninth pass: say each thing once
+
+- **No picture beside the hero.** The made-up verdict sat next to the button and again as step 3 of How it works. It now lives only in How it works, where it's part of the story. The hero is the promise, one button, the price and whose side we're on.
+- **Why Haleo, shown rather than claimed.** The comparison table (Haleo / a chatbot / lead sites) became the same made-up bid in two cards: what ChatGPT or Claude can tell you from the pages you paste, and what Haleo adds from the public records behind them (the license board's workers' comp date, the contractor's expired permits, your home's permits), each with its source. Then the line to tell a friend.
+- **No "chatbot".** We name the LLMs people already use: ChatGPT and Claude.
+- **The FAQ only answers what the page hasn't.** Gone: "Can't I just ask a chatbot?" (Why Haleo), "Do contractors pay to be on my list?" (the hero's side line), "Can I see the shortlist before I pay?" (the hero's price line), and the trust line under the heading.

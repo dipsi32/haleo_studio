@@ -3,13 +3,13 @@
 //
 // Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
 // next, and where they leave. Everything else is cut.
-//   1. First: the promise beside the four-part verdict on a made-up quote.
-//   2. Then: one sentence, one button, the price and whose side we're on.
-//   3. The free ways in, as quiet links under it, for people already holding something.
-//   4. How it works, beside the made-up shortlist.
-//   5. Why Haleo: beside a chatbot and lead sites, and the line to tell a friend.
-//   6. Fair questions.
-//   7. The exit: $49, what it includes, and the button.
+//   1. First: the promise, one sentence, one button, the price and whose side we're on.
+//      No picture beside it: the made-up job is told once, in How it works.
+//   2. The free ways in, as quiet links under it, for people already holding something.
+//   3. How it works: four steps, each beside its picture of one made-up job.
+//   4. Why Haleo: the same bid read by ChatGPT or Claude and by Haleo, and the line to tell a friend.
+//   5. Fair questions the page doesn't already answer.
+//   6. The exit: $49, what it includes, and the button.
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -25,7 +25,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Doubts, HeroVerdict, HowItWorks, Price, WhyHaleo } from "@/components/home/HomeSections";
+import { Doubts, HowItWorks, Price, WhyHaleo } from "@/components/home/HomeSections";
 import { DISCLAIMER, DOORS_LINE, HERO } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
@@ -168,14 +168,14 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </div>
 
       {/* The promise and the one thing to do, beside what they'd get. */}
-      <section className="grid gap-10 lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center lg:gap-16">
+      <section className="max-w-[46rem]">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{HERO.eyebrow}</p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
-          <h1 className="mt-4 text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[42px]">
+          <h1 className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[44px] lg:text-[52px]">
             {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
-          <p className="mt-5 max-w-[30rem] text-[17px] leading-[1.45]">{HERO.sub}</p>
+          <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[18px]">{HERO.sub}</p>
           <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-8`}>
             {HERO.button} <ArrowRight className="h-4 w-4" />
           </button>
@@ -210,7 +210,6 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
             </ul>
           </nav>
         </motion.div>
-        <HeroVerdict />
       </section>
 
       <div className="mt-24 lg:mt-36">

@@ -21,7 +21,7 @@ export const HERO = {
   side: "Contractors can't pay to be on your list, or to change what Haleo tells you.",
 };
 
-/** The picture next to the promise: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
+/** Step 2's picture: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
 export const EXAMPLE = {
   label: "Made-up example",
   title: "Your shortlist",
@@ -92,23 +92,33 @@ export const BID_EXAMPLE = {
 };
 
 /**
- * Why Haleo, beside the two things people try instead: asking a chatbot, and lead
- * sites. Haleo's column first. Each Haleo cell is something it does today.
+ * Why Haleo: the one thing an LLM can't do. ChatGPT or Claude reads the pages you
+ * paste; Haleo also reads the public records behind them. Shown, not claimed: the same
+ * made-up bid (Contractor B), with three things only the records say. Each is something
+ * Haleo shows today: the license board check (docs/license-bond-comp.md), the city record
+ * (docs/contractor-city-record.md), the home's permit history, and permit alerts.
  */
 export const WHY = {
   title: "Why Haleo",
-  turn: "A chatbot sees the page you give it. Haleo sees what's behind it.",
-  cols: ["Haleo", "A chatbot", "Lead sites"] as const,
-  rows: [
-    { label: "Your home's permit history", cells: ["Every permit", "No", "No"] },
-    { label: "The contractor's license and city record", cells: ["Both", "No", "Reviews"] },
-    { label: "Prices from permits in your ZIP", cells: ["Yes", "A guess", "No"] },
-    { label: "Every bid taken apart, with what to send", cells: ["Yes", "If you paste it", "No"] },
-    { label: "Keeps watching after you sign", cells: ["Permit alerts", "No", "No"] },
-    { label: "Who it works for", cells: ["Only you", "Anyone", "Contractors who pay them"] },
-  ],
-  friend: "The short version for a friend: a chatbot reads your quote. Haleo knows your house, the contractor, and what jobs like yours cost nearby.",
-  note: "Built by a homeowner who lived through a big remodel. No contractor pays to be featured here.",
+  /** The friend line below says the difference; this only sets up the picture. */
+  turn: "The same made-up bid. Here's what each one finds.",
+  llm: {
+    who: "ChatGPT or Claude",
+    line: "Reads Contractor B's bid.",
+    more: "The price, the payments, what's left out. Useful, and that's where it stops.",
+  },
+  haleo: {
+    who: "Haleo",
+    line: "Takes the bid apart, then checks the records behind it.",
+    finds: [
+      { fact: "Contractor B's workers' comp policy ends before your job would start.", source: "State license board" },
+      { fact: "2 of their permits expired before the city signed off.", source: "City of San José" },
+      { fact: "Your home's 14 permits, back to 1960, in one place.", source: "City of San José" },
+    ],
+    after: "And after you sign, when the city updates your permit, Haleo tells you.",
+  },
+  friend: "The short version for a friend: ChatGPT reads your quote. Haleo reads your quote, your house, and your contractor's record.",
+  note: "Built by a homeowner who lived through a big remodel.",
 };
 
 /** The free ways in, for people who arrive holding something. One line, under the promise. */
@@ -136,36 +146,21 @@ export const DISCLAIMER = "Haleo reads public records. It doesn't rate contracto
 export const NAMES_LINE =
   "Got names from a neighborhood thread? See each one's city record: jobs under inspection now, and any permit that expired before the city signed off.";
 
-/** The doubts a careful first-timer has, answered plainly. */
+/** The doubts a careful first-timer has that the page above doesn't already answer. */
 export const FAQ = [
-  {
-    q: "Can't I just ask a chatbot?",
-    a: "You can, and it'll read the page. It won't know your home's permits, the contractor's license and city record, or what jobs like yours cost in your ZIP. And it stops when you close the tab. Haleo keeps watching the city after you sign.",
-  },
   {
     q: "How is all this only $49?",
     a: "Haleo does the digging that used to take evenings: every permit on your home and on theirs, and every page of every bid, in minutes. That's why it's one fee for the project, never a cut of the job.",
   },
   {
-    q: "Do contractors pay to be on my list?",
-    a: "No. Nobody pays to be on it. They're there because the city's records show they've done work like yours nearby. Those records show what they've built, not how well, so the bids and the visits still matter.",
-  },
-  {
     q: "Does Haleo replace my lawyer or contractor?",
-    a: "No. Haleo reads public records and the documents you share, and tells you what it found and where it came from. It doesn't rate how well anyone works or give legal advice. You make the final call.",
+    a: "No. Haleo reads public records and the documents you share, and tells you what it found and where it came from. It doesn't rate how well anyone works or give legal advice.",
   },
   {
     q: "What if none of them come out?",
     a: "Then you get your $49 back, without asking.",
   },
-  {
-    q: "Can I see the shortlist before I pay?",
-    a: "Yes. Your three are free to see, and you can call them yourself.",
-  },
 ] as const;
-
-/** The line under everything: where it comes from, and who decides. */
-export const TRUST = "Public records, not ads or ratings. Nobody pays to be on your list. You make the final call.";
 
 /** Words that overclaim, sound like an ad, or promise what isn't built. None belong on this page. */
 export const NEVER = [
