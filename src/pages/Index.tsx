@@ -4,7 +4,7 @@
 // Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
 // next, and where they leave. Everything else is cut.
 //   1. First: the promise, one sentence, one button, the price and whose side we're on.
-//      No picture beside it: the made-up job is told once, in How it works.
+//      Beside it, a made-up house sketched with what the city knows about it (HouseSketch).
 //   2. The free ways in, as quiet links under it, for people already holding something.
 //   3. How it works: four steps, each beside its picture of one made-up job.
 //   4. Why Haleo: the same bid read by ChatGPT or Claude and by Haleo, and the line to tell a friend.
@@ -25,6 +25,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
+import HouseSketch from "@/components/home/HouseSketch";
 import { Doubts, HowItWorks, Price, WhyHaleo } from "@/components/home/HomeSections";
 import { DISCLAIMER, DOORS_LINE, HERO } from "@/lib/homeCopy";
 
@@ -152,7 +153,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-6 md:pt-12 lg:pb-28 lg:pt-20">
+    <div className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-6 md:pt-10 lg:pb-28 lg:pt-14">
       <div
         aria-hidden={!sticky}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-all duration-200 ease-out lg:hidden ${
@@ -168,11 +169,11 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </div>
 
       {/* The promise and the one thing to do, beside what they'd get. */}
-      <section className="max-w-[46rem]">
+      <section className="grid gap-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-16">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{HERO.eyebrow}</p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
-          <h1 className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[44px] lg:text-[52px]">
+          <h1 className="mt-4 text-balance font-display text-[36px] font-medium leading-[1.04] tracking-[-0.02em] sm:text-[46px] lg:text-[54px]">
             {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
           <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[18px]">{HERO.sub}</p>
@@ -210,22 +211,25 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
             </ul>
           </nav>
         </motion.div>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.08, ease: "easeOut" }}>
+          <HouseSketch />
+        </motion.div>
       </section>
 
-      <div className="mt-24 lg:mt-36">
+      <div className="mt-20 lg:mt-28">
         <HowItWorks />
       </div>
 
-      <div className="mt-24 lg:mt-36">
+      <div className="mt-20 lg:mt-28">
         <WhyHaleo />
       </div>
 
-      <div className="mt-24 lg:mt-36">
+      <div className="mt-20 lg:mt-28">
         <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
       </div>
 
       {/* The exit: the price and the one button, the thing they'll remember. */}
-      <div ref={price} className="mt-24 lg:mt-36">
+      <div ref={price} className="mt-20 lg:mt-28">
         <Price onStart={() => start("price")} />
       </div>
     </div>

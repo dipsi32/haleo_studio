@@ -9,20 +9,20 @@ import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
 import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
-const h2 = "text-balance font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[30px]";
+const h2 = "text-balance font-display text-[30px] font-medium leading-[1.1] tracking-[-0.015em] sm:text-[36px]";
 const turn = "mt-2 max-w-[34rem] text-[16px] leading-[1.45] text-muted-foreground sm:text-[17px]";
 const micro = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground";
 
-/** A made-up example, set on a quiet grey panel like a screenshot of the product. */
+/** A made-up example: a white card that sits a little above the paper. */
 function Specimen({ children }: { children: ReactNode }) {
-  return <div className="rounded-3xl bg-muted p-2.5 sm:p-4">{children}</div>;
+  return <>{children}</>;
 }
 
 /** The small card each step's picture sits in: what it is on the left, "Made-up example" on the right. */
 function Mini({ title, label, children }: { title: string; label: string; children: ReactNode }) {
   return (
     <Specimen>
-      <figure className="rounded-2xl border border-border bg-card p-4 sm:p-5" aria-label={`${label}: ${title}`}>
+      <figure className="rounded-2xl border border-border bg-card p-4 shadow-[0_2px_12px_hsl(30_30%_20%/0.06)] sm:p-5" aria-label={`${label}: ${title}`}>
         <div className="flex items-baseline justify-between gap-3">
           <span className={micro}>{title}</span>
           {/* On a phone the section's note already says it's made up; keep the title on one line. */}
@@ -110,17 +110,22 @@ export function HowItWorks() {
       </h2>
       <p className={turn}>{HOW.turn}</p>
       <p className="mt-1 text-[14px] text-muted-foreground">{HOW.note}</p>
-      <ol className="mt-8 border-t border-border">
+      {/* On a phone, one thread runs through the four steps so they read as one journey.
+          From md up they sit as a 2×2 storyboard: words over picture, no dead space. */}
+      <ol className="mt-10 grid md:grid-cols-2 md:gap-x-10 md:gap-y-14 lg:gap-x-16">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="grid gap-5 border-b border-border py-7 md:grid-cols-2 md:items-center md:gap-12 lg:py-10">
-            <div className="flex gap-5">
-              <span className="w-5 shrink-0 pt-px text-[15px] font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
+          <li
+            key={s.title}
+            className="relative pb-12 last:pb-0 md:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:left-[15px] [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-accent/50 [&:not(:last-child)]:before:content-[''] md:before:hidden"
+          >
+            <div className="flex gap-4">
+              <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-accent bg-background text-[14px] font-semibold tabular-nums">{i + 1}</span>
               <div>
-                <p className="text-[19px] font-semibold leading-snug">{s.title}</p>
-                <p className="mt-1.5 max-w-[26rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
+                <p className="pt-0.5 font-display text-[22px] font-medium leading-snug">{s.title}</p>
+                <p className="mt-1.5 max-w-[28rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
               </div>
             </div>
-            <div className="w-full max-w-[25rem] pl-10 md:pl-0">
+            <div className="mt-5 w-full max-w-[28rem] pl-12">
               <StepPicture step={i} />
             </div>
           </li>

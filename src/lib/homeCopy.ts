@@ -21,6 +21,22 @@ export const HERO = {
   side: "Contractors can't pay to be on your list, or to change what Haleo tells you.",
 };
 
+/**
+ * The hero's picture (components/home/HouseSketch.tsx): a made-up house with what the
+ * city's records say pinned to it, in order. Each note is something /house shows today:
+ * the permit history, and an expired permit that never got its final inspection.
+ */
+export const HOUSE_SKETCH = {
+  label: "Made-up example",
+  title: "Your house, as the city knows it",
+  notes: [
+    { text: "Built in 1958. 14 permits on file.", so: "We went through every one." },
+    { text: "The 1987 addition is on the city's record.", so: "Good to know before anyone opens a wall." },
+    { text: "2009 bathroom: the permit expired before its final inspection.", so: "Worth closing out." },
+    { text: "The kitchen: your next job.", so: "Now you walk into every bid knowing the house." },
+  ],
+};
+
 /** Step 2's picture: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
 export const EXAMPLE = {
   label: "Made-up example",
@@ -94,7 +110,7 @@ export const BID_EXAMPLE = {
 /**
  * Why Haleo: the one thing an LLM can't do. ChatGPT or Claude reads the pages you
  * paste; Haleo also reads the public records behind them. Shown, not claimed: the same
- * made-up bid (Contractor B), with three things only the records say. Each is something
+ * made-up bid (Contractor B), with what only the records say. (The house's own record is the hero's sketch.) Each is something
  * Haleo shows today: the license board check (docs/license-bond-comp.md), the city record
  * (docs/contractor-city-record.md), the home's permit history, and permit alerts.
  */
@@ -113,7 +129,6 @@ export const WHY = {
     finds: [
       { fact: "Contractor B's workers' comp policy ends before your job would start.", source: "State license board" },
       { fact: "2 of their permits expired before the city signed off.", source: "City of San José" },
-      { fact: "Your home's 14 permits, back to 1960, in one place.", source: "City of San José" },
     ],
     after: "And after you sign, when the city updates your permit, Haleo tells you.",
   },
