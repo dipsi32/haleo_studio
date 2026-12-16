@@ -10,34 +10,34 @@
 @layer base {
   :root {
     /* Canvas: white, charcoal ink */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 13%;          /* #222222 */
+    --background: 40 33% 97%;        /* #FAF7F2 warm paper: the page */
+    --foreground: 24 12% 13%;          /* #222222 */
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 13%;
+    --card-foreground: 24 12% 13%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 13%;
+    --popover-foreground: 24 12% 13%;
 
     /* Actions are charcoal. The brand colour is not a button colour. */
-    --primary: 0 0% 13%;
+    --primary: 24 12% 13%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 97%;           /* #F7F7F7 */
-    --secondary-foreground: 0 0% 13%;
+    --secondary: 38 30% 95%;         /* #F6F2EB */
+    --secondary-foreground: 24 12% 13%;
 
-    --muted: 0 0% 97%;
-    --muted-foreground: 0 0% 42%;    /* #6A6A6A */
+    --muted: 38 30% 93%;              /* #F3EEE6 warm quiet panel */
+    --muted-foreground: 28 7% 38%;   /* #675F59 warm grey */
 
     /* Brand: Haleo amber. The mark, a progress tick, the one fact worth a glance. */
     --accent: 38 92% 50%;            /* #F59E0B */
-    --accent-foreground: 0 0% 13%;
+    --accent-foreground: 24 12% 13%;
 
     /* Highlight surfaces and labels: neutral, so the content carries the colour. */
     --accent-soft: 0 0% 97%;
-    --accent-soft-foreground: 0 0% 13%;
+    --accent-soft-foreground: 24 12% 13%;
 
-    --cream: 0 0% 100%;
+    --cream: 40 33% 97%;
     --sage: 152 40% 32%;
     --sage-foreground: 0 0% 100%;
     --sage-soft: 152 30% 96%;
@@ -58,14 +58,14 @@
     --destructive: 9 80% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 92%;              /* #EBEBEB hairline */
+    --border: 36 18% 88%;            /* #E6DFD5 warm hairline */
     --input: 0 0% 80%;               /* inputs read as fields */
-    --ring: 0 0% 13%;                /* focus: a charcoal ring, never a glow */
+    --ring: 24 12% 13%;                /* focus: a charcoal ring, never a glow */
 
     --radius: 0.75rem;               /* 12px: cards, inputs */
 
     /* No decorative gradients. Kept as names so old classes stay flat. */
-    --gradient-warm: linear-gradient(hsl(0 0% 100%), hsl(0 0% 100%));
+    --gradient-warm: linear-gradient(hsl(40 33% 97%), hsl(40 33% 97%));
     --gradient-accent: linear-gradient(hsl(38 92% 50%), hsl(38 92% 50%));
     --gradient-hero: none;
 
@@ -79,13 +79,13 @@
     --transition-smooth: cubic-bezier(0.2, 0, 0, 1);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 13%;
-    --sidebar-primary: 0 0% 13%;
+    --sidebar-foreground: 24 12% 13%;
+    --sidebar-primary: 24 12% 13%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 97%;
-    --sidebar-accent-foreground: 0 0% 13%;
+    --sidebar-accent-foreground: 24 12% 13%;
     --sidebar-border: 0 0% 92%;
-    --sidebar-ring: 0 0% 13%;
+    --sidebar-ring: 24 12% 13%;
   }
 
   .dark {
@@ -150,12 +150,19 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* One typeface. Hierarchy comes from size and weight, never a second font. */
-  h1, h2, h3, h4, h5, .font-display {
+  /* Two voices. Headlines (h1, h2, .font-display) speak in Fraunces, a warm serif:
+     the friend talking. Everything you read or tap stays in Figtree. */
+  h1, h2, h3, h4, h5 {
     font-family: "Figtree", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.15;
+  }
+  h1, h2, .font-display {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-variation-settings: "SOFT" 50, "opsz" 72;
+    letter-spacing: -0.015em;
   }
 
   /* The scale: 26 / 22 / 16 / 15 / 14 / 12. Size barely moves; weight and
@@ -168,8 +175,8 @@
 
 @layer utilities {
   .font-display {
-    font-family: "Figtree", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    letter-spacing: -0.02em;
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    letter-spacing: -0.015em;
   }
 
   /* Named roles, for new work. */

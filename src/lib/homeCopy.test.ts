@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, DISCLAIMER, DOORS_LINE, EXAMPLE, FAQ, HERO, HOW, NEVER, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
+import { HOUSE_SKETCH, BID_EXAMPLE, DISCLAIMER, DOORS_LINE, EXAMPLE, FAQ, HERO, HOW, NEVER, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
 
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
-const page = all([HERO, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, DOORS_LINE, DISCLAIMER]);
+const page = all([HOUSE_SKETCH, HERO, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, FAQ, DOORS_LINE, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -31,6 +31,7 @@ describe("homepage copy", () => {
   });
 
   it("labels the examples as made up", () => {
+    expect(HOUSE_SKETCH.label).toMatch(/made-up/i);
     expect(EXAMPLE.label).toMatch(/made-up/i);
     expect(BID_EXAMPLE.label).toMatch(/made-up/i);
     expect(SCOPE_EXAMPLE.label).toMatch(/made-up/i);
@@ -56,7 +57,7 @@ describe("homepage copy", () => {
   it("shows why Haleo on the same made-up bid, with a source on every record", () => {
     expect(WHY.turn).toMatch(/made-up/i);
     expect(WHY.llm.line).toContain(BID_EXAMPLE.title.replace("'s bid", ""));
-    expect(WHY.haleo.finds.length).toBe(3);
+    expect(WHY.haleo.finds.length).toBe(2);
     expect(WHY.haleo.finds.every((f) => f.source.length > 0)).toBe(true);
   });
 

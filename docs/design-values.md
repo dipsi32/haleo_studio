@@ -1,5 +1,7 @@
 # Haleo's design values
 
+> **December 2026: warmer.** Founder feedback: the white, one-typeface page read as "graveyard" on desktop and drab on a phone, a machine rather than a friend. What changed: the canvas is warm paper (`#FAF7F2`) with white cards that sit a little above it; headlines (h1, h2, `font-display`) speak in Fraunces, a soft serif, while everything you read or tap stays in Figtree; the homepage hero carries a hand-drawn house annotated with what the city knows (`components/home/HouseSketch.tsx`); steps are joined by an amber thread on a phone and sit as a storyboard on desktop; sections sit closer together. The values below still hold where they don't contradict this note: content first, one primary action, honest source badges, amber for the one fact that matters.
+
 **Make the software invisible so the job, the home and the people take centre stage.**
 
 We borrow Airbnb's discipline, content-first editorial minimalism, because we have its problem. We don't borrow its brand: no Rausch pink, no Cereal, no Bélo. Haleo looks like Haleo, built the way Airbnb builds.
@@ -16,10 +18,10 @@ We borrow Airbnb's discipline, content-first editorial minimalism, because we ha
 
 ## The values
 
-1. **Content is the colour.** White canvas (`#FFFFFF`), charcoal ink (`#222222`), grey for the second voice (`#6A6A6A`), hairlines (`#EBEBEB`). If a screen needs colour to be interesting, the content isn't working yet.
+1. **Content is the colour.** Warm paper canvas (`#FAF7F2`), white cards, warm charcoal ink (`#25211E`), warm grey for the second voice (`#675F59`), warm hairlines (`#E6DFD5`). If a screen needs colour to be interesting, the content isn't working yet.
 2. **One warm brand colour, used rarely.** Haleo amber (`#F59E0B`) belongs to the mark, progress and the single most important fact on a screen. It is never a button colour, a label colour or a background wash.
 3. **Actions are charcoal.** Primary buttons are `#222` with white text. Secondary actions are white with a hairline border. Each screen has one primary action, usually a sticky bar at the bottom.
-4. **One typeface, a tight scale, two weights.** Figtree for everything, almost all of it between 12px and 26px. Hierarchy comes from weight (400 and 600, nothing else) and colour (charcoal against grey), not from size jumps. Oversized headings feel shouty and push the facts below the fold. A headline's "turn" ("Got a project in mind? Let's find the three who fit.") is said in the quieter grey. See the type scale below.
+4. **Two voices, a tight scale.** Headlines in Fraunces (500): the friend talking. Figtree for everything else, almost all of it between 12px and 26px. Hierarchy comes from weight (400 and 600, nothing else) and colour (charcoal against grey), not from size jumps. Oversized headings feel shouty and push the facts below the fold. A headline's "turn" ("Got a project in mind? Let's find the three who fit.") is said in the quieter grey. See the type scale below.
 5. **Flat until it floats.** Cards sit on a 1px hairline with no shadow. Only things that float (menus, sticky bars, the one card you act on) get the lift (`0 6px 16px rgba(0,0,0,.12)`). No glows, gradients or tilts.
 6. **Calm corners.** 12px for cards, inputs and photos; 16px for big panels; pills only for chips and toggles.
 7. **Meaning colours mean something.** Green for a good sign, amber for "worth asking", red (`#C13515`) for stop. They're never used to decorate.
@@ -50,11 +52,12 @@ We borrow Airbnb's discipline, content-first editorial minimalism, because we ha
 
 | Token | Value | Use |
 |---|---|---|
-| `--background`, `--card` | `#FFFFFF` | Every page and card |
-| `--foreground`, `--primary` | `#222222` | Text, primary buttons |
-| `--muted-foreground` | `#6A6A6A` | Secondary text, headline turns |
-| `--secondary`, `--muted`, `--accent-soft` | `#F7F7F7` | Selected cards, chips, quiet panels |
-| `--border` | `#EBEBEB` | Hairlines |
+| `--background` | `#FAF7F2` | Every page: warm paper |
+| `--card` | `#FFFFFF` | Cards, which sit on the paper |
+| `--foreground`, `--primary` | `#25211E` | Text, primary buttons |
+| `--muted-foreground` | `#675F59` | Secondary text, headline turns |
+| `--secondary`, `--muted` | `#F6F2EB`, `#F3EEE6` | Selected cards, chips, quiet panels |
+| `--border` | `#E6DFD5` | Hairlines |
 | `--input` | `#CCCCCC` | Field borders |
 | `--accent` | `#F59E0B` | Brand mark, progress, the one key fact |
 | `--danger` | `#C13515` | Stop |
@@ -64,7 +67,7 @@ We borrow Airbnb's discipline, content-first editorial minimalism, because we ha
 | `shadow-soft` | near-flat | Default cards |
 | `shadow-lift` | `0 6px 16px rgba(0,0,0,.12)` | Floating things only |
 
-`--cream`, `--gradient-*` and `shadow-warm` still exist so old classes keep working. They now render flat and white. Don't use them in new work.
+`--cream` and `--gradient-warm` now render as the paper canvas, so older pages pick it up. `--gradient-accent`, `--gradient-hero` and `shadow-warm` still render flat. Don't use them in new work.
 
 ## Spacing
 
