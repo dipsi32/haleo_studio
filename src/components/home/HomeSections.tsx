@@ -5,9 +5,8 @@
 // not as more page. How it works pairs each step with its own picture of one made-up job.
 import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Copy, Image as ImageIcon } from "lucide-react";
-import VerdictCard from "@/components/quote/VerdictCard";
 import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
-import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, SCOPE_EXAMPLE, STEPS, TRUST, WHY } from "@/lib/homeCopy";
+import { BID_EXAMPLE, EXAMPLE, FAQ, HOW, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
 const h2 = "text-balance font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[30px]";
@@ -17,15 +16,6 @@ const micro = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-
 /** A made-up example, set on a quiet grey panel like a screenshot of the product. */
 function Specimen({ children }: { children: ReactNode }) {
   return <div className="rounded-3xl bg-muted p-2.5 sm:p-4">{children}</div>;
-}
-
-/** The verdict on a made-up quote: the first thing they see, and exactly what the quote check shows. */
-export function HeroVerdict() {
-  return (
-    <Specimen>
-      <VerdictCard verdict={quoteVerdict(BID_EXAMPLE.price, BID_EXAMPLE.terms)} eyebrow={BID_EXAMPLE.eyebrow} label={BID_EXAMPLE.label} />
-    </Specimen>
-  );
 }
 
 /** The small card each step's picture sits in: what it is on the left, "Made-up example" on the right. */
@@ -140,66 +130,43 @@ export function HowItWorks() {
   );
 }
 
-/** Haleo beside a chatbot and the lead sites. Haleo's column first, shaded; a plain "No" is a dash. */
+/**
+ * Why Haleo, shown rather than claimed: the same made-up bid, read by ChatGPT or Claude
+ * and by Haleo. The left is quiet; the right holds what only the public records say,
+ * each with where it came from.
+ */
 export function WhyHaleo() {
-  const shade = "bg-accent/[0.08]";
   const [lead, rest] = WHY.friend.split(/:\s(.+)/);
+  const { llm, haleo } = WHY;
   return (
     <section aria-labelledby="why">
       <h2 id="why" className={h2}>
         {WHY.title}
       </h2>
       <p className={turn}>{WHY.turn}</p>
-      <table className="mt-8 w-full table-fixed border-collapse text-left text-[13px] leading-snug sm:text-[15px]">
-        <colgroup>
-          <col className="w-[34%] sm:w-[40%]" />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col" className="pb-3">
-              <span className="sr-only">What you need</span>
-            </th>
-            {WHY.cols.map((c, i) => (
-              <th
-                key={c}
-                scope="col"
-                className={`px-3 pb-3 pt-4 align-bottom font-semibold sm:px-5 ${i === 0 ? `${shade} rounded-t-2xl text-foreground` : "text-muted-foreground"}`}
-              >
-                {c}
-              </th>
+      <div className="mt-8 grid gap-3 md:grid-cols-[2fr_3fr] md:items-start md:gap-4">
+        <div className="rounded-3xl border border-border p-6 sm:p-7">
+          <span className={micro}>{llm.who}</span>
+          <p className="mt-4 text-[19px] font-semibold leading-snug">{llm.line}</p>
+          <p className="mt-2 text-[15px] leading-[1.45] text-muted-foreground">{llm.more}</p>
+        </div>
+        <div className="rounded-3xl bg-accent/[0.08] p-6 sm:p-7">
+          <span className={`${micro} text-foreground`}>{haleo.who}</span>
+          <p className="mt-4 text-[19px] font-semibold leading-snug">{haleo.line}</p>
+          <ul className="mt-4 divide-y divide-border border-y border-border">
+            {haleo.finds.map((f) => (
+              <li key={f.fact} className="py-3.5">
+                <p className="text-[15px] leading-snug">{f.fact}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
+                  <span className="rounded-full bg-card px-2 py-0.5 font-semibold text-foreground">Public record</span>
+                  {f.source}
+                </p>
+              </li>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {WHY.rows.map((r, ri) => {
-            const last = ri === WHY.rows.length - 1;
-            return (
-              <tr key={r.label} className="border-t border-border">
-                <th scope="row" className="py-4 pr-3 align-top font-normal">
-                  {r.label}
-                </th>
-                {r.cells.map((c, i) => (
-                  <td
-                    key={i}
-                    className={`px-3 py-4 align-top sm:px-5 ${i === 0 ? `${shade} font-semibold ${last ? "rounded-b-2xl" : ""}` : "text-muted-foreground"}`}
-                  >
-                    {c === "No" ? (
-                      <span aria-label="No" className="text-muted-foreground/60">
-                        —
-                      </span>
-                    ) : (
-                      c
-                    )}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+          </ul>
+          <p className="mt-4 text-[15px] font-semibold leading-snug">{haleo.after}</p>
+        </div>
+      </div>
       <p className="mt-10 max-w-[40rem] text-[18px] leading-[1.4] sm:text-[20px]">
         <span className="text-muted-foreground">{lead}: </span>
         {rest}
@@ -213,12 +180,9 @@ export function WhyHaleo() {
 export function Doubts({ onOpen }: { onOpen: (q: string) => void }) {
   return (
     <section aria-labelledby="doubts" className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-20">
-      <div>
-        <h2 id="doubts" className={h2}>
-          Fair questions
-        </h2>
-        <p className="mt-2 max-w-[20rem] text-[14px] leading-snug text-muted-foreground">{TRUST}</p>
-      </div>
+      <h2 id="doubts" className={h2}>
+        Fair questions
+      </h2>
       <div className="divide-y divide-border border-y border-border">
         {FAQ.map((f) => (
           <details key={f.q} className="group" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onOpen(f.q)}>
