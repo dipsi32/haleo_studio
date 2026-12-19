@@ -2,19 +2,19 @@
 // src/lib/homeCopy.ts, checked by homeCopy.test.ts. Paper canvas, white cards, a serif
 // for headlines, hairlines, amber used rarely (docs/design-values.md).
 //
-// Two steps, each with everything about it in one place, so nobody has to assemble
-// the offer from pieces:
-//   HistoryStep  Step 1, $4.99: what your home's history tells you, a preview, the button.
-//   ProjectStep  Step 2, $49, only when there's a job: four steps with one made-up job,
-//                what the $49 includes (folded), and the free side doors.
-// Then why and who: OldWay (guessing, crossed out, beside knowing), NewKid (our
-// promises), and Doubts (fair questions).
+// The page discloses itself a step at a time (docs/homepage.md, "Eleventh pass"):
+//   HistoryStep  The proof: what your home's story looks like, a preview, a sample.
+//   OldWay       Why it's different: guessing, crossed out, beside knowing.
+//   Later        Everything past the house, one short list. Hiring ($49) opens in place
+//                into one made-up kitchen in four steps and the price; the rest are free doors.
+//   NewKid       Who we are, and what we promise.
+//   Doubts       Fair questions.
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronDown, Copy, Image as ImageIcon, Mail, Plus, X } from "lucide-react";
 import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
-import { BID_EXAMPLE, DOORS, EXAMPLE, FAQ, HISTORY, HOW, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
+import { BID_EXAMPLE, EXAMPLE, FAQ, HISTORY, HOW, LATER, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
@@ -22,39 +22,36 @@ const h2 = "text-balance font-display text-[32px] font-medium leading-[1.06] tra
 const micro = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground";
 
 /**
- * Step 1, the $4.99, all in one place: what the history tells you on the left, a made-up
- * preview drawn like the real page on the right (over a photo, so it feels like paper on
- * a table), and one button.
+ * The proof, right under the hero: three plain lines, and a made-up preview drawn like the
+ * real page (over a photo, so it feels like paper on a table). No new choices here: the
+ * one action is still the address box, so the button only takes them back to it.
  */
-export function HistoryStep({ onRead, onSample }: { onRead: () => void; onSample: () => void }) {
+export function HistoryStep({ onTry, onSample }: { onTry: () => void; onSample: () => void }) {
   const { preview } = HISTORY;
   return (
     <section aria-labelledby="history" className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
       <div>
         <p className={micro}>{HISTORY.eyebrow}</p>
         <h2 id="history" className={`${h2} mt-3`}>
-          {HISTORY.title} <span className="text-muted-foreground">{HISTORY.turn(HOME_PRICE)}</span>
+          {HISTORY.title} <span className="text-muted-foreground">{HISTORY.turn}</span>
         </h2>
-        <ul className="mt-8 space-y-5">
+        <ul className="mt-8 space-y-3.5">
           {HISTORY.points.map((pt) => (
-            <li key={pt.title} className="flex gap-3.5">
+            <li key={pt} className="flex items-start gap-3 text-[17px] leading-snug">
               <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground" aria-hidden>
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </span>
-              <span>
-                <span className="block text-[17px] font-semibold leading-snug">{pt.title}</span>
-                <span className="mt-0.5 block text-[15px] leading-[1.45] text-muted-foreground">{pt.line}</span>
-              </span>
+              {pt}
             </li>
           ))}
         </ul>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
             type="button"
-            onClick={onRead}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-foreground px-6 text-[16px] font-semibold text-background transition-smooth hover:bg-foreground/90"
+            onClick={onTry}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-foreground px-5 text-[15px] font-semibold transition-smooth hover:bg-foreground hover:text-background"
           >
-            {HISTORY.button} · {HOME_PRICE} <ArrowRight className="h-4 w-4" />
+            {HISTORY.tryIt} <ArrowRight className="h-4 w-4" />
           </button>
           <Link to="/house/history/sample" onClick={onSample} className="min-h-[44px] content-center text-[15px] font-semibold underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground">
             {HISTORY.sample}
@@ -170,19 +167,18 @@ function StepPicture({ step }: { step: number }) {
 }
 
 /**
- * Step 2, the $49, only when there's a job. Four steps with one made-up kitchen: a 2×2
- * storyboard from md up, cards you swipe on a phone (so the page stays short there).
- * What the $49 includes is folded under one line; the free side doors sit at the end.
+ * Hiring, opened from the list: the founder's headline over one made-up kitchen in four
+ * steps (a 2×2 storyboard from md up, cards you swipe on a phone), then the $49 with what
+ * it includes folded under one line.
  */
-export function ProjectStep({ onStart, onDoor }: { onStart: () => void; onDoor: (id: string) => void }) {
+function ProjectStory({ onStart }: { onStart: () => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby="how">
-      <p className={micro}>{HOW.eyebrow}</p>
-      <h2 id="how" className={`${h2} mt-3`}>
+    <div className="pb-2 pt-2">
+      <p className="font-display text-[24px] font-medium leading-tight sm:text-[30px]">
         {HOW.title} <span className="text-muted-foreground">{HOW.turn}</span>
-      </h2>
-      <p className="mt-3 text-[15px] text-muted-foreground">{HOW.note}</p>
+      </p>
+      <p className="mt-2 text-[15px] text-muted-foreground">{HOW.note}</p>
       <ol className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-10 md:grid md:snap-none md:grid-cols-2 md:gap-x-10 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 lg:gap-x-16">
         {STEPS.map((s, i) => (
           <li key={s.title} className="w-[84%] shrink-0 snap-start md:w-auto">
@@ -238,25 +234,64 @@ export function ProjectStep({ onStart, onDoor }: { onStart: () => void; onDoor: 
         {CONCIERGE.guarantee && <p className="mt-4 text-[14px] leading-snug text-muted-foreground">{CONCIERGE.guarantee}</p>}
       </div>
 
-      {/* Free side doors, for people who arrive holding something. */}
-      <div className="mt-8">
-        <p className="text-[15px] text-muted-foreground">{DOORS.lead}</p>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {DOORS.items.map((d) => (
-            <li key={d.id}>
-              <Link
-                to={d.href}
-                onClick={() => onDoor(d.id)}
-                className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-border bg-card p-2 pr-4 transition-smooth hover:border-foreground/30"
-              >
-                <img src={d.img} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
-                <span className="flex-1 text-[15px] font-semibold">{d.label}</span>
-                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+    </div>
+  );
+}
+
+/**
+ * Everything past the house, one short list. Each row says what it is and what it costs;
+ * hiring opens in place, the free ones go straight to their tool. Nothing here asks for
+ * attention until they're looking for it.
+ */
+export function Later({ onStart, onOpen }: { onStart: () => void; onOpen: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-labelledby="later">
+      <h2 id="later" className={h2}>
+        {LATER.title}
+      </h2>
+      <p className="mt-3 text-[17px] leading-[1.45] text-muted-foreground sm:text-[18px]">{LATER.turn}</p>
+      <ul className="mt-8 divide-y divide-border border-y border-border">
+        {LATER.items.map((it) => {
+          const row = (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[20px] font-medium leading-snug sm:text-[23px]">{it.label}</span>
+                <span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">{it.line}</span>
+              </span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${it.href ? "bg-sage/10 text-sage" : "bg-accent/15"}`}>{it.tag}</span>
+            </>
+          );
+          return (
+            <li key={it.id}>
+              {it.href ? (
+                <Link to={it.href} onClick={() => onOpen(it.id)} className="group flex min-h-[72px] items-center gap-4 py-5">
+                  {row}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      if (!open) onOpen(it.id);
+                      setOpen((o) => !o);
+                    }}
+                    className="flex min-h-[72px] w-full items-center gap-4 py-5 text-left"
+                  >
+                    {row}
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border transition-transform duration-200" style={{ transform: open ? "rotate(45deg)" : undefined }} aria-hidden>
+                      <Plus className="h-4 w-4" />
+                    </span>
+                  </button>
+                  {open && <ProjectStory onStart={onStart} />}
+                </>
+              )}
             </li>
-          ))}
-        </ul>
-      </div>
+          );
+        })}
+      </ul>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, DISCLAIMER, DOORS, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, NEVER, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -9,7 +9,7 @@ const all = (v: unknown): string[] =>
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
 const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
 const heroLines = priced(HERO);
-const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, DOORS, FAQ, DISCLAIMER]);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -22,9 +22,9 @@ describe("homepage copy", () => {
   it("says the price the checkout charges", () => {
     expect(PRICE.amount).toBe(CONCIERGE.price);
     // The home's history price is never typed into the copy: it comes from the catalog.
-    expect(HERO.turn(priceLabel("home"))).toBe("Read yours for $4.99.");
     expect(CATALOG.home.cents).toBe(499);
-    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual(["Read yours for $4.99.", "Peek for free. $4.99 once opens the full history, with every city document.", "$4.99 once. Free to peek first."]);
+    // Said once, in small print under the address box, not shouted in the headline.
+    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual(["Free to look. The full history is $4.99."]);
   });
 
   it("keeps the refund promise only while the offer makes it", () => {
@@ -77,10 +77,17 @@ describe("homepage voice", () => {
     expect(`${HOW.title} ${HOW.turn}`).toBe("The contractor knows the job. Now you can too.");
   });
 
-  it("groups the offer as two steps: the $4.99 history first, the $49 only when there's a job", () => {
-    expect(HISTORY.eyebrow).toMatch(/^Step 1/);
-    expect(HOW.eyebrow).toMatch(/^Step 2/);
-    expect(DOORS.items.every((d) => d.href.startsWith("/") && d.img.startsWith("/home/"))).toBe(true);
+  it("asks for one thing up top: the address, with no second offer beside it", () => {
+    expect(Object.keys(HERO)).not.toContain("project");
+    expect(heroLines.filter((l) => /\$49|project/i.test(String(l)))).toEqual([]);
+  });
+
+  it("keeps the rest to one short list, opened only when needed: the $49 project, the free tools", () => {
+    expect(LATER.items.length).toBeLessThanOrEqual(4);
+    const project = LATER.items.find((i) => i.id === "project");
+    expect(project?.tag).toBe(PRICE.amount);
+    expect(project?.href).toBeNull();
+    expect(LATER.items.filter((i) => i.id !== "project").every((i) => i.tag === "Free" && i.href?.startsWith("/"))).toBe(true);
   });
 
   it("draws the history preview like the real page: three on screen, the rest in the PDF", () => {
