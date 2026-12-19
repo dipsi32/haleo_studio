@@ -15,6 +15,7 @@ import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
 import PlanWork from "@/components/house/PlanWork";
 import HistoryRows from "@/components/house/HistoryRows";
+import { ON_SCREEN } from "@/lib/historyFold";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
@@ -240,7 +241,22 @@ export default function HouseHistory() {
             )}
 
             {shown ? (
-              <HistoryRows rows={rows} />
+              <>
+                {/* The city's portal hasn't answered (yet): say so, rather than pass the feed's few recent permits off as the history.
+                    useHomeData keeps listening, so the full record replaces this when it lands. */}
+                {!data.city && (
+                  <div className="mt-6 rounded-2xl border border-accent/50 bg-accent/[0.08] px-4 py-3.5 text-[15px] leading-snug">
+                    <p className="font-semibold">The city's permit portal is slow right now.</p>
+                    <p className="mt-1 text-foreground/80">
+                      This shows {rows.length === 1 ? "the 1 permit" : `the ${rows.length} permits`} from the city's open-data feed, which carries only recent ones. Your full history, with every document, usually follows in a moment.
+                    </p>
+                    <button type="button" onClick={() => window.location.reload()} className="mt-2 min-h-[44px] text-[14px] font-semibold underline underline-offset-4 print:hidden">
+                      Try again
+                    </button>
+                  </div>
+                )}
+                <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
+              </>
             ) : (
               // One calm placeholder while the city's record is read, instead of rows arriving one by one.
               <div className="mt-8 space-y-3" aria-hidden>

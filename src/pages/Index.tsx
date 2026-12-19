@@ -6,12 +6,12 @@
 // next, and where they leave.
 //   1. The hook: a house keeps a diary; type your address. Beside it, a photo of a made-up
 //      house with what the city's records would say about it, pinned on.
-//   2. You decide, Haleo does the digging: the swimlane (Lanes).
-//   3. What Haleo handles: photo tiles, each a door into its tool (Handles).
-//   4. Hiring someone: one made-up job in four pictures (HowItWorks).
-//   5. The old way, crossed out, and the line to tell a friend (OldWay).
-//   6. The new kid on the block, and what we promise (NewKid, a dark band edge to edge).
-//   7. Fair questions, then two prices and nothing else.
+//   2. Step 1, $4.99: everything about the history in one place (HistoryStep).
+//   3. Step 2, $49, only when there's a job: one made-up kitchen in four pictures,
+//      the $49 (what it includes folded under one line), free side doors (ProjectStep).
+//   4. Guessing, crossed out, beside knowing, and the line to tell a friend (OldWay).
+//   5. The new kid on the block, and what we promise (NewKid, a dark band edge to edge).
+//   6. Fair questions.
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -27,7 +27,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Doubts, Handles, HowItWorks, Lanes, NewKid, OldWay, Prices } from "@/components/home/HomeSections";
+import { Doubts, HistoryStep, NewKid, OldWay, ProjectStep } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -110,7 +110,7 @@ const gap = "mt-20 lg:mt-32";
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = (from: "hero" | "how" | "price") => {
+  const start = (from: "hero" | "how") => {
     track("home_start_project", { from });
     onChoose("project");
   };
@@ -118,7 +118,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const streetInput = useRef<HTMLInputElement>(null);
-  const readHistory = (from: "hero" | "price") => {
+  const readHistory = (from: "hero" | "history") => {
     const s = street.trim();
     const z = zip.trim();
     track("home_history_started", { from, has_address: Boolean(s) });
@@ -131,10 +131,10 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
   // address box has scrolled away, a button that brings you back to it waits at the bottom.
   const hero = useRef<HTMLFormElement>(null);
-  // It steps aside at the prices, which have their own buttons, and stays aside below them.
+  // It steps aside at the new-kid band and stays aside below it: by then they've seen both steps.
   const price = useRef<HTMLDivElement>(null);
   // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
-  // past the prices without them ever intersecting, and the bar would stay up.
+  // past the band without it ever intersecting, and the bar would stay up.
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
     let frame = 0;
@@ -228,8 +228,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           </form>
           <p className="mt-3 max-w-[36rem] px-2 text-[14px] leading-snug text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px]">
-            <span className="rounded-full bg-accent/15 px-3 py-1.5 font-semibold">{HERO.curious}</span>
+          <div className="mt-6 px-2 text-[15px]">
             <span className="text-muted-foreground">
               {HERO.project}{" "}
               <button type="button" onClick={() => start("hero")} className="font-semibold text-foreground underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground">
@@ -245,32 +244,23 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       <div className={`${wrap} ${gap}`}>
-        <Lanes />
+        <HistoryStep onRead={() => readHistory("history")} onSample={() => track("home_sample_opened")} />
       </div>
 
       <div className={`${wrap} ${gap}`}>
-        <Handles onOpen={(tile) => track("home_tile_opened", { tile })} />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
-        <HowItWorks onStart={() => start("how")} />
+        <ProjectStep onStart={() => start("how")} onDoor={(door) => track("home_door_chosen", { door })} />
       </div>
 
       <div className={`${wrap} ${gap}`}>
         <OldWay />
       </div>
 
-      <div className={gap}>
+      <div ref={price} className={gap}>
         <NewKid />
       </div>
 
       <div className={`${wrap} ${gap}`}>
         <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
-      </div>
-
-      {/* The exit: two prices, nothing hidden, each with its button. */}
-      <div ref={price} className={`${wrap} ${gap}`}>
-        <Prices onHome={() => readHistory("price")} onProject={() => start("price")} />
       </div>
     </div>
   );

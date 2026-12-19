@@ -195,3 +195,11 @@ Events: `house_gate_viewed`, `house_gate_google`, `house_gate_email`, `house_unl
 ## Address suggestions (`address-suggest`)
 
 Every address box that starts a lookup (the homepage, `/house`, the project questions) suggests addresses from San José's own list as they type: "1532 Ch" → "1532 Cherry Ave, San José, 95125". Picking one fills the street and ZIP exactly as the city files the record and goes straight on; an address the city lists without a ZIP fills the street and moves to the ZIP box. The edge function asks the city's permit portal (`/property/search?houseNumber=`) once per house number and the app narrows by street locally (`_shared/addressSuggest.ts`), so typing stays instant. Addresses only, nothing else about the property. Event: `address_suggestion_picked` (`where`: buy, sell, own, card, house, project).
+
+## The paid history: the full record, three on screen (Dec 2026)
+
+**Bug, 5343 Lenora Ave:** the paid history sometimes showed 3 permits (2021, 2016, 2009) instead of 17, missing the 2025 addition. The open-data feed only carries a few recent permits; the full list comes from the city's permit portal (`city-record`). When the portal was slow, the page stopped waiting at 15 seconds, showed the feed's 3 as the whole history, and dropped the portal's answer when it arrived. Now (`useHomeData`): a late answer still lands and replaces the list, a failed ask is tried once more, and while the portal hasn't answered the page says so ("The city's permit portal is slow right now… shows the 3 permits from the city's open-data feed") with Try again, instead of passing 3 off as the history.
+
+**Naming bug, same home:** the summary called the 2021 EV charger permit "the 2021 heating and cooling permit", because it read the permit type's boilerplate ("Plumbing, electrical or mechanical work only") instead of the city's own label ("EV Charger And Service"). `summaryItem` now prefers the city's label unless it says nothing ("Building Permit").
+
+**Three on screen:** the history page (and the sample) shows the newest three permits; the rest print in the PDF ("14 more permits, back to 1960, are in your PDF." with Download and "Or show them here"). `src/lib/historyFold.ts`.

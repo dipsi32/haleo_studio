@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Logo from "@/components/Logo";
 import HistoryRows from "@/components/house/HistoryRows";
+import { ON_SCREEN } from "@/lib/historyFold";
 import { track } from "@/lib/analytics";
 import { HOME_PRICE } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
@@ -44,7 +45,7 @@ export default function HouseHistorySample() {
         </p>
 
         <div className="mt-8">
-          <HistoryRows rows={rows} />
+          <HistoryRows rows={rows} onScreen={ON_SCREEN} />
         </div>
 
         <section className="mt-10 rounded-3xl border border-[#EBEBEB] bg-card p-5 shadow-soft md:p-7">

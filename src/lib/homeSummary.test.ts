@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeRecord, type RecordPermitIn } from "./homeRecord";
+import { homeRecord, type RecordPermitIn, type RecordRow } from "./homeRecord";
 import { homeSummary, plainName, sizeOf } from "./homeSummary";
 
 const now = new Date("2026-12-08T12:00:00Z");
@@ -87,5 +87,24 @@ describe("homeSummary", () => {
     expect(s.sub).not.toMatch(/clear|clean/i);
     expect(s.steps.map((x) => x.id)).toEqual(["check"]);
     expect(s.facts).toEqual([{ label: "Permits on file", value: "0", status: "total" }]);
+  });
+});
+
+describe("names the job the way the city labelled it", () => {
+  it("calls an EV charger permit an EV charger, not heating and cooling (5343 Lenora Ave, Dec 2026)", () => {
+    const row = {
+      permit: "2021-033792 RS",
+      year: 2021,
+      what: "EV Charger And Service",
+      state: "expired",
+      stateLabel: "Expired, never signed off",
+      contractor: null,
+      signoffs: [],
+      docs: [],
+      detail: { description: "Plumbing, electrical or mechanical work only (no structural changes).", type: "1 & 2 Family Detached Dwellings", inspections: [] },
+    } as unknown as RecordRow;
+    const s = homeSummary({ rows: [row], reader: "owner" });
+    expect(s.sub).toMatch(/EV charger/);
+    expect(s.sub).not.toMatch(/heating/);
   });
 });
