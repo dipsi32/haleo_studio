@@ -80,18 +80,31 @@ export const useHomeData = (address?: Address): HomeData => {
     })();
 
     // The city's own portal: every permit on the lot, its contractor and documents.
-    // The page doesn't wait past 15 seconds for it; the feeds stand in.
+    // The open-data feeds carry only a handful of recent permits, so this is the
+    // history. The page stops waiting after 15 seconds (cityDone) and shows what it
+    // has, but a late answer still lands, and a failed ask is tried once more:
+    // a slow portal must never leave someone looking at 3 permits out of 17.
     (async () => {
-      try {
-        const res = await Promise.race([
-          supabase.functions.invoke("city-record", { body: { street: address.street, zip: address.zip } }),
-          new Promise<null>((r) => setTimeout(() => r(null), 15000)),
-        ]);
-        const data = (res as { data?: { ok?: boolean } & CityRecord } | null)?.data;
-        if (active && data?.ok) setCity({ found: !!data.found, property: data.property ?? null, permits: data.permits ?? [] });
-      } catch (e) {
-        console.warn("city record lookup failed", e);
-      }
+      const ask = async () => {
+        try {
+          const { data } = await supabase.functions.invoke("city-record", { body: { street: address.street, zip: address.zip } });
+          const d = data as ({ ok?: boolean } & CityRecord) | null;
+          return d?.ok ? d : null;
+        } catch (e) {
+          console.warn("city record lookup failed", e);
+          return null;
+        }
+      };
+      const answer = (async () => {
+        const first = await ask();
+        if (first || !active) return first;
+        await new Promise((r) => setTimeout(r, 2000));
+        return active ? ask() : null;
+      })().then((d) => {
+        if (active && d) setCity({ found: !!d.found, property: d.property ?? null, permits: d.permits ?? [] });
+        return d;
+      });
+      await Promise.race([answer, new Promise((r) => setTimeout(r, 15000))]);
       if (active) setDone((d) => ({ ...d, city: true }));
     })();
 

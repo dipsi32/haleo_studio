@@ -8,21 +8,22 @@ In five seconds a visitor should know three things: **what Haleo does** (reads y
 
 **Voice.** A friend who cares, telling you something that matters. Haleo is always the one doing the digging. Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page.
 
-## Tenth pass: permit sidekick, $4.99, and a page that shows instead of tells (Dec 2026)
+## Tenth pass: permit sidekick, $4.99, two clear steps (Dec 2026)
 
-Inspired by how Honey Homes fits a lot of content on a page without it feeling wordy (photos that feel human, a clear overview of the service, what they handle, "members don't go back"), made our own:
+Inspired by how Honey Homes fits a lot on a page without it feeling wordy, made our own. After founder review, the offer is two steps, each with everything about it in one place, so nobody has to assemble it from pieces:
 
-1. **Hero:** an inline address box (street, ZIP, one button) that goes straight to `/house?street=…&zip=…`. Beside it, a photo of a made-up house with three notes pinned on ("Built 1958 · 14 permits on file", "1987 addition: on the record", "2009 bathroom: no final inspection"), labelled *Made-up example*. The $49 project is one quiet link under it.
-2. **You decide. Haleo does the digging** (`Lanes`): a swimlane of five stages (know your house, plan, hire, build, close out), your row and Haleo's, with what each stage costs on the stage. A grid on a laptop, swipe cards on a phone.
-3. **What Haleo handles** (`Handles`): a photo bento, one big tile and four small, each a door into its tool (`/house`, `/roast`, `/shortlist`, `/watch`). Replaces the row of "free ways in" links. Photos are illustrations (generated), never customers.
-4. **Hiring someone?** keeps the founder's headline, "The contractor knows the job. Now you can too.", over the four-step made-up kitchen.
-5. **You won't miss the old way** (`OldWay`): the old way crossed out beside the Haleo way, then the line to tell a friend. Replaces the Why Haleo comparison.
-6. **We're the new kid on the block** (`NewKid`): the one dark band, edge to edge, with a "Made in San José" sticker and four promises (no sponsors; receipts, not ratings; one city done properly; built by a homeowner), and a mailto to tell us what we got wrong.
-7. **Fair questions**, now with "Why is my home's history so cheap?", then **two prices** side by side.
+1. **Hero:** "Every house keeps a diary. Read yours for $4.99." An inline address box (street, ZIP, one button) goes straight to `/house?street=…&zip=…`. Beside it, a photo of a made-up house with three record notes pinned on, labelled *Made-up example*. The $49 is one quiet link: "Planning a project? Start with my project".
+2. **Step 1 · Your home's history** (`HistoryStep`): what it tells you (every permit in plain words, what never got its final inspection, fire/flood/earthquake maps free with the lookup, a PDF that's yours), a made-up preview drawn like the real page (three permits, "9 more … are in your PDF"), the button with the price, and "See a full sample".
+3. **Step 2 · When you're ready for work** (`ProjectStep`): the founder's headline over the four-step made-up kitchen (swipe cards on a phone, a storyboard from md up), then the $49 in one line and one button, with what it includes folded under "What's in the $49", and two free side doors (check a quote, check names).
+4. **Remodeling used to run on guesswork** (`OldWay`): *Guessing*, crossed out, beside *Knowing*, then the line to tell a friend. No other product is named anywhere on the page.
+5. **We're the new kid on the block** (`NewKid`): the one dark band, a "Made in San José" sticker, four promises in plain words (no sponsors; every fact shows where it came from; one city, done properly; built by a homeowner), and a mailto.
+6. **Fair questions**, including "Why is my home's history so cheap?".
+
+Cut after review: the five-stage swimlane and the photo bento (they mixed the $4.99 and the $49 into one grid), "No project needed. Curious counts." (cliché), "Receipts, not ratings." (unclear), and ChatGPT in the friend line. Phone page: 8,860px → 6,590px.
 
 Name: "Permit Sidekick". PermitPal is taken by an existing product; "sidekick" says on your side and helpful, without claiming to be an expert. It lives in one place (`BRAND` in `homeCopy.ts`).
 
-Events: `home_history_started {from: hero | sticky | price, has_address}`, `home_tile_opened {tile}`, plus the existing `home_start_project {from: hero | how | price}` and `home_faq_opened`. The metric this should move: homepage → `/house` lookups, and lookups → $4.99 unlocks (`checkout_started` and `checkout_granted` with kind home), then unlocks → `/find` starts.
+Events: `home_history_started {from: hero | sticky | history, has_address}`, `home_sample_opened`, `home_door_chosen {door}`, `home_start_project {from: hero | how}`, `home_faq_opened`. The metric this should move: homepage → `/house` lookups, then lookups → $4.99 checkouts (`checkout_started`/`checkout_granted`, kind home), then → `/find` starts.
 
 ## Eighth pass: a picture for every step (Dec 2026)
 

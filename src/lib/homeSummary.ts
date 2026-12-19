@@ -112,7 +112,10 @@ export const summaryItem = (r: RecordRow): SummaryItem => ({
   year: r.year,
   name: plainName(r.what, r.detail.type),
   size: sizeOf(`${r.what} ${r.detail.description ?? ""}`),
-  cityWords: r.detail.description || r.what,
+  // The city's own label for the job ("EV Charger And Service") beats the permit type's
+  // boilerplate ("Plumbing, electrical or mechanical work only"), which reads as heating
+  // and cooling. Only a label that says nothing ("Building Permit") gives way to the description.
+  cityWords: r.what && !/^(building permit|permitted work)$/i.test(r.what.trim()) ? r.what : r.detail.description || r.what,
   status: STATUS[r.state].status,
   statusWord: STATUS[r.state].word,
   by: r.contractor && !/owner/i.test(r.contractor) ? tidy(r.contractor) : r.contractor ? "The owner" : null,

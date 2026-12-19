@@ -1,17 +1,25 @@
 // One home's permits, newest first: what was done, its state, the inspection
 // notes and the city's documents. Drawn the same for a real home
 // (/house/history) and the made-up sample (/house/history/sample).
-import { Check, ExternalLink, FileText } from "lucide-react";
+// On screen, only the newest few show, so the page stays calm; the PDF always
+// carries every one (rows past the fold are hidden on screen, printed in full).
+import { useState } from "react";
+import { Check, Download, ExternalLink, FileText } from "lucide-react";
 import type { RecordRow } from "@/lib/homeRecord";
+import { foldLine } from "@/lib/historyFold";
 
 const DONE = new Set(["finaled"]);
 const LOOSE = new Set(["expired", "open"]);
 
-export default function HistoryRows({ rows }: { rows: RecordRow[] }) {
+export default function HistoryRows({ rows, onScreen, onDownload }: { rows: RecordRow[]; onScreen?: number; onDownload?: () => void }) {
+  const [all, setAll] = useState(false);
+  const fold = all || !onScreen ? rows.length : onScreen;
+  const line = foldLine(rows, fold);
   return (
+    <>
     <ol className="mt-8 space-y-3">
       {rows.map((x, i) => (
-        <li key={`${x.permit}-${i}`} className="break-inside-avoid rounded-2xl border border-border bg-card p-4 shadow-soft print:rounded-none print:border-0 print:border-b print:p-0 print:pb-3 print:shadow-none">
+        <li key={`${x.permit}-${i}`} className={`${i >= fold ? "hidden print:block" : ""} break-inside-avoid rounded-2xl border border-border bg-card p-4 shadow-soft print:rounded-none print:border-0 print:border-b print:p-0 print:pb-3 print:shadow-none`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="text-[16px] font-semibold">
               <span className="mr-2 tabular-nums">{x.year ?? "—"}</span>
@@ -66,5 +74,21 @@ export default function HistoryRows({ rows }: { rows: RecordRow[] }) {
         </li>
       ))}
     </ol>
+    {line && (
+      <div className="mt-4 rounded-2xl border border-dashed border-border px-4 py-4 print:hidden">
+        <p className="text-[15px] font-semibold">{line}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+          {onDownload && (
+            <button type="button" onClick={onDownload} className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold underline underline-offset-4">
+              <Download className="h-3.5 w-3.5" /> Download everything (PDF)
+            </button>
+          )}
+          <button type="button" onClick={() => setAll(true)} className="min-h-[44px] text-muted-foreground underline underline-offset-4">
+            Or show them here
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

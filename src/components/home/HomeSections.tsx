@@ -2,133 +2,90 @@
 // src/lib/homeCopy.ts, checked by homeCopy.test.ts. Paper canvas, white cards, a serif
 // for headlines, hairlines, amber used rarely (docs/design-values.md).
 //
-// Each section answers one question a homeowner has, in the order they have it:
-//   Lanes      What does Haleo actually do, and what's left for me?  (a swimlane)
-//   Handles    Can it help with the thing I'm holding today?          (a photo bento, each tile a door)
-//   HowItWorks I'm hiring: show me.                                    (one made-up job, four pictures)
-//   OldWay     Why not just ask the thread, or ChatGPT?               (the old way, crossed out)
-//   NewKid     Who are you, and why trust you?                        (promises, in writing)
-//   Doubts     The rest of the fair questions.
-//   Prices     What does it cost?                                     ($4.99 and $49, nothing hidden)
+// Two steps, each with everything about it in one place, so nobody has to assemble
+// the offer from pieces:
+//   HistoryStep  Step 1, $4.99: what your home's history tells you, a preview, the button.
+//   ProjectStep  Step 2, $49, only when there's a job: four steps with one made-up job,
+//                what the $49 includes (folded), and the free side doors.
+// Then why and who: OldWay (guessing, crossed out, beside knowing), NewKid (our
+// promises), and Doubts (fair questions).
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, Copy, Image as ImageIcon, Mail, Plus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, Image as ImageIcon, Mail, Plus, X } from "lucide-react";
 import { quoteVerdict } from "../../../supabase/functions/_shared/quoteVerdict";
-import { BID_EXAMPLE, EXAMPLE, FAQ, HANDLES, HOW, LANES, NEW_KID, OLD_WAY, PRICE, PRICE_HOME, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
+import { BID_EXAMPLE, DOORS, EXAMPLE, FAQ, HISTORY, HOW, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 import { CONCIERGE } from "../../../supabase/functions/_shared/concierge";
 
 const h2 = "text-balance font-display text-[32px] font-medium leading-[1.06] tracking-[-0.02em] sm:text-[44px]";
-const turn = "mt-3 max-w-[36rem] text-[17px] leading-[1.45] text-muted-foreground sm:text-[18px]";
 const micro = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground";
 
-/** What each stage costs, said on the stage itself so nobody has to hunt for it. */
-const priceTag = (tag: "home" | "project") => (tag === "home" ? `${HOME_PRICE}, or free to peek` : `In the ${PRICE.amount}`);
-
 /**
- * The swimlane: five stages, your lane and Haleo's. Your lane is short on purpose; that
- * is the point. From md up it's a grid you read across; on a phone, cards you swipe.
+ * Step 1, the $4.99, all in one place: what the history tells you on the left, a made-up
+ * preview drawn like the real page on the right (over a photo, so it feels like paper on
+ * a table), and one button.
  */
-export function Lanes() {
+export function HistoryStep({ onRead, onSample }: { onRead: () => void; onSample: () => void }) {
+  const { preview } = HISTORY;
   return (
-    <section aria-labelledby="lanes">
-      <h2 id="lanes" className={h2}>
-        {LANES.title}
-      </h2>
-      <p className={turn}>{LANES.turn}</p>
-
-      {/* Phone: one card per stage, swiped sideways, the next one peeking in. */}
-      <ol className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:hidden" aria-label="Five stages">
-        {LANES.stages.map((s, i) => (
-          <li key={s.name} className="flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-border bg-card">
-            <div className="p-5">
-              <span className="text-[13px] font-semibold tabular-nums text-muted-foreground">0{i + 1}</span>
-              <p className="mt-1 font-display text-[24px] font-medium leading-tight">{s.name}</p>
-              <p className="mt-4 text-[13px] font-semibold text-muted-foreground">{LANES.you}</p>
-              <p className="mt-0.5 text-[16px] leading-snug">{s.you}</p>
-            </div>
-            <div className="flex-1 bg-accent/[0.1] p-5">
-              <p className="text-[13px] font-semibold">{LANES.haleo}</p>
-              <p className="mt-0.5 text-[16px] leading-snug">{s.haleo}</p>
-              <p className="mt-4 inline-flex rounded-full bg-card px-2.5 py-1 text-[12px] font-semibold">{priceTag(s.tag)}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      {/* md up: read across. A row label on the left, a column per stage, Haleo's row in a warm wash. */}
-      <div className="mt-10 hidden overflow-hidden rounded-3xl border border-border bg-card md:block">
-        <div className="grid grid-cols-[5.5rem_repeat(5,minmax(0,1fr))] lg:grid-cols-[6.5rem_repeat(5,minmax(0,1fr))]">
-          <div />
-          {LANES.stages.map((s, i) => (
-            <div key={s.name} className="border-l border-border px-4 pb-4 pt-5 lg:px-5">
-              <span className="text-[13px] font-semibold tabular-nums text-muted-foreground">0{i + 1}</span>
-              <p className="mt-1 font-display text-[20px] font-medium leading-tight lg:text-[23px]">{s.name}</p>
-            </div>
+    <section aria-labelledby="history" className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div>
+        <p className={micro}>{HISTORY.eyebrow}</p>
+        <h2 id="history" className={`${h2} mt-3`}>
+          {HISTORY.title} <span className="text-muted-foreground">{HISTORY.turn(HOME_PRICE)}</span>
+        </h2>
+        <ul className="mt-8 space-y-5">
+          {HISTORY.points.map((pt) => (
+            <li key={pt.title} className="flex gap-3.5">
+              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground" aria-hidden>
+                <Check className="h-3.5 w-3.5" strokeWidth={3} />
+              </span>
+              <span>
+                <span className="block text-[17px] font-semibold leading-snug">{pt.title}</span>
+                <span className="mt-0.5 block text-[15px] leading-[1.45] text-muted-foreground">{pt.line}</span>
+              </span>
+            </li>
           ))}
-          <p className="border-t border-border px-5 py-5 text-[13px] font-semibold text-muted-foreground">{LANES.you}</p>
-          {LANES.stages.map((s) => (
-            <p key={s.name} className="border-l border-t border-border px-4 py-5 text-[15px] leading-snug lg:px-5">
-              {s.you}
-            </p>
-          ))}
-          <p className="border-t border-border bg-accent/[0.1] px-5 py-5 text-[13px] font-semibold">{LANES.haleo}</p>
-          {LANES.stages.map((s) => (
-            <div key={s.name} className="flex flex-col justify-between gap-4 border-l border-t border-border bg-accent/[0.1] px-4 py-5 lg:px-5">
-              <p className="text-[15px] leading-snug">{s.haleo}</p>
-              <p className="self-start rounded-full bg-card px-2.5 py-1 text-[12px] font-semibold">{priceTag(s.tag)}</p>
-            </div>
-          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button
+            type="button"
+            onClick={onRead}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-foreground px-6 text-[16px] font-semibold text-background transition-smooth hover:bg-foreground/90"
+          >
+            {HISTORY.button} · {HOME_PRICE} <ArrowRight className="h-4 w-4" />
+          </button>
+          <Link to="/house/history/sample" onClick={onSample} className="min-h-[44px] content-center text-[15px] font-semibold underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground">
+            {HISTORY.sample}
+          </Link>
         </div>
       </div>
-    </section>
-  );
-}
 
-/**
- * What Haleo handles, as photo tiles. Each is a door into the tool for it, so the "ways in"
- * stop being a row of links and become the most inviting thing on the page.
- * The photos are illustrations, never customers.
- */
-export function Handles({ onOpen }: { onOpen: (id: string) => void }) {
-  const [first, ...rest] = HANDLES.tiles;
-  return (
-    <section aria-labelledby="handles">
-      <h2 id="handles" className={h2}>
-        {HANDLES.title}
-      </h2>
-      <p className={turn}>{HANDLES.turn}</p>
-      <ul className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-4 md:grid-rows-2 md:gap-4">
-        <li className="col-span-2 md:row-span-2">
-          <Tile tile={first} big onOpen={onOpen} />
-        </li>
-        {rest.map((t) => (
-          <li key={t.id}>
-            <Tile tile={t} onOpen={onOpen} />
-          </li>
-        ))}
-      </ul>
+      {/* The preview: three permits on screen, the rest in the PDF, exactly like the real page. */}
+      <div className="relative overflow-hidden rounded-[32px] bg-muted p-5 sm:p-10">
+        <img src="/home/papers.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <span className="absolute inset-0 bg-foreground/30" aria-hidden />
+        <figure className="relative rounded-2xl bg-card p-5 shadow-lift sm:p-6" aria-label={`${preview.label}: ${preview.title}`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={micro}>{preview.title}</span>
+            <span className="text-[12px] text-muted-foreground">{preview.label}</span>
+          </div>
+          <ol className="mt-3 divide-y divide-border">
+            {preview.rows.map((r) => (
+              <li key={r.what} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-3 text-[15px]">
+                <span className="font-semibold">
+                  <span className="mr-2 tabular-nums">{r.year}</span>
+                  {r.what}
+                </span>
+                <span className={`shrink-0 text-[14px] font-semibold ${r.done ? "text-sage" : "text-[#b4532a]"}`}>{r.state}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 rounded-xl border border-dashed border-border px-3.5 py-3 text-[14px] font-semibold">{preview.more}</p>
+        </figure>
+      </div>
     </section>
-  );
-}
-
-function Tile({ tile, big, onOpen }: { tile: (typeof HANDLES.tiles)[number]; big?: boolean; onOpen: (id: string) => void }) {
-  return (
-    <Link
-      to={tile.href}
-      onClick={() => onOpen(tile.id)}
-      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl bg-muted ${big ? "min-h-[300px] md:min-h-[460px]" : "min-h-[200px] md:min-h-[222px]"}`}
-    >
-      <img src={tile.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" aria-hidden />
-      <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-card/90 text-foreground transition-transform duration-200 group-hover:rotate-45" aria-hidden>
-        <ArrowUpRight className="h-4 w-4" />
-      </span>
-      <span className={`relative text-white ${big ? "p-6 sm:p-7" : "p-4 sm:p-5"}`}>
-        <span className={`block font-display font-medium leading-[1.1] ${big ? "text-[28px] sm:text-[36px]" : "text-[19px] sm:text-[22px]"}`}>{tile.label}</span>
-        <span className={`mt-1.5 block leading-snug text-white/80 ${big ? "max-w-[24rem] text-[16px]" : "hidden text-[14px] sm:block"}`}>{tile.line}</span>
-      </span>
-    </Link>
   );
 }
 
@@ -212,8 +169,13 @@ function StepPicture({ step }: { step: number }) {
   );
 }
 
-/** Hiring: four steps, each beside its own picture of one made-up job, so the words and the example read as one thing. */
-export function HowItWorks({ onStart }: { onStart: () => void }) {
+/**
+ * Step 2, the $49, only when there's a job. Four steps with one made-up kitchen: a 2×2
+ * storyboard from md up, cards you swipe on a phone (so the page stays short there).
+ * What the $49 includes is folded under one line; the free side doors sit at the end.
+ */
+export function ProjectStep({ onStart, onDoor }: { onStart: () => void; onDoor: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
   return (
     <section aria-labelledby="how">
       <p className={micro}>{HOW.eyebrow}</p>
@@ -221,32 +183,80 @@ export function HowItWorks({ onStart }: { onStart: () => void }) {
         {HOW.title} <span className="text-muted-foreground">{HOW.turn}</span>
       </h2>
       <p className="mt-3 text-[15px] text-muted-foreground">{HOW.note}</p>
-      <ol className="mt-10 grid md:grid-cols-2 md:gap-x-10 md:gap-y-14 lg:gap-x-16">
+      <ol className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-10 md:grid md:snap-none md:grid-cols-2 md:gap-x-10 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 lg:gap-x-16">
         {STEPS.map((s, i) => (
-          <li
-            key={s.title}
-            className="relative pb-12 last:pb-0 md:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:left-[15px] [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-accent/50 [&:not(:last-child)]:before:content-[''] md:before:hidden"
-          >
-            <div className="flex gap-4">
-              <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-accent bg-background text-[14px] font-semibold tabular-nums">{i + 1}</span>
+          <li key={s.title} className="w-[84%] shrink-0 snap-start md:w-auto">
+            <div className="flex gap-3.5">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-accent bg-background text-[14px] font-semibold tabular-nums">{i + 1}</span>
               <div>
-                <p className="pt-0.5 font-display text-[22px] font-medium leading-snug">{s.title}</p>
-                <p className="mt-1.5 max-w-[28rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
+                <p className="pt-0.5 font-display text-[21px] font-medium leading-snug sm:text-[22px]">{s.title}</p>
+                <p className="mt-1 max-w-[28rem] text-[15px] leading-[1.45] text-muted-foreground">{s.line}</p>
               </div>
             </div>
-            <div className="mt-5 w-full max-w-[28rem] pl-12">
+            <div className="mt-4 w-full max-w-[28rem] md:mt-5 md:pl-12">
               <StepPicture step={i} />
             </div>
           </li>
         ))}
       </ol>
-      <button
-        type="button"
-        onClick={onStart}
-        className="mt-10 inline-flex min-h-[48px] items-center gap-2 rounded-full border border-foreground px-5 text-[15px] font-semibold transition-smooth hover:bg-foreground hover:text-background"
-      >
-        {PRICE.button} <ArrowRight className="h-4 w-4" />
-      </button>
+
+      {/* The $49, in one line and one button; what it includes, a tap away. */}
+      <div className="mt-10 rounded-3xl bg-card p-6 shadow-lift sm:p-8">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-display text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{PRICE.amount}</p>
+            <p className="mt-2 text-[16px] leading-snug">{PRICE.line}</p>
+            <p className="mt-0.5 text-[14px] text-muted-foreground">{PRICE.when}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onStart}
+            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[16px] font-semibold text-background transition-smooth hover:bg-foreground/90"
+          >
+            {PRICE.button} <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="mt-5 flex min-h-[44px] w-full items-center justify-between border-t border-border pt-4 text-[15px] font-semibold"
+        >
+          {PRICE.more}
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+        {open && (
+          <ul className="mt-3 grid gap-2.5 md:grid-cols-2 md:gap-x-10">
+            {PRICE.includes.map((line) => (
+              <li key={line} className="flex items-start gap-3 text-[15px] leading-snug">
+                <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+                {line}
+              </li>
+            ))}
+          </ul>
+        )}
+        {CONCIERGE.guarantee && <p className="mt-4 text-[14px] leading-snug text-muted-foreground">{CONCIERGE.guarantee}</p>}
+      </div>
+
+      {/* Free side doors, for people who arrive holding something. */}
+      <div className="mt-8">
+        <p className="text-[15px] text-muted-foreground">{DOORS.lead}</p>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {DOORS.items.map((d) => (
+            <li key={d.id}>
+              <Link
+                to={d.href}
+                onClick={() => onDoor(d.id)}
+                className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-border bg-card p-2 pr-4 transition-smooth hover:border-foreground/30"
+              >
+                <img src={d.img} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                <span className="flex-1 text-[15px] font-semibold">{d.label}</span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -353,49 +363,5 @@ export function Doubts({ onOpen }: { onOpen: (q: string) => void }) {
         ))}
       </div>
     </section>
-  );
-}
-
-/** Two prices, nothing hidden: the home's history, and the whole project. */
-export function Prices({ onHome, onProject }: { onHome: () => void; onProject: () => void }) {
-  return (
-    <section aria-labelledby="price">
-      <h2 id="price" className={h2}>
-        Two prices. <span className="text-muted-foreground">That's all of them.</span>
-      </h2>
-      <div className="mt-8 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-4">
-        <PriceCard amount={HOME_PRICE} title={PRICE_HOME.title} line={PRICE_HOME.line} includes={PRICE_HOME.includes} button={PRICE_HOME.button} onGo={onHome} />
-        <PriceCard amount={PRICE.amount} title={PRICE.title} line={PRICE.line} includes={PRICE.includes} button={PRICE.button} onGo={onProject} note={CONCIERGE.guarantee} lifted />
-      </div>
-    </section>
-  );
-}
-
-function PriceCard(p: { amount: string; title: string; line: string; includes: readonly string[]; button: string; onGo: () => void; note?: string; lifted?: boolean }) {
-  return (
-    <div className={`flex flex-col rounded-3xl bg-card p-6 sm:p-8 ${p.lifted ? "shadow-lift" : "border border-border"}`}>
-      <p className={micro}>{p.title}</p>
-      {/* The price may go past the 26px cap (docs/design-values.md). */}
-      <p className="mt-3 font-display text-[56px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{p.amount}</p>
-      <p className="mt-3 text-[16px] leading-snug text-muted-foreground">{p.line}</p>
-      <ul className="mt-6 flex-1 space-y-2.5 border-t border-border pt-6">
-        {p.includes.map((line) => (
-          <li key={line} className="flex items-start gap-3 text-[15px] leading-snug">
-            <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-            {line}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={p.onGo}
-        className={`mt-7 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-[16px] font-semibold transition-smooth ${
-          p.lifted ? "bg-foreground text-background hover:bg-foreground/90" : "border border-foreground hover:bg-foreground hover:text-background"
-        }`}
-      >
-        {p.button} <ArrowRight className="h-4 w-4" />
-      </button>
-      {p.note && <p className="mt-3 text-[14px] leading-snug text-muted-foreground">{p.note}</p>}
-    </div>
   );
 }

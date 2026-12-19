@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, DISCLAIMER, EXAMPLE, FAQ, HANDLES, HERO, HOUSE_NOTES, HOW, LANES, NEVER, NEW_KID, OLD_WAY, PRICE, PRICE_HOME, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, DISCLAIMER, DOORS, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, NEVER, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -7,8 +7,9 @@ import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
 const all = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(all) : v && typeof v === "object" ? Object.values(v).flatMap(all) : [];
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
-const heroLines = Object.values(HERO).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
-const page = all([BRAND, heroLines, HOUSE_NOTES, LANES, HANDLES, OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE_HOME, PRICE, FAQ, DISCLAIMER]);
+const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
+const heroLines = priced(HERO);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, DOORS, FAQ, DISCLAIMER]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -23,7 +24,7 @@ describe("homepage copy", () => {
     // The home's history price is never typed into the copy: it comes from the catalog.
     expect(HERO.turn(priceLabel("home"))).toBe("Read yours for $4.99.");
     expect(CATALOG.home.cents).toBe(499);
-    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual(["Read yours for $4.99.", "Peek for free. $4.99 once opens the full history, with every city document."]);
+    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual(["Read yours for $4.99.", "Peek for free. $4.99 once opens the full history, with every city document.", "$4.99 once. Free to peek first."]);
   });
 
   it("keeps the refund promise only while the offer makes it", () => {
@@ -32,12 +33,12 @@ describe("homepage copy", () => {
   });
 
   it("leaves the decision with the homeowner", () => {
-    expect(LANES.title).toMatch(/^You decide/);
     expect(STEPS[STEPS.length - 1].line).toMatch(/You decide/);
   });
 
   it("labels the examples as made up", () => {
     expect(HOUSE_NOTES.label).toMatch(/made-up/i);
+    expect(HISTORY.preview.label).toMatch(/made-up/i);
     expect(EXAMPLE.label).toMatch(/made-up/i);
     expect(BID_EXAMPLE.label).toMatch(/made-up/i);
     expect(SCOPE_EXAMPLE.label).toMatch(/made-up/i);
@@ -76,12 +77,19 @@ describe("homepage voice", () => {
     expect(`${HOW.title} ${HOW.turn}`).toBe("The contractor knows the job. Now you can too.");
   });
 
-  it("invites the curious, not only people with a project", () => {
-    expect(HERO.curious).toMatch(/No project needed/);
+  it("groups the offer as two steps: the $4.99 history first, the $49 only when there's a job", () => {
+    expect(HISTORY.eyebrow).toMatch(/^Step 1/);
+    expect(HOW.eyebrow).toMatch(/^Step 2/);
+    expect(DOORS.items.every((d) => d.href.startsWith("/") && d.img.startsWith("/home/"))).toBe(true);
   });
 
-  it("sends every tile somewhere real", () => {
-    expect(HANDLES.tiles.every((t) => t.href.startsWith("/") && t.img.startsWith("/home/"))).toBe(true);
+  it("draws the history preview like the real page: three on screen, the rest in the PDF", () => {
+    expect(HISTORY.preview.rows).toHaveLength(3);
+    expect(HISTORY.preview.more).toMatch(/in your PDF\.$/);
+  });
+
+  it("keeps clichés off the page", () => {
+    expect(page.filter((l) => /curious counts|receipts, not ratings|won't miss the old way/i.test(l))).toEqual([]);
   });
 
   it("takes bids apart and says what to do, never just 'reads' them", () => {
@@ -89,8 +97,9 @@ describe("homepage voice", () => {
     expect(STEPS[2].line).toMatch(/what to do/);
   });
 
-  it("names the LLMs people already use, and never calls anything a chatbot", () => {
-    expect(WHY.friend).toMatch(/ChatGPT reads your quote/);
+  it("names no other product, and never calls anything a chatbot", () => {
+    expect(page.filter((l) => /chatgpt|claude\b|gemini/i.test(l))).toEqual([]);
+    expect(WHY.friend).toMatch(/your house, your quote and your contractor's record/);
     expect(page.filter((l) => /chatbot/i.test(l))).toEqual([]);
   });
 
