@@ -1,4 +1,4 @@
-// The $19 they already paid, shown as part of "we take it from here": three
+// What they already paid for the history, shown as part of "we take it from here": three
 // lines like a receipt, so the next step reads as the difference, not a new
 // price. Shown only when the credit is real (projectCredit: a paid Stripe
 // unlock of this home), and the checkout applies the same credit.

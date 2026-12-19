@@ -2,11 +2,27 @@
 
 ## What it's for
 
-Haleo reads what a homeowner can't easily read: the city's permit records and every bid they get. The page leads with that job, not with the records.
+Haleo is **your permit sidekick in San José**: everything a homeowner needs from what the city knows about their house, from "I wonder what's been done to this place" to the final sign-off. The hook is the one thing anyone with a home can try in a minute, project or not: **"Every house keeps a diary. Read yours for $4.99."** Peeking is free; $4.99 once opens the full history with every city document.
 
-In five seconds a visitor should know three things: **what Haleo does for them** ("The contractor knows the job. Now you can too."), **what it costs** ("$49 once, for the whole project. Your shortlist takes seconds, and it's free to see."), and **what they'd get** (a made-up quote, taken apart, beside the promise).
+In five seconds a visitor should know three things: **what Haleo does** (reads your home's permit history, then helps with whatever comes next), **what it costs** ($4.99 for the history, $49 for a whole project, nothing else), and **that it's for them even without a project** ("No project needed. Curious counts.").
 
-**Voice.** Personal and plain, and Haleo is always the one doing the reading ("Haleo reads each one in minutes", "Haleo drafts the questions"). Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page. The power shows in what it finds, not in how it's built.
+**Voice.** A friend who cares, telling you something that matters. Haleo is always the one doing the digging. Nobody should think they're hiring a person, and nobody should read "automated" either: the word is banned on this page.
+
+## Tenth pass: permit sidekick, $4.99, and a page that shows instead of tells (Dec 2026)
+
+Inspired by how Honey Homes fits a lot of content on a page without it feeling wordy (photos that feel human, a clear overview of the service, what they handle, "members don't go back"), made our own:
+
+1. **Hero:** an inline address box (street, ZIP, one button) that goes straight to `/house?street=…&zip=…`. Beside it, a photo of a made-up house with three notes pinned on ("Built 1958 · 14 permits on file", "1987 addition: on the record", "2009 bathroom: no final inspection"), labelled *Made-up example*. The $49 project is one quiet link under it.
+2. **You decide. Haleo does the digging** (`Lanes`): a swimlane of five stages (know your house, plan, hire, build, close out), your row and Haleo's, with what each stage costs on the stage. A grid on a laptop, swipe cards on a phone.
+3. **What Haleo handles** (`Handles`): a photo bento, one big tile and four small, each a door into its tool (`/house`, `/roast`, `/shortlist`, `/watch`). Replaces the row of "free ways in" links. Photos are illustrations (generated), never customers.
+4. **Hiring someone?** keeps the founder's headline, "The contractor knows the job. Now you can too.", over the four-step made-up kitchen.
+5. **You won't miss the old way** (`OldWay`): the old way crossed out beside the Haleo way, then the line to tell a friend. Replaces the Why Haleo comparison.
+6. **We're the new kid on the block** (`NewKid`): the one dark band, edge to edge, with a "Made in San José" sticker and four promises (no sponsors; receipts, not ratings; one city done properly; built by a homeowner), and a mailto to tell us what we got wrong.
+7. **Fair questions**, now with "Why is my home's history so cheap?", then **two prices** side by side.
+
+Name: "Permit Sidekick". PermitPal is taken by an existing product; "sidekick" says on your side and helpful, without claiming to be an expert. It lives in one place (`BRAND` in `homeCopy.ts`).
+
+Events: `home_history_started {from: hero | sticky | price, has_address}`, `home_tile_opened {tile}`, plus the existing `home_start_project {from: hero | how | price}` and `home_faq_opened`. The metric this should move: homepage → `/house` lookups, and lookups → $4.99 unlocks (`checkout_started` and `checkout_granted` with kind home), then unlocks → `/find` starts.
 
 ## Eighth pass: a picture for every step (Dec 2026)
 

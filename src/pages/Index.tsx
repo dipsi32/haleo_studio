@@ -1,15 +1,17 @@
-// The homepage: Haleo is on the homeowner's side from "I want to remodel" to
-// "I signed with confidence". The permit records are one of the tools, not the pitch.
+// The homepage: Haleo, your permit sidekick. The hook is the one thing anyone with a home
+// can try in a minute, project or not: read your home's history (free to peek, HOME_PRICE
+// for the whole thing). Everything after it answers the next question they'd ask.
 //
 // Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
-// next, and where they leave. Everything else is cut.
-//   1. First: the promise, one sentence, one button, the price and whose side we're on.
-//      Beside it, a made-up house sketched with what the city knows about it (HouseSketch).
-//   2. The free ways in, as quiet links under it, for people already holding something.
-//   3. How it works: four steps, each beside its picture of one made-up job.
-//   4. Why Haleo: the same bid read by ChatGPT or Claude and by Haleo, and the line to tell a friend.
-//   5. Fair questions the page doesn't already answer.
-//   6. The exit: $49, what it includes, and the button.
+// next, and where they leave.
+//   1. The hook: a house keeps a diary; type your address. Beside it, a photo of a made-up
+//      house with what the city's records would say about it, pinned on.
+//   2. You decide, Haleo does the digging: the swimlane (Lanes).
+//   3. What Haleo handles: photo tiles, each a door into its tool (Handles).
+//   4. Hiring someone: one made-up job in four pictures (HowItWorks).
+//   5. The old way, crossed out, and the line to tell a friend (OldWay).
+//   6. The new kid on the block, and what we promise (NewKid, a dark band edge to edge).
+//   7. Fair questions, then two prices and nothing else.
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -17,7 +19,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -25,9 +27,9 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import HouseSketch from "@/components/home/HouseSketch";
-import { Doubts, HowItWorks, Price, WhyHaleo } from "@/components/home/HomeSections";
-import { DISCLAIMER, DOORS_LINE, HERO } from "@/lib/homeCopy";
+import { Doubts, Handles, HowItWorks, Lanes, NewKid, OldWay, Prices } from "@/components/home/HomeSections";
+import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
+import { HOME_PRICE } from "@/lib/billing";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -103,38 +105,42 @@ const Index = () => {
   );
 };
 
-const primary =
-  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 sm:w-auto";
-
-type Door = { id: string; label: string; href?: string; intent?: Intent };
-
-/** For people who arrive holding something: a quote, a name, a home. Free, one tap each.
- *  Buying and selling live in the nav (NAV.buy, NAV.sell); this page is for the remodel. */
-const DOORS: Door[] = [
-  { id: "quote", label: "Check a quote", href: NAV.quote.href },
-  { id: "names", label: "Check names from neighbors", href: NAV.names.href },
-  { id: "house", label: "Look up a home's permits", intent: "look" },
-];
+const wrap = "mx-auto max-w-6xl px-5 sm:px-6";
+const gap = "mt-20 lg:mt-32";
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = (from: "hero" | "sticky" | "price") => {
+  const start = (from: "hero" | "how" | "price") => {
     track("home_start_project", { from });
     onChoose("project");
   };
+  // The hook: their address, straight to their home's history on /house (free to look up).
+  const [street, setStreet] = useState("");
+  const [zip, setZip] = useState("");
+  const streetInput = useRef<HTMLInputElement>(null);
+  const readHistory = (from: "hero" | "price") => {
+    const s = street.trim();
+    const z = zip.trim();
+    track("home_history_started", { from, has_address: Boolean(s) });
+    const q = new URLSearchParams();
+    if (s) q.set("street", s);
+    if (/^\d{5}$/.test(z)) q.set("zip", z);
+    navigate(q.toString() ? `/house?${q}` : "/house");
+  };
+
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
-  // button has scrolled away, the same button waits at the bottom of the screen.
-  const heroButton = useRef<HTMLButtonElement>(null);
-  // It steps aside at the price, which has its own button, and stays aside below it.
+  // address box has scrolled away, a button that brings you back to it waits at the bottom.
+  const hero = useRef<HTMLFormElement>(null);
+  // It steps aside at the prices, which have their own buttons, and stays aside below them.
   const price = useRef<HTMLDivElement>(null);
   // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
-  // past the price without it ever intersecting, and the bar would stay up.
+  // past the prices without them ever intersecting, and the bar would stay up.
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const el = heroButton.current;
+      const el = hero.current;
       const end = price.current;
       if (!el || !end) return;
       setSticky(el.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > window.innerHeight);
@@ -151,89 +157,155 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+  const backToBox = () => {
+    track("home_history_started", { from: "sticky", has_address: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => streetInput.current?.focus({ preventScroll: true }), 350);
+  };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-6 md:pt-10 lg:pb-28 lg:pt-14">
+    <div className="pb-20 lg:pb-28">
       <div
         aria-hidden={!sticky}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-all duration-200 ease-out lg:hidden ${
           sticky ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
         }`}
       >
-        <button type="button" tabIndex={sticky ? 0 : -1} onClick={() => start("sticky")} className={primary}>
-          {HERO.button} <ArrowRight className="h-4 w-4" />
+        <button type="button" tabIndex={sticky ? 0 : -1} onClick={backToBox} className={primary}>
+          {HERO.sticky} <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">
-          {HERO.sticky}
-        </p>
+        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
       </div>
 
-      {/* The promise and the one thing to do, beside what they'd get. */}
-      <section className="grid gap-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-16">
+      {/* The hook, and the one thing to do: type your address. Beside it, a house with its diary pinned on. */}
+      <section className={`${wrap} grid gap-10 pt-6 md:pt-10 lg:grid-cols-[1.1fr_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pt-14`}>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{HERO.eyebrow}</p>
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] font-semibold">
+            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> {HERO.eyebrow}
+          </p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
-          <h1 className="mt-4 text-balance font-display text-[36px] font-medium leading-[1.04] tracking-[-0.02em] sm:text-[46px] lg:text-[54px]">
-            {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
+          <h1 className="mt-5 text-balance font-display text-[44px] font-medium leading-[0.98] tracking-[-0.025em] sm:text-[60px] lg:text-[72px]">
+            {HERO.title} <span className="block text-muted-foreground">{HERO.turn(HOME_PRICE)}</span>
           </h1>
-          <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[18px]">{HERO.sub}</p>
-          <button ref={heroButton} type="button" onClick={() => start("hero")} className={`${primary} mt-8`}>
-            {HERO.button} <ArrowRight className="h-4 w-4" />
-          </button>
-          <div className="mt-4 space-y-1.5 text-[14px] leading-snug">
-            <p className="text-muted-foreground">
-              <span className="font-semibold text-foreground">{HERO.priceLead}</span> {HERO.priceRest}
-            </p>
-            <p className="flex items-start gap-1.5 font-semibold">
-              <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-sage" aria-hidden /> {HERO.side}
-            </p>
-          </div>
+          <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.sub}</p>
 
-          {/* The free ways in, for people already holding something: quiet links, not more buttons. */}
-          <nav aria-label="Free ways in" className="mt-10 max-w-[36rem] border-t border-border pt-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{DOORS_LINE}</p>
-            <ul className="mt-2 flex flex-wrap gap-x-5">
-              {DOORS.map((d) => (
-                <li key={d.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      track("home_door_chosen", { door: d.id });
-                      if (d.intent) onChoose(d.intent);
-                      else if (d.href) navigate(d.href);
-                    }}
-                    className="inline-flex min-h-[44px] items-center text-[15px] font-semibold underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground"
-                  >
-                    {d.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <form
+            ref={hero}
+            onSubmit={(e) => {
+              e.preventDefault();
+              readHistory("hero");
+            }}
+            className="mt-8 flex max-w-[36rem] flex-col gap-2 rounded-[28px] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full"
+          >
+            <label className="sr-only" htmlFor="hero-street">
+              {HERO.street}
+            </label>
+            <input
+              id="hero-street"
+              ref={streetInput}
+              value={street}
+              onChange={(e) => setStreet(e.target.value)}
+              placeholder={HERO.street}
+              autoComplete="address-line1"
+              className="min-h-[52px] min-w-0 flex-1 rounded-full bg-transparent px-4 text-[16px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-accent/40"
+            />
+            <span className="mx-4 h-px bg-border sm:mx-0 sm:h-7 sm:w-px" aria-hidden />
+            <label className="sr-only" htmlFor="hero-zip">
+              {HERO.zip}
+            </label>
+            <input
+              id="hero-zip"
+              value={zip}
+              onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
+              placeholder={HERO.zip}
+              inputMode="numeric"
+              autoComplete="postal-code"
+              className="min-h-[52px] rounded-full bg-transparent px-4 text-[16px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-accent/40 sm:w-[5.5rem]"
+            />
+            <button type="submit" className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[16px] font-semibold text-background transition-smooth hover:bg-foreground/90">
+              {HERO.button} <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+          <p className="mt-3 max-w-[36rem] px-2 text-[14px] leading-snug text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px]">
+            <span className="rounded-full bg-accent/15 px-3 py-1.5 font-semibold">{HERO.curious}</span>
+            <span className="text-muted-foreground">
+              {HERO.project}{" "}
+              <button type="button" onClick={() => start("hero")} className="font-semibold text-foreground underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground">
+                {HERO.projectLink}
+              </button>
+            </span>
+          </div>
         </motion.div>
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.08, ease: "easeOut" }}>
-          <HouseSketch />
+
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.08, ease: "easeOut" }}>
+          <HousePhoto />
         </motion.div>
       </section>
 
-      <div className="mt-20 lg:mt-28">
-        <HowItWorks />
+      <div className={`${wrap} ${gap}`}>
+        <Lanes />
       </div>
 
-      <div className="mt-20 lg:mt-28">
-        <WhyHaleo />
+      <div className={`${wrap} ${gap}`}>
+        <Handles onOpen={(tile) => track("home_tile_opened", { tile })} />
       </div>
 
-      <div className="mt-20 lg:mt-28">
+      <div className={`${wrap} ${gap}`}>
+        <HowItWorks onStart={() => start("how")} />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
+        <OldWay />
+      </div>
+
+      <div className={gap}>
+        <NewKid />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
         <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
       </div>
 
-      {/* The exit: the price and the one button, the thing they'll remember. */}
-      <div ref={price} className="mt-20 lg:mt-28">
-        <Price onStart={() => start("price")} />
+      {/* The exit: two prices, nothing hidden, each with its button. */}
+      <div ref={price} className={`${wrap} ${gap}`}>
+        <Prices onHome={() => readHistory("price")} onProject={() => start("price")} />
       </div>
     </div>
   );
 }
+
+/**
+ * The hero picture: a photo of a made-up house with what the city's records would say
+ * about it, pinned on like sticky notes. Labelled as made up, because it is.
+ */
+function HousePhoto() {
+  const spots = ["left-3 top-12 sm:-left-6 sm:top-[14%]", "right-3 top-[44%] sm:-right-6", "left-3 bottom-[10%] sm:-left-4"];
+  return (
+    <figure className="relative mx-auto max-w-[30rem]" aria-label={`${HOUSE_NOTES.label}: ${HOUSE_NOTES.notes.join(". ")}`}>
+      <div className="overflow-hidden rounded-[32px] bg-muted shadow-lift">
+        <img src="/home/house.jpg" alt="" width={1000} height={1250} className="aspect-square h-full w-full object-cover sm:aspect-[4/5]" />
+      </div>
+      <span className="absolute right-4 top-4 rounded-full bg-background/90 px-2.5 py-1 text-[12px] font-semibold text-muted-foreground backdrop-blur">{HOUSE_NOTES.label}</span>
+      {HOUSE_NOTES.notes.map((n, i) => (
+        <motion.span
+          key={n}
+          aria-hidden
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.3 + i * 0.15, ease: "easeOut" }}
+          className={`absolute flex max-w-[15rem] items-center gap-2 rounded-2xl bg-card px-3.5 py-2.5 text-[14px] font-semibold leading-snug shadow-lift ${spots[i]} ${i === 2 ? "border border-accent/60" : ""}`}
+        >
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 2 ? "bg-accent" : "bg-sage"}`} />
+          {n}
+        </motion.span>
+      ))}
+    </figure>
+  );
+}
+
+const primary =
+  "inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 sm:w-auto";
 
 export default Index;
