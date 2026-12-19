@@ -8,33 +8,107 @@
 // a promised saving, and the word "automated".
 import type { QuoteTerms } from "../../supabase/functions/_shared/quoteVerdict";
 
-export const HERO = {
-  eyebrow: "Hiring a contractor in San José",
-  title: "The contractor knows the job.",
-  turn: "Now you can too.",
-  sub: "Haleo takes apart every bid you get, checks it against the city's records, and writes what to send back. You make every decision.",
-  priceLead: "$49 once, for the whole project.",
-  priceRest: "Your shortlist is free to see.",
-  button: "Start with my project",
-  sticky: "$49 once. Your shortlist is free to see.",
-  /** Said right under the button: whose side Haleo is on. */
-  side: "Contractors can't pay to be on your list, or to change what Haleo tells you.",
+/** What Haleo is, in two words people already know. One place, so a rename is one line. */
+export const BRAND = {
+  name: "Haleo",
+  role: "Permit Sidekick",
+  line: "Your permit sidekick in San José",
 };
 
 /**
- * The hero's picture (components/home/HouseSketch.tsx): a made-up house with what the
- * city's records say pinned to it, in order. Each note is something /house shows today:
- * the permit history, and an expired permit that never got its final inspection.
+ * The hook: anyone with a home, project or not. Peek free on /house; the price opens the
+ * full history with every document (HOME_PRICE, billing.ts). The price lives in the
+ * catalog, so these words take it as a parameter rather than repeat a number that could drift.
  */
-export const HOUSE_SKETCH = {
+export const HERO = {
+  eyebrow: BRAND.line,
+  title: "Every house keeps a diary.",
+  turn: (price: string) => `Read yours for ${price}.`,
+  sub: "Every permit the city has on your home: what was built, who built it, and what never got its final inspection. In plain words, in about a minute.",
+  button: "Read my home's story",
+  street: "Your street address",
+  zip: "ZIP",
+  fine: (price: string) => `Peek for free. ${price} once opens the full history, with every city document.`,
+  /** A permission slip, not a pitch: plenty of people will want this without a project. */
+  curious: "No project needed. Curious counts.",
+  project: "Planning a project?",
+  projectLink: "Start with my project",
+  sticky: "Read my home's story",
+};
+
+/**
+ * The hero photo's notes: what the city's records say about a made-up house, pinned to it.
+ * Each is something /house shows today: the permit history, and an expired permit that
+ * never got its final inspection.
+ */
+export const HOUSE_NOTES = {
   label: "Made-up example",
-  title: "Your house, as the city knows it",
-  notes: [
-    { text: "Built in 1958. 14 permits on file.", so: "We went through every one." },
-    { text: "The 1987 addition is on the city's record.", so: "Good to know before anyone opens a wall." },
-    { text: "2009 bathroom: the permit expired before its final inspection.", so: "Worth closing out." },
-    { text: "The kitchen: your next job.", so: "Now you walk into every bid knowing the house." },
+  notes: ["Built 1958 · 14 permits on file", "1987 addition: on the record", "2009 bathroom: no final inspection"],
+};
+
+/**
+ * What Haleo handles, start to finish, as a swimlane: what you do and what Haleo does at
+ * each stage. Your lane stays tiny on purpose. Each Haleo cell runs today.
+ */
+export const LANES = {
+  title: "You decide. Haleo does the digging.",
+  turn: "From the first \u201cI wonder\u201d to the final sign-off.",
+  you: "You",
+  haleo: "Haleo",
+  stages: [
+    { name: "Know your house", you: "Type your address", haleo: "Pulls every permit on file and flags any that never got a final inspection", tag: "home" },
+    { name: "Plan the job", you: "Snap a few photos", haleo: "Writes the scope, so every contractor bids on the same job", tag: "project" },
+    { name: "Hire right", you: "Pick who to call", haleo: "Finds who's built it nearby, checks license, bond and workers' comp, and takes every bid apart", tag: "project" },
+    { name: "While they build", you: "Get on with life", haleo: "Watches your permit and tells you when the city updates it", tag: "project" },
+    { name: "Close it out", you: "Book the final", haleo: "Shows what's still open, so the next buyer doesn't find it first", tag: "home" },
   ],
+} as const;
+
+/** The things Haleo handles, as picture tiles. Each is a door: the free ways in live here now. */
+export const HANDLES = {
+  title: "What Haleo handles",
+  turn: "Start with whatever you're holding today.",
+  tiles: [
+    { id: "history", label: "Your home's history", line: "Every permit, inspection and sign-off, in plain words.", img: "/home/papers.jpg", href: "/house" },
+    { id: "quote", label: "A quote you're unsure about", line: "Taken apart: what's missing, what's off, what to ask.", img: "/home/bid.jpg", href: "/roast" },
+    { id: "names", label: "Names from a neighbor", line: "License, bond and workers' comp, checked with the state.", img: "/home/tools.jpg", href: "/shortlist" },
+    { id: "watch", label: "A permit in progress", line: "Haleo tells you when the city moves it.", img: "/home/framing.jpg", href: "/watch" },
+    { id: "ground", label: "What's under your street", line: "Fire, flood and earthquake maps for your address.", img: "/home/street.jpg", href: "/house" },
+  ],
+} as const;
+
+/** The old way, crossed out, beside the Haleo way. Each Haleo line runs today. */
+export const OLD_WAY = {
+  title: "You won't miss the old way.",
+  oldLabel: "The old way",
+  newLabel: "With Haleo",
+  old: [
+    "Asking a 40-reply neighborhood thread who's any good",
+    "Pasting a quote into ChatGPT and hoping it knows your house",
+    "Hearing about the 2009 permit for the first time in escrow",
+  ],
+  now: [
+    "Three names with recent permits like yours, nearby",
+    "Every bid taken apart and checked against the city's records",
+    "Your home's history before anyone opens a wall",
+  ],
+};
+
+/** The new kid, saying so: humble, specific, and on the homeowner's side. */
+export const NEW_KID = {
+  eyebrow: "Hello, neighbor",
+  title: "We're the new kid on the block.",
+  turn: "So here's what we promise, in writing.",
+  /** On a round sticker: two lines, broken where you'd say it. */
+  stamp: "Made in\nSan José",
+  promises: [
+    { title: "No sponsors.", line: "Contractors can't pay to be on your list, or to change what Haleo tells you." },
+    { title: "Receipts, not ratings.", line: "Every fact says where it came from: the city, the state, or the contractor's own words." },
+    { title: "One city, done properly.", line: "San José only, for now. We'd rather know one city's records deeply than every city's badly." },
+    { title: "Built by a homeowner.", line: "Someone who lived through a big remodel, and wanted this on day one." },
+  ],
+  ask: "Spot something we got wrong? Tell us.",
+  email: "hello@haleo.studio",
 };
 
 /** Step 2's picture: a made-up shortlist. The bid read has its own example (BID_EXAMPLE). */
@@ -52,8 +126,10 @@ export const EXAMPLE = {
 };
 
 export const HOW = {
-  title: "How it works",
-  turn: "From your idea to a signed contract.",
+  /** The founder's headline, where it fits best: the hiring story. */
+  eyebrow: "Hiring someone?",
+  title: "The contractor knows the job.",
+  turn: "Now you can too.",
   /** Under the title: the four pictures are one made-up job, so they read as a story. */
   note: "Follow one made-up kitchen, start to finish.",
 };
@@ -107,39 +183,26 @@ export const BID_EXAMPLE = {
   } satisfies QuoteTerms,
 };
 
-/**
- * Why Haleo: the one thing an LLM can't do. ChatGPT or Claude reads the pages you
- * paste; Haleo also reads the public records behind them. Shown, not claimed: the same
- * made-up bid (Contractor B), with what only the records say. (The house's own record is the hero's sketch.) Each is something
- * Haleo shows today: the license board check (docs/license-bond-comp.md), the city record
- * (docs/contractor-city-record.md), the home's permit history, and permit alerts.
- */
+/** The difference in one sentence someone can repeat to a friend. Sits under the old way. */
 export const WHY = {
-  title: "Why Haleo",
-  /** The friend line below says the difference; this only sets up the picture. */
-  turn: "The same made-up bid. Here's what each one finds.",
-  llm: {
-    who: "ChatGPT or Claude",
-    line: "Reads Contractor B's bid.",
-    more: "The price, the payments, what's left out. Useful, and that's where it stops.",
-  },
-  haleo: {
-    who: "Haleo",
-    line: "Takes the bid apart, then checks the records behind it.",
-    finds: [
-      { fact: "Contractor B's workers' comp policy ends before your job would start.", source: "State license board" },
-      { fact: "2 of their permits expired before the city signed off.", source: "City of San José" },
-    ],
-    after: "And after you sign, when the city updates your permit, Haleo tells you.",
-  },
   friend: "The short version for a friend: ChatGPT reads your quote. Haleo reads your quote, your house, and your contractor's record.",
-  note: "Built by a homeowner who lived through a big remodel.",
 };
 
-/** The free ways in, for people who arrive holding something. One line, under the promise. */
-export const DOORS_LINE = "Already holding something? Start free";
+/** The small price: a home's history. The amount comes from the catalog (HOME_PRICE). */
+export const PRICE_HOME = {
+  title: "Your home's history",
+  line: "For anyone with a house, and a little curiosity.",
+  includes: [
+    "Every permit the city has on file, in plain words",
+    "What passed inspection, and what never got its final",
+    "A link to each of the city's documents",
+    "Saved as a PDF, yours to keep",
+  ],
+  button: "Read my home's story",
+};
 
 export const PRICE = {
+  title: "Your whole project",
   amount: "$49",
   line: "One fee, from your first idea to the signed contract.",
   includes: [
@@ -163,6 +226,10 @@ export const NAMES_LINE =
 
 /** The doubts a careful first-timer has that the page above doesn't already answer. */
 export const FAQ = [
+  {
+    q: "Why is my home's history so cheap?",
+    a: "The records are public. What you pay for is the work: Haleo pulls every permit on your home, puts them in order and says what each one means. Peeking is free, so you'll see whether there's anything there before you pay.",
+  },
   {
     q: "How is all this only $49?",
     a: "Haleo does the digging that used to take evenings: every permit on your home and on theirs, and every page of every bid, in minutes. That's why it's one fee for the project, never a cut of the job.",

@@ -132,13 +132,13 @@ describe("subscriptionRow", () => {
 
 describe("CATALOG", () => {
   it("uses the lookup keys and prices in docs/billing.md", () => {
-    expect(CATALOG.home).toMatchObject({ lookupKey: "haleo_homeowner_permit_unlock_19", role: "homeowner", mode: "payment", cents: 1900 });
+    expect(CATALOG.home).toMatchObject({ lookupKey: "haleo_homeowner_home_history_499", role: "homeowner", mode: "payment", cents: 499 });
     expect(CATALOG.realtor).toMatchObject({ lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", cents: 9900 });
     expect(CATALOG.lead).toMatchObject({ lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", cents: 19900 });
     expect(CATALOG.project).toMatchObject({ lookupKey: "haleo_homeowner_take_it_from_here_49", role: "homeowner", mode: "payment", cents: 4900 });
   });
   it("shows whole-dollar prices without cents", () => {
-    expect(priceLabel("home")).toBe("$19");
+    expect(priceLabel("home")).toBe("$4.99");
     expect(priceLabel("realtor")).toBe("$99");
     expect(priceLabel("lead")).toBe("$199");
   });
@@ -150,14 +150,16 @@ describe("CATALOG", () => {
 
 describe("projectCredit", () => {
   it("takes what they paid for the history off 'we take it from here'", () => {
+    expect(projectCredit({ source: "stripe", amount: 499 })).toBe(499);
+    // Someone who paid the old $19 keeps their $19 toward the project.
     expect(projectCredit({ source: "stripe", amount: 1900 })).toBe(1900);
-    expect(centsLabel(CATALOG.project.cents - projectCredit({ source: "stripe", amount: 1900 }))).toBe("$30");
+    expect(centsLabel(CATALOG.project.cents - projectCredit({ source: "stripe", amount: 499 }))).toBe("$44.01");
   });
-  it("never credits a free unlock or more than the history's price", () => {
+  it("never credits a free unlock or more than the project", () => {
     expect(projectCredit({ source: "admin", amount: 0 })).toBe(0);
     expect(projectCredit({ source: "code", amount: 0 })).toBe(0);
     expect(projectCredit({ source: "coupon", amount: 0 })).toBe(0);
-    expect(projectCredit({ source: "stripe", amount: 99999 })).toBe(CATALOG.home.cents);
+    expect(projectCredit({ source: "stripe", amount: 99999 })).toBe(CATALOG.project.cents);
     expect(projectCredit(null)).toBe(0);
   });
 });

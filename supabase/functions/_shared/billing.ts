@@ -12,7 +12,9 @@ export type BillingRole = "homeowner" | "realtor" | "contractor";
  * `cents` is for showing the price in the app; Stripe's price is what's charged.
  */
 export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole; mode: "payment" | "subscription"; label: string; cents: number }> = {
-  home: { lookupKey: "haleo_homeowner_permit_unlock_19", role: "homeowner", mode: "payment", label: "Homeowner Permit Unlock", cents: 1900 },
+  // $4.99: a new lookup key on purpose, so checkout fails loudly until the $4.99 price exists in Stripe,
+  // rather than charging the old $19 while the app says $4.99 (docs/billing.md).
+  home: { lookupKey: "haleo_homeowner_home_history_499", role: "homeowner", mode: "payment", label: "Your home's history", cents: 499 },
   realtor: { lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", label: "Realtor Pro Subscription", cents: 9900 },
   lead: { lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", label: "Contractor Remodel Lead", cents: 19900 },
   // /find: we reach the contractors, line up their bids, unlock the home's history (docs/concierge.md).
@@ -33,14 +35,15 @@ export function centsLabel(cents: number): string {
 
 /**
  * "We take it from here" includes the home's history. Someone who already paid
- * for that history pays only the difference: what they paid for it comes off,
- * never more than the history's price. Free unlocks (admin, a code, a 100%-off
+ * for that history pays only the difference: what they paid for it comes off
+ * (someone who paid the old $19 keeps their $19), never more than the project.
+ * Free unlocks (admin, a code, a 100%-off
  * coupon) earn no credit. The checkout applies it (billing-checkout); the app
  * shows it (TakeItFromHere, the history page's PlanWork).
  */
 export function projectCredit(unlock: { source?: string | null; amount?: number | null } | null | undefined): number {
   if (!unlock || unlock.source !== "stripe") return 0;
-  return Math.max(0, Math.min(unlock.amount ?? 0, CATALOG.home.cents, CATALOG.project.cents));
+  return Math.max(0, Math.min(unlock.amount ?? 0, CATALOG.project.cents));
 }
 
 const SUFFIX: Record<string, string> = { avenue: "ave", av: "ave", street: "st", drive: "dr", road: "rd", court: "ct", lane: "ln", boulevard: "blvd", place: "pl", circle: "cir", terrace: "ter", parkway: "pkwy" };
