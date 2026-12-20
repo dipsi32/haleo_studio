@@ -23,6 +23,7 @@ import Find from "./pages/Find";
 import HouseHistory from "./pages/HouseHistory";
 import HouseHistorySample from "./pages/HouseHistorySample";
 import House from "./pages/House";
+import QuakeReady from "./pages/QuakeReady";
 import PermitWatch from "./pages/PermitWatch";
 import ShareIn from "./pages/ShareIn";
 import ResetPassword from "./pages/ResetPassword.tsx";
@@ -148,6 +149,8 @@ const App = () => (
             {/* Free lookup: every permit on file for a San Jose home */}
             <Route path="/house" element={<House />} />
             {/* House Wrapped's share link: the lookup, then the story plays */}
+            {/* The quake check a neighbor was sent: their address, then their house's quake card */}
+            <Route path="/quake-ready" element={<QuakeReady />} />
             <Route path="/wrapped" element={<Navigate to="/house?wrap=1&ref=wrapped" replace />} />
             {/* A house's birth certificate: printable, frameable */}
             {/* The home's full history, unlocked: one PDF (Homeowner Permit Unlock) */}

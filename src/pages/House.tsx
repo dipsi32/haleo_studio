@@ -257,6 +257,7 @@ export default function House() {
               onCheck={checkContractor}
               onAnother={another}
               autoWrap={wrap}
+              focus={params.get("focus")}
             />
           </div>
         )}

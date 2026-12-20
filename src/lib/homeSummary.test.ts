@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { homeRecord, type RecordPermitIn, type RecordRow } from "./homeRecord";
 import { homeSummary, plainName, sizeOf } from "./homeSummary";
+import { coverRead, quakeRead } from "./homeReady";
+import type { GroundRow } from "./houseReport";
 
 const now = new Date("2026-12-08T12:00:00Z");
 const P = (description: string, issued: string, state: "done" | "expired" | "underway", contractor: string | null = null): RecordPermitIn => ({
@@ -106,5 +108,30 @@ describe("names the job the way the city labelled it", () => {
     const s = homeSummary({ rows: [row], reader: "owner" });
     expect(s.sub).toMatch(/EV charger/);
     expect(s.sub).not.toMatch(/heating/);
+  });
+});
+
+describe("homeSummary with the house-ready cards", () => {
+  const row = (what: string, year: number, state: RecordRow["state"]): RecordRow => ({
+    permit: null, year, what, state, stateLabel: "", contractor: null, signoffs: [], contractors: [], docs: [],
+    detail: { type: null, description: null, issued: null, finaled: null, valuation: null, inspections: [], applied: null, expires: null },
+  });
+  const ground: GroundRow[] = [{ id: "seismic", map: "", status: "clear", title: "No liquefaction or landslide zone", meaning: "", source: "California Geological Survey", href: "" }];
+
+  it("leads with the quake, then the unfinished permit, then the insurance gap: never more than three", () => {
+    const rows = [row("Bathroom remodel", 2009, "expired"), row("Building permit", 1960, "finaled"), row("Water heater", 2020, "in_progress")];
+    const quake = quakeRead({ rows, ground, zip: "95124" });
+    const s = homeSummary({ rows, reader: "owner", ready: { quake, cover: coverRead({ ground, quake }) } });
+    expect(s.steps.map((x) => x.id)).toEqual(["quake", "close", "watch"]);
+    const calm = [row("Building permit", 1960, "finaled")];
+    const q2 = quakeRead({ rows: calm, ground, zip: "95124" });
+    expect(homeSummary({ rows: calm, reader: "owner", ready: { quake: q2, cover: coverRead({ ground, quake: q2 }) } }).steps.map((x) => x.id)).toEqual(["quake", "cover"]);
+  });
+
+  it("says an unfinished retrofit once, as the close-out", () => {
+    const rows = [row("Seismic retrofit", 2015, "expired"), row("Building permit", 1960, "finaled")];
+    const quake = quakeRead({ rows, ground, zip: "95124" });
+    expect(quake?.status).toBe("unfinished");
+    expect(homeSummary({ rows, reader: "owner", ready: { quake, cover: null } }).steps.map((x) => x.id)).toEqual(["close"]);
   });
 });

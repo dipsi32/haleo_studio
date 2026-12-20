@@ -14,11 +14,13 @@ type Props = {
   street: string;
   /** What each step opens in place, by step id ("close", "watch", "keep"). A step without one follows its link. */
   panels?: Partial<Record<string, ReactNode>>;
+  /** A step to open on arrival (?focus=quake), when the summary has it. */
+  initialOpen?: string | null;
 };
 
-export default function HouseSummary({ summary, street, panels = {} }: Props) {
+export default function HouseSummary({ summary, street, panels = {}, initialOpen = null }: Props) {
   const [plain, turn] = splitHeadline(summary.headline);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => (initialOpen && summary.steps.some((s) => s.id === initialOpen) && panels[initialOpen] ? initialOpen : null));
   // The step already says what the permit is; the sub line would say it twice.
   const showSub = !summary.steps.some((s) => panels[s.id]);
 

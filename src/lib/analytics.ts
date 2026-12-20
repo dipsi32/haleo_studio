@@ -166,6 +166,15 @@ export type AnalyticsEvent =
   | "app_crashed"
   // /house: the free home-record lookup, its share, and the step to a project
   | "house_lookup"
+  // Is the house ready (src/lib/homeReady.ts): the quake card's crawl-space answer, its
+  // program links, the insurer questions copied, and the quake check sent to a neighbor.
+  // /quake-ready is where that neighbor lands (opened), and types their address (started).
+  | "house_quake_answer"
+  | "house_quake_program"
+  | "house_cover_copied"
+  | "quake_check_shared"
+  | "quake_ready_opened"
+  | "quake_ready_started"
   | "house_reader"
   | "house_action"
   | "house_report_shared"
