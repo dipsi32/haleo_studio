@@ -151,10 +151,11 @@ describe("homepage, twelfth pass", () => {
 });
 
 describe("homepage, the next step (the founder's pricing mocks)", () => {
-  it("charges only what the catalog charges: $49 to hire, the history from the catalog, a permit watch free", () => {
+  it("charges only what the catalog charges: $49 to hire, the permit check and the history from the catalog", () => {
     expect(PRICE.amount).toBe(priceLabel("project"));
     expect(all(NEXT).filter((l) => /\$\d/.test(l))).toEqual([]);
-    expect(NEXT.pieces.items.map((i) => i.href)).toEqual(["/watch", "/house"]);
+    expect(NEXT.pieces.items.map((i) => i.href)).toEqual(["/permit-check", "/house"]);
+    expect(priceLabel("permit")).toBe("$19");
   });
 
   it("keeps the refund line only while the offer makes it", () => {

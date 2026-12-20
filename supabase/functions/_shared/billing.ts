@@ -3,7 +3,7 @@
 // checkout (billing-checkout) uses the same catalog. Shared with the app
 // (src/lib/billing.ts) so both sides name a home the same way.
 
-export type BillingKind = "home" | "realtor" | "lead" | "project";
+export type BillingKind = "home" | "realtor" | "lead" | "project" | "permit";
 /** The `role` written into Stripe metadata (docs/billing.md, section 2). */
 export type BillingRole = "homeowner" | "realtor" | "contractor";
 
@@ -19,6 +19,8 @@ export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole
   lead: { lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", label: "Contractor Remodel Lead", cents: 19900 },
   // /find: we reach the contractors, line up their bids, unlock the home's history (docs/concierge.md).
   project: { lookupKey: "haleo_homeowner_take_it_from_here_49", role: "homeowner", mode: "payment", label: "Haleo: we take it from here", cents: 4900 },
+  // /permit-check: where one permit stands, who has it, what to do next (docs/permit-check.md).
+  permit: { lookupKey: "haleo_homeowner_permit_check_19", role: "homeowner", mode: "payment", label: "Permit check", cents: 1900 },
 };
 
 /** "$199" for the app's buttons. */
@@ -75,6 +77,7 @@ export function withParam(path: string, key: string, value: string): string {
 export type Grant =
   | { do: "unlock_home"; userId: string; addressKey: string; street: string; zip: string; email: string | null; source: "stripe" | "coupon"; amount: number; sessionId: string }
   | { do: "hire_concierge"; batchId: string; userId: string; addressKey: string | null; street: string; zip: string; email: string | null; source: "stripe" | "coupon"; amount: number; sessionId: string }
+  | { do: "unlock_permit"; userId: string; permit: string; folderRsn: string | null; email: string | null; source: "stripe" | "coupon"; amount: number; sessionId: string }
   | { do: "unlock_lead"; sendId: string; contractorId: string | null; amount: number; sessionId: string; paymentIntent: string | null; source: "stripe" | "coupon" }
   | { do: "sync_subscription"; subscriptionId: string; userId: string | null; customerId: string | null }
   | { do: "nothing"; why: string };
@@ -99,6 +102,13 @@ export function grantFor(event: { type: string; data: { object: Obj } }): Grant 
       if (!userId || !str(meta.batch_id)) return { do: "nothing", why: "project session without a user or request" };
       const details = (o.customer_details ?? {}) as Obj;
       return { do: "hire_concierge", batchId: String(meta.batch_id), userId, addressKey: str(meta.property_id), street: String(meta.street ?? ""), zip: String(meta.zip ?? ""), email: str(details.email) ?? str(o.customer_email), source, amount, sessionId };
+    }
+    // A permit check (/permit-check): one permit, by its number.
+    if (meta.role === "homeowner" && meta.product === "permit") {
+      const userId = str(meta.user_id) ?? str(o.client_reference_id);
+      if (!userId || !str(meta.permit)) return { do: "nothing", why: "permit session without a user or permit" };
+      const details = (o.customer_details ?? {}) as Obj;
+      return { do: "unlock_permit", userId, permit: String(meta.permit), folderRsn: str(meta.folder_rsn), email: str(details.email) ?? str(o.customer_email), source, amount, sessionId };
     }
     if (meta.role === "homeowner") {
       const userId = str(meta.user_id) ?? str(o.client_reference_id);

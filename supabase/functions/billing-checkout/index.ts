@@ -2,6 +2,7 @@
 // POST { kind: "home", street, zip, returnPath?, code? }
 //      { kind: "realtor", returnPath?, code?, teamId? }
 //      { kind: "lead", sendId, code? }
+//      { kind: "permit", permit, folderRsn?, returnPath? }  (a permit check, /permit-check)
 //      { kind: "project", batchId, street?, zip?, returnPath?, oneTap? }  (we take it from here, /find)
 //      { kind: "card" }  → { card: { brand, last4 } | null }: the card Stripe keeps for them
 // → { url }      Stripe Checkout to send the browser to, or
@@ -78,10 +79,10 @@ Deno.serve(async (req) => {
   }
 
   const kind = body.kind as BillingKind;
-  if (!(kind in CATALOG)) return reply({ error: "kind must be home, realtor, lead or project." }, 400);
+  if (!(kind in CATALOG)) return reply({ error: "kind must be home, realtor, lead, project or permit." }, 400);
   // Homes and plans belong to a real account, so they open on any device.
   // A /find request belongs to the guest session that built it; Stripe takes their email.
-  if ((kind === "home" || kind === "realtor") && user.is_anonymous) return reply({ error: "Sign in with Google or email first, so it's saved to you." }, 401);
+  if ((kind === "home" || kind === "realtor" || kind === "permit") && user.is_anonymous) return reply({ error: "Sign in with Google or email first, so it's saved to you." }, 401);
 
   const { data: isAdmin } = await asUser.rpc("has_role", { _user_id: user.id, _role: "admin" });
   const code = typeof body.code === "string" && body.code.trim() ? body.code.trim() : null;
@@ -146,6 +147,37 @@ Deno.serve(async (req) => {
         metadata: { role: "realtor", user_id: user.id, ...(team ? { org_or_team_id: team } : {}) },
         subscription_data: { metadata: { role: "realtor", user_id: user.id, ...(team ? { org_or_team_id: team } : {}) } },
         success_url: `${base}${withParam(back, "subscribed", "1")}`,
+        cancel_url: `${base}${back}`,
+      });
+      return reply({ url: session.url });
+    }
+
+    // ── A permit check (/permit-check, docs/permit-check.md) ───────────────
+    if (kind === "permit") {
+      const permit = String(body.permit ?? "").trim().toUpperCase();
+      if (!/^\d{4}-\d{3,7}-[A-Z]{2}$/.test(permit)) return reply({ error: "Send the permit number, like 2026-123456-RS." }, 400);
+      const folderRsn = /^\d{1,12}$/.test(String(body.folderRsn ?? "")) ? String(body.folderRsn) : null;
+      const back = safeReturnPath(body.returnPath, `/permit-check?permit=${encodeURIComponent(permit)}`);
+
+      const { data: has } = await admin.from("permit_checks").select("id").eq("user_id", user.id).eq("permit_number", permit).maybeSingle();
+      if (has) return reply({ granted: true, why: "owned" });
+      if (isAdmin) {
+        await admin.from("permit_checks").upsert({ user_id: user.id, permit_number: permit, folder_rsn: folderRsn, email: user.email ?? null, source: "admin", amount: 0 }, { onConflict: "user_id,permit_number" });
+        return reply({ granted: true, why: "admin" });
+      }
+
+      const s = stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
+      const [price, customer] = await Promise.all([s.priceFor(CATALOG.permit.lookupKey), customerFor(s)]);
+      const meta = { role: "homeowner", product: "permit", user_id: user.id, permit, ...(folderRsn ? { folder_rsn: folderRsn } : {}) };
+      const session = await s.call<{ url: string }>("POST", "checkout/sessions", {
+        mode: "payment",
+        line_items: [{ price: price.id, quantity: 1 }],
+        client_reference_id: user.id,
+        customer,
+        allow_promotion_codes: true,
+        metadata: meta,
+        payment_intent_data: { setup_future_usage: "off_session", metadata: meta },
+        success_url: `${base}${withParam(back, "paid", "1")}`,
         cancel_url: `${base}${back}`,
       });
       return reply({ url: session.url });

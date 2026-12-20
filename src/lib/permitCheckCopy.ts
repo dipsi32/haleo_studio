@@ -1,0 +1,50 @@
+// /permit-check's words (src/pages/PermitCheck.tsx), checked by permitCheckCopy.test.ts.
+// The verdict lines themselves are written from the city's record in
+// supabase/functions/_shared/permitCheck.ts. The price is never typed here: it
+// comes from the catalog (PERMIT_PRICE).
+export const PERMIT_CHECK = {
+  eyebrow: "Your permit",
+  title: "Check on a permit you applied for.",
+  turn: "Where it stands, and what's next.",
+  lead: "Type the permit number. Haleo reads the city's own record for it, today, and tells you whose move it is.",
+  field: "Permit number",
+  placeholder: "Permit number, like 2026-123456-RS",
+  button: "Check it",
+  nudge: "Type the whole number, with the letters at the end, like 2026-123456-RS.",
+  where: "It's on your permit receipt, and on every email the city sends about it.",
+  noNumber: "No number handy?",
+  byAddress: "Find your permit by address",
+  reading: "Reading the city's record for this permit…",
+  confirming: "Payment received. Reading the city's record for this permit…",
+  notFound: "We couldn't find that permit",
+  notFoundSub: "Check the number against your receipt. A permit filed today may take a day to show up on the city's site.",
+  down: "The city's site didn't answer",
+  downSub: "That happens now and then. Try again in a few minutes.",
+  again: "Try another number",
+  source: "From the City of San José's permit record, read just now.",
+  offer: {
+    title: "The full check",
+    items: [
+      "Every step on the permit in plain words, with dates",
+      "The reviewer the city lists, when a review is waiting on changes",
+      "What to do next, in order",
+      "A message to whoever filed it, already written",
+    ],
+    button: (price: string) => `Get the full check · ${price}`,
+    free: "Just want an email when it moves?",
+    alerts: "Permit alerts are free.",
+  },
+  slow: "Your payment can take a few seconds to reach us. Refresh in a moment if this doesn't update.",
+  read: {
+    next: "What to do next",
+    message: (to: string) => `For ${to.toLowerCase()}`,
+    copy: "Copy",
+    copied: "Copied",
+    text: "Text it",
+    steps: "Every step on the city's record",
+    noSteps: "The city hasn't listed any steps on this permit yet.",
+    city: "See the city's own page for this permit",
+    watch: "Get an email when it moves",
+    house: "See everything on file for the house",
+  },
+};

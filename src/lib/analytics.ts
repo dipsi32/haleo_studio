@@ -293,6 +293,13 @@ export type AnalyticsEvent =
   // The front door to permit alerts: the homepage tile / menu opened /watch, an address was looked up there,
   // and what it found (open permits, permits in review, or none). Moves: permit_watch_started from=watch;
   // from=review_match for a permit in review found by address; from=number when they typed the number.
+  // /permit-check ($19, docs/permit-check.md): opened, looked a permit up (stage, who, paid),
+  // asked to buy (member or not), saw the full read, copied the message written for them.
+  | "permit_check_opened"
+  | "permit_check_looked"
+  | "permit_check_buy"
+  | "permit_check_read"
+  | "permit_check_copied"
   | "permit_watch_door"
   | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.

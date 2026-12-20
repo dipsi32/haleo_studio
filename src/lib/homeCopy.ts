@@ -73,7 +73,7 @@ export const CLOSE = {
 /**
  * The next step, after the decision: the $49 for hiring, then the single pieces for
  * when they're not hiring yet (the founder's pricing mocks). Prices come from the
- * catalog (PRICE.amount, HOME_PRICE); a permit watch is free (/watch), so it says so.
+ * catalog (PRICE.amount, PERMIT_PRICE, HOME_PRICE).
  */
 export const NEXT = {
   eyebrow: "The next step",
@@ -102,7 +102,7 @@ export const NEXT = {
     title: "Not hiring yet?",
     turn: "Just the piece you need.",
     items: [
-      { id: "watch", title: "Check on a permit you applied for", line: "Where it stands, and what's next.", href: "/watch" },
+      { id: "permit", title: "Check on a permit you applied for", line: "Where it stands, and what's next.", href: "/permit-check" },
       { id: "history", title: "Your home's full history", line: "Free to look. Every permit on your home, in words you'd use.", href: "/house" },
     ],
   },

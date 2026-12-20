@@ -13,7 +13,7 @@ import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, FileText, HardHat, Home, MessageSquareText, ShieldCheck } from "lucide-react";
 import { CLOSE, DECIDE, HISTORY, NEXT, PLACE, PRICE, STORY } from "@/lib/homeCopy";
-import { HOME_PRICE } from "@/lib/billing";
+import { HOME_PRICE, PERMIT_PRICE } from "@/lib/billing";
 
 const h2 = "text-balance font-display text-[32px] font-medium leading-[1.06] tracking-[-0.02em] sm:text-[44px]";
 const micro = "text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground";
@@ -129,7 +129,7 @@ export function Decide({ onOpen }: { onOpen: (id: string, e: MouseEvent) => void
 /** And when there's work to do: one price for the whole dig, or just the piece they need. */
 export function Next({ onHire, onPiece }: { onHire: () => void; onPiece: (id: string) => void }) {
   const { card, pieces } = NEXT;
-  const tag = { watch: "Free", history: HOME_PRICE } as Record<string, string>;
+  const tag = { permit: PERMIT_PRICE, history: HOME_PRICE } as Record<string, string>;
   return (
     <section aria-labelledby="next" className="mx-auto max-w-[56rem]">
       <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#b4532a]">{NEXT.eyebrow}</p>

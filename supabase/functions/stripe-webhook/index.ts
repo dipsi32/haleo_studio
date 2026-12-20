@@ -1,7 +1,7 @@
 // Stripe → Haleo. The only place a payment turns into access.
 // Verifies Stripe's signature on the raw body, records each event once
 // (repeats are acknowledged and skipped), then applies the grant from
-// _shared/billing.ts grantFor(): unlock a home, unlock a contractor's lead,
+// _shared/billing.ts grantFor(): unlock a home, unlock a permit check, unlock a contractor's lead,
 // hire us from /find (docs/concierge.md), or sync a realtor's subscription. No JWT (Stripe calls it): the signature is
 // the authentication. Answers 2xx once handled, so Stripe stops retrying; 5xx
 // on a failure, so Stripe retries later.
@@ -37,6 +37,12 @@ Deno.serve(async (req) => {
       const { error } = await db.from("home_unlocks").upsert(
         { user_id: grant.userId, address_key: grant.addressKey, street: grant.street, zip: grant.zip, email: grant.email, source: grant.source, amount: grant.amount, stripe_session_id: grant.sessionId },
         { onConflict: "user_id,address_key" },
+      );
+      if (error) throw error;
+    } else if (grant.do === "unlock_permit") {
+      const { error } = await db.from("permit_checks").upsert(
+        { user_id: grant.userId, permit_number: grant.permit, folder_rsn: grant.folderRsn, email: grant.email, source: grant.source, amount: grant.amount, stripe_session_id: grant.sessionId },
+        { onConflict: "user_id,permit_number" },
       );
       if (error) throw error;
     } else if (grant.do === "hire_concierge") {

@@ -98,6 +98,11 @@ describe("grantFor", () => {
     // Without the request it grants nothing, and never falls through to a bare home unlock.
     expect(grantFor(session({ metadata: { role: "homeowner", product: "project", user_id: "u1", property_id: "k" } })).do).toBe("nothing");
   });
+  it("unlocks a paid permit check for the user who bought it, and never falls through to a home unlock", () => {
+    const g = grantFor(session({ metadata: { role: "homeowner", product: "permit", user_id: "u1", permit: "2026-123611-RS", folder_rsn: "999" }, customer_details: { email: "a@b.co" } }));
+    expect(g).toMatchObject({ do: "unlock_permit", userId: "u1", permit: "2026-123611-RS", folderRsn: "999", amount: 1900, source: "stripe" });
+    expect(grantFor(session({ metadata: { role: "homeowner", product: "permit", user_id: "u1", property_id: "k" } })).do).toBe("nothing");
+  });
   it("never unlocks without the ids it needs", () => {
     expect(grantFor(session({ metadata: { role: "homeowner", user_id: "u1" } })).do).toBe("nothing");
     expect(grantFor(session({ metadata: { role: "contractor", user_id: "u9" } })).do).toBe("nothing");
@@ -136,11 +141,13 @@ describe("CATALOG", () => {
     expect(CATALOG.realtor).toMatchObject({ lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", cents: 9900 });
     expect(CATALOG.lead).toMatchObject({ lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", cents: 19900 });
     expect(CATALOG.project).toMatchObject({ lookupKey: "haleo_homeowner_take_it_from_here_49", role: "homeowner", mode: "payment", cents: 4900 });
+    expect(CATALOG.permit).toMatchObject({ lookupKey: "haleo_homeowner_permit_check_19", role: "homeowner", mode: "payment", cents: 1900 });
   });
   it("shows whole-dollar prices without cents", () => {
     expect(priceLabel("home")).toBe("$4.99");
     expect(priceLabel("realtor")).toBe("$99");
     expect(priceLabel("lead")).toBe("$199");
+    expect(priceLabel("permit")).toBe("$19");
   });
   it("the database's realtor check matches the realtor key", () => {
     // has_realtor_plan(): price_lookup_key like '%realtor%'
