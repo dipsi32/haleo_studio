@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, NEXT, BRIEFING, FAIR, REVEALS, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, NEXT, BRIEFING, FAIR, HIRE, REVEALS, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -9,7 +9,7 @@ const all = (v: unknown): string[] =>
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
 const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
 const heroLines = priced(HERO);
-const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE, NEXT, NEXT.card.refund(PRICE.amount), REVEALS, BRIEFING, FAIR.items.map((i) => [i.q, i.a(priceLabel("home"))])]);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE, NEXT, NEXT.card.refund(PRICE.amount), REVEALS, BRIEFING, HIRE, FAIR.items.map((i) => [i.q, i.a(priceLabel("home"))])]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -159,7 +159,14 @@ describe("homepage, thirteenth pass: come for your home's history, stay for the 
   });
 
   it("sends each decision to a page that exists", () => {
-    expect(DECIDE.items.map((i) => i.href)).toEqual(["/?for=buy", "/?for=project", "/shortlist", "/house"]);
+    expect(DECIDE.items.map((i) => i.href)).toEqual(["/?for=buy", "/?for=project", "/house"]);
+    expect(HIRE.steps.map((s) => s.href)).toEqual(["/?for=project", "/shortlist", "/roast"]);
+    expect(HIRE.pro.href).toBe("/pro");
+  });
+
+  it("labels the made-up contractor as made up, and never rates them", () => {
+    expect(HIRE.label).toMatch(/Made-up/);
+    expect(all(HIRE).filter((l) => /\b(stars?)\b/i.test(l))).toEqual([HIRE.title]);
   });
 
   it("never says Haleo vets or endorses anyone", () => {

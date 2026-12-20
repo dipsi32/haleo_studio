@@ -21,8 +21,8 @@ export const BRAND = {
  *   1 HERO      curiosity, and the address box
  *   2 REVEALS   what a home's history usually holds
  *   3 BRIEFING  a sample briefing, the way the real one reads
- *   4 PLACE     what you can find out: your house, and whoever works on it
- *   5 DECIDE    whatever you're up to, the door for it
+ *   4 HIRE      the same records, turned on whoever you hire: find them, check them, read their bid
+ *   5 DECIDE    whatever else you're up to, the door for it
  *   6 NEXT      the price, once they've seen the value
  *   7 FAIR      fair questions, answered straight
  *   8 CLOSE     the address box again
@@ -35,7 +35,7 @@ export const HERO = {
   turn: "than meets the eye.",
   lead: "Type your address. We'll read every permit the city has on your home and tell you what was done, what never got its final inspection, and what's worth a closer look.",
   sub: "",
-  bold: "Straight from the city's own records. No guesses, no ratings.",
+  bold: "Straight from the city's own records.",
   button: "Explore my home's history",
   street: "Street address",
   zip: "ZIP",
@@ -94,6 +94,82 @@ export const BRIEFING = {
   badges: { record: "Public record", ours: "Our read" },
 };
 
+/**
+ * 4. The contractor side. Every permit names who did the work, so the records that tell you
+ * about your house also tell you about whoever bids on it. One permit up top, its contractor
+ * line lit, then three things Haleo does with that line today: find who's done your job
+ * nearby (Discovery), check the names you have (/shortlist, CityRecord), read a bid against
+ * the record (/roast: permits_mentioned, the contractor's San José permits, price from permit
+ * values). Made-up names, labelled as such.
+ */
+export const HIRE = {
+  eyebrow: "When you're hiring",
+  title: "Anyone can collect five stars.",
+  turn: "A permit record is harder to fake.",
+  line: "Every permit names who did the work. So the records that tell you about your house also tell you about whoever's bidding on it.",
+  label: "Made-up names, real format",
+  permit: {
+    caption: "One permit, the way the city files it",
+    number: "Permit 2023-104512",
+    rows: [
+      { k: "Work", v: "Kitchen remodel" },
+      { k: "Address", v: "1234 Sample Street" },
+      { k: "Contractor", v: "Juniper Lane Builders", lit: true },
+      { k: "Status", v: "Final inspection done, Mar 2024" },
+    ],
+    note: "The line most people skip. We read it on every permit, and follow it across the city.",
+  },
+  steps: [
+    {
+      id: "find",
+      title: "Find who's done your job nearby",
+      line: "Contractors with recent San José permits for work like yours, close to you. Nobody pays to be on the list.",
+      card: {
+        head: "Kitchen permits near you",
+        rows: [
+          { name: "Juniper Lane Builders", n: "9" },
+          { name: "Corbett & Sons", n: "6" },
+          { name: "Northside Remodel", n: "4" },
+        ],
+      },
+      cta: "Start with my project",
+      href: "/?for=project",
+    },
+    {
+      id: "hire",
+      title: "Check the names you already have",
+      line: "Paste the names from the neighborhood thread. Each one comes back with its city record.",
+      card: {
+        head: "Juniper Lane Builders",
+        rows: [
+          { tone: "ok", line: "License active with the state" },
+          { tone: "ok", line: "38 permits in San José since 2012" },
+          { tone: "plain", line: "2 jobs under inspection right now" },
+          { tone: "flag", line: "1 permit expired before its final inspection" },
+        ],
+        ask: "Worth asking: what happened with the 2019 job on Elm Avenue?",
+      },
+      cta: "Check my names",
+      href: "/shortlist",
+    },
+    {
+      id: "bid",
+      title: "Read their bid against the record",
+      line: "Drop in the quote. We take it apart, and the permit record is part of how.",
+      card: {
+        head: "Juniper Lane's bid · $86,400",
+        rows: [
+          { tone: "ok", line: "Price sits inside what kitchens ran near you, going by permit values in your ZIP" },
+          { tone: "flag", line: "Permits aren't mentioned. Ask who pulls them, and whose name goes on them" },
+        ],
+      },
+      cta: "Check a bid",
+      href: "/roast",
+    },
+  ],
+  pro: { q: "Are you a contractor?", line: "Know the job before you make the trip.", href: "/pro" },
+};
+
 /** 4. What you can find out: the house first, then whoever works on it. */
 export const PLACE = {
   title: "What you can find out.",
@@ -105,14 +181,13 @@ export const PLACE = {
   ],
 };
 
-/** 5. From discovery to decisions: whatever brought them, the door for it. */
+/** 5. From discovery to decisions: whatever brought them, the door for it. Hiring has its own section (HIRE). */
 export const DECIDE = {
-  title: "Whatever you're up to,",
+  title: "Whatever else you're up to,",
   turn: "we'll help with the next bit.",
   items: [
     { id: "buy", q: "Buying a home?", line: "See what was permitted, and what never got its final inspection, before you make an offer.", href: "/?for=buy" },
     { id: "fix", q: "Fixing or renovating?", line: "Turn your photos into a scope a contractor can price, and see who's done that work nearby.", href: "/?for=project" },
-    { id: "hire", q: "Hiring a contractor?", line: "Paste the names from the neighborhood thread. See each one's city record, and what to ask.", href: "/shortlist" },
     { id: "curious", q: "Just curious?", line: "Reason enough. Look up your house and keep the briefing.", href: "/house" },
   ],
 };
