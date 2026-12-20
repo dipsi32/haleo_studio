@@ -25,6 +25,9 @@ import HouseSummary from "@/components/house/HouseSummary";
 import HistoryDoor from "@/components/house/HistoryDoor";
 import { homeSummary } from "@/lib/homeSummary";
 import KeepPosted from "@/components/house/KeepPosted";
+import QuakeCard from "@/components/house/QuakeCard";
+import CoverCard from "@/components/house/CoverCard";
+import { coverRead, quakeRead, QUAKE_SHARE } from "@/lib/homeReady";
 import { loadRequest, shareRequest, type Picked, type SavedRequest } from "@/lib/quoteRequest";
 import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { savePicks } from "@/lib/picks";
@@ -51,6 +54,8 @@ type Props = {
   onAnother: () => void;
   /** Arrived from /wrapped: play the house's story as soon as it's read. */
   autoWrap?: boolean;
+  /** Open one step of "In short" straight away (?focus=quake, from /quake-ready). */
+  focus?: string | null;
 };
 
 /** While the lookups run: each source ticks off as it answers. */
@@ -84,7 +89,7 @@ function Reading({ data }: { data: HomeData }) {
   );
 }
 
-export default function HouseReport({ street, zip, data, reader, as, job, onJob, onProject, onAnother, autoWrap }: Props) {
+export default function HouseReport({ street, zip, data, reader, as, job, onJob, onProject, onAnother, autoWrap, focus }: Props) {
   const project = reader === "project";
   const theJob = jobOf(job);
   // The quote request: who they picked, and what they already sent from here.
@@ -113,7 +118,10 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
     [street, zip, data.signal, data.parcel, data.inspections, reader],
   );
   const home = useMemo(() => homeWork(r.rows), [r.rows]);
-  const summary = useMemo(() => homeSummary({ rows: r.rows, reader, buyer: as === "buyer" }), [r.rows, reader, as]);
+  // Is the house ready: the earthquake card (from the record) and the insurance card (from the maps).
+  const quake = useMemo(() => quakeRead({ rows: r.rows, ground: r.ground, zip }), [r.rows, r.ground, zip]);
+  const cover = useMemo(() => (r.rows.length || data.signal ? coverRead({ ground: r.ground, quake }) : null), [r.rows.length, data.signal, r.ground, quake]);
+  const summary = useMemo(() => homeSummary({ rows: r.rows, reader, buyer: as === "buyer", ready: { quake, cover } }), [r.rows, reader, as, quake, cover]);
   // They came back signed in from the unlock: count it once.
   useEffect(() => {
     if (!member) return;
@@ -191,6 +199,21 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
     );
   }
 
+  // The quake check, for a neighbor: the tool, never this address.
+  const shareQuake = async () => {
+    const url = `${window.location.origin}/quake-ready`;
+    track("quake_check_shared", { status: quake?.status ?? null });
+    try {
+      if (navigator.share) {
+        await navigator.share({ text: `${QUAKE_SHARE} ${url}` });
+        return false;
+      }
+      return copyText(`${QUAKE_SHARE} ${url}`);
+    } catch {
+      return false; // closed the share sheet
+    }
+  };
+
   // The report itself, as text with a link, for a spouse, a client, a buyer's agent.
   const reportUrl = `${window.location.origin}/house?${new URLSearchParams({ street, zip, for: reader, ...(as ? { as } : {}) }).toString()}`;
   const message = shareMessage(r, street, reportUrl);
@@ -216,7 +239,10 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       <HouseSummary
         summary={summary}
         street={street}
+        initialOpen={focus}
         panels={{
+          quake: quake ? <QuakeCard quake={quake} onShare={shareQuake} /> : undefined,
+          cover: cover ? <CoverCard cover={cover} /> : undefined,
           close: <CloseOut rows={r.rows} reader={reader} as={as} street={street} zip={zip} bare />,
           watch: <KeepPosted rows={r.rows} street={street} zip={zip} bare />,
           keep: <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />,

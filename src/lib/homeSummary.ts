@@ -8,6 +8,7 @@
 // Pure; tested in homeSummary.test.ts.
 import { CITY_PERMIT_ARCHIVE, CITY_PERMIT_SEARCH, type RecordRow } from "./homeRecord";
 import { workKind, type Reader } from "./houseReport";
+import type { CoverRead, QuakeRead } from "./homeReady";
 
 export type Status = "done" | "underway" | "unfinished" | "cancelled" | "unknown";
 
@@ -27,7 +28,7 @@ export type SummaryItem = {
 };
 
 export type SummaryStep = {
-  id: "close" | "watch" | "keep" | "check";
+  id: "close" | "watch" | "keep" | "check" | "quake" | "cover";
   title: string;
   why: string;
   /** Where the button goes: a section further down the page, or a link. */
@@ -126,7 +127,14 @@ const count = (n: number) => N[n] ?? String(n);
 /** "the 2009 water heater": the work, short, for the middle of a sentence. */
 const named = (i: SummaryItem) => `the ${i.year ? `${i.year} ` : ""}${shortName(i.cityWords)}`;
 
-export const homeSummary = (input: { rows: RecordRow[]; reader: Reader; buyer?: boolean; closeOutHref?: string | null }): HomeSummary => {
+export const homeSummary = (input: {
+  rows: RecordRow[];
+  reader: Reader;
+  buyer?: boolean;
+  closeOutHref?: string | null;
+  /** Is the house ready (homeReady.ts): the earthquake card and the insurance card, when we read them. */
+  ready?: { quake: QuakeRead | null; cover: CoverRead | null };
+}): HomeSummary => {
   const items = input.rows.map(summaryItem);
   const on = items.filter((i) => i.status !== "cancelled");
   const done = on.filter((i) => i.status === "done");
@@ -164,8 +172,14 @@ export const homeSummary = (input: { rows: RecordRow[]; reader: Reader; buyer?: 
   if (underway.length) facts.push({ label: "Underway", value: String(underway.length), status: "underway" });
   if (unfinished.length || on.length) facts.push({ label: "Never signed off", value: String(unfinished.length), status: "unfinished" });
 
-  // 3. What to do, most urgent first. Never more than three.
+  // 3. What to do, most urgent first. Never more than three: a quake can cost the house,
+  // an unfinished permit comes up at the sale, a permit underway can expire, and an insurance gap
+  // only shows when it's too late to fix.
   const steps: SummaryStep[] = [];
+  const quake = input.ready?.quake;
+  // A retrofit that never got its final is already the close-out step: say it once.
+  const quakeIsClose = quake?.status === "unfinished" && unfinished.length > 0 && /seismic|retrofit|brace|bolt/i.test(`${unfinished[0].cityWords} ${unfinished[0].name}`);
+  if (quake && !quakeIsClose) steps.push({ id: "quake", title: quake.title, why: quake.sub, go: { label: "See what it takes", to: "#quake" } });
   if (unfinished.length) {
     const lead = unfinished[0];
     steps.push({
@@ -184,6 +198,9 @@ export const homeSummary = (input: { rows: RecordRow[]; reader: Reader; buyer?: 
       why: "Inspections marked done, the final, or an expiry date coming up. So nothing sits open by accident.",
       go: { label: "Keep me posted", to: "#keep-posted" },
     });
+  }
+  if (input.ready?.cover) {
+    steps.push({ id: "cover", title: input.ready.cover.title, why: "What your address is exposed to, and what to ask your insurer.", go: { label: "See the gap", to: "#cover" } });
   }
   if (unknown.length && steps.length < 3) {
     steps.push({

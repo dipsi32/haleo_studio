@@ -195,3 +195,40 @@ The page showed a lot and still didn't say what Haleo is. Now it tells you first
 The phone's sticky "Read my home's story" bar now steps aside when the list comes into view, so it never sits on top of the $49 card's own button. The phone page at 375px went from 6,592px to 5,717px.
 
 Metric this should move: `home_history_started` from the hero (from `hero` or `history`) per homepage visit. `home_start_project` now fires only with `from: "later"`.
+
+## Twelfth pass: the founder's copy, organized
+
+The page now uses the founder's own words, in this order (`homeCopy.ts`: HERO, STORY, PLACE, DECIDE, CLOSE; sections in `HomeSections.tsx`):
+
+1. **Hero.**
+   - Headline: "Know what's true about your house. Before you fix, buy or hire."
+   - Two short paragraphs:
+     - The records exist.
+     - Haleo reads them for your home and your contractors, in plain English.
+   - One bold line: "Less digging through city websites. More clarity before making big decisions."
+   - Then the address box, with the button "Explore your home's records". It's still the only action on the first screen.
+2. **"Your house has a history. Know what it says."**
+   - The three questions they're holding, why it's hard, and "That's where Haleo comes in."
+   - Beside it, the made-up history preview and the full sample.
+3. **"One place to understand what the records say."** Three cards: your home, your contractors, plain-English explanations.
+4. **"Before the next big decision, get the facts."** Three doors:
+   - Buying opens the buyer's address step (`/?for=buy`).
+   - Fixing goes to `/house`.
+   - Hiring goes to `/shortlist`.
+   - Event: `home_door_chosen`.
+5. **The close, a dark band.**
+   - "A little more clarity can go a long way." then "Know before you commit."
+   - The same button, back to the address box.
+   - The phone's sticky bar steps aside here.
+
+Gone from the homepage, still in git history and in `homeCopy.ts` where other tests read them:
+- Guessing vs knowing
+- The "work to do" list with the $49 project story
+- The new-kid promises
+- The FAQ
+
+The $49 project is still at `/?for=project` and from "Hire a contractor" in the header.
+
+### The next step (pricing, from the founder's mocks)
+
+Between "Before the next big decision" and the close: "And when there's work to do". One card for hiring ($49 once, seven things it covers, "Help me hire" with the refund line), then "Not hiring yet?" with two single pieces: checking a permit (Free, /watch) and the home's full history (the catalog price, /house). Under it: "No sponsors. Contractors can't pay to be on your list." Prices come from the catalog only; the mock's $19 for a permit check isn't a product, so the row says Free. Copy: `NEXT` in `src/lib/homeCopy.ts`. Events: `home_door_chosen` with door `hire`, `watch` or `history`. Metric: homepage → `/?for=project` starts.

@@ -1,17 +1,13 @@
-// The homepage: Haleo, your permit sidekick. It says one thing first and asks for one
-// thing: what's true about your house, from the city's own records. Type your address.
-// Everything else is there to find, not pushed (docs/homepage.md, "Eleventh pass").
-//
-// Built on one rule: tell them what it is, give them one thing to do, then let them
-// discover the rest at their own pace.
-//   1. What Haleo is, in one line, and the address box (the only action on the screen).
-//      Beside it, a photo of a made-up house with what the records would say, pinned on.
-//   2. What you'll see: three plain lines and a made-up history (HistoryStep).
-//   3. Guessing, crossed out, beside knowing (OldWay).
-//   4. When there's work to do: one short list, each opened only when needed (Later).
-//      The $49 project story unfolds inside its own row.
-//   5. The new kid on the block, and what we promise (NewKid, a dark band edge to edge).
-//   6. Fair questions.
+// The homepage: Haleo, your permit sidekick. What's true about your house, from the
+// city's own records, and the one thing to do: type your address (docs/homepage.md,
+// "Twelfth pass").
+//   1. The hero: what Haleo is, why it matters, and the address box (the only action
+//      on the first screen). Beside it, a made-up house with its record pinned on.
+//   2. Your house has a history: the questions they hold, and why reading it is hard (Story).
+//   3. One place to understand what the records say: home, contractors, plain English (Place).
+//   4. Before the next big decision: buying, fixing, hiring, each a door (Decide).
+//   5. And when there's work to do: the $49 for hiring, then the single pieces (Next).
+//   6. A little more clarity, and the address box again (Close, a dark band).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -27,7 +23,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Doubts, HistoryStep, Later, NewKid, OldWay } from "@/components/home/HomeSections";
+import { Close, Decide, Next, Place, Story } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -110,10 +106,6 @@ const gap = "mt-20 lg:mt-32";
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = (from: "later") => {
-    track("home_start_project", { from });
-    onChoose("project");
-  };
   // The hook: their address, straight to their home's history on /house (free to look up).
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
@@ -131,8 +123,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
   // address box has scrolled away, a button that brings you back to it waits at the bottom.
   const hero = useRef<HTMLFormElement>(null);
-  // It steps aside at the "work to do" list and stays aside below it, so the $49 story never
-  // has a second black button over it.
+  // It steps aside at the closing band, which has the same button, and stays aside below it.
   const price = useRef<HTMLDivElement>(null);
   // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
   // past the band without it ever intersecting, and the bar would stay up.
@@ -158,14 +149,14 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-  const backToBox = (from: "sticky" | "history") => {
+  const backToBox = (from: "sticky" | "close") => {
     track("home_history_started", { from, has_address: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => streetInput.current?.focus({ preventScroll: true }), 350);
   };
 
   return (
-    <div className="pb-20 lg:pb-28">
+    <div>
       <div
         aria-hidden={!sticky}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-all duration-200 ease-out lg:hidden ${
@@ -188,16 +179,17 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           <h1 className="mt-5 text-balance font-display text-[44px] font-medium leading-[0.98] tracking-[-0.025em] sm:text-[60px] lg:text-[72px]">
             {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
-          <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.sub}</p>
+          <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.lead}</p>
+          <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.45] text-muted-foreground sm:text-[19px]">{HERO.sub}</p>
+          <p className="mt-5 max-w-[34rem] text-[16px] font-semibold leading-snug">{HERO.bold}</p>
 
-          <p className="mt-8 px-2 text-[14px] font-semibold">{HERO.start}</p>
           <form
             ref={hero}
             onSubmit={(e) => {
               e.preventDefault();
               readHistory("hero");
             }}
-            className="mt-2.5 flex max-w-[36rem] flex-col gap-2 rounded-[28px] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full"
+            className="mt-7 flex max-w-[36rem] flex-col gap-2 rounded-[28px] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full"
           >
             <label className="sr-only" htmlFor="hero-street">
               {HERO.street}
@@ -238,23 +230,38 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       <div className={`${wrap} ${gap}`}>
-        <HistoryStep onTry={() => backToBox("history")} onSample={() => track("home_sample_opened")} />
+        <Story onSample={() => track("home_sample_opened")} />
       </div>
 
       <div className={`${wrap} ${gap}`}>
-        <OldWay />
-      </div>
-
-      <div ref={price} className={`${wrap} ${gap}`}>
-        <Later onStart={() => start("later")} onOpen={(door) => track("home_door_chosen", { door })} />
-      </div>
-
-      <div className={gap}>
-        <NewKid />
+        <Place />
       </div>
 
       <div className={`${wrap} ${gap}`}>
-        <Doubts onOpen={(q) => track("home_faq_opened", { q })} />
+        <Decide
+          onOpen={(door, e) => {
+            track("home_door_chosen", { door });
+            // Buying: the address step, from the top, with Back returning here (choose).
+            if (door === "buy") {
+              e.preventDefault();
+              onChoose("buy");
+            }
+          }}
+        />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
+        <Next
+          onHire={() => {
+            track("home_door_chosen", { door: "hire" });
+            onChoose("project");
+          }}
+          onPiece={(door) => track("home_door_chosen", { door })}
+        />
+      </div>
+
+      <div ref={price} className={gap}>
+        <Close button={HERO.button} onStart={() => backToBox("close")} />
       </div>
     </div>
   );

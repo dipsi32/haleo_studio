@@ -15,11 +15,13 @@ export const REALTOR_PRICE = `${priceLabel("realtor")}/month`;
 export const LEAD_PRICE = priceLabel("lead");
 export const LEAD_CENTS = CATALOG.lead.cents;
 export const PROJECT_PRICE = priceLabel("project");
+export const PERMIT_PRICE = priceLabel("permit");
 
 export type CheckoutRequest =
   | { kind: "home"; street: string; zip: string; returnPath?: string; code?: string }
   | { kind: "realtor"; returnPath?: string; code?: string; teamId?: string }
   | { kind: "lead"; sendId: string; code?: string }
+  | { kind: "permit"; permit: string; folderRsn?: string; returnPath?: string; code?: undefined }
   | { kind: "project"; batchId: string; street?: string; zip?: string; returnPath?: string; code?: undefined; oneTap?: boolean };
 
 export type CheckoutResult = { granted: true; why: string } | { redirecting: true } | { error: string };

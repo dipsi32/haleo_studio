@@ -166,6 +166,15 @@ export type AnalyticsEvent =
   | "app_crashed"
   // /house: the free home-record lookup, its share, and the step to a project
   | "house_lookup"
+  // Is the house ready (src/lib/homeReady.ts): the quake card's crawl-space answer, its
+  // program links, the insurer questions copied, and the quake check sent to a neighbor.
+  // /quake-ready is where that neighbor lands (opened), and types their address (started).
+  | "house_quake_answer"
+  | "house_quake_program"
+  | "house_cover_copied"
+  | "quake_check_shared"
+  | "quake_ready_opened"
+  | "quake_ready_started"
   | "house_reader"
   | "house_action"
   | "house_report_shared"
@@ -284,6 +293,13 @@ export type AnalyticsEvent =
   // The front door to permit alerts: the homepage tile / menu opened /watch, an address was looked up there,
   // and what it found (open permits, permits in review, or none). Moves: permit_watch_started from=watch;
   // from=review_match for a permit in review found by address; from=number when they typed the number.
+  // /permit-check ($19, docs/permit-check.md): opened, looked a permit up (stage, who, paid),
+  // asked to buy (member or not), saw the full read, copied the message written for them.
+  | "permit_check_opened"
+  | "permit_check_looked"
+  | "permit_check_buy"
+  | "permit_check_read"
+  | "permit_check_copied"
   | "permit_watch_door"
   | "permit_watch_lookup"
   // /find: the "how long permits took here" line was shown.
