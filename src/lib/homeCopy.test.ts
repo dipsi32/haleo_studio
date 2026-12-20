@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, NEXT, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, NEXT, BRIEFING, FAIR, REVEALS, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -9,7 +9,7 @@ const all = (v: unknown): string[] =>
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
 const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
 const heroLines = priced(HERO);
-const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE, NEXT, NEXT.card.refund(PRICE.amount)]);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE, NEXT, NEXT.card.refund(PRICE.amount), REVEALS, BRIEFING, FAIR.items.map((i) => [i.q, i.a(priceLabel("home"))])]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -24,7 +24,11 @@ describe("homepage copy", () => {
     // The home's history price is never typed into the copy: it comes from the catalog.
     expect(CATALOG.home.cents).toBe(499);
     // Said once, in small print under the address box, not shouted in the headline.
-    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual(["Free to look. The full history is $4.99."]);
+    // (and once more, folded away, in the fair question about price).
+    expect(page.filter((l) => /\$4\.99|\$19\b/.test(l))).toEqual([
+      "Free to look. The full history is $4.99.",
+      "Looking up your home and reading the briefing is free, no sign-up. The full history, every permit and city document in one PDF, is $4.99.",
+    ]);
   });
 
   it("keeps the refund promise only while the offer makes it", () => {
@@ -134,15 +138,28 @@ describe("homepage voice", () => {
   });
 });
 
-describe("homepage, twelfth pass", () => {
-  it("reads in order: the hero, the history, one place, the decision, the close", () => {
-    expect(HERO.button).toBe("Explore your home's records");
-    expect(PLACE.items.map((i) => i.title)).toEqual(["Your home", "Your contractors", "Plain-English explanations"]);
-    expect(CLOSE.big).toBe("Know before you commit.");
+describe("homepage, thirteenth pass: come for your home's history, stay for the decisions", () => {
+  it("leads with curiosity, then shows the briefing before any price", () => {
+    expect(HERO.title).toBe("There's more to your home");
+    expect(HERO.button).toBe("Explore my home's history");
+    expect(BRIEFING.stand.title).toBe("What stands out");
+    expect([BRIEFING.stand.title, BRIEFING.means.title, BRIEFING.next.title, BRIEFING.record.title]).toEqual(["What stands out", "What it means", "What to do next", "What's on record"]);
+    expect(CLOSE.title).toBe("Come for your home's history.");
+  });
+
+  it("labels the sample briefing as made up, and its read as ours", () => {
+    expect(BRIEFING.label).toMatch(/made-up/i);
+    expect(BRIEFING.badges).toEqual({ record: "Public record", ours: "Our read" });
+    expect(BRIEFING.means.line).toMatch(/doesn't mean the work was bad/);
+  });
+
+  it("answers fair questions with the catalog's price, never a typed one", () => {
+    expect(FAIR.items[0].a("$4.99")).toMatch(/\$4\.99\.$/);
+    expect(FAIR.items.flatMap((i) => [i.q, i.a("PRICE")]).filter((l) => /\$\d/.test(l))).toEqual([]);
   });
 
   it("sends each decision to a page that exists", () => {
-    expect(DECIDE.items.map((i) => i.href)).toEqual(["/?for=buy", "/house", "/shortlist"]);
+    expect(DECIDE.items.map((i) => i.href)).toEqual(["/?for=buy", "/?for=project", "/shortlist", "/house"]);
   });
 
   it("never says Haleo vets or endorses anyone", () => {

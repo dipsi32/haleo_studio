@@ -232,3 +232,48 @@ The $49 project is still at `/?for=project` and from "Hire a contractor" in the 
 ### The next step (pricing, from the founder's mocks)
 
 Between "Before the next big decision" and the close: "And when there's work to do". One card for hiring ($49 once, seven things it covers, "Help me hire" with the refund line), then "Not hiring yet?" with two single pieces: checking a permit (Free, /watch) and the home's full history (the catalog price, /house). Under it: "No sponsors. Contractors can't pay to be on your list." Prices come from the catalog only; the mock's $19 for a permit check isn't a product, so the row says Free. Copy: `NEXT` in `src/lib/homeCopy.ts`. Events: `home_door_chosen` with door `hire`, `watch` or `history`. Metric: homepage → `/?for=project` starts.
+
+## Thirteenth pass: come for your home's history, stay for the decisions
+
+The strategy: lead with curiosity about the house, earn trust with a free briefing that stands on its own, then ask what they're up to and show only what fits. Five stages, across the whole app:
+
+1. **Discover** (homepage hero): "There's more to your home than meets the eye." One address box.
+2. **Understand** (`/house` briefing): what stands out, what it means, what to do next, what's on record.
+   - Each layer is labelled: Public record or Our read.
+   - The full history ($4.99) is the supporting evidence, under the briefing.
+3. **Identify intent** (`/house`, after the briefing): "What brings you here today?" The choices are just curious, repairs or a remodel, choosing a contractor, and buying or selling. The record suggests; the person confirms. Skipped when they already said (buyer or seller from the homepage).
+4. **Act:** each answer opens the page made for it.
+   - Project flow
+   - `/shortlist`
+   - `/house?as=buyer` or `as=seller`
+   - The house card
+5. **Return and share** (`/house`): "Who else should see this?" shares the briefing as text with its link. A neighbor gets the lookup for their own house. The link carries the address and the public record, nothing about the person.
+
+The homepage, eight sections, one job each:
+1. Hero: curiosity, and the address box.
+2. Your house has been keeping notes: what a home's history usually holds.
+3. A sample briefing: a made-up house in the real format.
+4. What you can find out: your house, the people you hire, in words you'd use.
+5. Whatever you're up to: buying, fixing, hiring, just curious.
+6. The price, below the demo: $49 to hire, then the $19 permit check and the $4.99 history.
+7. Fair questions: free, sources, incomplete records, no ratings, no paid placement.
+8. Come for your home's history, and the address box again.
+
+Voice: a friend who happens to know permits. Specific, warm, honest about limits.
+- "Worth a closer look", never "to deal with".
+- "Doesn't mean the work was bad. It means the record doesn't show the last inspection."
+
+Events:
+- `house_intent_chosen` (curious, fix, hire, buyer, seller)
+- `house_briefing_shared`
+- `house_shared` (the neighbor link)
+- `home_faq_opened`
+- `home_door_chosen` (now includes curious)
+
+Funnel to watch, from the strategy:
+- landing → lookup (`home_history_started`)
+- lookup → intent (`house_intent_chosen`)
+- intent → feature
+- shares → new lookups
+
+The one to test first: share to new lookup.
