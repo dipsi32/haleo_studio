@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, OLD_WAY, PRICE, SCOPE_EXAMPLE, STEPS, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -9,7 +9,7 @@ const all = (v: unknown): string[] =>
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
 const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
 const heroLines = priced(HERO);
-const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER]);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -131,6 +131,22 @@ describe("homepage voice", () => {
 
   it("lets Haleo do the reading, never a person they hire", () => {
     expect(page.filter((l) => /\b(our team|an expert|a person|someone on your side|advocate)\b/i.test(l))).toEqual([]);
+  });
+});
+
+describe("homepage, twelfth pass", () => {
+  it("reads in order: the hero, the history, one place, the decision, the close", () => {
+    expect(HERO.button).toBe("Explore your home's records");
+    expect(PLACE.items.map((i) => i.title)).toEqual(["Your home", "Your contractors", "Plain-English explanations"]);
+    expect(CLOSE.big).toBe("Know before you commit.");
+  });
+
+  it("sends each decision to a page that exists", () => {
+    expect(DECIDE.items.map((i) => i.href)).toEqual(["/?for=buy", "/house", "/shortlist"]);
+  });
+
+  it("never says Haleo vets or endorses anyone", () => {
+    expect(page.filter((l) => /\b(vet|vets|endorse|recommend(ed)?)\b/i.test(l))).toEqual([]);
   });
 });
 

@@ -16,21 +16,58 @@ export const BRAND = {
 };
 
 /**
- * The first screen: what Haleo is for, in one sentence, then one thing to do. The value
- * comes first and the $4.99 history is how you try it, not the pitch. The price lives in
- * the catalog (HOME_PRICE, billing.ts), so these words take it as a parameter.
+ * The first screen: what Haleo is for, then one thing to do (the address box). The price
+ * lives in the catalog (HOME_PRICE, billing.ts), so the fine print takes it as a parameter.
  */
 export const HERO = {
   eyebrow: BRAND.line,
   title: "Know what's true about your house.",
   turn: "Before you fix, buy or hire.",
-  sub: "Haleo reads the city's permit records on your home, and on anyone you'd hire, and tells you what matters in plain words.",
-  start: "Start with your address",
-  button: "Read my home's story",
-  street: "Your street address",
+  lead: "Your home's permit history can tell you things worth knowing. So can the records of the people you bring in to work on it.",
+  sub: "Haleo reads city permit records for your home and prospective contractors, then explains what matters in plain English.",
+  bold: "Less digging through city websites. More clarity before making big decisions.",
+  button: "Explore your home's records",
+  street: "Street address",
   zip: "ZIP",
   fine: (price: string) => `Free to look. The full history is ${price}.`,
-  sticky: "Read my home's story",
+  sticky: "Explore your home's records",
+};
+
+/** The problem, in their words: the record exists, reading it is the hard part. */
+export const STORY = {
+  title: "Your house has a history.",
+  turn: "Know what it says.",
+  asks: ["Planning a renovation?", "Looking at a property?", "Trying to decide which contractor to trust?"],
+  body: "Important information may already exist in city permit records. But finding it, understanding it and figuring out what deserves your attention isn't always straightforward.",
+  close: "That's where Haleo comes in.",
+};
+
+/** What Haleo reads, in three cards. */
+export const PLACE = {
+  title: "One place to understand what the records say.",
+  items: [
+    { id: "home", title: "Your home", line: "Understand the permit history associated with a property. Get a clearer picture of recorded work and the information worth looking into." },
+    { id: "contractors", title: "Your contractors", line: "Look into the permit records associated with people you're considering hiring. Have more context before deciding who gets the job." },
+    { id: "plain", title: "Plain-English explanations", line: "No need to decipher confusing permit entries or navigate city portals on your own. Haleo helps translate the records into information you can actually use." },
+  ],
+};
+
+/** The moment they're in: each one opens the page made for it. */
+export const DECIDE = {
+  title: "Before the next big decision,",
+  turn: "get the facts.",
+  items: [
+    { id: "buy", q: "Buying a home?", line: "Know more about its recorded permit history before moving forward.", href: "/?for=buy" },
+    { id: "fix", q: "Fixing or renovating?", line: "Understand what the records say about previous work before planning what's next.", href: "/house" },
+    { id: "hire", q: "Hiring a contractor?", line: "Get additional context from available permit records before making your choice.", href: "/shortlist" },
+  ],
+};
+
+/** The close, and the one action again. */
+export const CLOSE = {
+  title: "A little more clarity can go a long way.",
+  lines: ["Your home is too important for guesswork.", "Haleo helps you understand what's on the public record, so you can approach your next home decision with better information."],
+  big: "Know before you commit.",
 };
 
 /**
