@@ -181,3 +181,17 @@ Checked at 320, 375, 390 and 430px wide, with no sideways scroll at any width.
 - **Why Haleo, shown rather than claimed.** The comparison table (Haleo / a chatbot / lead sites) became the same made-up bid in two cards: what ChatGPT or Claude can tell you from the pages you paste, and what Haleo adds from the public records behind them (the license board's workers' comp date, the contractor's expired permits, your home's permits), each with its source. Then the line to tell a friend.
 - **No "chatbot".** We name the LLMs people already use: ChatGPT and Claude.
 - **The FAQ only answers what the page hasn't.** Gone: "Can't I just ask a chatbot?" (Why Haleo), "Do contractors pay to be on my list?" (the hero's side line), "Can I see the shortlist before I pay?" (the hero's price line), and the trust line under the heading.
+
+## Eleventh pass: say what it is, then one thing to do
+
+The page showed a lot and still didn't say what Haleo is. Now it tells you first, gives you one thing to do, and lets the rest wait until you want it.
+
+1. **What it is, then the address box.** "Know what's true about your house. Before you fix, buy or hire." One line under it says what Haleo actually does: it reads the city's permit records on your home and on anyone you'd hire. Then "Start with your address" and the box, which is the only action on the first screen. The price is said once, in small print: "Free to look. The full history is $4.99." The "Planning a project?" link next to the box is gone, so there's no second offer beside the first.
+2. **What you'll see.** Three plain lines and a made-up history: three rows, then "11 more permits, back to 1958, are in your PDF." That matches the hero house's 14 permits. "Try it with your address" goes back up to the box and focuses it. There's no second form.
+3. **Guessing vs knowing.** Unchanged.
+4. **"And when there's work to do. Open the one you need."** One list with four rows: hiring for a project ($49), a quote you're not sure about, names from a neighbor, and a permit in progress (all free). The free rows are links. The $49 row opens in place and shows the kitchen story and the $49 card, so nobody reads about $49 until they ask. Opening it is logged as `home_door_chosen` (door `project`).
+5. **The new kid, then fair questions.** Unchanged.
+
+The phone's sticky "Read my home's story" bar now steps aside when the list comes into view, so it never sits on top of the $49 card's own button. The phone page at 375px went from 6,592px to 5,717px.
+
+Metric this should move: `home_history_started` from the hero (from `hero` or `history`) per homepage visit. `home_start_project` now fires only with `from: "later"`.

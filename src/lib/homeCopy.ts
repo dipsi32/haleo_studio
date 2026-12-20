@@ -16,21 +16,20 @@ export const BRAND = {
 };
 
 /**
- * The hook: anyone with a home, project or not. Peek free on /house; the price opens the
- * full history with every document (HOME_PRICE, billing.ts). The price lives in the
- * catalog, so these words take it as a parameter rather than repeat a number that could drift.
+ * The first screen: what Haleo is for, in one sentence, then one thing to do. The value
+ * comes first and the $4.99 history is how you try it, not the pitch. The price lives in
+ * the catalog (HOME_PRICE, billing.ts), so these words take it as a parameter.
  */
 export const HERO = {
   eyebrow: BRAND.line,
-  title: "Every house keeps a diary.",
-  turn: (price: string) => `Read yours for ${price}.`,
-  sub: "Every permit the city has on your home: what was built, who built it, and what never got its final inspection. In plain words, in about a minute.",
+  title: "Know what's true about your house.",
+  turn: "Before you fix, buy or hire.",
+  sub: "Haleo reads the city's permit records on your home, and on anyone you'd hire, and tells you what matters in plain words.",
+  start: "Start with your address",
   button: "Read my home's story",
   street: "Your street address",
   zip: "ZIP",
-  fine: (price: string) => `Peek for free. ${price} once opens the full history, with every city document.`,
-  project: "Planning a project?",
-  projectLink: "Start with my project",
+  fine: (price: string) => `Free to look. The full history is ${price}.`,
   sticky: "Read my home's story",
 };
 
@@ -45,21 +44,17 @@ export const HOUSE_NOTES = {
 };
 
 /**
- * Step 1, everything about the $4.99 in one place: what the history tells you, a made-up
- * preview of it, and the price. Each point is something /house or /house/history shows today.
+ * The proof, right under the hero: what a home's history looks like. Three lines, a
+ * made-up preview drawn like the real page, and a sample to open. Each line is something
+ * /house/history shows today.
  */
 export const HISTORY = {
-  eyebrow: "Step 1 · Your home's history",
-  title: "Everything the city knows about your house.",
-  turn: (price: string) => `${price} once. Free to peek first.`,
-  points: [
-    { title: "Every permit, in plain words", line: "What was built, when, and who built it, as far back as the city's records go." },
-    { title: "What never got its final inspection", line: "An expired permit tends to surface when you sell or pull your next one. Now you'll know first." },
-    { title: "What's under your street", line: "Fire, flood and earthquake maps for your address, free with the lookup." },
-    { title: "A PDF that's yours", line: "Every permit, with a link to each of the city's documents, in one download." },
-  ],
-  button: "Read my home's story",
+  eyebrow: "What you'll see",
+  title: "Your home's story, on one page.",
+  turn: "Every permit the city has, newest first, in words you'd use.",
+  points: ["What was built, when, and by whom", "What never got its final inspection, and how to close it", "Every city document, in one PDF that's yours"],
   sample: "See a full sample",
+  tryIt: "Try it with your address",
   /** The preview card: a made-up home, drawn like the real page (three on screen, the rest in the PDF). */
   preview: {
     label: "Made-up example",
@@ -69,7 +64,7 @@ export const HISTORY = {
       { year: 2019, what: "New water heater", state: "No final inspection", done: false },
       { year: 2012, what: "New roof", state: "Final inspection passed", done: true },
     ],
-    more: "9 more permits, back to 1958, are in your PDF.",
+    more: "11 more permits, back to 1958, are in your PDF.",
   },
 };
 
@@ -122,8 +117,7 @@ export const EXAMPLE = {
 };
 
 export const HOW = {
-  /** Step 2: the founder's headline, where it fits best, the hiring story. */
-  eyebrow: "Step 2 · When you're ready for work",
+  /** The founder's headline, where it fits best: the hiring story, opened from the "when there's work" list. */
   title: "The contractor knows the job.",
   turn: "Now you can too.",
   /** Under the title: the four pictures are one made-up job, so they read as a story. */
@@ -203,12 +197,18 @@ export const PRICE = {
   more: "What's in the $49",
 };
 
-/** Free side doors for people already holding something. Each runs today. */
-export const DOORS = {
-  lead: "Already holding a quote or a few names? Check them free.",
+/**
+ * Everything past the house, as one short list opened only when it's needed: progressive,
+ * so the first visit stays about the house. Hiring is the $49; the rest are free and run today.
+ */
+export const LATER = {
+  title: "And when there's work to do",
+  turn: "Open the one you need.",
   items: [
-    { id: "quote", label: "Check a quote", href: "/roast", img: "/home/bid.jpg" },
-    { id: "names", label: "Check names from neighbors", href: "/shortlist", img: "/home/tools.jpg" },
+    { id: "project", label: "Hiring for a project", tag: "$49", line: "A scope, who's done it nearby, and every bid taken apart.", href: null },
+    { id: "quote", label: "A quote you're not sure about", tag: "Free", line: "What's missing, what's off, and what to ask.", href: "/roast" },
+    { id: "names", label: "Names from a neighbor", tag: "Free", line: "License, bond and workers' comp, checked with the state.", href: "/shortlist" },
+    { id: "watch", label: "A permit in progress", tag: "Free", line: "An email when the city moves it.", href: "/watch" },
   ],
 };
 

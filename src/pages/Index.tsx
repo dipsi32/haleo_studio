@@ -1,15 +1,15 @@
-// The homepage: Haleo, your permit sidekick. The hook is the one thing anyone with a home
-// can try in a minute, project or not: read your home's history (free to peek, HOME_PRICE
-// for the whole thing). Everything after it answers the next question they'd ask.
+// The homepage: Haleo, your permit sidekick. It says one thing first and asks for one
+// thing: what's true about your house, from the city's own records. Type your address.
+// Everything else is there to find, not pushed (docs/homepage.md, "Eleventh pass").
 //
-// Built on one rule (docs/homepage.md, "Hierarchy"): decide what they see first, then
-// next, and where they leave.
-//   1. The hook: a house keeps a diary; type your address. Beside it, a photo of a made-up
-//      house with what the city's records would say about it, pinned on.
-//   2. Step 1, $4.99: everything about the history in one place (HistoryStep).
-//   3. Step 2, $49, only when there's a job: one made-up kitchen in four pictures,
-//      the $49 (what it includes folded under one line), free side doors (ProjectStep).
-//   4. Guessing, crossed out, beside knowing, and the line to tell a friend (OldWay).
+// Built on one rule: tell them what it is, give them one thing to do, then let them
+// discover the rest at their own pace.
+//   1. What Haleo is, in one line, and the address box (the only action on the screen).
+//      Beside it, a photo of a made-up house with what the records would say, pinned on.
+//   2. What you'll see: three plain lines and a made-up history (HistoryStep).
+//   3. Guessing, crossed out, beside knowing (OldWay).
+//   4. When there's work to do: one short list, each opened only when needed (Later).
+//      The $49 project story unfolds inside its own row.
 //   5. The new kid on the block, and what we promise (NewKid, a dark band edge to edge).
 //   6. Fair questions.
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
@@ -27,7 +27,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Doubts, HistoryStep, NewKid, OldWay, ProjectStep } from "@/components/home/HomeSections";
+import { Doubts, HistoryStep, Later, NewKid, OldWay } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -110,7 +110,7 @@ const gap = "mt-20 lg:mt-32";
 
 function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const navigate = useNavigate();
-  const start = (from: "hero" | "how") => {
+  const start = (from: "later") => {
     track("home_start_project", { from });
     onChoose("project");
   };
@@ -118,7 +118,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const streetInput = useRef<HTMLInputElement>(null);
-  const readHistory = (from: "hero" | "history") => {
+  const readHistory = (from: "hero") => {
     const s = street.trim();
     const z = zip.trim();
     track("home_history_started", { from, has_address: Boolean(s) });
@@ -131,7 +131,8 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
   // address box has scrolled away, a button that brings you back to it waits at the bottom.
   const hero = useRef<HTMLFormElement>(null);
-  // It steps aside at the new-kid band and stays aside below it: by then they've seen both steps.
+  // It steps aside at the "work to do" list and stays aside below it, so the $49 story never
+  // has a second black button over it.
   const price = useRef<HTMLDivElement>(null);
   // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
   // past the band without it ever intersecting, and the bar would stay up.
@@ -157,8 +158,8 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-  const backToBox = () => {
-    track("home_history_started", { from: "sticky", has_address: false });
+  const backToBox = (from: "sticky" | "history") => {
+    track("home_history_started", { from, has_address: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => streetInput.current?.focus({ preventScroll: true }), 350);
   };
@@ -171,7 +172,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           sticky ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
         }`}
       >
-        <button type="button" tabIndex={sticky ? 0 : -1} onClick={backToBox} className={primary}>
+        <button type="button" tabIndex={sticky ? 0 : -1} onClick={() => backToBox("sticky")} className={primary}>
           {HERO.sticky} <ArrowRight className="h-4 w-4" />
         </button>
         <p className="mt-1.5 text-center text-[12px] text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
@@ -185,17 +186,18 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           </p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
           <h1 className="mt-5 text-balance font-display text-[44px] font-medium leading-[0.98] tracking-[-0.025em] sm:text-[60px] lg:text-[72px]">
-            {HERO.title} <span className="block text-muted-foreground">{HERO.turn(HOME_PRICE)}</span>
+            {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.sub}</p>
 
+          <p className="mt-8 px-2 text-[14px] font-semibold">{HERO.start}</p>
           <form
             ref={hero}
             onSubmit={(e) => {
               e.preventDefault();
               readHistory("hero");
             }}
-            className="mt-8 flex max-w-[36rem] flex-col gap-2 rounded-[28px] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full"
+            className="mt-2.5 flex max-w-[36rem] flex-col gap-2 rounded-[28px] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full"
           >
             <label className="sr-only" htmlFor="hero-street">
               {HERO.street}
@@ -228,14 +230,6 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           </form>
           <p className="mt-3 max-w-[36rem] px-2 text-[14px] leading-snug text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
 
-          <div className="mt-6 px-2 text-[15px]">
-            <span className="text-muted-foreground">
-              {HERO.project}{" "}
-              <button type="button" onClick={() => start("hero")} className="font-semibold text-foreground underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground">
-                {HERO.projectLink}
-              </button>
-            </span>
-          </div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.08, ease: "easeOut" }}>
@@ -244,18 +238,18 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       <div className={`${wrap} ${gap}`}>
-        <HistoryStep onRead={() => readHistory("history")} onSample={() => track("home_sample_opened")} />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
-        <ProjectStep onStart={() => start("how")} onDoor={(door) => track("home_door_chosen", { door })} />
+        <HistoryStep onTry={() => backToBox("history")} onSample={() => track("home_sample_opened")} />
       </div>
 
       <div className={`${wrap} ${gap}`}>
         <OldWay />
       </div>
 
-      <div ref={price} className={gap}>
+      <div ref={price} className={`${wrap} ${gap}`}>
+        <Later onStart={() => start("later")} onOpen={(door) => track("home_door_chosen", { door })} />
+      </div>
+
+      <div className={gap}>
         <NewKid />
       </div>
 
