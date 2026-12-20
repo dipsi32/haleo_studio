@@ -39,9 +39,10 @@ describe("plainName", () => {
 });
 
 describe("homeSummary", () => {
-  it("leads with the one thing to deal with, then what to do about it", () => {
+  it("leads with the one thing worth a closer look, then what to do about it", () => {
     const s = homeSummary({ rows: rowsOf(kitchen, roof, solar, heater), reader: "owner" });
-    expect(s.headline).toBe("One thing to deal with.");
+    expect(s.headline).toBe("One thing worth a closer look.");
+    expect(s.meaning).toMatch(/doesn't mean the work was bad/);
     expect(s.sub).toBe("The permit for the 2009 water heater was never signed off by the city. Everything else that finished is signed off.");
     expect(s.steps.map((x) => x.id)).toEqual(["close", "watch"]);
     expect(s.steps[0].title).toBe("Get the 2009 water heater permit signed off");

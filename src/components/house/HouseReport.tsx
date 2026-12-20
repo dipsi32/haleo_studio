@@ -22,6 +22,7 @@ import QuoteRequest from "@/components/house/QuoteRequest";
 import CloseOut from "@/components/house/CloseOut";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
 import HouseSummary from "@/components/house/HouseSummary";
+import HouseNext from "@/components/house/HouseNext";
 import HistoryDoor from "@/components/house/HistoryDoor";
 import { homeSummary } from "@/lib/homeSummary";
 import KeepPosted from "@/components/house/KeepPosted";
@@ -96,7 +97,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   const hk = homeKey(street, zip);
   const [requestFor, setRequestFor] = useState<Picked[] | null>(null);
   const [sentReq, setSentReq] = useState<SavedRequest | null>(() => loadRequest(hk));
-  const [copied, setCopied] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const { user } = useAuth();
   const member = !!user && !user.is_anonymous;
@@ -217,21 +217,6 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   // The report itself, as text with a link, for a spouse, a client, a buyer's agent.
   const reportUrl = `${window.location.origin}/house?${new URLSearchParams({ street, zip, for: reader, ...(as ? { as } : {}) }).toString()}`;
   const message = shareMessage(r, street, reportUrl);
-  // The neighbor gets the tool, never this address.
-  const shareTool = async () => {
-    const url = `${window.location.origin}/house`;
-    track("house_shared", { reader });
-    try {
-      if (navigator.share) return void (await navigator.share({ text: `${SHARE_TEXT} ${url}` }));
-      if (copyText(`${SHARE_TEXT} ${url}`)) {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2200);
-      }
-    } catch {
-      /* closed the share sheet */
-    }
-  };
-
   return (
     <div className="mx-auto max-w-xl space-y-6">
       {jump.element}
@@ -255,24 +240,31 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
         <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={false} as={as ?? null} from="house" />
       )}
 
-      {/* The loops, quietly: the neighbor, and the card to share. ("Look up another" is at the top.) */}
-      <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[14px] text-muted-foreground">
-        <button type="button" onClick={shareTool} className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline">
-          {copied ? "Link copied" : "Send a neighbor the lookup"}
-        </button>
-        {!summary.steps.some((x) => x.id === "keep") && (
-          <button
-            type="button"
-            onClick={() => {
-              setCardOpen((o) => !o);
-              if (!cardOpen) track("house_card_opened", { from: "house" });
-            }}
-            className="min-h-[44px] underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {cardOpen ? "Hide the house card" : "Share your house card"}
-          </button>
-        )}
-      </p>
+      {/* Then why they came (the record suggests, they confirm), and who else should see it. */}
+      <HouseNext
+        street={street}
+        zip={zip}
+        asked={!!as}
+        message={message}
+        onProject={() => onProject()}
+        onKeep={() => {
+          setCardOpen(true);
+          track("house_card_opened", { from: "intent" });
+        }}
+        onNeighbor={async () => {
+          const url = `${window.location.origin}/house`;
+          track("house_shared", { reader });
+          try {
+            if (navigator.share) {
+              await navigator.share({ text: `${SHARE_TEXT} ${url}` });
+              return false;
+            }
+            return copyText(`${SHARE_TEXT} ${url}`);
+          } catch {
+            return false;
+          }
+        }}
+      />
       {cardOpen && <HouseCard report={r} street={street} zip={zip} message={message} stickyShare={false} quiet />}
 
       <AnimatePresence>

@@ -1,6 +1,6 @@
 // The /house page's "In short": a home's permit record, explained to someone
 // who has never read one. Three parts:
-//   1. the answer, in one line ("One thing to deal with."), and what it is;
+//   1. the answer, in one line ("One thing worth a closer look."), and what it is;
 //   2. what to do, most urgent first, one step per thing on the record;
 //   3. every permit on file, in plain words, each with one of four statuses.
 // It never says more than the record does: a permit we couldn't read is
@@ -40,6 +40,8 @@ export type HomeSummary = {
   headline: string;
   /** The specific thing, in a sentence. */
   sub: string;
+  /** What it means, labelled Our read: the honest limit of the record, never a verdict on the work. */
+  meaning: string;
   facts: { label: string; value: string; status: Status | "total" }[];
   steps: SummaryStep[];
   items: SummaryItem[];
@@ -152,7 +154,7 @@ export const homeSummary = (input: {
     headline = "No permits found.";
     sub = `We found no permits for ${home} in the city's online records. Work from before they went online may only be in the city's archive.`;
   } else if (unfinished.length) {
-    headline = `${count(unfinished.length)} ${unfinished.length === 1 ? "thing" : "things"} to deal with.`;
+    headline = `${count(unfinished.length)} ${unfinished.length === 1 ? "thing" : "things"} worth a closer look.`;
     const lead = unfinished[0];
     sub =
       unfinished.length === 1
@@ -165,6 +167,15 @@ export const homeSummary = (input: {
     headline = "All clear on paper.";
     sub = `Every permit on file for ${home} was signed off by the city.${unknown.length ? ` ${count(unknown.length)} ${unknown.length === 1 ? "doesn't" : "don't"} show a status, so we can't say for ${unknown.length === 1 ? "that one" : "those"}.` : ""}`;
   }
+
+  // What it means: our read, said plainly, with the record's limits.
+  const meaning = !on.length
+    ? "No permits online doesn't mean no work was done. Older permits can live only in the city's paper archive, and some work never got a permit."
+    : unfinished.length
+      ? `A permit without a final sign-off is worth a question. On its own it doesn't mean the work was bad. It means the record doesn't show the last inspection.${input.buyer ? " Worth asking the seller before you make an offer." : ""}`
+      : underway.length
+        ? "Open permits are normal while work is going on. The thing to watch is that each one gets its final inspection when the work is done."
+        : "That covers the work the city knows about. Anything done without a permit wouldn't show up here.";
 
   // 2. The numbers behind it.
   const facts: HomeSummary["facts"] = [{ label: since ? `Permits since ${since}` : "Permits on file", value: String(on.length), status: "total" }];
@@ -229,7 +240,7 @@ export const homeSummary = (input: {
     });
   }
 
-  return { headline, sub, facts, steps: steps.slice(0, 3), items };
+  return { headline, sub, meaning, facts, steps: steps.slice(0, 3), items };
 };
 
 /** The one-line explainer, for someone who has never read a permit. Our read. */

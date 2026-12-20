@@ -16,58 +16,133 @@ export const BRAND = {
 };
 
 /**
- * The first screen: what Haleo is for, then one thing to do (the address box). The price
- * lives in the catalog (HOME_PRICE, billing.ts), so the fine print takes it as a parameter.
+ * The homepage follows the strategy in docs/homepage.md ("Thirteenth pass"): come for your
+ * home's history, stay for the decisions you'll make better. Eight sections, one job each:
+ *   1 HERO      curiosity, and the address box
+ *   2 REVEALS   what a home's history usually holds
+ *   3 BRIEFING  a sample briefing, the way the real one reads
+ *   4 PLACE     what you can find out: your house, and whoever works on it
+ *   5 DECIDE    whatever you're up to, the door for it
+ *   6 NEXT      the price, once they've seen the value
+ *   7 FAIR      fair questions, answered straight
+ *   8 CLOSE     the address box again
+ * The voice: a friend who happens to know permits. Specific, warm, honest about limits.
+ * Prices come from the catalog (billing.ts), so lines that name one take it as a parameter.
  */
 export const HERO = {
   eyebrow: BRAND.line,
-  title: "Know what's true about your house.",
-  turn: "Before you fix, buy or hire.",
-  lead: "Your home's permit history can tell you things worth knowing. So can the records of the people you bring in to work on it.",
-  sub: "Haleo reads city permit records for your home and prospective contractors, then explains what matters in plain English.",
-  bold: "Less digging through city websites. More clarity before making big decisions.",
-  button: "Explore your home's records",
+  title: "There's more to your home",
+  turn: "than meets the eye.",
+  lead: "Type your address. We'll read every permit the city has on your home and tell you what was done, what never got its final inspection, and what's worth a closer look.",
+  sub: "",
+  bold: "Straight from the city's own records. No guesses, no ratings.",
+  button: "Explore my home's history",
   street: "Street address",
   zip: "ZIP",
   fine: (price: string) => `Free to look. The full history is ${price}.`,
-  sticky: "Explore your home's records",
+  sticky: "Explore my home's history",
 };
 
-/** The problem, in their words: the record exists, reading it is the hard part. */
-export const STORY = {
-  title: "Your house has a history.",
-  turn: "Know what it says.",
-  asks: ["Planning a renovation?", "Looking at a property?", "Trying to decide which contractor to trust?"],
-  body: "Important information may already exist in city permit records. But finding it, understanding it and figuring out what deserves your attention isn't always straightforward.",
-  close: "That's where Haleo comes in.",
+/** 2. What a home's history usually holds: the value, made tangible before they type anything. */
+export const REVEALS = {
+  title: "Your house has been keeping notes.",
+  turn: "Here's what they usually say.",
+  items: [
+    { id: "done", title: "What was done, and when", line: "The roof, the kitchen, the water heater someone swapped in 2014. With dates, and the city's own words underneath." },
+    { id: "open", title: "What never got finished on paper", line: "Permits the city opened and never closed. Worth knowing before you sell, buy or remodel." },
+    { id: "who", title: "Who did the work", line: "The contractor named on each permit, so you know who's been inside your walls." },
+    { id: "ground", title: "What's under it", line: "Whether the lot sits in a flood, fire or earthquake zone, from the state's maps." },
+  ],
 };
 
-/** What Haleo reads, in three cards. */
+/**
+ * 3. A sample briefing, laid out like the real one on /house: what stands out, what it means,
+ * what to do next, then what's on record. A made-up house, labelled as one.
+ */
+export const BRIEFING = {
+  eyebrow: "What you get back",
+  title: "Not a pile of permits.",
+  turn: "A briefing.",
+  line: "The city gives you a filing cabinet. We read it and tell you what matters, in that order.",
+  label: "Made-up house, real format",
+  address: "1234 Sample Street",
+  meta: "City records read just now",
+  stand: {
+    title: "What stands out",
+    headline: "One thing worth a closer look.",
+    items: [
+      { tone: "done", tag: "All done", line: "2023 kitchen remodel. Final inspection marked done." },
+      { tone: "open", tag: "Worth checking", line: "2019 water heater. The permit never got its final inspection." },
+    ],
+  },
+  means: {
+    title: "What it means",
+    line: "A permit without a final sign-off is worth a question. On its own it doesn't mean the work was bad. It means the record doesn't show the last inspection.",
+  },
+  next: {
+    title: "What to do next",
+    items: ["Ask whoever installed it whether the final was ever booked.", "Selling? Close it out before a buyer's inspector asks.", "Not sure who did it? The permit names the contractor."],
+  },
+  record: {
+    title: "What's on record",
+    facts: [
+      { value: "14", label: "permits" },
+      { value: "31", label: "city documents" },
+      { value: "1958", label: "oldest record" },
+    ],
+  },
+  badges: { record: "Public record", ours: "Our read" },
+};
+
+/** 4. What you can find out: the house first, then whoever works on it. */
 export const PLACE = {
-  title: "One place to understand what the records say.",
+  title: "What you can find out.",
+  turn: "About your house, and about whoever works on it.",
   items: [
-    { id: "home", title: "Your home", line: "Understand the permit history associated with a property. Get a clearer picture of recorded work and the information worth looking into." },
-    { id: "contractors", title: "Your contractors", line: "Look into the permit records associated with people you're considering hiring. Have more context before deciding who gets the job." },
-    { id: "plain", title: "Plain-English explanations", line: "No need to decipher confusing permit entries or navigate city portals on your own. Haleo helps translate the records into information you can actually use." },
+    { id: "home", title: "Your house", line: "Every permit on file, what it was for, and whether it got its final inspection." },
+    { id: "contractors", title: "The people you hire", line: "Their permits across San José: what they've built near you, what's open now, and what expired before the city signed off." },
+    { id: "plain", title: "In words you'd use", line: "\"RS ELEC SVC UPG 200A\" becomes \"Electrical panel upgrade\". The city's own words stay right underneath." },
   ],
 };
 
-/** The moment they're in: each one opens the page made for it. */
+/** 5. From discovery to decisions: whatever brought them, the door for it. */
 export const DECIDE = {
-  title: "Before the next big decision,",
-  turn: "get the facts.",
+  title: "Whatever you're up to,",
+  turn: "we'll help with the next bit.",
   items: [
-    { id: "buy", q: "Buying a home?", line: "Know more about its recorded permit history before moving forward.", href: "/?for=buy" },
-    { id: "fix", q: "Fixing or renovating?", line: "Understand what the records say about previous work before planning what's next.", href: "/house" },
-    { id: "hire", q: "Hiring a contractor?", line: "Get additional context from available permit records before making your choice.", href: "/shortlist" },
+    { id: "buy", q: "Buying a home?", line: "See what was permitted, and what never got its final inspection, before you make an offer.", href: "/?for=buy" },
+    { id: "fix", q: "Fixing or renovating?", line: "Turn your photos into a scope a contractor can price, and see who's done that work nearby.", href: "/?for=project" },
+    { id: "hire", q: "Hiring a contractor?", line: "Paste the names from the neighborhood thread. See each one's city record, and what to ask.", href: "/shortlist" },
+    { id: "curious", q: "Just curious?", line: "Reason enough. Look up your house and keep the briefing.", href: "/house" },
   ],
 };
 
-/** The close, and the one action again. */
+/** 7. Fair questions: trust and limits, answered straight. Prices come in as parameters. */
+export const FAIR = {
+  title: "Fair questions.",
+  items: [
+    { q: "Is it really free?", a: (history: string) => `Looking up your home and reading the briefing is free, no sign-up. The full history, every permit and city document in one PDF, is ${history}.` },
+    { q: "Where does this come from?", a: () => "The City of San José's permit records and the state's hazard maps. Every fact says where it came from, and when something is our read, we say so." },
+    { q: "What if the record is incomplete?", a: () => "It can be. Very old permits, and work done without one, may never show up. When we couldn't read something, we say \"not on record\", never \"fine\"." },
+    { q: "Do you rate houses or contractors?", a: () => "No. We show what's on the public record and what we make of it. You make the call." },
+    { q: "Can a contractor pay to show up higher?", a: () => "No. No sponsors, no paid placement. Contractors can pay to open a request a homeowner sent them, never to be on your list." },
+  ],
+};
+
+/** 8. The close, and the one action again. */
 export const CLOSE = {
-  title: "A little more clarity can go a long way.",
-  lines: ["Your home is too important for guesswork.", "Haleo helps you understand what's on the public record, so you can approach your next home decision with better information."],
-  big: "Know before you commit.",
+  title: "Come for your home's history.",
+  lines: ["Stay for the decisions you'll make better.", "It takes about 20 seconds, and the first look is free."],
+  big: "What's your address?",
+};
+
+/** Kept for links and tests that still name them; not on the homepage. */
+export const STORY = {
+  title: REVEALS.title,
+  turn: REVEALS.turn,
+  asks: [] as string[],
+  body: BRIEFING.line,
+  close: "",
 };
 
 /**
@@ -116,7 +191,7 @@ export const NEXT = {
  */
 export const HOUSE_NOTES = {
   label: "Made-up example",
-  notes: ["Built 1958 · 14 permits on file", "1987 addition: on the record", "2009 bathroom: no final inspection"],
+  notes: ["Built 1958 · 14 permits on file", "2023 kitchen: final inspection done", "2019 water heater: no final inspection"],
 };
 
 /**
@@ -136,9 +211,9 @@ export const HISTORY = {
     label: "Made-up example",
     title: "Your home's history",
     rows: [
-      { year: 2023, what: "Kitchen remodel", state: "Final inspection passed", done: true },
+      { year: 2023, what: "Kitchen remodel", state: "Final inspection done", done: true },
       { year: 2019, what: "New water heater", state: "No final inspection", done: false },
-      { year: 2012, what: "New roof", state: "Final inspection passed", done: true },
+      { year: 2012, what: "New roof", state: "Final inspection done", done: true },
     ],
     more: "11 more permits, back to 1958, are in your PDF.",
   },

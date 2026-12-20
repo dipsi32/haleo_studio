@@ -295,6 +295,9 @@ export type AnalyticsEvent =
   // from=review_match for a permit in review found by address; from=number when they typed the number.
   // /permit-check ($19, docs/permit-check.md): opened, looked a permit up (stage, who, paid),
   // asked to buy (member or not), saw the full read, copied the message written for them.
+  // /house, under the briefing: why they came (curious, fix, hire, buyer, seller), and sharing it.
+  | "house_intent_chosen"
+  | "house_briefing_shared"
   | "permit_check_opened"
   | "permit_check_looked"
   | "permit_check_buy"

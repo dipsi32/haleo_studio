@@ -1,13 +1,13 @@
-// The homepage: Haleo, your permit sidekick. What's true about your house, from the
-// city's own records, and the one thing to do: type your address (docs/homepage.md,
-// "Twelfth pass").
-//   1. The hero: what Haleo is, why it matters, and the address box (the only action
-//      on the first screen). Beside it, a made-up house with its record pinned on.
-//   2. Your house has a history: the questions they hold, and why reading it is hard (Story).
-//   3. One place to understand what the records say: home, contractors, plain English (Place).
-//   4. Before the next big decision: buying, fixing, hiring, each a door (Decide).
-//   5. And when there's work to do: the $49 for hiring, then the single pieces (Next).
-//   6. A little more clarity, and the address box again (Close, a dark band).
+// The homepage: come for your home's history, stay for the decisions you'll make
+// better (docs/homepage.md, "Thirteenth pass"). One job per section:
+//   1. Hero: curiosity, and the address box (the only action on the first screen).
+//   2. Your house has been keeping notes: what its history usually holds (Reveals).
+//   3. A sample briefing, the way /house reads (Briefing).
+//   4. What you can find out: your house, and whoever works on it (Place).
+//   5. Whatever you're up to: buying, fixing, hiring, just curious (Decide).
+//   6. The price, once they've seen the value (Next).
+//   7. Fair questions (Fair).
+//   8. Come for your home's history, and the address box again (Close, a dark band).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -23,7 +23,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Close, Decide, Next, Place, Story } from "@/components/home/HomeSections";
+import { Briefing, Close, Decide, Fair, Next, Place, Reveals } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -180,7 +180,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
             {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.lead}</p>
-          <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.45] text-muted-foreground sm:text-[19px]">{HERO.sub}</p>
+          {HERO.sub && <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.45] text-muted-foreground sm:text-[19px]">{HERO.sub}</p>}
           <p className="mt-5 max-w-[34rem] text-[16px] font-semibold leading-snug">{HERO.bold}</p>
 
           <form
@@ -230,7 +230,11 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </section>
 
       <div className={`${wrap} ${gap}`}>
-        <Story onSample={() => track("home_sample_opened")} />
+        <Reveals />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
+        <Briefing onSample={() => track("home_sample_opened")} />
       </div>
 
       <div className={`${wrap} ${gap}`}>
@@ -241,10 +245,10 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <Decide
           onOpen={(door, e) => {
             track("home_door_chosen", { door });
-            // Buying: the address step, from the top, with Back returning here (choose).
-            if (door === "buy") {
+            // Buying and fixing open their own step from the top, with Back returning here (choose).
+            if (door === "buy" || door === "fix") {
               e.preventDefault();
-              onChoose("buy");
+              onChoose(door === "buy" ? "buy" : "project");
             }
           }}
         />
@@ -258,6 +262,10 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           }}
           onPiece={(door) => track("home_door_chosen", { door })}
         />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
+        <Fair onOpen={(q) => track("home_faq_opened", { q })} />
       </div>
 
       <div ref={price} className={gap}>
