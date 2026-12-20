@@ -71,6 +71,45 @@ export const CLOSE = {
 };
 
 /**
+ * The next step, after the decision: the $49 for hiring, then the single pieces for
+ * when they're not hiring yet (the founder's pricing mocks). Prices come from the
+ * catalog (PRICE.amount, HOME_PRICE); a permit watch is free (/watch), so it says so.
+ */
+export const NEXT = {
+  eyebrow: "The next step",
+  title: "And when there's work to do",
+  lead: "One price for the whole dig.",
+  turn: "Or just the piece you need.",
+  card: {
+    eyebrow: "Hiring for a project",
+    once: "once",
+    unit: "all of it",
+    unitTurn: "one fee, never a cut of the job",
+    line: "Every part of the digging that used to take evenings, done in minutes.",
+    items: [
+      { title: "A scope, from your photos", line: "Send photos of what you want done, and get back a scope a contractor can actually price." },
+      { title: "A pile of names, narrowed", line: "Nextdoor, WhatsApp, the neighbor's cousin: each one looked up, narrowed to the ones worth calling." },
+      { title: "The ones who've done it near you", line: "Matched by the permits they've actually pulled, with their contacts, pulled for you." },
+      { title: "Every bid, taken apart", line: "What's missing, what's padded, what's off, set against the city's records." },
+      { title: "The contract, before you sign", line: "Red flags flagged, and the words to push back with." },
+      { title: "A full check on any one of them", line: "License, bond, workers' comp and permit history, in plain words." },
+      { title: "Your permit, watched", line: "An email when the city moves it." },
+    ],
+    button: "Help me hire",
+    refund: (amount: string) => `If none of them come out, the ${amount} comes back. Without asking.`,
+  },
+  pieces: {
+    title: "Not hiring yet?",
+    turn: "Just the piece you need.",
+    items: [
+      { id: "watch", title: "Check on a permit you applied for", line: "Where it stands, and what's next.", href: "/watch" },
+      { id: "history", title: "Your home's full history", line: "Free to look. Every permit on your home, in words you'd use.", href: "/house" },
+    ],
+  },
+  promise: "No sponsors. Contractors can't pay to be on your list.",
+};
+
+/**
  * The hero photo's notes: what the city's records say about a made-up house, pinned to it.
  * Each is something /house shows today: the permit history, and an expired permit that
  * never got its final inspection.

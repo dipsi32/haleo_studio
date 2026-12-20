@@ -228,3 +228,7 @@ Gone from the homepage, still in git history and in `homeCopy.ts` where other te
 - The FAQ
 
 The $49 project is still at `/?for=project` and from "Hire a contractor" in the header.
+
+### The next step (pricing, from the founder's mocks)
+
+Between "Before the next big decision" and the close: "And when there's work to do". One card for hiring ($49 once, seven things it covers, "Help me hire" with the refund line), then "Not hiring yet?" with two single pieces: checking a permit (Free, /watch) and the home's full history (the catalog price, /house). Under it: "No sponsors. Contractors can't pay to be on your list." Prices come from the catalog only; the mock's $19 for a permit check isn't a product, so the row says Free. Copy: `NEXT` in `src/lib/homeCopy.ts`. Events: `home_door_chosen` with door `hire`, `watch` or `history`. Metric: homepage → `/?for=project` starts.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
+import { BID_EXAMPLE, BRAND, CLOSE, DECIDE, DISCLAIMER, EXAMPLE, FAQ, HERO, HISTORY, HOUSE_NOTES, HOW, LATER, NEVER, NEW_KID, NEXT, OLD_WAY, PLACE, PRICE, SCOPE_EXAMPLE, STEPS, STORY, WHY } from "./homeCopy";
 import { CATALOG, priceLabel } from "../../supabase/functions/_shared/billing";
 import { CONCIERGE } from "../../supabase/functions/_shared/concierge";
 import { quoteVerdict } from "../../supabase/functions/_shared/quoteVerdict";
@@ -9,7 +9,7 @@ const all = (v: unknown): string[] =>
 // HERO's priced lines are functions of the catalog price; check them as they'd read.
 const priced = (o: object) => Object.values(o).map((v) => (typeof v === "function" ? v(priceLabel("home")) : v));
 const heroLines = priced(HERO);
-const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE]);
+const page = all([BRAND, heroLines, HOUSE_NOTES, priced(HISTORY), OLD_WAY, NEW_KID, EXAMPLE, SCOPE_EXAMPLE, HOW, STEPS, BID_EXAMPLE, WHY, PRICE, LATER, FAQ, DISCLAIMER, STORY, PLACE, DECIDE, CLOSE, NEXT, NEXT.card.refund(PRICE.amount)]);
 
 describe("homepage copy", () => {
   it("never overclaims or sounds like an ad", () => {
@@ -147,6 +147,23 @@ describe("homepage, twelfth pass", () => {
 
   it("never says Haleo vets or endorses anyone", () => {
     expect(page.filter((l) => /\b(vet|vets|endorse|recommend(ed)?)\b/i.test(l))).toEqual([]);
+  });
+});
+
+describe("homepage, the next step (the founder's pricing mocks)", () => {
+  it("charges only what the catalog charges: $49 to hire, the history from the catalog, a permit watch free", () => {
+    expect(PRICE.amount).toBe(priceLabel("project"));
+    expect(all(NEXT).filter((l) => /\$\d/.test(l))).toEqual([]);
+    expect(NEXT.pieces.items.map((i) => i.href)).toEqual(["/watch", "/house"]);
+  });
+
+  it("keeps the refund line only while the offer makes it", () => {
+    expect(Boolean(CONCIERGE.guarantee)).toBe(true);
+    expect(NEXT.card.refund("$49")).toBe("If none of them come out, the $49 comes back. Without asking.");
+  });
+
+  it("says contractors can't pay to be on the list, which is true: they pay only to unlock a lead", () => {
+    expect(NEXT.promise).toMatch(/can't pay to be on your list/);
   });
 });
 

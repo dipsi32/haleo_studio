@@ -6,7 +6,8 @@
 //   2. Your house has a history: the questions they hold, and why reading it is hard (Story).
 //   3. One place to understand what the records say: home, contractors, plain English (Place).
 //   4. Before the next big decision: buying, fixing, hiring, each a door (Decide).
-//   5. A little more clarity, and the address box again (Close, a dark band).
+//   5. And when there's work to do: the $49 for hiring, then the single pieces (Next).
+//   6. A little more clarity, and the address box again (Close, a dark band).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -22,7 +23,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Close, Decide, Place, Story } from "@/components/home/HomeSections";
+import { Close, Decide, Next, Place, Story } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -246,6 +247,16 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
               onChoose("buy");
             }
           }}
+        />
+      </div>
+
+      <div className={`${wrap} ${gap}`}>
+        <Next
+          onHire={() => {
+            track("home_door_chosen", { door: "hire" });
+            onChoose("project");
+          }}
+          onPiece={(door) => track("home_door_chosen", { door })}
         />
       </div>
 
