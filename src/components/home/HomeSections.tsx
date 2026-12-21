@@ -5,15 +5,15 @@
 // The page, in order (docs/homepage.md, "Thirteenth pass"): one job per section.
 //   Reveals   Your house has been keeping notes: what a home's history usually holds.
 //   Briefing  A sample briefing, the way /house reads: stands out, means, next, on record.
-//   Place     What you can find out: your house, and whoever works on it.
-//   Decide    Whatever you're up to: buying, fixing, hiring, just curious.
+//   Hire      The contractor side: one permit's contractor line, then find, check, read the bid.
+//   Decide    Whatever else you're up to: buying, fixing, just curious.
 //   Next      The price, once they've seen the value.
 //   Fair      Fair questions, answered straight.
 //   Close     Come for your home's history, and the address box again.
 import { useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronDown, CircleAlert, FileText, HardHat, Home, Languages, ShieldCheck } from "lucide-react";
-import { BRIEFING, CLOSE, DECIDE, FAIR, HISTORY, NEXT, PLACE, PRICE, REVEALS } from "@/lib/homeCopy";
+import { BRIEFING, CLOSE, DECIDE, FAIR, HIRE, HISTORY, NEXT, PLACE, PRICE, REVEALS } from "@/lib/homeCopy";
 import { HOME_PRICE, PERMIT_PRICE } from "@/lib/billing";
 
 const h2 = "text-balance font-display text-[32px] font-medium leading-[1.06] tracking-[-0.02em] sm:text-[44px]";
@@ -129,6 +129,108 @@ export function Briefing({ onSample }: { onSample: () => void }) {
   );
 }
 
+const Tone = ({ tone }: { tone: string }) =>
+  tone === "ok" ? (
+    <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden />
+  ) : tone === "flag" ? (
+    <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#b4532a]" aria-hidden />
+  ) : (
+    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
+  );
+
+/**
+ * The contractor side: one permit with its contractor line lit, then the three things Haleo
+ * does with that line (find, check, read the bid). Made-up names, labelled.
+ */
+export function Hire({ onOpen }: { onOpen: (id: string, e: MouseEvent) => void }) {
+  const h = HIRE;
+  return (
+    <section aria-labelledby="hire">
+      <div className="grid gap-10 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-end lg:gap-16">
+        <div>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#b4532a]">{h.eyebrow}</p>
+          <h2 id="hire" className={`${h2} mt-3 max-w-2xl`}>
+            {h.title} <span className="block text-muted-foreground">{h.turn}</span>
+          </h2>
+          <p className="mt-5 max-w-[32rem] text-[17px] leading-[1.5] sm:text-[19px]">{h.line}</p>
+        </div>
+
+        <figure aria-label={`${h.label}: ${h.permit.caption}`} className="rounded-[24px] border border-border bg-card p-5 shadow-lift sm:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className={micro}>{h.permit.caption}</span>
+            <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-[12px] font-semibold text-muted-foreground">{h.label}</span>
+          </div>
+          <p className="mt-3 font-mono text-[14px] text-muted-foreground">{h.permit.number}</p>
+          <dl className="mt-2 divide-y divide-border">
+            {h.permit.rows.map((r) => (
+              <div key={r.k} className={`grid grid-cols-[6.5rem_1fr] gap-3 py-2.5 text-[15px] ${"lit" in r && r.lit ? "-mx-3 rounded-xl border-0 bg-accent/15 px-3" : ""}`}>
+                <dt className="text-muted-foreground">{r.k}</dt>
+                <dd className={"lit" in r && r.lit ? "font-semibold" : ""}>{r.v}</dd>
+              </div>
+            ))}
+          </dl>
+          <figcaption className="mt-3 flex gap-2 text-[14px] leading-snug text-muted-foreground">
+            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 rotate-90 text-accent lg:rotate-90" aria-hidden />
+            {h.permit.note}
+          </figcaption>
+        </figure>
+      </div>
+
+      <ol className="mt-10 grid gap-3 sm:gap-4 md:grid-cols-3">
+        {h.steps.map((st, i) => (
+          <li key={st.id} className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-soft">
+            <span className="font-display text-[22px] leading-none text-muted-foreground tabular-nums">0{i + 1}</span>
+            <p className="mt-3 font-display text-[24px] font-medium leading-tight">{st.title}</p>
+            <p className="mt-2 hidden text-[16px] leading-[1.5] text-muted-foreground sm:block">{st.line}</p>
+
+            <div aria-hidden className="mt-5 flex-1 rounded-2xl bg-secondary/60 p-4">
+              <p className="text-[13px] font-semibold">{st.card.head}</p>
+              {st.id === "find" ? (
+                <ul className="mt-3 space-y-2">
+                  {st.card.rows.map((r, j) =>
+                    "n" in r ? (
+                      <li key={r.name} className="flex items-center gap-3 text-[14px]">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${j === 0 ? "bg-accent" : "bg-border"}`} />
+                        <span className={`flex-1 ${j === 0 ? "font-semibold" : ""}`}>{r.name}</span>
+                        <span className="tabular-nums text-muted-foreground">{r.n} permits</span>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {st.card.rows.map((r) =>
+                    "line" in r ? (
+                      <li key={r.line} className="flex gap-2.5 text-[14px] leading-snug">
+                        <Tone tone={r.tone} />
+                        <span>{r.line}</span>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              )}
+              {"ask" in st.card && <p className="mt-3 border-t border-border pt-3 text-[14px] font-semibold leading-snug">{st.card.ask}</p>}
+            </div>
+
+            <Link to={st.href} onClick={(e) => onOpen(st.id, e)} className="group mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold">
+              {st.cta}
+              <ArrowRight className="h-4 w-4 transition-smooth group-hover:translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ol>
+
+      <Link to={h.pro.href} onClick={(e) => onOpen("pro", e)} className="group mt-6 flex min-h-[64px] items-center gap-4 border-y border-border py-4">
+        <HardHat className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="min-w-0 flex-1 text-[16px] leading-snug">
+          <span className="font-semibold">{h.pro.q}</span> <span className="text-muted-foreground">{h.pro.line}</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 transition-smooth group-hover:translate-x-0.5" />
+      </Link>
+    </section>
+  );
+}
+
 const PLACE_ICON = { home: Home, contractors: HardHat, plain: Languages } as const;
 
 /** What you can find out: your house, the people you hire, in words you'd use. */
@@ -163,7 +265,7 @@ export function Decide({ onOpen }: { onOpen: (id: string, e: MouseEvent) => void
       <h2 id="decide" className={h2}>
         {DECIDE.title} <span className="text-muted-foreground">{DECIDE.turn}</span>
       </h2>
-      <ul className="mt-8 grid border-t border-border sm:grid-cols-2 sm:gap-x-12">
+      <ul className="mt-8 grid border-t border-border sm:gap-x-10 md:grid-cols-3">
         {DECIDE.items.map((it) => (
           <li key={it.id} className="border-b border-border">
             <Link to={it.href} onClick={(e) => onOpen(it.id, e)} className="group flex min-h-[88px] items-center gap-4 py-5">

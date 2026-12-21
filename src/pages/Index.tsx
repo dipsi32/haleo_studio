@@ -3,7 +3,7 @@
 //   1. Hero: curiosity, and the address box (the only action on the first screen).
 //   2. Your house has been keeping notes: what its history usually holds (Reveals).
 //   3. A sample briefing, the way /house reads (Briefing).
-//   4. What you can find out: your house, and whoever works on it (Place).
+//   4. The contractor side: one permit's contractor line, then find, check, read the bid (Hire).
 //   5. Whatever you're up to: buying, fixing, hiring, just curious (Decide).
 //   6. The price, once they've seen the value (Next).
 //   7. Fair questions (Fair).
@@ -23,7 +23,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Briefing, Close, Decide, Fair, Next, Place, Reveals } from "@/components/home/HomeSections";
+import { Briefing, Close, Decide, Fair, Hire, Next, Reveals } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -238,7 +238,16 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       </div>
 
       <div className={`${wrap} ${gap}`}>
-        <Place />
+        <Hire
+          onOpen={(door, e) => {
+            track("home_door_chosen", { door });
+            // Finding contractors starts from the project step, like "Fixing or renovating?".
+            if (door === "find") {
+              e.preventDefault();
+              onChoose("project");
+            }
+          }}
+        />
       </div>
 
       <div className={`${wrap} ${gap}`}>

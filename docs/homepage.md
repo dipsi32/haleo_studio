@@ -277,3 +277,20 @@ Funnel to watch, from the strategy:
 - shares → new lookups
 
 The one to test first: share to new lookup.
+
+## Fourteenth pass: the contractor side
+
+The page told the house's story and skipped the other half: the same permits tell you about the people you hire. Section 4 (`Place`, three icon cards) is replaced by `Hire` (`HIRE` in `homeCopy.ts`):
+
+- **The claim:** "Anyone can collect five stars. A permit record is harder to fake." Every permit names who did the work, so the records about your house are also records about whoever's bidding on it.
+- **The picture:** one permit the way the city files it (made-up names, labelled), with the contractor line lit: "The line most people skip. We read it on every permit, and follow it across the city."
+- **Three things we do with that line today, each with a mock in the real format:**
+  - Find who's done your job nearby (the project flow into Discovery).
+  - Check the names you already have (`/shortlist`, the contractor's city record).
+  - Read their bid against the record (`/roast`: whether permits are mentioned, the contractor's San José permits, a price range from permit values).
+- **One quiet line for contractors:** "Are you a contractor? Know the job before you make the trip." It links to `/pro`.
+
+Other changes:
+- `DECIDE` drops its hiring door, since `Hire` now carries it, and becomes "Whatever else you're up to," with three doors.
+- The hero's bold line is now just "Straight from the city's own records." "No guesses, no ratings" didn't belong there.
+- Events: `home_door_chosen` with `find`, `hire`, `bid` or `pro`. These measure how many visitors go from the homepage into hiring.
