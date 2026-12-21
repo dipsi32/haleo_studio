@@ -214,3 +214,22 @@ The permit history comes from the city's own portal (`city-record`). The open-da
 - Measured against 139 random San José addresses from the city's data: 136 matched their full file. The 3 that didn't share a number and street name with another building, and show as partial rather than guessing.
 
 What even the full record can't show: work done without a permit, and permits from before the city's records were digitized that never made it into the portal.
+
+## /house, simply (seventeenth pass)
+
+`/house` now uses the homepage's look (`home/landing.css`, `.hl`) and does one thing. Before an address, it shows one address box. After it, it shows the permit pilot's first read of the home (`BlackBoxPeek`), then one ask.
+
+- **The first read:**
+  - The count and how far back it goes ("14 permits on file, back to 1960.").
+  - Two real rows from the city's file, picked by `historyPeek`: the newest, and one that was never signed off if there is one.
+  - "12 more permits".
+  - One line on what's unfinished and what the whole history holds.
+  - Words in `lib/blackBoxCopy.ts` (`pilotRead`), with tests.
+- **The ask:** "Get the whole history (PDF)", $4.99 once. This is Stripe's `haleo_homeowner_home_history_499`, through `useHistoryCheckout`, which `/find`'s `HistoryUnlock` also uses.
+  - Signed out, the ask becomes "First, save it to you" (Google or email), then payment.
+  - Already bought, it becomes one tap to `/house/history`.
+  - After payment, `/house/history?paid=1` shows the whole list and the PDF download (file name `Your home history - <address>`).
+- **Partial record:** If the city's full file didn't answer, the page shows no counts and no ask, only "didn't answer just now" and Try again.
+- **No permits on file:** The page sells nothing. It says what that does and doesn't mean (paper archive, unpermitted work).
+- **Old links keep the old page:** `?wrap=1`, `?job=`, `?focus=`, and `?ref=card` before an address still render `HouseReport`.
+- **Funnel:** `find_history_offer_viewed` (from `house`), then `find_history_unlock_clicked`, then `find_history_signin`, then payment.
