@@ -16,12 +16,13 @@ import { Input } from "@/components/ui/input";
 import { jobOf, type JobKey } from "@/lib/projectCrews";
 import type { HouseAs } from "@/lib/homeIntent";
 import HouseReport from "@/components/house/HouseReport";
+import BlackBoxHouse from "@/components/house/BlackBoxHouse";
 import type { JobStart } from "@/components/house/HouseDetails";
 import { useHomeData } from "@/lib/useHomeData";
 import type { Reader } from "@/lib/houseReport";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { track } from "@/lib/analytics";
-import { houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
+import { cleanStreet, houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { startOwnSearch } from "@/lib/homeStart";
 import { saveIntakeStart } from "@/lib/intake";
 import { readTeaser } from "@/lib/cardArrival";
@@ -29,7 +30,8 @@ import { readTeaser } from "@/lib/cardArrival";
 export default function House() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const qStreet = params.get("street") ?? "";
+  // Just the street: "5343 Lenora ave san jose" would hide the city's full file (cleanStreet).
+  const qStreet = cleanStreet(params.get("street") ?? "");
   const qZip = params.get("zip") ?? "";
   const [street, setStreet] = useState(qStreet);
   const [zip, setZip] = useState(qZip);
@@ -131,6 +133,22 @@ export default function House() {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setTimeout(() => streetRef.current?.focus(), 450);
   };
+
+  // The page, simply: one address box, the permit pilot's first read, one ask (docs/house-report.md).
+  // Links from before keep their own pages: House Wrapped (?wrap=1), a project's crews (?job=),
+  // a panel opened by name (?focus=), and a friend's house card before an address is in (?ref=card).
+  const legacy = wrap || !!job || !!params.get("focus") || (!!fromCard && !ready);
+  if (!legacy)
+    return (
+      <BlackBoxHouse
+        street={qStreet}
+        zip={qZip.trim()}
+        address={address}
+        home={home}
+        outside={outside && "city" in outside ? { city: outside.city, county: outside.county } : null}
+        as={as}
+      />
+    );
 
   // Before an address is in: the same step the homepage uses, so looking a home up feels the same wherever they start.
   // A buyer or seller who lands here keeps their view; "Your house, wrapped" keeps its own words below.

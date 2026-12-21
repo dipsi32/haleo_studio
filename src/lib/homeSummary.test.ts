@@ -136,3 +136,14 @@ describe("homeSummary with the house-ready cards", () => {
     expect(homeSummary({ rows, reader: "owner", ready: { quake, cover: null } }).steps.map((x) => x.id)).toEqual(["close"]);
   });
 });
+
+describe("homeSummary, partial record", () => {
+  it("never counts a partial read as the whole history", () => {
+    const rows = rowsOf(P("ReRoof", "2016-02-03", "expired"), P("Sub-Trades Only", "2021-06-11", "expired"));
+    const s = homeSummary({ rows, reader: "owner", partial: true });
+    expect(s.headline).toMatch(/only read part/);
+    expect(s.sub).toMatch(/not the whole history/);
+    expect(s.facts).toEqual([{ label: "Read so far", value: String(rows.length), status: "total" }]);
+    expect(`${s.headline} ${s.sub} ${s.meaning}`).not.toMatch(/All clear|Every permit on file|covers the work/);
+  });
+});

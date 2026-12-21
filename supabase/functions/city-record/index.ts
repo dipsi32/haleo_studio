@@ -179,13 +179,32 @@ const DIRECTIONS = new Set(["n", "s", "e", "w", "north", "south", "east", "west"
 const TYPES: Record<string, string> = {
   ave: "AV", av: "AV", avenue: "AV", st: "ST", street: "ST", dr: "DR", drive: "DR", rd: "RD", road: "RD",
   ln: "LN", lane: "LN", ct: "CT", court: "CT", way: "WY", wy: "WY", blvd: "BL", bl: "BL", boulevard: "BL",
-  pl: "PL", place: "PL", cir: "CR", cr: "CR", circle: "CR", ter: "TR", tr: "TR", terrace: "TR",
-  pkwy: "PY", py: "PY", parkway: "PY", loop: "LP", lp: "LP", sq: "SQ", square: "SQ", hwy: "HY", expy: "EX",
+  // The city writes Circle as CL (checked against its permit data: DR AV CT WY ST RD LN CL PL BL LP EX PY SQ TR CM HY).
+  pl: "PL", place: "PL", cir: "CL", cr: "CL", cl: "CL", circle: "CL", ter: "TR", tr: "TR", terrace: "TR",
+  pkwy: "PY", py: "PY", parkway: "PY", loop: "LP", lp: "LP", sq: "SQ", square: "SQ", hwy: "HY", highway: "HY", hy: "HY",
+  expy: "EX", ex: "EX", expressway: "EX", cm: "CM", cmn: "CM", common: "CM", commons: "CM",
+};
+
+/** Just the number and street: "5343 Lenora ave san jose CA 95124" → "5343 Lenora ave" (mirrors cleanStreet in src/lib/houseLookup.ts). */
+const cleanStreet = (raw: string): string => {
+  const looks = (x: string) => /^\s*\d+[a-z]?\s+\S+/i.test(x);
+  let s = raw.split(",")[0].replace(/[\u00a0\s]+/g, " ").trim();
+  const tail = /\s+(\d{5}(?:-\d{4})?|ca|calif|california|usa|us|san\s+jos[eé]|sanjose|sj)\.?$/i;
+  for (let i = 0; i < 6; i++) {
+    // The place, or an apartment or unit ("Apt 2", "Unit B", "#12"): neither is the street's name.
+    const next = s.replace(tail, "").replace(/\s+(?:(?:apt|apartment|unit|ste|suite)\.?\s*|#\s*)[\w-]+$/i, "")
+      // A bare unit number after the street type: "165 Lewis Rd 11".
+      .replace(/(\s(?:st|street|av|ave|avenue|dr|drive|rd|road|ln|lane|ct|court|wy|way|bl|blvd|cl|cir|circle|pl|place|lp|loop|py|pkwy|sq|tr|ter|cm|common|hy|hwy|ex|expy))\s+(?:\d+[a-z]?|[a-z])$/i, "$1")
+      .trim();
+    if (next === s || !looks(next)) break;
+    s = next;
+  }
+  return s;
 };
 
 /** "5343 Lenora Ave" → { num: "5343", street: "LENORA", type: "AV" } (the portal searches by the street's name alone). */
 export const parseStreet = (s: string) => {
-  const m = s.trim().match(/^(\d+)[a-z]?\s+(.+)$/i);
+  const m = cleanStreet(s).match(/^(\d+)[a-z]?\s+(.+)$/i);
   if (!m) return null;
   const words = m[2].toLowerCase().replace(/[.,#]/g, " ").split(/\s+/).filter(Boolean);
   const last = words[words.length - 1];

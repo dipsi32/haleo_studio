@@ -78,10 +78,27 @@ const parseContractor = (raw?: string | null): string | null => {
   return t.split(/\s{2,}/)[0]?.trim() ?? null;
 };
 
+/** Just the number and street: "5343 Lenora ave san jose CA 95124" → "5343 Lenora ave" (mirrors cleanStreet in src/lib/houseLookup.ts). */
+const cleanStreet = (raw: string): string => {
+  const looks = (x: string) => /^\s*\d+[a-z]?\s+\S+/i.test(x);
+  let s = raw.split(",")[0].replace(/[\u00a0\s]+/g, " ").trim();
+  const tail = /\s+(\d{5}(?:-\d{4})?|ca|calif|california|usa|us|san\s+jos[eé]|sanjose|sj)\.?$/i;
+  for (let i = 0; i < 6; i++) {
+    // The place, or an apartment or unit ("Apt 2", "Unit B", "#12"): neither is the street's name.
+    const next = s.replace(tail, "").replace(/\s+(?:(?:apt|apartment|unit|ste|suite)\.?\s*|#\s*)[\w-]+$/i, "")
+      // A bare unit number after the street type: "165 Lewis Rd 11".
+      .replace(/(\s(?:st|street|av|ave|avenue|dr|drive|rd|road|ln|lane|ct|court|wy|way|bl|blvd|cl|cir|circle|pl|place|lp|loop|py|pkwy|sq|tr|ter|cm|common|hy|hwy|ex|expy))\s+(?:\d+[a-z]?|[a-z])$/i, "$1")
+      .trim();
+    if (next === s || !looks(next)) break;
+    s = next;
+  }
+  return s;
+};
+
 // "1234 Main St" -> { num: "1234", street: "main st" }
 function parseStreet(street?: string): { num: string; rest: string } | null {
   if (!street) return null;
-  const m = street.trim().match(/^(\d+\w?)\s+(.+)$/);
+  const m = cleanStreet(street).match(/^(\d+\w?)\s+(.+)$/);
   if (!m) return null;
   return { num: m[1], rest: m[2].toLowerCase().replace(/\s+/g, " ").replace(/[.,]/g, "") };
 }

@@ -8,11 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AlertCircle, Check, Download, Loader2, Lock, Mail } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthProviders } from "@/lib/useAuthProviders";
 import { GoogleSignIn } from "@/components/auth/GoogleButton";
-import { HOME_PRICE, startCheckout } from "@/lib/billing";
+import { HOME_PRICE } from "@/lib/billing";
+import { useHistoryCheckout } from "@/lib/useHistoryCheckout";
 import type { RecordRow } from "@/lib/homeRecord";
 import { historyPeek, isLoose } from "@/lib/historyPeek";
 import { shortName } from "@/lib/homeSummary";
@@ -34,13 +32,6 @@ type Props = {
 };
 
 export default function HistoryUnlock({ street, zip, rows, reading, as = null, from = "find" }: Props) {
-  const { user } = useAuth();
-  const member = !!user && !user.is_anonymous;
-  const providers = useAuthProviders();
-  const [busy, setBusy] = useState(false);
-  const [askSignIn, setAskSignIn] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   // This home's own counts and rows: the reason to want it, in its own numbers.
   const peek = historyPeek(rows);
   // On /house, under the summary: no second telling of what's unfinished, no long explainer.
@@ -48,17 +39,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
   const years = rows.filter((r) => r.state !== "cancelled" && r.year).map((r) => r.year as number);
   const since = years.length ? Math.min(...years) : null;
   const { permits, notes, scans: docs, loose } = peek;
-  // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
-  const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
-  // What's in it, in their words.
   const extra = as === "buyer" ? ", plus what to ask the seller" : as === "seller" ? ", plus what to close out before you list" : "";
-  // Come back here after signing in, and pick up where they left off.
-  const here = () => {
-    const u = new URL(window.location.href);
-    u.searchParams.set("unlock", "1");
-    return u.pathname + u.search;
-  };
-
   const viewed = useRef(false);
   useEffect(() => {
     if (viewed.current || reading) return;
@@ -66,42 +47,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
     track("find_history_offer_viewed", { permits, docs, loose, from, as });
   }, [reading, permits, docs, loose, from, as]);
 
-  const checkout = async () => {
-    setBusy(true);
-    setError(null);
-    const res = await startCheckout({ kind: "home", street, zip, returnPath: back });
-    if ("granted" in res) window.location.assign(back);
-    else if ("error" in res) {
-      setError(res.error);
-      setBusy(false);
-    }
-  };
-
-  const unlock = () => {
-    track("find_history_unlock_clicked", { member, permits, from, as });
-    if (member) return checkout();
-    setAskSignIn(true);
-  };
-
-  // Back from signing in: straight on to the payment.
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (resumed.current || !member) return;
-    const u = new URL(window.location.href);
-    if (u.searchParams.get("unlock") !== "1") return;
-    resumed.current = true;
-    u.searchParams.delete("unlock");
-    window.history.replaceState(null, "", u.pathname + u.search);
-    checkout();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [member]);
-
-  const google = async () => {
-    setBusy(true);
-    track("find_history_signin", { via: "google" });
-    const { error: e } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + here() } });
-    if (e) setBusy(false);
-  };
+  const { providers, busy, askSignIn, error, checkout, unlock, google, here } = useHistoryCheckout({ street, zip, as, from, permits });
 
   if (!reading && permits === 0) return null;
 
@@ -204,11 +150,12 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
               <span className="mt-0.5 text-[14px]">One-time {HOME_PRICE} · PDF</span>
             </button>
             <p className="mt-2.5 text-center text-[14px] leading-[1.4] text-background/60">
-              {[permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
+              {reading ? "Every permit the city has on this home, in one download, once we've read it all." : null}
+              {!reading && [permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
                 .filter(Boolean)
                 .join(", ")
                 .replace(/, ([^,]*)$/, " and $1")}
-              {extra} in one download. Yours to keep.
+              {!reading && `${extra} in one download. Yours to keep.`}
             </p>
             <p className="mt-1.5 text-center text-[12px] leading-snug text-background/50">Paid through Stripe, who keep your card on file, so if you'd like us to take it from here later, that's one tap.</p>
           </>

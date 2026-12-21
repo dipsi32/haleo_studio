@@ -738,7 +738,7 @@ function Flow({
                     <span className="min-w-0">
                       <span className="block text-[16px] font-semibold">Your home's history is ready</span>
                       <span className="mt-0.5 block text-[14px] text-muted-foreground">
-                        {realRows.length ? `All ${realRows.length} permit${realRows.length === 1 ? "" : "s"} on file for ${addressOf(street)}, in one download.` : `Everything the city holds on ${addressOf(street)}, in one download.`}
+                        {realRows.length && !report.partial ? `All ${realRows.length} permit${realRows.length === 1 ? "" : "s"} on file for ${addressOf(street)}, in one download.` : `Everything the city holds on ${addressOf(street)}, in one download.`}
                       </span>
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0" />

@@ -57,6 +57,12 @@ export type ParcelHistory = {
   most_recent_permit_date: string | null;
   oldest_permit_date: string | null;
   lookup_succeeded: boolean;
+  /**
+   * True only when the city's own portal answered with this house's whole file.
+   * False means these are the open-data feeds alone, which carry only recent,
+   * unfinished work: a partial record, and the page has to say so.
+   */
+  full_record?: boolean;
   last_checked_at?: string | null;
   raw_response?: { feeds?: number; street_name?: string | null; street?: StreetPermit[] } | null;
 };
