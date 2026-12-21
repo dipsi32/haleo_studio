@@ -22,6 +22,7 @@ import Shortlist from "./pages/Shortlist.tsx";
 import Find from "./pages/Find";
 import HouseHistory from "./pages/HouseHistory";
 import HouseHistorySample from "./pages/HouseHistorySample";
+import SampleBriefing from "./pages/SampleBriefing";
 import House from "./pages/House";
 import QuakeReady from "./pages/QuakeReady";
 import PermitCheck from "./pages/PermitCheck";
@@ -158,6 +159,7 @@ const App = () => (
             {/* The home's full history, unlocked: one PDF (Homeowner Permit Unlock) */}
             <Route path="/house/history" element={<HouseHistory />} />
             <Route path="/house/history/sample" element={<HouseHistorySample />} />
+            <Route path="/sample-briefing" element={<SampleBriefing />} />
             <Route path="/house/certificate" element={<HouseCertificate />} />
             {/* The links in a permit email: confirm or stop "Keep me posted" (docs/permit-watch.md) */}
             <Route path="/watch" element={<PermitWatch />} />

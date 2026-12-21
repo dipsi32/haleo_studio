@@ -95,3 +95,15 @@ Choice tiles (any grid of "pick one" cards with an icon) use `src/components/Cho
 - The homepage hero story (`hero-story.css`) has its own stylesheet; fold it into the tokens.
 - **On purpose:** the homepage's one headline (32–42px), its section titles (26–30px) and its price ($49 at 56–64px) go past the 26px cap. They are the five-second read: who we are for you, how it works, and what it costs. The price card is the one card you act on, so it's the one that floats (`shadow-lift`). The Haleo column in Why Haleo carries an 8% amber tint; the step numbers and the checks are charcoal and grey. Made-up examples (the verdict, the shortlist) sit on a `bg-muted` panel so they read as the product, not as more page.
 - **On purpose:** the home-history card (`HistoryUnlock`) is the one dark panel with an amber button. It's the paid step, so it's allowed to stand apart, but it still earns attention with this home's own facts (its counts, its unfinished permits in red) and never with "issues found" or blurred teasers.
+
+## The Permit Pilot
+
+Haleo is the homeowner's **permit pilot**: it reads every permit and inspection the city has on a house and flies the story home in plain words. What it brings back is **the black box**, the house's flight recorder. Never call it a report or a briefing in front of a customer.
+
+The persona lives in words, not a logo. It shows up in the mono eyebrows ("Your permit pilot · San José", "Your pilot's flight plan", "Your pilot is standing by"), the receipt ("your pilot ... standing by"), the footer tagline and the sample page's header. Rules:
+- **Never in a button, never plural, never abbreviated.**
+- **Aviation words only where they stay plain** (pilot, flight plan, standing by, flies it home). Never force it.
+- **The voice stays a friend talking:** dry, specific, honest about what public records are ("You can. Godspeed."). No exclamation marks.
+- **Amber stays rare.** The buttons, the eyebrows and the wordmark's dot.
+
+The homepage and `/sample-briefing` carry their own scoped stylesheet (`src/components/home/landing.css`, everything under `.hl`). Its tokens match this page's palette (cream `#fbf8f2`, card `#fffdf7`, ink `#26211a`, amber `#f59e0b`/`#b45309`, sage and tan pills) and its type (Fraunces, Figtree, IBM Plex Mono). When the rest of the app moves to the same look, lift those tokens into Tailwind rather than copying the file.
