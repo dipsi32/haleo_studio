@@ -11,8 +11,8 @@ import type { QuoteTerms } from "../../supabase/functions/_shared/quoteVerdict";
 /** What Haleo is, in two words people already know. One place, so a rename is one line. */
 export const BRAND = {
   name: "Haleo",
-  role: "Permit Sidekick",
-  line: "Your permit sidekick in San José",
+  role: "Permit Pal",
+  line: "For homes in San José",
 };
 
 /**
@@ -31,16 +31,17 @@ export const BRAND = {
  */
 export const HERO = {
   eyebrow: BRAND.line,
-  title: "There's more to your home",
-  turn: "than meets the eye.",
-  lead: "Type your address. We'll read every permit the city has on your home and tell you what was done, what never got its final inspection, and what's worth a closer look.",
+  title: "Meet your permit pal.",
+  turn: "We read the city's files so you don't have to.",
+  lead: "Every permit and inspection on your house, in plain words. Who's been inside your walls, what they did, and whether the city ever came back to check.",
   sub: "",
-  bold: "Straight from the city's own records.",
-  button: "Explore my home's history",
+  bold: "",
+  button: "Show me my house",
+  sample: "Peek at a sample",
   street: "Street address",
   zip: "ZIP",
   fine: (price: string) => `Free to look. The full history is ${price}.`,
-  sticky: "Explore my home's history",
+  sticky: "Show me my house",
 };
 
 /** 2. What a home's history usually holds: the value, made tangible before they type anything. */
@@ -235,14 +236,14 @@ export const NEXT = {
     once: "once",
     unit: "all of it",
     unitTurn: "one fee, never a cut of the job",
-    line: "Every part of the digging that used to take evenings, done in minutes.",
+    line: "All the digging that eats your evenings, done for you in minutes.",
     items: [
-      { title: "A scope, from your photos", line: "Send photos of what you want done, and get back a scope a contractor can actually price." },
-      { title: "A pile of names, narrowed", line: "Nextdoor, WhatsApp, the neighbor's cousin: each one looked up, narrowed to the ones worth calling." },
-      { title: "The ones who've done it near you", line: "Matched by the permits they've actually pulled, with their contacts, pulled for you." },
-      { title: "Every bid, taken apart", line: "What's missing, what's padded, what's off, set against the city's records." },
-      { title: "The contract, before you sign", line: "Red flags flagged, and the words to push back with." },
-      { title: "A full check on any one of them", line: "License, bond, workers' comp and permit history, in plain words." },
+      { title: "A scope, from your photos", line: "Snap what you want done. Get back a scope a contractor can actually price." },
+      { title: "A pile of names, narrowed", line: "Nextdoor, WhatsApp, your neighbor's cousin. Each one looked up, and narrowed to the few worth a call." },
+      { title: "The ones who've done it near you", line: "Found by the permits they've actually pulled near you, with how to reach them." },
+      { title: "Every bid, taken apart", line: "What's missing, what's padded, what's off, checked against the city's records." },
+      { title: "The contract, before you sign", line: "The clauses that bite, flagged, with the words to push back." },
+      { title: "A full check on any one of them", line: "License, bond, workers' comp and every permit they've pulled, in plain words." },
       { title: "Your permit, watched", line: "An email when the city moves it." },
     ],
     button: "Help me hire",

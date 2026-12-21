@@ -72,8 +72,8 @@ describe("homepage copy", () => {
 });
 
 describe("homepage voice", () => {
-  it("calls Haleo a permit sidekick, once, where it's defined", () => {
-    expect(BRAND.role).toBe("Permit Sidekick");
+  it("calls Haleo your permit pal, once, where it's defined", () => {
+    expect(BRAND.role).toBe("Permit Pal");
     expect(HERO.eyebrow).toBe(BRAND.line);
   });
 
@@ -140,8 +140,8 @@ describe("homepage voice", () => {
 
 describe("homepage, thirteenth pass: come for your home's history, stay for the decisions", () => {
   it("leads with curiosity, then shows the briefing before any price", () => {
-    expect(HERO.title).toBe("There's more to your home");
-    expect(HERO.button).toBe("Explore my home's history");
+    expect(HERO.title).toBe("Meet your permit pal.");
+    expect(HERO.button).toBe("Show me my house");
     expect(BRIEFING.stand.title).toBe("What stands out");
     expect([BRIEFING.stand.title, BRIEFING.means.title, BRIEFING.next.title, BRIEFING.record.title]).toEqual(["What stands out", "What it means", "What to do next", "What's on record"]);
     expect(CLOSE.title).toBe("Come for your home's history.");
@@ -151,6 +151,12 @@ describe("homepage, thirteenth pass: come for your home's history, stay for the 
     expect(BRIEFING.label).toMatch(/made-up/i);
     expect(BRIEFING.badges).toEqual({ record: "Public record", ours: "Our read" });
     expect(BRIEFING.means.line).toMatch(/doesn't mean the work was bad/);
+  });
+
+  it("keeps the fifteenth-pass homepage to one action per screen: the address, then the project", () => {
+    expect(BRAND.role).toBe("Permit Pal");
+    expect(HERO.sample).toBeTruthy();
+    expect(NEXT.card.button).toBe("Help me hire");
   });
 
   it("answers fair questions with the catalog's price, never a typed one", () => {

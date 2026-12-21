@@ -294,3 +294,28 @@ Other changes:
 - `DECIDE` drops its hiring door, since `Hire` now carries it, and becomes "Whatever else you're up to," with three doors.
 - The hero's bold line is now just "Straight from the city's own records." "No guesses, no ratings" didn't belong there.
 - Events: `home_door_chosen` with `find`, `hire`, `bid` or `pro`. These measure how many visitors go from the homepage into hiring.
+
+## Fifteenth pass: KISS
+
+The founder's call: the page said the same thing several times ("What you get back", "When you're hiring") and asked for too many decisions. Now it has two screens and one action on each.
+
+1. **Hero.** "Meet your permit pal. We read the city's files so you don't have to." Below that: every permit and inspection on your house, in plain words. Then the address box ("Show me my house"), and the fine line "Free to look. The full history is $4.99." with "Peek at a sample", which opens the sample history in a new tab. The house photo with its pinned notes stays as the picture.
+2. **The next step.** This is the founder's Perplexity pricing mock as built:
+   - $49 for all of it;
+   - seven things it covers;
+   - "Help me hire";
+   - the refund line;
+   - "Not hiring yet?" with the $19 permit check and the $4.99 history;
+   - the no-sponsors promise.
+3. **Fair questions,** folded away.
+
+Removed from the page:
+- Reveals, the sample Briefing, Hire, Decide and the closing band. Their copy objects stay in `homeCopy.ts` for the tests and for /house; the components are gone.
+- The mobile sticky button now steps aside once the project section scrolls in, so each screen has one action.
+
+The brand line is now "Permit Pal" (`BRAND.role`), short, alliterative and friendly. "Sidekick" is retired.
+
+Voice pass on the project card:
+- "All the digging that eats your evenings, done for you in minutes."
+- "Snap what you want done."
+- "The clauses that bite, flagged, with the words to push back."
