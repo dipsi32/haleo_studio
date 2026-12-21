@@ -1,5 +1,5 @@
 // The homepage, kept simple (docs/homepage.md, "Fifteenth pass"). One action per screen:
-//   1. Hero: meet your permit pal, and the address box. A sample opens in a new tab.
+//   1. Hero: meet your Permit Pilot (src/components/brand/PermitPilot.tsx), and the address box. A sample opens in a new tab.
 //   2. When there's a project: one price for all of it, or just the piece you need (Next).
 //   3. Fair questions, folded away (Fair).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
@@ -9,7 +9,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { PermitPilot, PilotName, PilotSeal } from "@/components/brand/PermitPilot";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -18,8 +19,7 @@ import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
 import { Fair, Next } from "@/components/home/HomeSections";
-import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
-import { HOME_PRICE } from "@/lib/billing";
+import { BRAND, DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 
 /** A home they came here from (/house/history, or Back from /find): its address, so we don't ask again. */
 const knownHome = (p: URLSearchParams) => {
@@ -160,18 +160,18 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         <button type="button" tabIndex={sticky ? 0 : -1} onClick={() => backToBox("sticky")} className={primary}>
           {HERO.sticky} <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-1.5 text-center text-[12px] text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
       </div>
 
       {/* The hook, and the one thing to do: type your address. Beside it, a house with its diary pinned on. */}
       <section className={`${wrap} grid gap-10 pt-6 md:pt-10 lg:grid-cols-[1.1fr_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pt-14`}>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] font-semibold">
-            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> {HERO.eyebrow}
-          </p>
+          <PermitPilot place={HERO.eyebrow} />
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
           <h1 className="mt-5 text-balance font-display text-[44px] font-medium leading-[0.98] tracking-[-0.025em] sm:text-[60px] lg:text-[72px]">
-            {HERO.title}
+            <span className="sr-only">{HERO.title}</span>
+            <span aria-hidden>
+              {HERO.hello} <PilotName>{BRAND.role}.</PilotName>
+            </span>
           </h1>
           <p className="mt-4 text-balance font-display text-[26px] leading-[1.15] tracking-[-0.01em] text-muted-foreground sm:text-[32px]">{HERO.turn}</p>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.lead}</p>
@@ -215,8 +215,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
               {HERO.button} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-          <p className="mt-3 flex max-w-[36rem] flex-wrap items-center gap-x-3 gap-y-1 px-2 text-[15px] leading-snug text-muted-foreground">
-            <span>{HERO.fine(HOME_PRICE)}</span>
+          <p className="mt-3 px-2 text-[15px]">
             <a
               href="/house/history/sample"
               target="_blank"
@@ -274,7 +273,7 @@ function HousePhoto() {
           transition={{ duration: 0.25, delay: 0.3 + i * 0.15, ease: "easeOut" }}
           className={`absolute flex max-w-[15rem] items-center gap-2 rounded-2xl bg-card px-3.5 py-2.5 text-[14px] font-semibold leading-snug shadow-lift ${spots[i]} ${i === 2 ? "border border-accent/60" : ""}`}
         >
-          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 2 ? "bg-accent" : "bg-sage"}`} />
+          {i === 2 ? <PilotSeal size="sm" /> : <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-sage" />}
           {n}
         </motion.span>
       ))}

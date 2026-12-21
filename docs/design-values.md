@@ -95,3 +95,20 @@ Choice tiles (any grid of "pick one" cards with an icon) use `src/components/Cho
 - The homepage hero story (`hero-story.css`) has its own stylesheet; fold it into the tokens.
 - **On purpose:** the homepage's one headline (32–42px), its section titles (26–30px) and its price ($49 at 56–64px) go past the 26px cap. They are the five-second read: who we are for you, how it works, and what it costs. The price card is the one card you act on, so it's the one that floats (`shadow-lift`). The Haleo column in Why Haleo carries an 8% amber tint; the step numbers and the checks are charcoal and grey. Made-up examples (the verdict, the shortlist) sit on a `bg-muted` panel so they read as the product, not as more page.
 - **On purpose:** the home-history card (`HistoryUnlock`) is the one dark panel with an amber button. It's the paid step, so it's allowed to stand apart, but it still earns attention with this home's own facts (its counts, its unfinished permits in red) and never with "issues found" or blurred teasers.
+
+## The Permit Pilot
+
+Haleo is the homeowner's **Permit Pilot**. It reads the city's permits and inspections, and gets them through the decision. A pilot is someone you trust with the trip because they know the route. That is the promise, and the mark carries it everywhere. The name lives in one place (`BRAND.role` in `src/lib/homeCopy.ts`); the mark is `src/components/brand/PermitPilot.tsx`:
+
+| Piece | Looks like | Use it for |
+|---|---|---|
+| `PilotSeal` | A charcoal disc with an amber compass | The mark alone: next to a flag Haleo raised, on an avatar, as a list bullet for Haleo's finding |
+| `PermitPilot` | The seal plus "Permit Pilot" in a pill, with an optional place | Eyebrows and bylines ("Permit Pilot · San José") |
+| `PilotName` | The name with an amber marker stroke under it | The name inside a headline, once per page at most |
+| `PilotNote` | A card with the seal, "Permit Pilot's read", then the words | Haleo's read on something, kept apart from the record |
+
+Rules:
+- **The seal means "Haleo read this and is telling you".** Never put it on a public-record fact. Those keep the "Public record" badge. A `PilotNote` is always our read, so it replaces "Our read" wherever the two would sit together.
+- **One seal per moment.** Not on every line, or it stops meaning anything.
+- **The voice stays first person plural, a friend talking:** "We read the city's files so you don't have to." Never "The Permit Pilot has analyzed…".
+- **Amber stays rare.** The compass and the marker stroke are the only amber in a screen that also has a flag.

@@ -11,8 +11,8 @@ import type { QuoteTerms } from "../../supabase/functions/_shared/quoteVerdict";
 /** What Haleo is, in two words people already know. One place, so a rename is one line. */
 export const BRAND = {
   name: "Haleo",
-  role: "Permit Pal",
-  line: "For homes in San José",
+  role: "Permit Pilot",
+  line: "San José",
 };
 
 /**
@@ -31,7 +31,8 @@ export const BRAND = {
  */
 export const HERO = {
   eyebrow: BRAND.line,
-  title: "Meet your permit pal.",
+  hello: "Meet your",
+  title: "Meet your Permit Pilot.",
   turn: "We read the city's files so you don't have to.",
   lead: "Every permit and inspection on your house, in plain words. Who's been inside your walls, what they did, and whether the city ever came back to check.",
   sub: "",
@@ -40,7 +41,6 @@ export const HERO = {
   sample: "Peek at a sample",
   street: "Street address",
   zip: "ZIP",
-  fine: (price: string) => `Free to look. The full history is ${price}.`,
   sticky: "Show me my house",
 };
 
