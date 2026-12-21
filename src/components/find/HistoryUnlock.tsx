@@ -204,11 +204,12 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
               <span className="mt-0.5 text-[14px]">One-time {HOME_PRICE} · PDF</span>
             </button>
             <p className="mt-2.5 text-center text-[14px] leading-[1.4] text-background/60">
-              {[permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
+              {reading ? "Every permit the city has on this home, in one download, once we've read it all." : null}
+              {!reading && [permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
                 .filter(Boolean)
                 .join(", ")
                 .replace(/, ([^,]*)$/, " and $1")}
-              {extra} in one download. Yours to keep.
+              {!reading && `${extra} in one download. Yours to keep.`}
             </p>
             <p className="mt-1.5 text-center text-[12px] leading-snug text-background/50">Paid through Stripe, who keep your card on file, so if you'd like us to take it from here later, that's one tap.</p>
           </>

@@ -31,6 +31,7 @@ const parcel = (permits: ParcelPermit[], extra: Partial<ParcelHistory> = {}): Pa
   most_recent_permit_date: null,
   oldest_permit_date: null,
   lookup_succeeded: true,
+  full_record: true,
   last_checked_at: "2026-11-21T10:00:00Z",
   raw_response: { feeds: 3, street_name: "luning dr", street: [] },
   ...extra,
@@ -60,6 +61,17 @@ describe("houseReport", () => {
     expect(r.verdict).toEqual(["Clean", "on paper."]);
     expect(r.vitals.map((v) => v.value)).toEqual(["None current", "No hazard zones", "Nothing current"]);
     expect(r.steps.map((s) => s.id)).toContain("archive");
+  });
+
+  it("never passes a partial record off as the whole history", () => {
+    // The city's own file didn't answer: only the open-data feeds, a few recent permits.
+    const r = houseReport({ ...base, signal: signal(), parcel: parcel([], { full_record: false }), reader: "owner" });
+    expect(r.partial).toBe(true);
+    expect(r.verdict).not.toEqual(["Clean", "on paper."]);
+    expect(r.badge.word).not.toBe("Clean on paper");
+    expect(r.vitals[0].value).toBe("Still reading the city's file");
+    expect(r.sub).toMatch(/only read part of the city's permit file/);
+    expect(r.sub).not.toMatch(/Every permit on file is closed|No open or expired permits/);
   });
 
   it("work underway: the owner gets a ready text to the contractor", () => {

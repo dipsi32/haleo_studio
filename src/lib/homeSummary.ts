@@ -136,6 +136,8 @@ export const homeSummary = (input: {
   closeOutHref?: string | null;
   /** Is the house ready (homeReady.ts): the earthquake card and the insurance card, when we read them. */
   ready?: { quake: QuakeRead | null; cover: CoverRead | null };
+  /** Only part of the record was read (the city's own file didn't answer): say so, count nothing as the whole. */
+  partial?: boolean;
 }): HomeSummary => {
   const items = input.rows.map(summaryItem);
   const on = items.filter((i) => i.status !== "cancelled");
@@ -240,7 +242,16 @@ export const homeSummary = (input: {
     });
   }
 
-  return { headline, sub, meaning, facts, steps: steps.slice(0, 3), items };
+  // Only the open-data feeds answered: a few recent permits. Never let them read as the history.
+  if (input.partial) {
+    headline = "We've only read part of your home's file.";
+    sub = `The city's full permit file didn't answer just now, so these are only the ${on.length === 1 ? "one recent permit" : `${on.length} recent permits`} in its open data, not the whole history. Give it a minute and try again.`;
+    facts.splice(0, facts.length, { label: "Read so far", value: String(on.length), status: "total" });
+  }
+  const said = input.partial
+    ? "The open data only carries recent permits that are still open or expired. The city's full file has the rest, including the ones that were signed off."
+    : meaning;
+  return { headline, sub, meaning: said, facts, steps: steps.slice(0, 3), items };
 };
 
 /** The one-line explainer, for someone who has never read a permit. Our read. */

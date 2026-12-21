@@ -64,7 +64,8 @@ export const fromCity = (c: CityPermit): ParcelPermit => ({
  * the saved lookup ride along either way.
  */
 export const withCityPermits = (parcel: ParcelHistory | null, city: CityRecord | null): ParcelHistory | null => {
-  if (!city?.found) return parcel;
+  // No answer from the city's file: only the open-data feeds, which are never the whole story.
+  if (!city?.found) return parcel ? { ...parcel, full_record: false } : parcel;
   const permits = city.permits.map(fromCity);
   const base: ParcelHistory = parcel ?? {
     address_key: "",
@@ -86,6 +87,7 @@ export const withCityPermits = (parcel: ParcelHistory | null, city: CityRecord |
     permit_count: permits.length,
     contractors: [...new Set(permits.flatMap((p) => p.contractors ?? []))],
     lookup_succeeded: true,
+    full_record: true,
   };
 };
 

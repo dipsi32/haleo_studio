@@ -57,6 +57,7 @@ const parcel = (permits: ParcelPermit[], street: StreetPermit[] = []): ParcelHis
   most_recent_permit_date: null,
   oldest_permit_date: null,
   lookup_succeeded: true,
+  full_record: true,
   last_checked_at: "2026-11-23T10:00:00Z",
   raw_response: { feeds: 3, street_name: "lexford ave", street },
 });

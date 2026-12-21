@@ -22,7 +22,7 @@ import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { cardLabel, hasHomeAccess, homeCredit, HOME_PRICE, savedCard } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
-import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
+import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
 import { historyFileName } from "@/lib/historyFileName";
@@ -30,7 +30,8 @@ import { historyFileName } from "@/lib/historyFileName";
 
 export default function HouseHistory() {
   const [params] = useSearchParams();
-  const street = params.get("street") ?? "";
+  // Just the street: a pasted "…San Jose CA 95124" would hide the city's full file.
+  const street = cleanStreet(params.get("street") ?? "");
   const zip = params.get("zip") ?? "";
   const paid = params.get("paid") === "1";
   // Arrived from "we take it from here" (/find, after the $49): the history is part of what they bought.
@@ -107,6 +108,9 @@ export default function HouseHistory() {
     return () => clearTimeout(t);
   }, [access]);
   const shown = ready || (waited && rows.length > 0);
+  // The city's own file didn't answer: what we have is a few recent permits, not the history.
+  // Never print it or count it as the whole thing.
+  const partial = shown && !!r?.partial;
 
   // What they've already paid for this home comes off "we take it from here".
   const [credit, setCredit] = useState(0);
@@ -164,7 +168,7 @@ export default function HouseHistory() {
   const docs = rows.reduce((n, x) => n + x.docs.length, 0);
   const since = rows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null);
   const place = street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
-  const download = () => (shown ? print() : setWantPrint(true));
+  const download = () => (partial ? undefined : shown ? print() : setWantPrint(true));
 
   return (
     <div className="min-h-screen bg-cream print:bg-white">
@@ -200,7 +204,7 @@ export default function HouseHistory() {
           </div>
         ) : !access ? (
           <div className="mt-4">
-            <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready} as={as} from="history" />
+            <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready || !!r?.partial} as={as} from="history" />
           </div>
         ) : (
           <>
@@ -225,14 +229,33 @@ export default function HouseHistory() {
             )}
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your home's history · City of San José records</p>
             <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[26px]">{place}</h1>
-            <p className="mt-2 text-[16px] text-foreground/75">
-              {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}.` : "Reading every permit the city has on this home…"} Read {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
-            </p>
+            {partial ? (
+              <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
+                <p className="font-semibold">The city's full file didn't answer just now.</p>
+                <p className="mt-1 text-foreground/75">
+                  What's below is only the handful of recent permits in the city's open data, not this home's whole history, so we're not letting you save it yet. Give it a
+                  minute and try again. Your purchase stays put.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-3 min-h-[44px] rounded-xl bg-foreground px-4 text-[15px] font-semibold text-background"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <p className="mt-2 text-[16px] text-foreground/75">
+                {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}.` : "Reading every permit the city has on this home…"} Read{" "}
+                {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
+              </p>
+            )}
             <button
               type="button"
+              disabled={partial}
               onClick={download}
               aria-busy={wantPrint}
-              className="mt-5 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 sm:w-auto print:hidden"
+              className="mt-5 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40 sm:w-auto print:hidden"
             >
               {wantPrint ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {wantPrint ? "Getting every page ready…" : "Download everything (PDF)"}
             </button>

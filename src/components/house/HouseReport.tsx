@@ -121,7 +121,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
   // Is the house ready: the earthquake card (from the record) and the insurance card (from the maps).
   const quake = useMemo(() => quakeRead({ rows: r.rows, ground: r.ground, zip }), [r.rows, r.ground, zip]);
   const cover = useMemo(() => (r.rows.length || data.signal ? coverRead({ ground: r.ground, quake }) : null), [r.rows.length, data.signal, r.ground, quake]);
-  const summary = useMemo(() => homeSummary({ rows: r.rows, reader, buyer: as === "buyer", ready: { quake, cover } }), [r.rows, reader, as, quake, cover]);
+  const summary = useMemo(() => homeSummary({ rows: r.rows, reader, buyer: as === "buyer", ready: { quake, cover }, partial: r.partial }), [r.rows, reader, as, quake, cover, r.partial]);
   // They came back signed in from the unlock: count it once.
   useEffect(() => {
     if (!member) return;
@@ -237,7 +237,7 @@ export default function HouseReport({ street, zip, data, reader, as, job, onJob,
       {owned ? (
         <HistoryDoor href={historyUrl} rows={r.rows} buyer={as === "buyer"} />
       ) : (
-        <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={false} as={as ?? null} from="house" />
+        <HistoryUnlock street={street} zip={zip} rows={r.rows} reading={r.partial} as={as ?? null} from="house" />
       )}
 
       {/* Then why they came (the record suggests, they confirm), and who else should see it. */}

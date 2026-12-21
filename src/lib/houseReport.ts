@@ -78,6 +78,11 @@ export type HouseReport = {
   rows: RecordRow[];
   /** Plain text for a listing packet, a text to a spouse, a client email. */
   summary: string;
+  /**
+   * We read only part of the permit record (the city's own file didn't answer), so
+   * no count or "all closed" may read as the whole history.
+   */
+  partial: boolean;
   /** Hazard checks that didn't run, so the page never calls them clear. */
   unchecked: string[];
   ground: GroundRow[];
@@ -310,6 +315,7 @@ export const houseReport = (input: {
   const { street, zip, signal, parcel, reader } = input;
   const now = input.now ?? new Date();
   const permitsRead = !!parcel?.lookup_succeeded;
+  const partial = permitsRead && parcel?.full_record !== true;
   const permits = permitsRead ? parcel?.permits ?? [] : [];
   const rec = homeRecord(permits, input.inspections ?? [], now);
   const rows = rec.rows;
@@ -328,6 +334,8 @@ export const houseReport = (input: {
   // ── Vitals
   const permitVital: Vital = !permitsRead
     ? { id: "permits", label: "Permits", value: "Not checked yet", tone: "unknown" }
+    : partial
+      ? { id: "permits", label: "Permits", value: "Still reading the city's file", tone: "unknown" }
     : rows.length === 0
       ? { id: "permits", label: "Permits", value: "None current", tone: "clear" }
       : unfinished.length
@@ -365,7 +373,7 @@ export const houseReport = (input: {
           )
         : ground.unchecked.length === 3
           ? ["No permits", "left unfinished."]
-          : ground.unchecked.length || !permitsRead
+          : ground.unchecked.length || !permitsRead || partial
             ? ["Clean so far", "on paper."]
             : ["Clean", "on paper."];
   const badge: HouseReport["badge"] = nothingRead
@@ -374,7 +382,7 @@ export const houseReport = (input: {
       ? { word: unfinished.length === 1 ? "One to close out" : `${unfinished.length} to close out`, tone }
       : tone === "watch"
         ? { word: "Worth knowing", tone }
-        : ground.unchecked.length || !permitsRead
+        : ground.unchecked.length || !permitsRead || partial
           ? { word: "So far, so good", tone: "unknown" }
           : { word: "Clean on paper", tone };
 
@@ -384,7 +392,7 @@ export const houseReport = (input: {
   if (ground.floodUnrated) subParts.push(`FEMA hasn't rated flood risk for this lot (zone ${signal?.flood_zone}), so we don't call it clear.`);
   if (ground.hazards.length) subParts.push(`Your lot sits in a mapped ${list(ground.hazards.map((h) => h.name.replace(/^FEMA /, "").replace(/ zone$/, "").toLowerCase()))} zone${ground.hazards.length > 1 ? "s" : ""}. Not a reason to walk away; a reason to ask the right questions.`);
   if (!subParts.length && !nothingRead) {
-    const permitsPart = !permitsRead ? "" : rows.length ? "Every permit on file is closed" : "No open or expired permits with the city";
+    const permitsPart = !permitsRead || partial ? "" : rows.length ? "Every permit on file is closed" : "No open or expired permits with the city";
     const checkedNames = ground.clear.map((c) => ({ fire: "fire", flood: "flood", seismic: "earthquake" })[c as "fire"]);
     const mapsPart = checkedNames.length ? `no ${list(checkedNames)} hazard zone on the state and federal maps` : "";
     const missing = ground.unchecked.length ? ` We couldn't check the ${ground.unchecked.join(ground.unchecked.length === 2 ? " or " : ", ").replace(/, ([^,]*)$/, " or $1")} map${ground.unchecked.length > 1 ? "s" : ""} for this address yet.` : "";
@@ -395,6 +403,8 @@ export const houseReport = (input: {
       streetLine(onStreet),
     );
   if (nothingRead) subParts.push("The city's and the state's servers didn't answer. Try again in a minute.");
+  // Never let a few recent permits pass for the whole history.
+  if (partial) subParts.push("We've only read part of the city's permit file so far; its full record didn't answer. Give it a minute and try again.");
   const sub = subParts.join(" ");
 
   // ── Next steps, for this reader
@@ -569,7 +579,7 @@ export const houseReport = (input: {
   ].join("\n");
   for (const s of steps) if (s.action.kind === "copy" && !s.action.text) s.action = { ...s.action, text: summary };
 
-  return { tone, badge, verdict, sub, vitals, steps: steps.slice(0, 3), findings, rows, summary, unchecked: ground.unchecked, ground: readGroundRows(signal), street: onStreet };
+  return { tone, badge, verdict, sub, vitals, steps: steps.slice(0, 3), findings, rows, summary, partial, unchecked: ground.unchecked, ground: readGroundRows(signal), street: onStreet };
 };
 
 /**

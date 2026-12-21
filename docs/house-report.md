@@ -203,3 +203,14 @@ Every address box that starts a lookup (the homepage, `/house`, the project ques
 **Naming bug, same home:** the summary called the 2021 EV charger permit "the 2021 heating and cooling permit", because it read the permit type's boilerplate ("Plumbing, electrical or mechanical work only") instead of the city's own label ("EV Charger And Service"). `summaryItem` now prefers the city's label unless it says nothing ("Building Permit").
 
 **Three on screen:** the history page (and the sample) shows the newest three permits; the rest print in the PDF ("14 more permits, back to 1960, are in your PDF." with Download and "Or show them here"). `src/lib/historyFold.ts`.
+
+## Whole record or nothing (accuracy rules)
+
+The permit history comes from the city's own portal (`city-record`). The open-data feeds (`lookup-parcel-history`) carry only a few recent permits that are still open or expired: never the history.
+
+- **The street is cleaned before any lookup** (`cleanStreet`, in `src/lib/houseLookup.ts` and mirrored in both functions): city, state, ZIP and unit come off. "5343 Lenora ave san jose" used to find nothing in the portal, and the page fell back to 3 permits out of 14.
+- **Street types use the city's codes.** Circle is `CL` (not `CR`), Common is `CM`. Checked against every address in the city's permit data: DR AV CT WY ST RD LN CL PL BL LP EX PY SQ TR CM HY.
+- **A partial record says so.** When the portal doesn't answer or can't pin the house (`full_record: false`), the page says "We've only read part of your home's file", counts nothing as the whole, holds the $4.99 button, and the paid page won't save a PDF until the full file answers.
+- Measured against 139 random San José addresses from the city's data: 136 matched their full file. The 3 that didn't share a number and street name with another building, and show as partial rather than guessing.
+
+What even the full record can't show: work done without a permit, and permits from before the city's records were digitized that never made it into the portal.

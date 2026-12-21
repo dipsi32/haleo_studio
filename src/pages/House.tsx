@@ -21,7 +21,7 @@ import { useHomeData } from "@/lib/useHomeData";
 import type { Reader } from "@/lib/houseReport";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { track } from "@/lib/analytics";
-import { houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
+import { cleanStreet, houseAddress, houseUrl, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { startOwnSearch } from "@/lib/homeStart";
 import { saveIntakeStart } from "@/lib/intake";
 import { readTeaser } from "@/lib/cardArrival";
@@ -29,7 +29,8 @@ import { readTeaser } from "@/lib/cardArrival";
 export default function House() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const qStreet = params.get("street") ?? "";
+  // Just the street: "5343 Lenora ave san jose" would hide the city's full file (cleanStreet).
+  const qStreet = cleanStreet(params.get("street") ?? "");
   const qZip = params.get("zip") ?? "";
   const [street, setStreet] = useState(qStreet);
   const [zip, setZip] = useState(qZip);
