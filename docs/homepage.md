@@ -319,3 +319,24 @@ Voice pass on the project card:
 - "All the digging that eats your evenings, done for you in minutes."
 - "Snap what you want done."
 - "The clauses that bite, flagged, with the words to push back."
+
+## Sixteenth pass: the black box
+
+The page now follows a reference build the founder liked for its voice and craft, ported with honesty fixes. Code: `src/components/home/Landing.tsx` (with `landing.css`, scoped under `.hl`), words in `src/lib/landingCopy.ts` (tested by `landingCopy.test.ts`), the sample at `/sample-briefing` (`src/pages/SampleBriefing.tsx`).
+
+Sections, top to bottom: header (anchors and Sign in), hero (address box), marquee, how it works (three steps and a peek card that opens the sample in a new tab), the $4.99 offer (sage band and receipt), the $49 kit (plus the $19 permit check and the $4.99 history on the side), fair questions, the closing ask, footer. On a phone a dock ("Get it — $4.99") rises once the hero is gone and steps aside while the offer or the closing ask is on screen.
+
+Three calls to action: **Read my house** (the address box, top and bottom), **Get it — $4.99** (dock; the offer's own button is "Get my home's story · $4.99" and takes you back to the address box), **Help me hire** (the project flow, `?for=project`).
+
+What we changed from the reference, and why:
+- No in-page demo under the hero. People tap out to the sample; showing it twice is noise.
+- No "Meet your Permit Pilot" band. The pilot is already in every eyebrow.
+- No money-back lines anywhere ($4.99 or $49).
+- "Nobody but you pays us" and "Who's paying you? No. You are" are gone: contractors can pay to unlock leads. What they can't buy is a place on your list, and that's what we say.
+- "Licenses, lawsuits, the works" became "License, bond, workers' comp, the works": we don't check lawsuits.
+- "Line by line" became "Checked against the record".
+- "No records? A clean bill of health" became "that's the story, and it's worth knowing": no record isn't a clean house.
+- The sample is labelled as a made-up house, its reroof line makes no code claim, and the receipt and marquee agree with it (reroof 2011, two flags).
+- Nothing is called free.
+
+Events: `home_history_started` (from hero, closing, offer, dock), `home_sample_opened` (from peek, hero, closing), `home_door_chosen` (hire, permit, history), `home_faq_opened`. The metric this should move: homepage visits that start a home history, and of those, paid black boxes.

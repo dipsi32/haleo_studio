@@ -98,17 +98,12 @@ Choice tiles (any grid of "pick one" cards with an icon) use `src/components/Cho
 
 ## The Permit Pilot
 
-Haleo is the homeowner's **Permit Pilot**. It reads the city's permits and inspections, and gets them through the decision. A pilot is someone you trust with the trip because they know the route. That is the promise, and the mark carries it everywhere. The name lives in one place (`BRAND.role` in `src/lib/homeCopy.ts`); the mark is `src/components/brand/PermitPilot.tsx`:
+Haleo is the homeowner's **permit pilot**: it reads every permit and inspection the city has on a house and flies the story home in plain words. What it brings back is **the black box**, the house's flight recorder. Never call it a report or a briefing in front of a customer.
 
-| Piece | Looks like | Use it for |
-|---|---|---|
-| `PilotSeal` | A charcoal disc with an amber compass | The mark alone: next to a flag Haleo raised, on an avatar, as a list bullet for Haleo's finding |
-| `PermitPilot` | The seal plus "Permit Pilot" in a pill, with an optional place | Eyebrows and bylines ("Permit Pilot · San José") |
-| `PilotName` | The name with an amber marker stroke under it | The name inside a headline, once per page at most |
-| `PilotNote` | A card with the seal, "Permit Pilot's read", then the words | Haleo's read on something, kept apart from the record |
+The persona lives in words, not a logo. It shows up in the mono eyebrows ("Your permit pilot · San José", "Your pilot's flight plan", "Your pilot is standing by"), the receipt ("your pilot ... standing by"), the footer tagline and the sample page's header. Rules:
+- **Never in a button, never plural, never abbreviated.**
+- **Aviation words only where they stay plain** (pilot, flight plan, standing by, flies it home). Never force it.
+- **The voice stays a friend talking:** dry, specific, honest about what public records are ("You can. Godspeed."). No exclamation marks.
+- **Amber stays rare.** The buttons, the eyebrows and the wordmark's dot.
 
-Rules:
-- **The seal means "Haleo read this and is telling you".** Never put it on a public-record fact. Those keep the "Public record" badge. A `PilotNote` is always our read, so it replaces "Our read" wherever the two would sit together.
-- **One seal per moment.** Not on every line, or it stops meaning anything.
-- **The voice stays first person plural, a friend talking:** "We read the city's files so you don't have to." Never "The Permit Pilot has analyzed…".
-- **Amber stays rare.** The compass and the marker stroke are the only amber in a screen that also has a flag.
+The homepage and `/sample-briefing` carry their own scoped stylesheet (`src/components/home/landing.css`, everything under `.hl`). Its tokens match this page's palette (cream `#fbf8f2`, card `#fffdf7`, ink `#26211a`, amber `#f59e0b`/`#b45309`, sage and tan pills) and its type (Fraunces, Figtree, IBM Plex Mono). When the rest of the app moves to the same look, lift those tokens into Tailwind rather than copying the file.
