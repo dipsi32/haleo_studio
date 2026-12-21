@@ -1,13 +1,7 @@
-// The homepage: come for your home's history, stay for the decisions you'll make
-// better (docs/homepage.md, "Thirteenth pass"). One job per section:
-//   1. Hero: curiosity, and the address box (the only action on the first screen).
-//   2. Your house has been keeping notes: what its history usually holds (Reveals).
-//   3. A sample briefing, the way /house reads (Briefing).
-//   4. The contractor side: one permit's contractor line, then find, check, read the bid (Hire).
-//   5. Whatever you're up to: buying, fixing, hiring, just curious (Decide).
-//   6. The price, once they've seen the value (Next).
-//   7. Fair questions (Fair).
-//   8. Come for your home's history, and the address box again (Close, a dark band).
+// The homepage, kept simple (docs/homepage.md, "Fifteenth pass"). One action per screen:
+//   1. Hero: meet your permit pal, and the address box. A sample opens in a new tab.
+//   2. When there's a project: one price for all of it, or just the piece you need (Next).
+//   3. Fair questions, folded away (Fair).
 // Words: src/lib/homeCopy.ts (checked by homeCopy.test.ts). A project (?for=project)
 // goes to its own conversation (ProjectAsk, then /find: docs/find-flow.md).
 // ?for=buy|sell open the address step (src/lib/homeIntent.ts). The answer lives in
@@ -15,7 +9,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { track } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
@@ -23,7 +17,7 @@ import { NAV } from "@/lib/nav";
 import { INTENT_COPY, parseIntent, type Intent } from "@/lib/homeIntent";
 import ProjectAsk from "@/components/find/ProjectAsk";
 import AddressStep from "@/components/home/AddressStep";
-import { Briefing, Close, Decide, Fair, Hire, Next, Reveals } from "@/components/home/HomeSections";
+import { Fair, Next } from "@/components/home/HomeSections";
 import { DISCLAIMER, HERO, HOUSE_NOTES } from "@/lib/homeCopy";
 import { HOME_PRICE } from "@/lib/billing";
 
@@ -123,7 +117,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
   // One primary action per screen (docs/design-values.md): on a phone, once the hero's
   // address box has scrolled away, a button that brings you back to it waits at the bottom.
   const hero = useRef<HTMLFormElement>(null);
-  // It steps aside at the closing band, which has the same button, and stays aside below it.
+  // It steps aside once the project section arrives, which has its own button, and stays aside below it.
   const price = useRef<HTMLDivElement>(null);
   // Measured on scroll, not with IntersectionObserver: a fast fling (or End) can jump
   // past the band without it ever intersecting, and the bar would stay up.
@@ -149,7 +143,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-  const backToBox = (from: "sticky" | "close") => {
+  const backToBox = (from: "sticky") => {
     track("home_history_started", { from, has_address: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => streetInput.current?.focus({ preventScroll: true }), 350);
@@ -177,11 +171,12 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
           </p>
           {/* The homepage's one headline may go past the 26px cap (docs/design-values.md). */}
           <h1 className="mt-5 text-balance font-display text-[44px] font-medium leading-[0.98] tracking-[-0.025em] sm:text-[60px] lg:text-[72px]">
-            {HERO.title} <span className="block text-muted-foreground">{HERO.turn}</span>
+            {HERO.title}
           </h1>
+          <p className="mt-4 text-balance font-display text-[26px] leading-[1.15] tracking-[-0.01em] text-muted-foreground sm:text-[32px]">{HERO.turn}</p>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.45] sm:text-[19px]">{HERO.lead}</p>
           {HERO.sub && <p className="mt-3 max-w-[34rem] text-[17px] leading-[1.45] text-muted-foreground sm:text-[19px]">{HERO.sub}</p>}
-          <p className="mt-5 max-w-[34rem] text-[16px] font-semibold leading-snug">{HERO.bold}</p>
+          {HERO.bold && <p className="mt-5 max-w-[34rem] text-[16px] font-semibold leading-snug">{HERO.bold}</p>}
 
           <form
             ref={hero}
@@ -220,7 +215,19 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
               {HERO.button} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-          <p className="mt-3 max-w-[36rem] px-2 text-[14px] leading-snug text-muted-foreground">{HERO.fine(HOME_PRICE)}</p>
+          <p className="mt-3 flex max-w-[36rem] flex-wrap items-center gap-x-3 gap-y-1 px-2 text-[15px] leading-snug text-muted-foreground">
+            <span>{HERO.fine(HOME_PRICE)}</span>
+            <a
+              href="/house/history/sample"
+              target="_blank"
+              rel="noopener"
+              onClick={() => track("home_sample_opened")}
+              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-foreground underline decoration-border underline-offset-[5px] transition-smooth hover:decoration-foreground"
+            >
+              {HERO.sample} <ArrowUpRight className="h-4 w-4" aria-hidden />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </p>
 
         </motion.div>
 
@@ -229,41 +236,7 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         </motion.div>
       </section>
 
-      <div className={`${wrap} ${gap}`}>
-        <Reveals />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
-        <Briefing onSample={() => track("home_sample_opened")} />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
-        <Hire
-          onOpen={(door, e) => {
-            track("home_door_chosen", { door });
-            // Finding contractors starts from the project step, like "Fixing or renovating?".
-            if (door === "find") {
-              e.preventDefault();
-              onChoose("project");
-            }
-          }}
-        />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
-        <Decide
-          onOpen={(door, e) => {
-            track("home_door_chosen", { door });
-            // Buying and fixing open their own step from the top, with Back returning here (choose).
-            if (door === "buy" || door === "fix") {
-              e.preventDefault();
-              onChoose(door === "buy" ? "buy" : "project");
-            }
-          }}
-        />
-      </div>
-
-      <div className={`${wrap} ${gap}`}>
+      <div ref={price} className={`${wrap} ${gap}`}>
         <Next
           onHire={() => {
             track("home_door_chosen", { door: "hire" });
@@ -273,12 +246,8 @@ function Ask({ onChoose }: { onChoose: (i: Intent) => void }) {
         />
       </div>
 
-      <div className={`${wrap} ${gap}`}>
+      <div className={`${wrap} ${gap} pb-20 lg:pb-28`}>
         <Fair onOpen={(q) => track("home_faq_opened", { q })} />
-      </div>
-
-      <div ref={price} className={gap}>
-        <Close button={HERO.button} onStart={() => backToBox("close")} />
       </div>
     </div>
   );
