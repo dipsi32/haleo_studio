@@ -25,6 +25,7 @@ import { historyCounts } from "@/lib/findFlow";
 import { houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
+import { historyFileName } from "@/lib/historyFileName";
 
 
 export default function HouseHistory() {
@@ -119,6 +120,17 @@ export default function HouseHistory() {
       alive = false;
     };
   }, [access, member, street, zip]);
+
+  // The download is the browser's print-to-PDF, which names the file after the page title:
+  // "Your home history - <address>". Set while the history is open, so Cmd+P gets it too.
+  useEffect(() => {
+    if (!access) return;
+    const was = document.title;
+    document.title = historyFileName(street, zip);
+    return () => {
+      document.title = was;
+    };
+  }, [access, street, zip]);
 
   // Download works from the first tap: before the record is read, it waits, then opens.
   const [wantPrint, setWantPrint] = useState(false);
