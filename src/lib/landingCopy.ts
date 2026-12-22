@@ -33,24 +33,18 @@ export const MARQUEE = [
 export const HOW = {
   eyebrow: "Your pilot's flight plan",
   title: "Three taps. No hold music.",
+  /** Each step carries its own action: the address box, the sample, then what they get. */
   steps: [
     { title: "Type your address.", body: "That's the whole checkout. No sales call, no \"book a demo.\"" },
-    { title: `Pay ${STORY_PRICE}, once.`, body: "Cheaper than parking at city hall. Peek inside a sample first if you like." },
-    { title: "Open your black box.", body: "Every permit, every flag, the whole paper trail, in plain words." },
+    { title: `Pay ${STORY_PRICE}, once.`, body: "Cheaper than parking at city hall.", link: "Peek inside a sample first" },
+    { title: "Open your black box.", body: "Every permit, every flag, the whole paper trail, in plain words. Yours to open anytime." },
   ],
-  peek: {
-    tag: "The black box",
-    title: "123 Willow St",
-    sub: "Built 1958 · 14 permits · a water heater nobody inspected, and a patio nobody permitted.",
-    link: "Open the black box",
-    note: "a sample, in a new tab",
-  },
 };
 
 /** The $4.99 offer. No em dashes in here, ever: it must read like a person wrote it. */
 export const OFFER = {
   eyebrow: "The whole story",
-  title: "Five dollars. Ninety-nine cents.",
+  title: "Four dollars. Ninety-nine cents.",
   sub: "The full history of the biggest thing you'll ever own, for less than you'd spend parking at city hall.",
   items: [
     { lead: "Every permit on file:", rest: "what was done, when, and by whom" },
@@ -198,7 +192,7 @@ export const SAMPLE = {
 export const ALL_LANDING_COPY: string[] = [
   ...Object.values(LANDING_HERO),
   ...MARQUEE,
-  HOW.eyebrow, HOW.title, ...HOW.steps.flatMap((s) => [s.title, s.body]), ...Object.values(HOW.peek),
+  HOW.eyebrow, HOW.title, ...HOW.steps.flatMap((s) => [s.title, s.body, s.link ?? ""]),
   OFFER.eyebrow, OFFER.title, OFFER.sub, ...OFFER.items.flatMap((i) => [i.lead, i.rest]), OFFER.cta, OFFER.aside,
   ...OFFER.receipt.flat(), OFFER.thanks,
   KIT.eyebrow, KIT.title, KIT.sub, KIT.label, KIT.tag, KIT.note, KIT.noteBold, KIT.lede,
