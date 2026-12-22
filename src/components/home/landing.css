@@ -111,6 +111,9 @@ html:has(.hl) { scroll-behavior: smooth; }
 .hl .btn:active { transform: translateY(0); }
 .hl .btn .arr { font-family: var(--font-mono); font-weight: 600; }
 .hl .lookup .btn { flex-shrink: 0; }
+/* The input's box, so the city's address suggestions can hang below it. */
+.hl .lookup .sugg { position: relative; flex: 1; min-width: 0; text-align: left; }
+.hl .lookup .sugg input { width: 100%; }
 
 .hl .hero-terms {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0;
@@ -126,7 +129,7 @@ html:has(.hl) { scroll-behavior: smooth; }
 
 @media (max-width: 620px) {
   .hl .lookup { flex-direction: column; }
-  .hl .lookup input, .hl .lookup .btn { width: 100%; }
+  .hl .lookup input, .hl .lookup .btn, .hl .lookup .sugg { width: 100%; }
 }
 
 @keyframes hl-fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -512,3 +515,7 @@ html:has(.hl) { scroll-behavior: smooth; }
 }
 .hl .house-another button:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .hl .reading-lines span { animation: none; opacity: 1; } }
+/* The address suggestions (useStreetSuggest) use Tailwind's border colours, which read
+   --border as HSL; inside .hl it's a hex, so give them the page's own hairlines. */
+.hl [role="listbox"] { border-color: var(--border); }
+.hl [role="listbox"] li { border-color: var(--divider); }

@@ -88,7 +88,7 @@ export default function BlackBoxHouse({ street, zip, address, home, outside, as 
             </h1>
             <p className="hero-sub">{HOUSE_PAGE.askSub}</p>
             <form className="lookup" noValidate onSubmit={submit}>
-              <div className="relative min-w-0 flex-1">
+              <div className="sugg">
                 <input
                   ref={input}
                   className={nudge ? "nudge w-full" : "w-full"}

@@ -6,6 +6,8 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { track } from "@/lib/analytics";
+import { useStreetSuggest } from "@/hooks/useStreetSuggest";
+import { houseUrl } from "@/lib/houseLookup";
 import { DISCLAIMER } from "@/lib/homeCopy";
 import {
   CLOSING,
@@ -421,13 +423,24 @@ export default function Landing({ onHire }: { onHire: () => void }) {
   );
 }
 
-/** The address box: their address, straight to their house page. */
+/** The address box: their address, straight to their house page. Suggestions come from
+ *  the city's own address list (useStreetSuggest); one tap goes straight to the house. */
 function Lookup({ from, inputRef }: { from: From; inputRef?: RefObject<HTMLInputElement> }) {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [nudge, setNudge] = useState(false);
   const own = useRef<HTMLInputElement>(null);
   const input = inputRef ?? own;
+  const suggest = useStreetSuggest(
+    value,
+    (a) => {
+      setValue(a.zip ? `${a.street}, ${a.zip}` : a.street);
+      if (!a.zip) return input.current?.focus();
+      track("home_history_started", { from, has_address: true });
+      navigate(houseUrl(a.street, a.zip));
+    },
+    `home_${from}`,
+  );
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!value.trim()) {
@@ -440,20 +453,24 @@ function Lookup({ from, inputRef }: { from: From; inputRef?: RefObject<HTMLInput
   };
   return (
     <form className="lookup" noValidate onSubmit={submit}>
-      <input
-        ref={input}
-        className={nudge ? "nudge" : undefined}
-        type="text"
-        inputMode="text"
-        autoComplete="street-address"
-        placeholder={LANDING_HERO.placeholder}
-        aria-label="Your street address"
-        value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          setNudge(false);
-        }}
-      />
+      <div className="sugg">
+        <input
+          ref={input}
+          className={nudge ? "nudge" : undefined}
+          type="text"
+          inputMode="text"
+          autoComplete="off"
+          placeholder={LANDING_HERO.placeholder}
+          aria-label="Your street address"
+          value={value}
+          {...suggest.inputProps}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setNudge(false);
+          }}
+        />
+        {suggest.list}
+      </div>
       <button className="btn" type="submit">
         {LANDING_HERO.button} <span className="arr">→</span>
       </button>
