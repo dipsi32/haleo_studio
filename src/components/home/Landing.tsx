@@ -24,7 +24,7 @@ import {
 } from "@/lib/landingCopy";
 import "./landing.css";
 
-type From = "hero" | "closing";
+type From = "hero" | "how" | "closing";
 
 export default function Landing({ onHire }: { onHire: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -150,38 +150,36 @@ export default function Landing({ onHire }: { onHire: () => void }) {
               <p className="sec-eyebrow">{HOW.eyebrow}</p>
               <h2 className="sec-h">{HOW.title}</h2>
             </div>
-            <div className="how-grid">
-              <div className="reveal">
-                <div className="steps">
-                  {HOW.steps.map((s, i) => (
-                    <div className="step" key={s.title}>
-                      <span className="step-n">0{i + 1}</span>
-                      <div>
-                        <h3>{s.title}</h3>
-                        <p>{s.body}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="reveal">
-                <a
-                  className="peek-card"
-                  href={SAMPLE_PATH}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={() => track("home_sample_opened", { from: "peek" })}
-                >
-                  <span className="pc-tag">{HOW.peek.tag}</span>
-                  <p className="pc-title">{HOW.peek.title}</p>
-                  <p className="pc-sub">{HOW.peek.sub}</p>
-                  <span className="pc-link">
-                    {HOW.peek.link} <span className="arr">→</span>
+            {/* One card, three steps, each with its own action: the plan is where they start. */}
+            <ol className="flight reveal">
+              {HOW.steps.map((s, i) => (
+                <li className="leg" key={s.title}>
+                  <span className="leg-n" aria-hidden>
+                    0{i + 1}
                   </span>
-                  <span className="pc-note">{HOW.peek.note}</span>
-                </a>
-              </div>
-            </div>
+                  <div className="leg-body">
+                    <h3>{s.title}</h3>
+                    <p>{s.body}</p>
+                    {i === 0 && (
+                      <div className="leg-act">
+                        <Lookup from="how" />
+                      </div>
+                    )}
+                    {"link" in s && s.link && (
+                      <a
+                        className="leg-link"
+                        href={SAMPLE_PATH}
+                        target="_blank"
+                        rel="noopener"
+                        onClick={() => track("home_sample_opened", { from: "how" })}
+                      >
+                        {s.link} <span className="arr">→</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

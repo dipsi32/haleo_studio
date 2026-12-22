@@ -324,7 +324,7 @@ Voice pass on the project card:
 
 The page now follows a reference build the founder liked for its voice and craft, ported with honesty fixes. Code: `src/components/home/Landing.tsx` (with `landing.css`, scoped under `.hl`), words in `src/lib/landingCopy.ts` (tested by `landingCopy.test.ts`), the sample at `/sample-briefing` (`src/pages/SampleBriefing.tsx`).
 
-Sections, top to bottom: header (anchors and Sign in), hero (address box), marquee, how it works (three steps and a peek card that opens the sample in a new tab), the $4.99 offer (sage band and receipt), the $49 kit (plus the $19 permit check and the $4.99 history on the side), fair questions, the closing ask, footer. On a phone a dock ("Get it — $4.99") rises once the hero is gone and steps aside while the offer or the closing ask is on screen.
+Sections, top to bottom: header (anchors and Sign in), hero (address box), marquee, how it works (one card, three steps, each with its action: the address box in step 1, the sample link in step 2), the $4.99 offer (sage band and receipt), the $49 kit (plus the $19 permit check and the $4.99 history on the side), fair questions, the closing ask, footer. On a phone a dock ("Get it — $4.99") rises once the hero is gone and steps aside while the offer or the closing ask is on screen.
 
 Three calls to action: **Read my house** (the address box, top and bottom), **Get it — $4.99** (dock; the offer's own button is "Get my home's story · $4.99" and takes you back to the address box), **Help me hire** (the project flow, `?for=project`).
 
@@ -339,4 +339,4 @@ What we changed from the reference, and why:
 - The sample is labelled as a made-up house, its reroof line makes no code claim, and the receipt and marquee agree with it (reroof 2011, two flags).
 - Nothing is called free.
 
-Events: `home_history_started` (from hero, closing, offer, dock), `home_sample_opened` (from peek, hero, closing), `home_door_chosen` (hire, permit, history), `home_faq_opened`. The metric this should move: homepage visits that start a home history, and of those, paid black boxes.
+Events: `home_history_started` (from hero, how, closing, offer, dock), `home_sample_opened` (from how, hero, closing), `home_door_chosen` (hire, permit, history), `home_faq_opened`. The metric this should move: homepage visits that start a home history, and of those, paid black boxes.

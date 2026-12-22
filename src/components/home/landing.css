@@ -172,54 +172,42 @@ html:has(.hl) { scroll-behavior: smooth; }
 
 /* ============ How it works ============ */
 .hl #how .sec-h { max-width: none; }
-.hl .how-grid {
-  display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(40px, 6vw, 84px);
-  align-items: center; margin-top: 30px;
+.hl #how .wrap > .reveal:first-child { text-align: center; }
+/* The flight plan: one card, three legs joined by a dashed line, each with its action. */
+.hl .flight {
+  list-style: none; max-width: 680px; margin: 30px auto 0; text-align: left;
+  background: var(--card); border: 1px solid var(--border); border-radius: 28px;
+  padding: clamp(22px, 4vw, 36px);
+  box-shadow: 0 2px 6px rgba(38,33,26,0.03), 0 18px 40px -24px rgba(38,33,26,0.18);
 }
-.hl .steps { border-top: 1px solid var(--border); }
-.hl .step { display: flex; gap: 20px; padding: 24px 0; border-bottom: 1px solid var(--border); }
-.hl .step-n {
-  font-family: var(--font-mono); font-weight: 600; font-size: 0.8125rem;
-  color: var(--amber-deep); padding-top: 5px; flex-shrink: 0;
+.hl .leg { display: flex; gap: 18px; position: relative; padding-bottom: 26px; }
+.hl .leg:last-child { padding-bottom: 0; }
+.hl .leg:not(:last-child)::before {
+  content: ""; position: absolute; left: 17px; top: 40px; bottom: 6px;
+  border-left: 1.5px dashed #d5cbb4;
 }
-.hl .step h3 { font-size: 1.25rem; margin-bottom: 4px; font-weight: 550; }
-.hl .step p { color: var(--muted); font-size: 0.9375rem; max-width: 38ch; }
-
-/* peek card: a quiet link to the sample black box */
-.hl .peek-card {
-  display: block; text-decoration: none;
-  background: var(--card); border: 1px dashed #d5cbb4; border-radius: 24px;
-  padding: 30px 30px 26px;
-  box-shadow: 0 2px 6px rgba(38,33,26,0.03);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+.hl .leg-n {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--tan-pill); color: var(--tan-ink);
+  font-family: var(--font-mono); font-weight: 600; font-size: 0.75rem;
 }
-.hl .peek-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--amber-deep);
-  box-shadow: 0 2px 6px rgba(38,33,26,0.04), 0 16px 36px rgba(38,33,26,0.09);
+.hl .leg-body { flex: 1; min-width: 0; padding-top: 5px; }
+.hl .leg h3 { font-size: 1.25rem; font-weight: 550; margin-bottom: 4px; }
+.hl .leg p { color: var(--muted); font-size: 0.9375rem; max-width: 44ch; }
+.hl .leg-act { margin-top: 16px; }
+.hl .leg-act .lookup { margin: 0; max-width: none; }
+.hl .leg-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; min-height: 44px;
+  font-weight: 700; font-size: 0.9375rem; color: var(--amber-deep); text-decoration: none;
 }
-.hl .pc-tag {
-  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600;
-  letter-spacing: 0.14em; text-transform: uppercase;
-  display: inline-block; background: var(--tan-pill); color: var(--tan-ink);
-  border-radius: 999px; padding: 5px 12px; margin-bottom: 16px;
-}
-.hl .pc-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 550; color: var(--ink); }
-.hl .pc-sub { color: var(--muted); font-size: 0.9375rem; margin-top: 10px; max-width: 34ch; }
-.hl .pc-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 22px; font-weight: 700; font-size: 1rem; color: var(--amber-deep);
-}
-.hl .pc-link .arr { font-family: var(--font-mono); font-weight: 600; }
-.hl .pc-note {
-  display: block; margin-top: 8px;
-  font-family: var(--font-mono); font-size: 0.6875rem; color: var(--faint);
-  letter-spacing: 0.08em; text-transform: uppercase;
-}
-
-@media (max-width: 860px) {
-  .hl .how-grid { grid-template-columns: 1fr; gap: 40px; }
-  .hl .peek-card { max-width: 480px; }
+.hl .leg-link:hover { text-decoration: underline; }
+.hl .leg-link .arr { font-family: var(--font-mono); font-weight: 600; }
+@media (max-width: 560px) {
+  .hl .flight { padding: 22px 18px; border-radius: 22px; }
+  .hl .leg { gap: 14px; }
+  .hl .leg-n { width: 32px; height: 32px; }
+  .hl .leg:not(:last-child)::before { left: 15px; top: 36px; }
 }
 
 /* ============ $4.99 offer ============ */
