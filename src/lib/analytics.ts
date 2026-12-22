@@ -222,6 +222,12 @@ export type AnalyticsEvent =
   | "find_history_signin"
   // The unlocked history (/house/history): downloaded as one PDF.
   | "house_history_downloaded"
+  // The history, read for why they came (HomeTriage): which reason, what they copied, the closeout hook.
+  | "history_intent_chosen"
+  | "history_note_copied"
+  | "history_action_clicked"
+  | "history_closeout_interest"
+  | "history_closeout_waitlist_joined"
   // Read their home's history, then asked for contractors: the address carries into the project questions (never asked twice).
   | "history_project_clicked"
   // Opened a shared house card's link (/house?ref=card…): the homeowner → homeowner loop. Then home_door_clicked with where: "card".

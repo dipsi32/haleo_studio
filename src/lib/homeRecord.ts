@@ -23,6 +23,7 @@ export type RecordPermitIn = {
   docs?: CityDoc[];
   applied?: string | null;
   expires?: string | null;
+  rsn?: string | null;
 };
 
 /** One imaged document on a permit, a direct link to the city's PDF. */
@@ -66,6 +67,8 @@ export type RecordRow = {
   contractors: string[];
   /** The imaged permit, inspection notices, plans: direct links. */
   docs: CityDoc[];
+  /** The city portal's id for it, when the record came from the portal (its own page). */
+  rsn?: string | null;
 };
 
 const STATE_LABEL: Record<RecordState, string> = {
@@ -133,6 +136,7 @@ export const homeRecord = (permits: RecordPermitIn[], inspections: InspectionIn[
         contractor: p.contractors?.[0]?.trim() || p.contractor?.trim() || null,
         contractors: p.contractors?.length ? p.contractors : p.contractor?.trim() ? [p.contractor.trim()] : [],
         docs: p.docs ?? [],
+        rsn: p.rsn ?? null,
         signoffs: [...new Set((insp?.approvals ?? []).filter((a) => a.status === "complete").map((a) => a.label))],
         detail: {
           type: [p.type, p.subtype].filter(Boolean).join(" · ") || null,

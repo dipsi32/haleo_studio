@@ -56,6 +56,7 @@ export const fromCity = (c: CityPermit): ParcelPermit => ({
   docs: c.docs,
   applied: c.applied,
   expires: c.expires,
+  rsn: c.rsn,
 });
 
 /**
