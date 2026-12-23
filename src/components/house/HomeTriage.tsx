@@ -162,7 +162,7 @@ function Raw({ r }: { r: RecordRow }) {
   );
 }
 
-/** "We can get this done": the closeout service, not open yet. One email, honestly a waitlist. */
+/** "We can get this done": the paid closeout service (city permit fees plus Haleo's fee), coming soon. One email, honestly a waitlist. */
 function CloseoutWaitlist({ r, place, email: given }: { r: RecordRow; place: string; email?: string | null }) {
   const [email, setEmail] = useState(given ?? "");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -190,11 +190,12 @@ function CloseoutWaitlist({ r, place, email: given }: { r: RecordRow; place: str
     );
   return (
     <form className="tg-wait" onSubmit={join} noValidate>
-      <b>We're building this.</b>
+      <b>Coming soon: we close it out for you.</b>
       <p>
-        Haleo takes a permit like this one all the way to its final sign-off, so you don't have to chase it. It isn't open yet. Leave your email and we'll write when it
-        is.
+        Haleo follows a permit like this one through to its final sign-off, so you don't have to chase the city or the inspector. It's a paid service: the city's own
+        permit fees, plus our fee for seeing it through. You'll see both, for this permit, before you pay anything.
       </p>
+      <p>It isn't open yet. Leave your email and we'll write when it is.</p>
       <div className="tg-wait-row">
         <input
           type="email"
@@ -244,7 +245,7 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
               setHook((v) => !v);
             }}
           >
-            We can get this done <span aria-hidden>→</span>
+            We can get this done <span className="tg-soon">Coming soon</span>
           </button>
         )}
       </div>
