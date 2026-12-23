@@ -137,10 +137,15 @@ export const systemKeys = (r: RecordRow): SystemKey[] => [...new Set(scopeParts(
  * a water heater, a furnace): the kind Haleo could take to final sign-off for them.
  * Never an addition or a remodel, which can mean plans and the building inspector.
  */
-export function easyCloseout(r: RecordRow): boolean {
-  if (!isLoose(r)) return false;
-  const keys = systemKeys(r);
-  return keys.length > 0 && !keys.includes("structure");
+/** One swap-in-place job the file names exactly: an inspector can see it all in one visit. */
+const EASY = new Set(["EV charger", "EV charger and electrical service", "water heater", "new furnace", "new furnace in the attic", "heat pump or air conditioning"]);
+/** Older than this and the job may have changed hands, or the city may ask for more. */
+const CLOSEOUT_YEARS = 10;
+
+export function easyCloseout(r: RecordRow, now = new Date()): boolean {
+  if (!isLoose(r) || r.year === null || now.getFullYear() - r.year > CLOSEOUT_YEARS) return false;
+  const parts = scopeParts(r);
+  return parts.length > 0 && parts.every((p) => EASY.has(p.phrase));
 }
 
 const ago = (a: string | null, b: string | null): string | null => {
@@ -227,8 +232,16 @@ export const tradeFor = (r: RecordRow) => SYSTEMS.find((s) => s.key === systemKe
 
 /** A note they can send as is, about one permit. */
 export function permitNote(r: RecordRow, place: string): string {
-  const where = r.state === "expired" && monthYear(r.detail.expires) ? `expired in ${monthYear(r.detail.expires)}` : "still open";
-  return `Hi, can you check whether permit ${r.permit ?? "(no number)"} (${shortName(r)}, ${r.year ?? "year unknown"}) at ${place} can be closed out while you're here? The city's file shows it ${where} without a final inspection.`;
+  const where = r.state === "expired" && monthYear(r.detail.expires) ? `Expired ${monthYear(r.detail.expires)}` : "Still open";
+  return [
+    `Hi, can you check this permit at ${place} while you're here?`,
+    "",
+    `${OPEN} ${r.year ?? "Year unknown"} · ${cap(shortName(r))}`,
+    `Permit ${r.permit ?? "number not on file"} · ${where}, no final inspection`,
+    "",
+    "Can it be closed out?",
+    SOURCE,
+  ].join("\n");
 }
 
 export type Intent = "remodel" | "selling" | "bought" | "repair";
@@ -248,10 +261,16 @@ export type Plan = { title: string; body: string; order: Zone[]; watchTitle: str
 
 const listOf = (rows: RecordRow[]) => rows.map((r) => `${r.year} ${shortName(r)}`).join(", ");
 
+/* Every note they copy or share reads in one glance: a line that says what it is, then one
+   line per permit, ✓ for signed off and ○ for no final sign-off (an open circle: not closed yet). */
+const DONE = "✓";
+const OPEN = "○";
+const SOURCE = "From the City of San José's permit records.";
+const lines = (mark: string, rows: RecordRow[]) => rows.map((r) => `${mark} ${r.year ?? "—"} · ${cap(shortName(r))}`);
+
 /** The page for why they came: the advice, the order of what follows, and the one-tap next step. */
 export function planFor(intent: Intent, t: Triage, place: string, readOn: string): Plan {
   const n = t.watch.length;
-  const list = listOf(t.watch);
   const done = t.recent.filter((r) => r.state === "finaled");
   const doneList = listOf(done);
   const recentTitle = `Signed off since ${RECENT_FROM}`;
@@ -267,9 +286,17 @@ export function planFor(intent: Intent, t: Triage, place: string, readOn: string
       primary: {
         label: "Copy contractor permit brief",
         kind: "copy",
-        text: n
-          ? `Heads up: ${place} has ${countWord(n).toLowerCase()} ${plural(n, "permit")} on file with no final sign-off (${list}). Can we check whether any need closing out before or during the new work?`
-          : `For our project at ${place}: every permit since ${RECENT_FROM} is signed off${doneList ? ` (${doneList})` : ""}, per the City of San José's file.`,
+        text: (n
+          ? [
+              `Heads up on ${place}: ${countWord(n).toLowerCase()} ${plural(n, "permit")} on file ${n === 1 ? "has" : "have"} no final sign-off.`,
+              "",
+              ...lines(OPEN, t.watch),
+              "",
+              "Can we check whether any need closing out before or during the new work?",
+              SOURCE,
+            ]
+          : [`For our project at ${place}: every permit since ${RECENT_FROM} is signed off.`, ...(done.length ? ["", ...lines(DONE, done)] : []), "", SOURCE]
+        ).join("\n"),
       },
       secondary: { label: "Find contractors", kind: "find" },
     };
@@ -285,12 +312,23 @@ export function planFor(intent: Intent, t: Triage, place: string, readOn: string
       primary: {
         label: "Copy summary for your agent",
         kind: "copy",
-        text: `Permits on file for ${place}, from the City of San José's records (read ${readOn}): ${doneList ? `signed off: ${doneList}.` : "none signed off since 2000."}${n ? ` No final sign-off on record: ${list}.` : ""}`,
+        text: [
+          `Permits on file · ${place}`,
+          `City of San José records, read ${readOn}`,
+          "",
+          "Signed off:",
+          ...(done.length ? lines(DONE, done) : [`None since ${RECENT_FROM}`]),
+          ...(n ? ["", "No final sign-off on record:", ...lines(OPEN, t.watch)] : []),
+        ].join("\n"),
       },
       secondary: { label: "Download everything (PDF)", kind: "download" },
     };
   if (intent === "repair") {
-    const latest = t.systems.map((g) => `${g.items[0].label.toLowerCase()} (${g.items[0].year}, ${g.items[0].loose ? "no final" : g.items[0].state === "finaled" ? "signed off" : "in progress"})`);
+    const latest = t.systems.map((g) => {
+      const it = g.items[0];
+      const mark = it.loose ? OPEN : it.state === "finaled" ? DONE : "·";
+      return `${mark} ${g.title}: ${cap(it.label)}, ${it.year ?? "year unknown"}${it.loose ? " (no final sign-off)" : ""}`;
+    });
     return {
       title: "What's behind the walls, from the city's file.",
       body: n ? "Show your tech before they start. Anything with a permit that never got a final sign-off is marked." : "Show your tech before they start: what's installed, and when.",
@@ -300,7 +338,14 @@ export function planFor(intent: Intent, t: Triage, place: string, readOn: string
       primary: {
         label: "Copy note for your tech",
         kind: "copy",
-        text: `Quick context on ${place}, from the city's permit file: ${latest.join("; ") || "no system work on file since 2000"}. Please flag anything tied to these.`,
+        text: [
+          `What's installed at ${place}:`,
+          "",
+          ...(latest.length ? latest : [`No system work on file since ${RECENT_FROM}`]),
+          "",
+          "Please flag anything tied to these.",
+          `${SOURCE} ${DONE} signed off, ${OPEN} no final sign-off.`,
+        ].join("\n"),
       },
       secondary: { label: "See what's installed", kind: "scroll", to: "systems" },
     };

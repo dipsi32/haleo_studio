@@ -225,6 +225,8 @@ export type AnalyticsEvent =
   // The history, read for why they came (HomeTriage): which reason, what they copied, the closeout hook.
   | "history_intent_chosen"
   | "history_note_copied"
+  | "history_note_shared"
+  | "history_path_chosen"
   | "history_action_clicked"
   | "history_closeout_interest"
   | "history_closeout_waitlist_joined"

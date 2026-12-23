@@ -250,11 +250,12 @@ The paid history (`/house/history`) used to open as a reverse-chronological arch
   - Older history: before 2000, in a drawer.
 - **Each permit worth a look:**
   - "What do I do?" says what a missing final usually means, without guessing about this one. It gives a next step and a note to the contractor that's ready to copy.
-  - "We can get this done" appears only where closing out is trade work: a reroof, EV charger, furnace, water heater or solar, never an addition or remodel. It's a paid service, marked Coming soon: the city's permit fees plus Haleo's fee for following it to closure, both shown before anyone pays. No prices are on the page yet. For now it opens a waitlist, `waitlist.project_type = 'permit_closeout'`, with the address and permit in `message`.
+  - Each card asks "How to close it out". "You do it" (ink) opens the steps and a note ready to copy or share. "Haleo does it" (amber, Coming soon) appears only where Haleo can do it easily: an EV charger, water heater, or furnace or AC swap from the last 10 years, named exactly in the city's file. It never appears for a reroof (the inspector can't see under the shingles), an addition, a remodel or work the file doesn't describe. Ink always means you and amber always means Haleo. It's a paid service, marked Coming soon: the city's permit fees plus Haleo's fee for following it to closure, both shown before anyone pays. No prices are on the page yet. For now it opens a waitlist, `waitlist.project_type = 'permit_closeout'`, with the address and permit in `message`.
 - **Honesty:**
   - Plain-English lines are our reading of the city's scope and are labelled so. "View the city's own words" shows the original, and the portal link where we have the permit's `rsn`.
   - We never name a trade the file doesn't name: a bare "Mechanical work" stays "mechanical (heating, cooling or vents) work".
   - A partial record (the city's file didn't answer) shows no triage.
 - **Logic:** `lib/homeTriage.ts`, tested on Lenora's real permits.
-- **Events:** `history_intent_chosen`, `history_note_copied`, `history_action_clicked`, `history_closeout_interest`, `history_closeout_waitlist_joined`.
+- **Notes:** every note to copy reads at a glance: one line saying what it is, then one line per permit, ✓ for signed off and ○ for no final sign-off. On phones, Share hands it straight to Messages or mail.
+- **Events:** `history_intent_chosen`, `history_note_copied`, `history_note_shared`, `history_path_chosen`, `history_action_clicked`, `history_closeout_interest`, `history_closeout_waitlist_joined`.
 - **Metrics:** notes copied, which are briefs carried to contractors and agents (distribution), and closeout waitlist sign-ups, which measure demand for a paid closeout service.

@@ -101,8 +101,11 @@ describe("standing", () => {
 });
 
 describe("easyCloseout", () => {
-  it("offers to close out trade work, never an addition or remodel, never a signed-off one", () => {
-    expect(LENORA.filter(easyCloseout).map((r) => r.year)).toEqual([2021, 2016, 2009]);
+  it("offers only a recent swap-in-place job the file names exactly", () => {
+    // The EV charger, yes. Not the 2016 reroof (the inspector can't see under the shingles) or the 2009 work the file doesn't describe.
+    expect(LENORA.filter((r) => easyCloseout(r, NOW)).map((r) => r.year)).toEqual([2021]);
+    expect(easyCloseout(row({ permit: "w", year: 2022, what: "Water Heater", state: "expired" }), NOW)).toBe(true);
+    expect(easyCloseout(row({ permit: "w", year: 2012, what: "Water Heater", state: "expired" }), NOW)).toBe(false);
     expect(easyCloseout(row({ permit: "x", year: 2020, what: "Addition And Alterations", state: "expired", scope: "FRONT ADDITION FOR (N) FOYER" }))).toBe(false);
     expect(easyCloseout(LENORA[4])).toBe(false);
   });
@@ -119,13 +122,42 @@ describe("planFor", () => {
     const p = planFor("remodel", t, PLACE, "x");
     expect(p.primary).toMatchObject({ kind: "copy" });
     expect(p.primary.kind === "copy" && p.primary.text).toBe(
-      "Heads up: 5343 Lenora Ave, San José 95124 has three permits on file with no final sign-off (2021 EV charger and electrical service, 2016 reroof, 2009 mechanical (heating, cooling or vents) work). Can we check whether any need closing out before or during the new work?",
+      [
+        "Heads up on 5343 Lenora Ave, San José 95124: three permits on file have no final sign-off.",
+        "",
+        "○ 2021 · EV charger and electrical service",
+        "○ 2016 · Reroof",
+        "○ 2009 · Mechanical (heating, cooling or vents) work",
+        "",
+        "Can we check whether any need closing out before or during the new work?",
+        "From the City of San José's permit records.",
+      ].join("\n"),
     );
     expect(p.secondary.kind).toBe("find");
   });
-  it("names a remodel that came with an addition as both", () => {
+  it("writes the agent summary to read in one glance", () => {
     const p = planFor("selling", t, PLACE, "Dec 22, 2026");
-    expect(p.primary.kind === "copy" && p.primary.text).toMatch(/signed off: 2025 front foyer addition and remodel, 2015 4\.24 kW rooftop solar\./);
+    expect(p.primary.kind === "copy" && p.primary.text).toBe(
+      [
+        "Permits on file · 5343 Lenora Ave, San José 95124",
+        "City of San José records, read Dec 22, 2026",
+        "",
+        "Signed off:",
+        "✓ 2025 · Front foyer addition and remodel",
+        "✓ 2015 · 4.24 kW rooftop solar",
+        "",
+        "No final sign-off on record:",
+        "○ 2021 · EV charger and electrical service",
+        "○ 2016 · Reroof",
+        "○ 2009 · Mechanical (heating, cooling or vents) work",
+      ].join("\n"),
+    );
+  });
+  it("lists each system on its own line for the tech", () => {
+    const p = planFor("repair", t, PLACE, "x");
+    const text = p.primary.kind === "copy" ? p.primary.text : "";
+    expect(text).toContain("○ Roof & solar: Reroof, 2016 (no final sign-off)");
+    expect(text).toContain("✓ Heating & cooling: New furnace in the attic, 2025");
   });
   it("puts what's installed first for a quick repair", () => {
     expect(planFor("repair", t, PLACE, "x").order[0]).toBe("systems");
@@ -142,7 +174,15 @@ describe("planFor", () => {
 describe("permitNote", () => {
   it("is ready to send as is", () => {
     expect(permitNote(LENORA[2], PLACE)).toBe(
-      "Hi, can you check whether permit 2021-033792 RS (EV charger and electrical service, 2021) at 5343 Lenora Ave, San José 95124 can be closed out while you're here? The city's file shows it expired in Jan 2024 without a final inspection.",
+      [
+        "Hi, can you check this permit at 5343 Lenora Ave, San José 95124 while you're here?",
+        "",
+        "○ 2021 · EV charger and electrical service",
+        "Permit 2021-033792 RS · Expired Jan 2024, no final inspection",
+        "",
+        "Can it be closed out?",
+        "From the City of San José's permit records.",
+      ].join("\n"),
     );
   });
 });
