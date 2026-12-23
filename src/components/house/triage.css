@@ -111,11 +111,36 @@
   font-family: var(--font-mono); font-size: 0.625rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .hl .tg-wait p + p { margin-top: 8px; }
+/* Two ways to close it out. Ink is you, amber is Haleo: the same everywhere on the page. */
+.hl .tg-ask-sm { margin-top: 16px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.hl .tg-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.hl .tg-paths.one { grid-template-columns: 1fr; }
+.hl .tg-path {
+  position: relative; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 40px 14px 16px; border-radius: 18px; min-height: 84px;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+.hl .tg-path.you { background: var(--cream); border: 1.5px solid var(--border); }
+.hl .tg-path.you:hover, .hl .tg-path.you[aria-pressed="true"] { border-color: var(--ink); }
+.hl .tg-path.you[aria-pressed="true"] { background: var(--card); box-shadow: inset 0 0 0 1px var(--ink); }
+.hl .tg-path.haleo { background: #fff6e3; border: 1.5px solid #f6d58e; }
+.hl .tg-path.haleo:hover, .hl .tg-path.haleo[aria-pressed="true"] { border-color: var(--amber); }
+.hl .tg-path.haleo[aria-pressed="true"] { background: #ffefc9; box-shadow: inset 0 0 0 1px var(--amber); }
+.hl .tg-path-k { font-weight: 700; font-size: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hl .tg-path-d { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; }
+.hl .tg-path-go { position: absolute; top: 12px; right: 14px; font-family: var(--font-mono); font-size: 1.1rem; color: var(--muted); }
+.hl .tg-path.haleo .tg-path-go { color: var(--amber-deep); }
+.hl .tg-steps { list-style: decimal; padding-left: 20px; margin: 12px 0 0; display: grid; gap: 4px; font-size: 0.9375rem; color: var(--ink); }
+.hl .tg-do + .tg-raw, .hl .tg-wait + .tg-raw { margin-top: 12px; }
 .hl .tg-do { margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--cream); border: 1px solid var(--divider); }
 .hl .tg-do p { font-size: 0.9375rem; color: var(--muted); }
 .hl .tg-do .tg-do-next { margin-top: 10px; color: var(--ink); }
+.hl .tg-do { border-left: 3px solid var(--ink); }
+.hl .tg-do .tg-btn:not(.quiet) { background: var(--ink); color: var(--cream); box-shadow: 0 10px 22px -14px rgba(38,33,26,0.9); }
+/* The note as it lands on their phone: line breaks kept, in the phone's own font. */
+.hl .tg-plan blockquote, .hl .tg-do blockquote { white-space: pre-line; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
 .hl .tg-do blockquote {
-  margin-top: 10px; padding: 12px 14px; border-left: 3px solid var(--amber); background: var(--card);
+  margin-top: 10px; padding: 12px 14px; border-left: 3px solid var(--ink); background: var(--card);
   border-radius: 0 12px 12px 0; font-size: 0.9375rem;
 }
 .hl .tg-do .tg-row { margin-top: 12px; }
@@ -123,17 +148,17 @@
 .hl .tg-link:hover { text-decoration: underline; }
 
 /* The closeout waitlist */
-.hl .tg-wait { margin-top: 12px; padding: 16px; border-radius: 16px; background: var(--ink); color: var(--cream); }
-.hl .tg-wait b { color: #fff; }
-.hl .tg-wait p { color: rgba(251,248,242,0.75); font-size: 0.9375rem; margin-top: 4px; }
+.hl .tg-wait { margin-top: 12px; padding: 16px; border-radius: 16px; background: #fff6e3; border: 1.5px solid var(--amber); color: var(--ink); }
+.hl .tg-wait b { color: var(--ink); }
+.hl .tg-wait p { color: var(--muted); font-size: 0.9375rem; margin-top: 4px; }
 .hl .tg-wait.done { font-size: 0.9375rem; }
 .hl .tg-wait-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .hl .tg-wait-row input {
-  flex: 1 1 200px; min-height: 50px; border-radius: 999px; border: 1px solid rgba(251,248,242,0.25);
-  background: rgba(255,255,255,0.08); color: #fff; padding: 0 18px; font: inherit; font-size: 1rem;
+  flex: 1 1 200px; min-height: 50px; border-radius: 999px; border: 1px solid #f0cf86;
+  background: #fff; color: var(--ink); padding: 0 18px; font: inherit; font-size: 1rem;
 }
-.hl .tg-wait-row input::placeholder { color: rgba(251,248,242,0.5); }
-.hl .tg-err { color: #f6b892 !important; }
+.hl .tg-wait-row input::placeholder { color: var(--faint); }
+.hl .tg-err { color: var(--warn) !important; }
 
 /* The city's own words, one tap away */
 .hl .tg-raw { margin-top: 10px; }
@@ -204,6 +229,7 @@
   .hl .tg-stat b { font-size: 1.5rem; }
   .hl .tg-bento { grid-template-columns: 1fr; }
   .hl .tg-plan .tg-row .tg-btn { width: 100%; }
+  .hl .tg-path { min-height: 96px; padding: 12px 34px 12px 14px; }
   /* Four reasons, all visible: two by two, no sideways scroll. */
   .hl .tg-chips { display: grid; grid-template-columns: 1fr 1fr; border-radius: 22px; }
   .hl .tg-chip { padding: 0 10px; font-size: 0.875rem; border-radius: 18px; }

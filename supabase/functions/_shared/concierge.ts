@@ -27,6 +27,16 @@ export const OFFER = [
   { title: "Haleo watches your permit", line: "Once it's filed, you hear the day the city moves it." },
 ] as const;
 
+/** The same five things as OFFER, in a few words each, for a glance (the /find choice). */
+export const OFFER_SHORT = [
+  { key: "scope", label: "Your scope, written" },
+  { key: "text", label: "Texted to each contractor" },
+  { key: "visits", label: "Visits set up, follow-ups sent" },
+  { key: "bids", label: "Every bid taken apart" },
+  { key: "history", label: "Your home's full history" },
+  { key: "permit", label: "Your permit, watched" },
+] as const;
+
 /** Why only here, said honestly: it runs on the city's own records, and San José's are the ones we've read. */
 export const ONLY_HERE = "For San José homes only, for now. It runs on the city's own permit records, and San José's are the ones we've read, permit by permit.";
 

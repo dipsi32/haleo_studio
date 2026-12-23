@@ -112,10 +112,37 @@ function CopyButton({ text, label, what, quiet = false }: { text: string; label:
   );
 }
 
+/** Where the phone can, hand the note straight to Messages, WhatsApp or mail. */
+function ShareButton({ text, title, what }: { text: string; title: string; what: string }) {
+  if (typeof navigator === "undefined" || typeof navigator.share !== "function") return null;
+  return (
+    <button
+      type="button"
+      className="tg-btn quiet"
+      onClick={async () => {
+        try {
+          await navigator.share({ title, text });
+          track("history_note_shared", { what });
+        } catch {
+          /* they closed the sheet */
+        }
+      }}
+    >
+      Share <span className="tg-ico" aria-hidden>↗</span>
+    </button>
+  );
+}
+
 const scrollTo = (z: Zone) => document.getElementById(`tg-${z}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 function ActionButton({ a, quiet, onDownload, onFind, intent }: { a: Action; quiet?: boolean; onDownload: () => void; onFind: () => void; intent: Intent }) {
-  if (a.kind === "copy") return <CopyButton text={a.text} label={a.label} what={`plan_${intent}`} quiet={quiet} />;
+  if (a.kind === "copy")
+    return (
+      <>
+        <CopyButton text={a.text} label={a.label} what={`plan_${intent}`} quiet={quiet} />
+        <ShareButton text={a.text} title="Permits on file" what={`plan_${intent}`} />
+      </>
+    );
   const go = () => {
     track("history_action_clicked", { intent, action: a.kind, label: a.label });
     if (a.kind === "scroll") scrollTo(a.to);
@@ -190,7 +217,7 @@ function CloseoutWaitlist({ r, place, email: given }: { r: RecordRow; place: str
     );
   return (
     <form className="tg-wait" onSubmit={join} noValidate>
-      <b>Coming soon: we close it out for you.</b>
+      <b>We close it out for you. Coming soon.</b>
       <p>
         Haleo follows a permit like this one through to its final sign-off, so you don't have to chase the city or the inspector. It's a paid service: the city's own
         permit fees, plus our fee for seeing it through. You'll see both, for this permit, before you pay anything.
@@ -217,10 +244,24 @@ function CloseoutWaitlist({ r, place, email: given }: { r: RecordRow; place: str
   );
 }
 
+type Path = "you" | "haleo";
+
+/**
+ * One permit worth a look, and how to close it out. Where Haleo can do it easily, an
+ * either/or: you do it (ink: you're in charge) or Haleo does it (amber: ours, always).
+ * Everywhere else, just the way to do it yourself.
+ */
 function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: string | null }) {
-  const [help, setHelp] = useState(false);
-  const [hook, setHook] = useState(false);
+  const [path, setPath] = useState<Path | null>(null);
   const easy = easyCloseout(r);
+  const trade = tradeFor(r);
+  const note = permitNote(r, place);
+  const pick = (p: Path) => {
+    const next = path === p ? null : p;
+    setPath(next);
+    if (next) track("history_path_chosen", { path: next, permit: r.permit, year: r.year });
+    if (next === "haleo") track("history_closeout_interest", { permit: r.permit, year: r.year });
+  };
   return (
     <article className="tg-card">
       <div className="tg-card-top">
@@ -231,42 +272,46 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
       <p className="tg-meta">
         Permit {r.permit ?? "number not on file"} <span className="tg-src">Public record</span>
       </p>
-      <div className="tg-card-acts">
-        <button type="button" className="tg-chipbtn" aria-expanded={help} onClick={() => setHelp((v) => !v)}>
-          What do I do? <span aria-hidden>{help ? "−" : "+"}</span>
+
+      <p className="tg-ask-sm">{easy ? "Two ways to close it out" : "How to close it out"}</p>
+      <div className={`tg-paths${easy ? "" : " one"}`} role="group" aria-label="How to close it out">
+        <button type="button" className="tg-path you" aria-pressed={path === "you"} onClick={() => pick("you")}>
+          <span className="tg-path-k">You do it</span>
+          <span className="tg-path-d">Send a licensed {trade} the note we wrote.</span>
+          <span className="tg-path-go" aria-hidden>{path === "you" ? "−" : "+"}</span>
         </button>
         {easy && (
-          <button
-            type="button"
-            className="tg-hook"
-            aria-expanded={hook}
-            onClick={() => {
-              if (!hook) track("history_closeout_interest", { permit: r.permit, year: r.year });
-              setHook((v) => !v);
-            }}
-          >
-            We can get this done <span className="tg-soon">Coming soon</span>
+          <button type="button" className="tg-path haleo" aria-pressed={path === "haleo"} onClick={() => pick("haleo")}>
+            <span className="tg-path-k">
+              Haleo does it <span className="tg-soon">Coming soon</span>
+            </span>
+            <span className="tg-path-d">We see it through to the final sign-off.</span>
+            <span className="tg-path-go" aria-hidden>{path === "haleo" ? "−" : "+"}</span>
           </button>
         )}
       </div>
-      {help && (
+
+      {path === "you" && (
         <div className="tg-do">
           <p>{REASSURE}</p>
-          <p className="tg-do-next">
-            <b>Next step:</b> ask a licensed {tradeFor(r)} to take a look, and whether this permit can still get its final inspection. Here's a note, ready to send:
-          </p>
-          <blockquote>{permitNote(r, place)}</blockquote>
+          <ol className="tg-steps">
+            <li>Send this to a licensed {trade}.</li>
+            <li>They check the work and ask the city for the final inspection.</li>
+            <li>The inspector signs it off, and the city's file shows it.</li>
+          </ol>
+          <blockquote>{note}</blockquote>
           <div className="tg-row">
-            <CopyButton text={permitNote(r, place)} label="Copy note for your contractor" what="permit_note" />
-            {r.rsn && (
-              <a className="tg-link" href={cityPage(r.rsn)} target="_blank" rel="noreferrer">
-                See it on the city's portal ↗
-              </a>
-            )}
+            <CopyButton text={note} label="Copy the note" what="permit_note" />
+            <ShareButton text={note} title={`Permit ${r.permit ?? ""}`} what="permit_note" />
           </div>
+          {r.rsn && (
+            <a className="tg-link" href={cityPage(r.rsn)} target="_blank" rel="noreferrer">
+              See this permit on the city's portal ↗
+            </a>
+          )}
         </div>
       )}
-      {hook && <CloseoutWaitlist r={r} place={place} email={email} />}
+      {path === "haleo" && <CloseoutWaitlist r={r} place={place} email={email} />}
       <Raw r={r} />
     </article>
   );

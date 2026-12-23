@@ -206,6 +206,8 @@ export type AnalyticsEvent =
   | "find_details_done"
   | "find_photos_added"
   | "find_preview_viewed"
+  | "find_next_chosen"
+  | "find_self_call_clicked"
   | "find_request_sent"
   | "find_history_offer_viewed"
   // We take it from here ($49, docs/concierge.md): the offer under the three, tapped, paid (back from Stripe), and the history opened after.
@@ -225,6 +227,8 @@ export type AnalyticsEvent =
   // The history, read for why they came (HomeTriage): which reason, what they copied, the closeout hook.
   | "history_intent_chosen"
   | "history_note_copied"
+  | "history_note_shared"
+  | "history_path_chosen"
   | "history_action_clicked"
   | "history_closeout_interest"
   | "history_closeout_waitlist_joined"
