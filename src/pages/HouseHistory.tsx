@@ -20,10 +20,10 @@ import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { hasHomeAccess } from "@/lib/billing";
-import { historyCounts } from "@/lib/findFlow";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
+import HomeStory from "@/components/house/HomeStory";
 import { historyFileName } from "@/lib/historyFileName";
 
 
@@ -152,9 +152,6 @@ export default function HouseHistory() {
       </main>
     );
 
-  const inspections = rows.reduce((n, x) => n + (x.detail?.inspections?.length ?? 0), 0);
-  const docs = rows.reduce((n, x) => n + x.docs.length, 0);
-  const since = rows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null);
   const place = street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
   const download = () => (partial ? undefined : shown ? print() : setWantPrint(true));
 
@@ -254,7 +251,7 @@ export default function HouseHistory() {
                 </span>
               </p>
             )}
-            <p className="eyebrow">Your home's history · City of San José records</p>
+            <p className="eyebrow">Your home's history</p>
             <h1 className="mt-2 text-[clamp(2rem,5.6vw,3rem)]">{place}</h1>
             {partial ? (
               <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
@@ -274,7 +271,7 @@ export default function HouseHistory() {
             ) : (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <p className="text-[15px] text-[color:var(--muted)]">
-                  San José {zip} · {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}` : "Reading every permit the city has on this home…"} · Read{" "}
+                  San José {zip} · {shown ? "Read" : "Reading every permit the city has on this home…"}{" "}
                   {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                 </p>
                 <button type="button" onClick={download} aria-busy={wantPrint} className="tg-btn quiet print:hidden" style={{ minHeight: 44 }}>
@@ -314,6 +311,7 @@ export default function HouseHistory() {
                   <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
                 ) : (
                   <>
+                    <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} signal={data.signal} />
                     <HomeTriage
                       rows={rows}
                       place={`${place}, San José ${zip}`}

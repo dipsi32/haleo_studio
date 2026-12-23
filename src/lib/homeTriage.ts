@@ -254,12 +254,97 @@ export const INTENTS: { key: Intent; chip: string; why: string }[] = [
   { key: "bought", chip: "Just bought", why: "What to ignore, what to check" },
   { key: "repair", chip: "Quick repair", why: "What's behind the walls, by system" },
 ];
-/** No tap yet: the calmest reading. */
-export const DEFAULT_INTENT: Intent = "bought";
+
+/* ── What to do first: only once they've said why they're here ─────────────────────────
+   A missing final sign-off isn't a finding about the house, so how much one matters depends
+   on what the work was and what they're about to do. The order is our read (labelled so on
+   the page); each reason says only what the work was, from the city's own words. */
+
+export type Tier = 1 | 2 | 3;
+
+/** What to call each tier, for why they're here: an action, not a mood. */
+export const TIER_LABELS: Record<Intent, Record<Tier, string>> = {
+  selling: { 1: "Close out before you list", 2: "Have an answer ready", 3: "Lower priority" },
+  bought: { 1: "Check first", 2: "Check this year", 3: "Lower priority" },
+  remodel: { 1: "Sort out before work starts", 2: "Mention at the first visit", 3: "Lower priority" },
+  repair: { 1: "Tell your tech first", 2: "Mention if it comes up", 3: "Lower priority" },
+};
+
+/** Smaller, visible work: still worth closing out, rarely the first thing anyone asks about. */
+const LIGHT = /^(porch|covered porch|skylight|windows and doors|laundry room|fireplace removed)$/;
+
+/** What the work was, in a few plain words: the reason it's where it is in the order. */
+export function whyItMatters(r: RecordRow): string {
+  const parts = scopeParts(r);
+  const keys = systemKeys(r);
+  if (parts.some((p) => p.system === "structure" && !LIGHT.test(p.phrase))) return "It changed the house itself: rooms, walls or layout.";
+  if (keys.includes("electrical")) return "Electrical work, mostly inside the walls.";
+  if (parts.some((p) => p.phrase === "plumbing lines")) return "Pipes, gas or sewer lines, mostly out of sight.";
+  if (keys.includes("roof")) return "On the roof, where nobody sees it day to day.";
+  if (keys.includes("hvac")) return "Heating or cooling equipment.";
+  if (keys.includes("plumbing")) return "Plumbing work.";
+  if (parts.length) return "A smaller change you can see from inside or out.";
+  return "The city's file doesn't say what the work was.";
+}
+
+/** The base order, by what the work was: the house itself and what's inside the walls first. */
+function baseTier(r: RecordRow): Tier {
+  const parts = scopeParts(r);
+  const keys = systemKeys(r);
+  if (parts.some((p) => p.system === "structure" && !LIGHT.test(p.phrase))) return 1;
+  if (keys.includes("electrical") || keys.includes("roof") || parts.some((p) => p.phrase === "plumbing lines")) return 1;
+  if (keys.includes("hvac") || keys.includes("plumbing") || !parts.length) return 2;
+  return 3;
+}
+
+/** Where one permit goes, for why they're here. */
+export function tierFor(r: RecordRow, intent: Intent): Tier {
+  const keys = systemKeys(r);
+  const base = baseTier(r);
+  if (intent === "repair") {
+    // A tech works on what's behind the walls: those first, whatever else the permit covered.
+    if (keys.some((k) => k === "electrical" || k === "hvac" || k === "plumbing")) return 1;
+    return base === 3 ? 3 : 2;
+  }
+  if (intent === "remodel") {
+    // New work meets the old where it touches the structure or the wiring.
+    if (keys.includes("structure") && base === 1) return 1;
+    if (keys.includes("electrical")) return 1;
+    return base === 3 ? 3 : 2;
+  }
+  return base;
+}
+
+export type Ranked = { r: RecordRow; tier: Tier; label: string; why: string };
+
+/** The open permits, in the order to deal with them: tier, then newest first. */
+export function ranked(t: Pick<Triage, "watch">, intent: Intent): Ranked[] {
+  return t.watch
+    .map((r) => {
+      const tier = tierFor(r, intent);
+      return { r, tier, label: TIER_LABELS[intent][tier], why: whyItMatters(r) };
+    })
+    .sort((a, b) => a.tier - b.tier || (b.r.year ?? 0) - (a.r.year ?? 0));
+}
+
+/** "One to close out before you list, two to have an answer ready for." */
+export function rankedTitle(list: Ranked[], intent: Intent): string {
+  if (!list.length)
+    return intent === "selling" ? "Nothing to close out before you list." : intent === "remodel" ? "Nothing open to slow your next permit." : "Nothing open on file since 2000.";
+  const by = ([1, 2, 3] as Tier[]).map((tier) => ({ tier, n: list.filter((x) => x.tier === tier).length })).filter((x) => x.n);
+  const phrase = (tier: Tier, n: number) => {
+    const w = countWord(n).toLowerCase();
+    const L = TIER_LABELS[intent][tier];
+    if (tier === 3) return `${w} lower priority`;
+    // "Close out before you list" → "one to close out before you list"; "Check first" → "one to check first".
+    return `${w} to ${L.charAt(0).toLowerCase()}${L.slice(1)}`;
+  };
+  const s = by.map((x) => phrase(x.tier, x.n)).join(", ");
+  return `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
+}
 
 export type Plan = { title: string; body: string; order: Zone[]; watchTitle: string; recentTitle: string; primary: Action; secondary: Action };
 
-const listOf = (rows: RecordRow[]) => rows.map((r) => `${r.year} ${shortName(r)}`).join(", ");
 
 /* Every note they copy or share reads in one glance: a line that says what it is, then one
    line per permit, ✓ for signed off and ○ for no final sign-off (an open circle: not closed yet). */
@@ -272,7 +357,6 @@ const lines = (mark: string, rows: RecordRow[]) => rows.map((r) => `${mark} ${r.
 export function planFor(intent: Intent, t: Triage, place: string, readOn: string): Plan {
   const n = t.watch.length;
   const done = t.recent.filter((r) => r.state === "finaled");
-  const doneList = listOf(done);
   const recentTitle = `Signed off since ${RECENT_FROM}`;
   if (intent === "remodel")
     return {
@@ -304,7 +388,7 @@ export function planFor(intent: Intent, t: Triage, place: string, readOn: string
     return {
       title: n ? `Most of the work is documented. Have answers ready for ${countWord(n).toLowerCase()}.` : "Every permit since 2000 is signed off.",
       body: n
-        ? `${doneList ? `Signed off: ${doneList}. ` : ""}The ${countWord(n).toLowerCase()} without a final sign-off are what a buyer's agent or inspector is most likely to ask about.`
+        ? `The ${countWord(n).toLowerCase()} without a final sign-off are what a buyer's agent or inspector is most likely to ask about. Closing them out before you list takes them off the table.`
         : "That's the easy conversation. Keep the PDF handy for your agent.",
       order: ["watch", "recent", "systems", "older"],
       watchTitle: "What a buyer may ask about",
@@ -351,14 +435,14 @@ export function planFor(intent: Intent, t: Triage, place: string, readOn: string
     };
   }
   return {
-    title: n ? "Deep breath: these are paperwork gaps, not findings." : "Every permit since 2000 is signed off.",
+    title: n ? "Paperwork gaps, not findings. Check the first ones first." : "Every permit since 2000 is signed off.",
     body: n
-      ? "A missing final sign-off means the city's file never recorded the last inspection. The work may be fine; the file just can't say. Start with the ones worth a look."
+      ? "A missing final sign-off means the city never recorded the last inspection. The work may be fine; the file just can't say. A licensed pro can tell you in one visit."
       : "Here's what's installed, and how long ago, so you know what you've got.",
     order: ["watch", "systems", "recent", "older"],
-    watchTitle: "Worth a look",
-    recentTitle: "Sleep easy: signed off since 2000",
-    primary: n ? { label: "See what's worth a look", kind: "scroll", to: "watch" } : { label: "See what's installed", kind: "scroll", to: "systems" },
+    watchTitle: "Check first",
+    recentTitle: "Signed off since 2000",
+    primary: n ? { label: "Find a licensed pro to check them", kind: "find" } : { label: "See what's installed", kind: "scroll", to: "systems" },
     secondary: { label: "Download everything (PDF)", kind: "download" },
   };
 }
