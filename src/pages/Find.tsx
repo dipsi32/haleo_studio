@@ -24,6 +24,7 @@ import BriefEmailPreview from "@/components/brief/BriefEmailPreview";
 import Chips from "@/components/find/Chips";
 import SharperQuotes from "@/components/find/SharperQuotes";
 import TakeItFromHere from "@/components/find/TakeItFromHere";
+import RequestNext from "@/components/find/RequestNext";
 import BeforeYouCall from "@/components/find/BeforeYouCall";
 import AduPlannerSoon from "@/components/find/AduPlannerSoon";
 import PremiumStory from "@/components/find/PremiumStory";
@@ -611,18 +612,48 @@ function Flow({
               <>
                 <p className={eyebrow}>Your request</p>
                 <h1 className={headline}>
-                  Here's what <em className="not-italic text-muted-foreground">they'll get.</em>
+                  This is what <em className="not-italic text-muted-foreground">your contractor will see.</em>
                 </h1>
                 <p className="mt-3 text-[16px] leading-relaxed text-foreground/75">
-                  We take this to {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")}. Exactly what each one sees.
+                  {nameList(chosenCrews.map((c) => c.name)).replace(/\.$/, "")} {chosenCrews.length === 1 ? "gets" : "each get"} exactly this.
                 </p>
                 <div className="mt-6">
                   <BriefEmailPreview projectLabel={projectLabel} recordWork={scope.length > 1 || jobKey === "whole" || PARTS[jobKey].group === "trade" ? recordWork(scope) : projectLabel} neighborhood={streetName ? `${streetName}, San Jose` : "San Jose"} zip={zip} summary={summary} media={data.media} />
                 </div>
 
+                {/* When a visit could work: it goes in the brief, and into the first call. */}
+                <div className="mt-5">
+                  <p className="text-[15px] font-semibold">
+                    When could they come see it? <span className="font-normal text-muted-foreground">Optional</span>
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="When a visit could work">
+                    {VISIT_TIMES.map((t) => {
+                      const on = visitTimes.includes(t);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setVisitTimes((v) => (on ? v.filter((x) => x !== t) : [...v, t]))}
+                          className={`min-h-[44px] rounded-full border px-4 text-[14px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {/* Then the one decision: Haleo does the chasing, or they do. Sign-up and payment only once they pick Haleo. */}
+                <RequestNext
+                  crews={chosenCrews.map((c) => ({ id: c.id, name: c.name }))}
+                  price={projectPrice}
+                  job={jobKey}
+                  onProfile={(c) => jump.open(c.name, c.id)}
+                  checkout={
+                    <>
                 {!user?.email && (
-                  <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-soft">
-                    <p className="text-[15px] font-semibold">Where should Haleo reach you?</p>
+                  <div className="mb-4">
+                    <p className="text-[15px] font-semibold">First, where should Haleo reach you?</p>
                     <p className="mt-0.5 text-[14px] text-muted-foreground">A phone or an email, so you hear who's coming, and when.</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       {(
@@ -651,36 +682,15 @@ function Flow({
                     {nudge && <p className="mt-2 text-[14px] text-destructive">Add a phone or an email so we can keep you posted.</p>}
                   </div>
                 )}
-                {/* When a visit could work: it goes in the brief, and into the first call. */}
-                <div className="mt-5">
-                  <p className="text-[15px] font-semibold">
-                    When could they come see it? <span className="font-normal text-muted-foreground">Optional</span>
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="When a visit could work">
-                    {VISIT_TIMES.map((t) => {
-                      const on = visitTimes.includes(t);
-                      return (
-                        <button
-                          key={t}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setVisitTimes((v) => (on ? v.filter((x) => x !== t) : [...v, t]))}
-                          className={`min-h-[44px] rounded-full border px-4 text-[14px] transition-colors duration-100 active:scale-[0.98] ${on ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40"}`}
-                        >
-                          {t}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <Sticky>
-                  <button type="button" onClick={send} disabled={sending} className={primary}>
+                  <button type="button" onClick={send} disabled={sending} className={`${primary} !bg-amber-500 !text-foreground hover:!bg-amber-400`}>
                     {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {sending ? (stage ?? (card ? "Paying…" : "Opening checkout…")) : card ? `Pay ${projectPrice} · ${cardLabel(card)}` : `Pay ${projectPrice}, we take it from here`} {!sending && <ArrowRight className="h-4 w-4" />}
                   </button>
                   <p className="mt-2 text-center text-[12px] text-muted-foreground">
-                    {card ? "One tap, on the card you used for your home's history. No second checkout." : "Secure checkout by Stripe."} {CONCIERGE.guarantee}
+                    {card ? "One tap, on the card you used for your home's history. No second checkout." : "Secure checkout by Stripe."}
                   </p>
-                </Sticky>
+                    </>
+                  }
+                />
               </>
             )}
 

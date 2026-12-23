@@ -206,6 +206,8 @@ export type AnalyticsEvent =
   | "find_details_done"
   | "find_photos_added"
   | "find_preview_viewed"
+  | "find_next_chosen"
+  | "find_self_call_clicked"
   | "find_request_sent"
   | "find_history_offer_viewed"
   // We take it from here ($49, docs/concierge.md): the offer under the three, tapped, paid (back from Stripe), and the history opened after.
