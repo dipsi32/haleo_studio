@@ -49,6 +49,11 @@ describe("landing copy", () => {
     expect(KIT.button).toBe("Help me hire");
   });
 
+  it("never claims to find work done without a permit", () => {
+    // The city's file only holds permits that were filed; unpermitted work isn't in it.
+    expect(all).not.toMatch(/no permit|unpermitted|without a permit|nobody pulled/i);
+  });
+
   it("labels the sample as made up", () => {
     expect(SAMPLE.eyebrow).toMatch(/sample/i);
     expect(SAMPLE.sub).toMatch(/made-up/i);

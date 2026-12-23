@@ -27,7 +27,6 @@ export const LANDING_HERO = {
 
 export const MARQUEE = [
   "no final inspection on the water heater",
-  "the patio nobody pulled a permit for",
   "roof passed in 2011",
   "built 1958 · 14 permits",
   `read the whole thing for ${STORY_PRICE}`,
@@ -53,7 +52,6 @@ export const OFFER = {
     { lead: "Every permit on file:", rest: "what was done, when, and by whom" },
     { lead: "What passed, and what failed:", rest: "every inspection the city logged, and how it went" },
     { lead: "What never got a final inspection.", rest: "The one that got skipped" },
-    { lead: "Work with no permit at all:", rest: "hello, surprise patio" },
     { lead: "Flags raised once,", rest: "then quietly forgotten" },
     { lead: "A keepsake, kept for you.", rest: "Saved to your Haleo account. Come back to it anytime" },
   ],
@@ -177,11 +175,11 @@ export const SAMPLE = {
     { year: "1996", title: "Panel upgrade.", body: "200 amps, permitted and signed off. The good kind of paperwork.", status: "passed ✓", ok: true },
     {
       year: "1983",
-      title: "Patio added.",
-      body: "",
-      flag: "No permit found.",
+      title: "Patio cover added.",
+      body: "Permit filed, but it",
+      flag: "expired before a final inspection.",
       after: "It happens more than you'd think, and it can come up the day you sell.",
-      status: "no permit",
+      status: "expired",
       ok: false,
     },
     { year: "1958", title: "Built.", body: "Single-family residence. The first note your house ever got.", status: "on file ✓", ok: true },
