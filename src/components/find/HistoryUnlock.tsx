@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AlertCircle, Check, Download, Loader2, Lock, Mail } from "lucide-react";
 import { GoogleSignIn } from "@/components/auth/GoogleButton";
-import { HOME_PRICE } from "@/lib/billing";
+import { HOME_LIST_PRICE, HOME_PRICE } from "@/lib/billing";
 import { useHistoryCheckout } from "@/lib/useHistoryCheckout";
 import type { RecordRow } from "@/lib/homeRecord";
 import { historyPeek, isLoose } from "@/lib/historyPeek";
@@ -147,7 +147,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
               <span className="inline-flex items-center gap-2 text-[16px] font-semibold">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Get the full permit packet
               </span>
-              <span className="mt-0.5 text-[14px]">One-time {HOME_PRICE} · PDF</span>
+              <span className="mt-0.5 text-[14px]"><s className="opacity-60">{HOME_LIST_PRICE}</s> {HOME_PRICE} per home · PDF</span>
             </button>
             <p className="mt-2.5 text-center text-[14px] leading-[1.4] text-background/60">
               {reading ? "Every permit the city has on this home, in one download, once we've read it all." : null}

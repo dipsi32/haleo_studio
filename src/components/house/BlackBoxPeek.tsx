@@ -120,7 +120,7 @@ export default function BlackBoxPeek({ street, zip, rows, ready, partial }: Prop
                   {PAYWALL.button} <span className="arr">→</span>
                 </span>
                 <small>
-                  {PAYWALL.price} · {PAYWALL.terms}
+                  <s>{PAYWALL.was}</s> {PAYWALL.price} · {PAYWALL.terms}
                 </small>
               </button>
               <p className="terms">

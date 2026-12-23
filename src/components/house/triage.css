@@ -248,3 +248,28 @@
 .hl .tg .tg-now, .hl .tg .tg-plan { padding: clamp(22px, 4vw, 34px); }
 .hl .tg .tg-zone { padding-top: 12px; }
 .hl .tg-file { padding: 0 !important; }
+
+/* The history's PDF frame (HouseHistory.tsx). On screen it's invisible; in print its header and
+   footer repeat on every page, and its padding is the page margin (the @page margin is 0, so the
+   browser prints no URL or date of its own). */
+.hl .print-frame, .hl .print-frame > tbody, .hl .print-frame > tbody > tr, .hl .print-frame > tbody > tr > td { display: block; width: 100%; }
+.hl .print-frame > thead, .hl .print-frame > tfoot { display: none; }
+@media print {
+  .hl .print-frame { display: table; width: 100%; border-collapse: collapse; }
+  .hl .print-frame > thead { display: table-header-group; }
+  .hl .print-frame > tfoot { display: table-footer-group; }
+  .hl .print-frame > tbody { display: table-row-group; }
+  .hl .print-frame > tbody > tr, .hl .print-frame > thead > tr, .hl .print-frame > tfoot > tr { display: table-row; }
+  .hl .print-frame > tbody > tr > td, .hl .print-frame > thead > tr > td, .hl .print-frame > tfoot > tr > td { display: table-cell; padding: 0 0.55in; }
+  .hl .print-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 0.4in 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 9pt; color: var(--muted);
+  }
+  .hl .print-head .wordmark { font-size: 16pt; }
+  .hl .print-foot {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 10px 0 0.4in; margin-top: 14px; border-top: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 8pt; color: var(--muted);
+  }
+}

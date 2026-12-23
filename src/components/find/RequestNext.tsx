@@ -21,7 +21,7 @@ type Props = {
   job: string;
   /** The sign-up and payment, shown once they pick Haleo: contact fields (if needed) and the pay button. */
   checkout: ReactNode;
-  /** Open a contractor's profile. */
+  /** Open the contractor's Haleo profile: their San José permits, sign-offs and license check. */
   onProfile: (c: Crew) => void;
 };
 
@@ -116,8 +116,8 @@ export default function RequestNext({ crews, price, job, checkout, onProfile }: 
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
                   <span className="min-w-0 basis-full text-[15px] font-semibold leading-snug sm:basis-auto sm:flex-1">{c.name}</span>
                   <span className="flex shrink-0 gap-2">
-                    <button type="button" onClick={() => onProfile(c)} aria-label={`${c.name}: their profile`} className="grid h-11 w-11 place-items-center rounded-full border border-border">
-                      <UserRound className="h-4 w-4" />
+                    <button type="button" onClick={() => onProfile(c)} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-4 text-[14px] font-semibold hover:border-foreground/50">
+                      <UserRound className="h-4 w-4" /> Haleo profile
                     </button>
                     {ph ? (
                       <a

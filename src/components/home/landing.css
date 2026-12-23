@@ -121,6 +121,8 @@ html:has(.hl) { scroll-behavior: smooth; }
 }
 .hl .hero-terms .dot { margin: 0 10px; color: var(--faint); }
 .hl .hero-terms b { color: var(--ink); font-weight: 600; }
+.hl .hero-terms .was, .hl .paywall s { color: var(--faint); text-decoration-thickness: 1.5px; margin-right: 0.35em; }
+.hl .hero-terms .promo { color: var(--amber-deep); font-weight: 600; }
 .hl .hero-terms a {
   color: var(--amber-deep); font-weight: 600; text-decoration: none;
   display: inline-flex; align-items: center; min-height: 44px;

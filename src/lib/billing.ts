@@ -11,6 +11,10 @@ export const PROJECT_CENTS = CATALOG.project.cents;
 export const HOME_CENTS = CATALOG.home.cents;
 /** Prices to show (Stripe's prices, found by lookup key, are what's charged). */
 export const HOME_PRICE = priceLabel("home");
+/** The regular price the $4.99 launch promo is cut from, shown struck through. Per home, like the promo. */
+export const HOME_LIST_PRICE = centsLabel(CATALOG.home.listCents ?? CATALOG.home.cents);
+/** How the promo is named, everywhere it shows. */
+export const HOME_PROMO = "limited-time promo";
 export const REALTOR_PRICE = `${priceLabel("realtor")}/month`;
 export const LEAD_PRICE = priceLabel("lead");
 export const LEAD_CENTS = CATALOG.lead.cents;

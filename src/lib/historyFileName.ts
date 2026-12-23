@@ -12,5 +12,5 @@ export function historyFileName(street: string, zip: string): string {
     .toLowerCase()
     .replace(/(^|\s)([a-z])/g, (_, s: string, c: string) => s + c.toUpperCase());
   const z = /^\d{5}$/.test(zip.trim()) ? ` ${zip.trim()}` : "";
-  return place ? `Your home history - ${place}, San José CA${z}` : "Your home history";
+  return place ? `Haleo - Your home history - ${place}, San José CA${z}` : "Haleo - Your home history";
 }

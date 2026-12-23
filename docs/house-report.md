@@ -225,10 +225,10 @@ What even the full record can't show: work done without a permit, and permits fr
   - "12 more permits".
   - One line on what's unfinished and what the whole history holds.
   - Words in `lib/blackBoxCopy.ts` (`pilotRead`), with tests.
-- **The ask:** "Get the whole history (PDF)", $4.99 once. This is Stripe's `haleo_homeowner_home_history_499`, through `useHistoryCheckout`, which `/find`'s `HistoryUnlock` also uses.
+- **The ask:** "Get the whole history (PDF)", ~~$10.99~~ $4.99 per home, a limited-time promo (docs/billing.md). This is Stripe's `haleo_homeowner_home_history_499`, through `useHistoryCheckout`, which `/find`'s `HistoryUnlock` also uses.
   - Signed out, the ask becomes "First, save it to you" (Google or email), then payment.
   - Already bought, it becomes one tap to `/house/history`.
-  - After payment, `/house/history?paid=1` shows the whole list and the PDF download (file name `Your home history - <address>`).
+  - After payment, `/house/history?paid=1` shows the whole list and the PDF download (file name `Haleo - Your home history - <address>`). The PDF is Haleo's own: the page margin is zero, so the browser prints no URL or date, and a print-only frame repeats Haleo's wordmark and the address at the top of every page and "Made by Haleo · haleo.studio" at the foot. Signed-in owners see a "your homes →" link to `/account#homes`, where every home they've paid for is kept.
 - **Partial record:** If the city's full file didn't answer, the page shows no counts and no ask, only "didn't answer just now" and Try again.
 - **No permits on file:** The page sells nothing. It says what that does and doesn't mean (paper archive, unpermitted work).
 - **Old links keep the old page:** `?wrap=1`, `?job=`, `?focus=`, and `?ref=card` before an address still render `HouseReport`.

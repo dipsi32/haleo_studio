@@ -6,6 +6,10 @@ The billing catalog, lookup keys, webhook handling and secrets for **haleo.studi
 
 The history dropped from $19 to $4.99 so anyone curious about their house will try it, project or not (the homepage hook: "Every house keeps a diary. Read yours for $4.99."). It has a **new lookup key**, `haleo_homeowner_home_history_499`, on purpose: until a $4.99 price with that key exists in Stripe (sandbox and live), checkout fails loudly rather than charging the old $19 while the app says $4.99. To ship it: in Stripe, add a one-time $4.99 USD price to the homeowner product with that lookup key, in both modes. Leave the old `_19` price alone: past payers' credit comes from what they actually paid.
 
+**How it's shown: a $10.99 price, cut to $4.99 as a limited-time promo, per home.** Every address is its own purchase: someone who looks up three homes pays $4.99 three times. The app shows $10.99 struck through next to $4.99 (`HOME_LIST_PRICE` in `src/lib/billing.ts`, from `CATALOG.home.listCents`; `STORY_LIST_PRICE` in `landingCopy.ts`; `PAYWALL.was` in `blackBoxCopy.ts`). Stripe still charges $4.99, so nothing changes in Stripe. There's no end date in the copy; if the promo ends, change `cents` and the lookup key together and drop the struck price.
+
+**Every home they pay for is kept in their account.** `/account` lists them under **Your homes** (`YourHomes.tsx`, `src/lib/myHomes.ts`), read through `my_homes()` (migration `20261223120000_my_homes.sql`): their own `home_unlocks` rows, plus homes paid as a guest with the same confirmed email (the `has_home_access` rule). Each opens `/house/history` again. Event: `account_home_opened`.
+
 ## 1. Product catalog and pricing
 
 Create these five products and prices in the Stripe dashboard → **Product catalog** (sandbox now; recreate them in Live before taking real payments). Set the **lookup key** under "More pricing options", exactly as written:

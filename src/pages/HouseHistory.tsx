@@ -160,15 +160,49 @@ export default function HouseHistory() {
 
   return (
     <div className="hl print:bg-white">
-      <style>{`@page { size: letter; margin: 0.5in; } @media print { html, body { background: #fff; } }`}</style>
+      {/* The PDF is Haleo's: no browser URL or date in the margins (page margin 0), and Haleo's own
+          header and footer on every page, repeated by the print frame below. */}
+      <style>{`@page { size: letter; margin: 0; } @media print { html, body { background: #fff; } }`}</style>
       <header className="mini-head print:hidden">
         <div className="mini-in">
           <Link className="wordmark" to="/">
             haleo<span>.</span>
           </Link>
-          <p className="mini-tag">your home history</p>
+          {member ? (
+            <Link className="mini-tag" to="/account#homes">
+              your homes →
+            </Link>
+          ) : (
+            <p className="mini-tag">your home history</p>
+          )}
         </div>
       </header>
+      <table className="print-frame">
+        <thead>
+          <tr>
+            <td>
+              <div className="print-head">
+                <span className="wordmark">
+                  haleo<span>.</span>
+                </span>
+                <span>Your home history · {place}</span>
+              </div>
+            </td>
+          </tr>
+        </thead>
+        <tfoot>
+          <tr>
+            <td>
+              <div className="print-foot">
+                <span>Made by Haleo · haleo.studio</span>
+                <span>From the City of San José's permit records</span>
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+        <tbody>
+          <tr>
+            <td>
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 print:max-w-none print:px-0">
         {access === null ? (
           <div className="mt-10 max-w-xl">
@@ -215,7 +249,7 @@ export default function HouseHistory() {
                     </>
                   )}{" "}
                   {member
-                    ? "It's saved to your account, so you can open it or download it again anytime."
+                    ? "It's kept in your Haleo account, under Your homes, to open or download again anytime."
                     : "Saved in this browser. To open it anywhere, sign in with the email you paid with."}
                 </span>
               </p>
@@ -318,6 +352,10 @@ export default function HouseHistory() {
           </>
         )}
       </main>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
