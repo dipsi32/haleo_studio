@@ -10,17 +10,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Download, Loader2 } from "lucide-react";
-import Logo from "@/components/Logo";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
-import PlanWork from "@/components/house/PlanWork";
 import HistoryRows from "@/components/house/HistoryRows";
+import HomeTriage from "@/components/house/HomeTriage";
 import { ON_SCREEN } from "@/lib/historyFold";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
-import { cardLabel, hasHomeAccess, homeCredit, HOME_PRICE, savedCard } from "@/lib/billing";
+import { hasHomeAccess } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
@@ -112,19 +111,6 @@ export default function HouseHistory() {
   // Never print it or count it as the whole thing.
   const partial = shown && !!r?.partial;
 
-  // What they've already paid for this home comes off "we take it from here".
-  const [credit, setCredit] = useState(0);
-  const [card, setCard] = useState<string | null>(null);
-  useEffect(() => {
-    if (!access || !member) return;
-    let alive = true;
-    homeCredit(street, zip).then((c) => alive && setCredit(c));
-    savedCard().then((c) => alive && setCard(c ? cardLabel(c) : null));
-    return () => {
-      alive = false;
-    };
-  }, [access, member, street, zip]);
-
   // The download is the browser's print-to-PDF, which names the file after the page title:
   // "Your home history - <address>". Set while the history is open, so Cmd+P gets it too.
   useEffect(() => {
@@ -138,6 +124,8 @@ export default function HouseHistory() {
 
   // Download works from the first tap: before the record is read, it waits, then opens.
   const [wantPrint, setWantPrint] = useState(false);
+  // The full file, word for word: folded on screen, always in the PDF.
+  const [fileOpen, setFileOpen] = useState(false);
   const printed = useRef(false);
   const print = useCallback(() => {
     track("house_history_downloaded", { permits: rows.length, docs: rows.reduce((n, x) => n + x.docs.length, 0), waited: !shown });
@@ -171,12 +159,17 @@ export default function HouseHistory() {
   const download = () => (partial ? undefined : shown ? print() : setWantPrint(true));
 
   return (
-    <div className="min-h-screen bg-cream print:bg-white">
+    <div className="hl print:bg-white">
       <style>{`@page { size: letter; margin: 0.5in; } @media print { html, body { background: #fff; } }`}</style>
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4 sm:px-6 print:hidden">
-        <Logo />
+      <header className="mini-head print:hidden">
+        <div className="mini-in">
+          <Link className="wordmark" to="/">
+            haleo<span>.</span>
+          </Link>
+          <p className="mini-tag">your home history</p>
+        </div>
       </header>
-      <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-6 print:max-w-none print:px-0">
+      <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 print:max-w-none print:px-0">
         {access === null ? (
           <div className="mt-10 max-w-xl">
             <p className="flex items-center gap-2 text-[16px] font-semibold">
@@ -227,8 +220,8 @@ export default function HouseHistory() {
                 </span>
               </p>
             )}
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your home's history · City of San José records</p>
-            <h1 className="mt-2 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[26px]">{place}</h1>
+            <p className="eyebrow">Your home's history · City of San José records</p>
+            <h1 className="mt-2 text-[clamp(2rem,5.6vw,3rem)]">{place}</h1>
             {partial ? (
               <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
                 <p className="font-semibold">The city's full file didn't answer just now.</p>
@@ -245,25 +238,18 @@ export default function HouseHistory() {
                 </button>
               </div>
             ) : (
-              <p className="mt-2 text-[16px] text-foreground/75">
-                {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}.` : "Reading every permit the city has on this home…"} Read{" "}
-                {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
-              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <p className="text-[15px] text-[color:var(--muted)]">
+                  San José {zip} · {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}` : "Reading every permit the city has on this home…"} · Read{" "}
+                  {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </p>
+                <button type="button" onClick={download} aria-busy={wantPrint} className="tg-btn quiet print:hidden" style={{ minHeight: 44 }}>
+                  {wantPrint ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {wantPrint ? "Getting every page ready…" : "Download everything (PDF)"}
+                </button>
+              </div>
             )}
-            <button
-              type="button"
-              disabled={partial}
-              onClick={download}
-              aria-busy={wantPrint}
-              className="mt-5 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-6 text-[16px] font-semibold text-background shadow-lift transition-smooth hover:bg-foreground/90 disabled:opacity-40 sm:w-auto print:hidden"
-            >
-              {wantPrint ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {wantPrint ? "Getting every page ready…" : "Download everything (PDF)"}
-            </button>
-            <p className="mt-2 text-[12px] text-muted-foreground print:hidden">
-              {wantPrint ? "It opens on its own in a moment, with every permit in it." : "Every permit and inspection note in one file, with a link to each of the city's documents."}
-            </p>
 
-            {as && shown && steps.length > 0 && (
+            {as === "buyer" && shown && steps.length > 0 && (
               <div className="mt-8 print:break-inside-avoid">
                 <NextSteps
                   title={as === "buyer" ? "What to ask before you offer" : "Before you list"}
@@ -290,7 +276,35 @@ export default function HouseHistory() {
                     </button>
                   </div>
                 )}
-                <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
+                {partial ? (
+                  <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
+                ) : (
+                  <>
+                    <HomeTriage
+                      rows={rows}
+                      place={`${place}, San José ${zip}`}
+                      initial={as === "seller" ? "selling" : null}
+                      email={member ? user?.email : null}
+                      onDownload={download}
+                      onFind={() => navigate(projectAskUrl(street, zip))}
+                    />
+                    {/* Every permit, word for word: one tap away on screen, always in the PDF. */}
+                    <section className="tg-file mt-12 print:mt-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+                        <div>
+                          <h3 className="text-[1.25rem]">Every permit, word for word</h3>
+                          <p className="text-[14px] text-[color:var(--muted)]">The city's full file, newest first, with every inspection note and document.</p>
+                        </div>
+                        <button type="button" className="tg-btn quiet" style={{ minHeight: 44 }} aria-expanded={fileOpen} onClick={() => setFileOpen((v) => !v)}>
+                          {fileOpen ? "Hide it" : `Show all ${rows.length}`}
+                        </button>
+                      </div>
+                      <div className={fileOpen ? "" : "hidden print:block"}>
+                        <HistoryRows rows={rows} />
+                      </div>
+                    </section>
+                  </>
+                )}
               </>
             ) : (
               // One calm placeholder while the city's record is read, instead of rows arriving one by one.
@@ -300,8 +314,6 @@ export default function HouseHistory() {
                 ))}
               </div>
             )}
-            {/* They've read the whole record. If work is next, the address comes with them, and so does what they've paid. */}
-            {shown && as !== "seller" && !withUs && <PlanWork street={street} zip={zip} rows={rows} credit={credit} paidLabel={HOME_PRICE} card={card} />}
             <p className="mt-8 text-[12px] text-muted-foreground">From the City of San José's permit records, read by Haleo. Haleo doesn't vet, endorse or rate anyone. haleo.studio</p>
           </>
         )}

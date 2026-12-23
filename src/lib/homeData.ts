@@ -44,6 +44,8 @@ export type ParcelPermit = {
   docs?: import("./homeRecord").CityDoc[];
   applied?: string | null;
   expires?: string | null;
+  /** The city portal's own id for the permit: its page is cityPage(rsn). */
+  rsn?: string | null;
 };
 
 export type ParcelHistory = {
