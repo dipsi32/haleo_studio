@@ -250,7 +250,7 @@ The paid history (`/house/history`) used to open as a reverse-chronological arch
   - Older history: before 2000, in a drawer.
 - **Each permit worth a look:**
   - "What do I do?" says what a missing final usually means, without guessing about this one. It gives a next step and a note to the contractor that's ready to copy.
-  - "We can get this done" appears only where closing out is trade work: a reroof, EV charger, furnace, water heater or solar, never an addition or remodel. It opens a waitlist, `waitlist.project_type = 'permit_closeout'`, with the address and permit in `message`.
+  - "We can get this done" appears only where closing out is trade work: a reroof, EV charger, furnace, water heater or solar, never an addition or remodel. It's a paid service, marked Coming soon: the city's permit fees plus Haleo's fee for following it to closure, both shown before anyone pays. No prices are on the page yet. For now it opens a waitlist, `waitlist.project_type = 'permit_closeout'`, with the address and permit in `message`.
 - **Honesty:**
   - Plain-English lines are our reading of the city's scope and are labelled so. "View the city's own words" shows the original, and the portal link where we have the permit's `rsn`.
   - We never name a trade the file doesn't name: a bare "Mechanical work" stays "mechanical (heating, cooling or vents) work".
