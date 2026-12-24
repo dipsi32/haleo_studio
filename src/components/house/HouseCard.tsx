@@ -3,6 +3,7 @@
 // this card), and every card carries the way back to Haleo: "What's on file
 // for your house?" with a link and a QR code to the free lookup.
 import { useEffect, useMemo, useRef, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import QRCode from "qrcode";
 import { Check, ClipboardCopy, Download, Loader2, MessageCircle, Share2 } from "lucide-react";
 import { track } from "@/lib/analytics";
@@ -54,7 +55,7 @@ const tile: React.CSSProperties = {
   minWidth: 0,
 };
 const tileLabel: React.CSSProperties = { fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a877f", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-const tileValue: React.CSSProperties = { fontFamily: '"Outfit", sans-serif', fontSize: 14.5, fontWeight: 500, lineHeight: 1.15, marginTop: 6, letterSpacing: "-0.01em", whiteSpace: "nowrap" };
+const tileValue: React.CSSProperties = { fontFamily: '"Fraunces", Georgia, serif', fontSize: 14.5, fontWeight: 500, lineHeight: 1.15, marginTop: 6, letterSpacing: "-0.01em", whiteSpace: "nowrap" };
 const tileDetail: React.CSSProperties = { fontSize: 12, lineHeight: 1.3, color: "#6f6c64", marginTop: 4 };
 
 export default function HouseCard({ report, street, zip, message, stickyShare = true, quiet = false }: Props) {
@@ -182,17 +183,14 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                <span style={{ width: 22, height: 22, borderRadius: 999, background: "#f59e0b", display: "grid", placeItems: "center", fontFamily: '"Outfit", sans-serif', fontWeight: 600, fontSize: 13 }}>h</span>
-                <span style={{ fontFamily: '"Outfit", sans-serif', fontWeight: 500, fontSize: 15, letterSpacing: "-0.01em" }}>Haleo</span>
-              </div>
+              <Wordmark to={null} size={18} />
               <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a877f" }}>Home record · {card.checkedOn}</span>
             </div>
 
-            <div style={{ marginTop: 14, fontFamily: '"Outfit", sans-serif', fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.15 }}>
+            <div style={{ marginTop: 14, fontFamily: '"Fraunces", Georgia, serif', fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.15 }}>
               {card.place} <span style={{ color: "#8a877f", fontWeight: 400, fontSize: 13 }}>{card.city}</span>
             </div>
-            <div style={{ marginTop: 6, fontFamily: '"Outfit", sans-serif', fontSize: 25, fontWeight: 300, lineHeight: 1.06, letterSpacing: "-0.02em" }}>
+            <div style={{ marginTop: 6, fontFamily: '"Fraunces", Georgia, serif', fontSize: 25, fontWeight: 300, lineHeight: 1.06, letterSpacing: "-0.02em" }}>
               {card.verdict[0]} <span style={{ fontStyle: "italic" }}>{card.verdict[1]}</span>
             </div>
 
@@ -261,7 +259,7 @@ export default function HouseCard({ report, street, zip, message, stickyShare = 
             {/* The way back, as a question they can't answer yet: this home's numbers are above, theirs are blanks. */}
             <div style={{ marginTop: 7, background: "#1c1b19", color: "#fbfaf6", borderRadius: 22, padding: "12px 10px 11px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontFamily: '"Outfit", sans-serif', fontSize: 15.5, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+                <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontSize: 15.5, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
                   Your home has a file too. <span style={{ fontStyle: "italic", color: "#f5c46b" }}>What's in it?</span>
                 </div>
                 <div style={{ display: "flex", gap: 4, marginTop: 7 }}>

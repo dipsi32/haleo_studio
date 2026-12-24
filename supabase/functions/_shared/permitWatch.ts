@@ -181,7 +181,8 @@ export type Email = { subject: string; text: string; html: string };
 const shell = (lead: string, body: string[], button: { label: string; href: string } | null, foot: string): string =>
   `<!doctype html><html><body style="margin:0;background:#fff;font-family:Figtree,-apple-system,Segoe UI,Roboto,sans-serif;color:#222">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px">
-<p style="margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6a6a6a">Haleo · your permit</p>
+<p style="margin:0 0 18px;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;letter-spacing:-0.02em;line-height:1;color:#26211a">haleo<span style="color:#b45309">.</span></p>
+<p style="margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b45309">Your permit</p>
 <p style="margin:0 0 16px;font-size:22px;font-weight:600;line-height:1.2">${esc(lead)}</p>
 ${body.map((b) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.45">${esc(b)}</p>`).join("\n")}
 ${button ? `<p style="margin:20px 0"><a href="${esc(button.href)}" style="display:inline-block;background:#222;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:12px">${esc(button.label)}</a></p>` : ""}

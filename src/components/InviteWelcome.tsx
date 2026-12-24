@@ -9,6 +9,7 @@
 // card underneath, which opens the full record for anyone who wants it.
 // Nothing here points to other contractors.
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import Wordmark from "@/components/Wordmark";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, ChevronRight, FileText } from "lucide-react";
 import CobrandLogo, { type Cobrand } from "@/components/CobrandLogo";
@@ -33,7 +34,7 @@ export const Shell = ({ children, brand, style }: { children: ReactNode; brand?:
     <main className="mx-auto w-full max-w-xl flex-1 px-6 pb-16 pt-2">{children}</main>
     {brand && (
       <footer className="pb-6 text-center text-[12px] text-muted-foreground/70">
-        Powered by <span className="font-semibold">Haleo</span>
+        Powered by <Wordmark to={null} size={14} />
       </footer>
     )}
   </div>

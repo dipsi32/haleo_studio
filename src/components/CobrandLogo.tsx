@@ -3,6 +3,7 @@
 // with a quiet "powered by Haleo" underneath. Without a contractor, it's
 // simply the Haleo logo.
 import { Link } from "react-router-dom";
+import Wordmark from "@/components/Wordmark";
 import Logo from "@/components/Logo";
 
 export type Cobrand = { name: string; logoUrl?: string | null; href: string };
@@ -33,8 +34,7 @@ export default function CobrandLogo({ brand, className = "", quiet = false }: { 
         {!quiet && (
         <span className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
           powered by
-          <span className="inline-grid h-3.5 w-3.5 place-items-center rounded-full bg-accent font-display text-[9px] leading-none text-accent-foreground">h</span>
-          <span className="font-medium text-foreground/70">Haleo</span>
+          <Wordmark to={null} size={12} />
         </span>
         )}
       </span>

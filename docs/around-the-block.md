@@ -29,12 +29,30 @@ Someone sees a dumpster, scaffolding or a 7am crew and wonders what's going on. 
 - `public.block_feeds` (migrations `20261224120000_block_feeds.sql`, `20261224150000_block_news.sql` adds `news`): one row per ZIP, readable by anyone (public records, no people).
 - Pure logic and tests: `supabase/functions/_shared/blockFeed.ts`, `src/lib/blockFeed.ts`, `src/lib/blockFeed.test.ts` (real rows from the city's feed).
 
+## The morning note (email)
+- **Flow.** Someone who comes to `/block` with nothing saved: address first, then "Want the news around {street} every morning?" (email, or "Not now, just show me"). On the feed, anyone who hasn't asked (including a friend from a shared link) sees the same box as a card under the talk of the ZIP.
+- **Confirmed, like permit watch.** Guests confirm from the first email (one tap), so no one can sign a stranger up. A signed-in member whose email matches is set at once. The first email carries today's top three stories.
+- **Only when something's new.** `send-block-digest` runs daily (`.github/workflows/block-digest.yml`, 14:23 UTC). Each subscriber gets what they haven't seen: the talk of the ZIP, new permits on their street, then up to five new ones nearby. Nothing new, no email. What they've been told is kept as keys in `block_subscriptions.seen`.
+- **Stored.** Email, street name (never the house number), ZIP, where they signed up. RLS on with no policies: only the functions read it. Stop link in every email (`/block?stop=…`).
+- `block-subscribe` edge function: `{ action: "subscribe", email, street, zip, source }`, `{ action: "confirm" | "stop", token }`. Needs `RESEND_API_KEY` and `RESEND_FROM`, same as permit watch.
+
+## Local businesses (sponsored)
+- One spot per ZIP, under the feed, always labelled **Sponsored**, with `rel="sponsored"`. It never sits among the city's records and never changes them.
+- Added by us once a business has paid: a row in `block_sponsors` (zip, name, one line in their words, https url, start and end dates). Only rows inside their dates are public.
+- Under it, every ZIP shows "Run a local business in {zip}? Be the one neighbors see here", a mailto to hello@haleo.studio. That's the inbound list for the first sponsors.
+
+## Sharing
+- `functions/block.ts` (Cloudflare Pages) gives a shared link its own preview: "What's going on around Zinnia Ln". The share post leads with the news; the link carries `from=share`, and a friend who opens it lands on the feed with the email card.
+
 ## Why not Nextdoor
 Nextdoor has no public API for posts or impressions, its terms forbid scraping, and the posts are people's own words. The city's planning and building records are public, cover every address, and are the source the Nextdoor threads end up quoting anyway.
 
 ## Entry points
-Homepage nav and footer ("Around the block"). Deliberately not on `/house` or `/house/history`: those pages are for opening your home's history, and nothing there should pull attention away. Returning visitors with no ZIP in the link go straight to their saved block (localStorage `haleo.block`, kept on the device).
+Homepage nav and footer ("Around the block"), and the morning email. Deliberately not on `/house` or `/house/history`: those pages are for opening your home's history, and nothing there should pull attention away. Returning visitors with no ZIP in the link go straight to their saved block (localStorage `haleo.block`, kept on the device).
 
 ## Metrics (`src/lib/analytics.ts`)
 `block_viewed` (with `from`: direct, share), `block_shared`, `block_kind_filtered`, `block_contractor_opened`, `block_me_too`, `block_doorway_clicked` (door: story, hire, permit, home_nav).
 The loop to watch: **shares → views from `from=share` → doorway clicks → home histories bought / projects started**. Repeat visits per device show whether it's a daily habit.
+
+## Events
+`block_join_shown`, `block_join_skipped`, `block_subscribed` (source: ask, feed, share; confirmed), `block_confirmed`, `block_stopped`, `block_sponsor_clicked`, `block_advertise_clicked`, plus the feed events above.

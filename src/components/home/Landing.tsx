@@ -4,6 +4,7 @@
  * Styles live in ./landing.css, scoped under .hl. Words live in lib/landingCopy.ts.
  */
 import { Fragment, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
@@ -88,9 +89,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
     <div className="hl" ref={root}>
       <header className="site-head">
         <div className="head-in">
-          <a className="wordmark" href="#top" aria-label="Haleo, back to top">
-            haleo<span>.</span>
-          </a>
+          <Wordmark href="#top" label="Haleo, back to top" />
           <ul className="nav-links">
             <li className="hide-m"><a href="#how">How it works</a></li>
             <li className="hide-m"><a href="#story">The $4.99 story</a></li>
@@ -371,9 +370,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
         <div className="wrap">
           <div className="foot-in">
             <div>
-              <a className="wordmark" href="#top">
-                haleo<span>.</span>
-              </a>
+              <Wordmark href="#top" />
               <p className="foot-tag">{FOOT.tag}</p>
             </div>
             <ul className="foot-links">

@@ -12,6 +12,7 @@
 // any time. Silent: most people watch on a phone with the sound off. No real
 // people or businesses. Reduced motion gets week 14 and the story as a list.
 import { useEffect, useRef, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import { useInView, useReducedMotion } from "framer-motion";
 import { AlertCircle, Bell, Check, Download, FileText, Hammer, Pause, Play, RotateCcw } from "lucide-react";
 import { SourceBadge } from "@/components/quote/QuoteBits";
@@ -300,7 +301,7 @@ function Art({ art, lt }: { art: string; lt: number }) {
       return (
         <div className="rounded-lg border border-border bg-background px-2.5 py-1.5 shadow-soft">
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Bell className="h-3 w-3 text-foreground" /> <span className="font-semibold text-foreground">Haleo</span> · today
+            <Bell className="h-3 w-3 text-foreground" /> <Wordmark to={null} size={12} /> · today
             <SourceBadge source="record" className="px-1.5 py-0 text-[10px]" />
           </p>
           <p className="mt-0.5 text-[13px] font-semibold leading-tight">The city asked for changes. Your contractor has the notes.</p>

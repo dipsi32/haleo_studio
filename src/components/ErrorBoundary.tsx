@@ -3,6 +3,7 @@
 // (kept in this browser) still there, one tap to recover, and the error
 // reported so we can find the exact screen. Resets when they navigate.
 import { Component, type ReactNode } from "react";
+import Wordmark from "@/components/Wordmark";
 import { useLocation } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
@@ -38,7 +39,7 @@ class Boundary extends Component<{ children: ReactNode; resetKey: string }, Stat
     return (
       <main className="grid min-h-screen place-items-center bg-background px-6">
         <div className="max-w-md text-center">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Haleo</p>
+          <Wordmark to={null} size={22} />
           <h1 className="mt-4 font-display text-[26px] font-semibold leading-tight">
             Something went wrong <span className="italic">on our side.</span>
           </h1>

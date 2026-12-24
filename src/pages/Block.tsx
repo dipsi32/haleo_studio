@@ -6,6 +6,8 @@
  * Logic: lib/blockFeed.ts. Data: the block-feed edge function. Docs: docs/around-the-block.md.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Wordmark from "@/components/Wordmark";
+import { BlockEmailLink, JoinCard, JoinForm, LocalSpot } from "@/components/block/BlockJoin";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -86,6 +88,16 @@ const readSaved = (): Saved | null => {
 const titled = (s: string) => s.toLowerCase().replace(/(^|\s)([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
 
 export default function Block() {
+  const [params] = useSearchParams();
+  // The confirm and stop links in the emails.
+  const confirm = params.get("confirm");
+  const stop = params.get("stop");
+  if (confirm) return <BlockEmailLink action="confirm" token={confirm} />;
+  if (stop) return <BlockEmailLink action="stop" token={stop} />;
+  return <BlockFeed />;
+}
+
+function BlockFeed() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const zip = (params.get("zip") ?? "").trim();
@@ -171,9 +183,7 @@ export default function Block() {
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">{BLOCK_NAME.toLowerCase()}</p>
         </div>
       </header>
@@ -217,6 +227,8 @@ export default function Block() {
                 </div>
               </section>
             )}
+
+            <JoinCard zip={zip} street={street} from={params.get("from")} />
 
             <section className="blk-era" aria-label={`What ${zip} is building`}>
               <p className="blk-era-h">{headline(zip, view)}</p>
@@ -268,11 +280,13 @@ export default function Block() {
               </button>
             )}
 
+            <LocalSpot zip={zip} />
+
             <ThumbsFeedback spot="block" prompt="Good to know what's going on nearby?" className="mt-8" />
             <p className="blk-foot">
               <span className="tg-src">Public record</span> From the City of San José's open permit data
               {fetchedAt ? `, read ${new Date(fetchedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : ""}. It lists
-              permits that are open or being inspected; finished work drops off the city's feed. Never owner names. Haleo doesn't vet, endorse or rate anyone.
+              permits that are open or being inspected; finished work drops off the city's feed. Never owner names. Haleo doesn't vet, endorse or rate anyone, and a sponsor never changes what the city's records say.
             </p>
           </>
         )}
@@ -359,6 +373,13 @@ function Doors({ zip, street, home }: { zip: string; street: string; home: strin
 
 /** No ZIP yet: one box, their address or just a ZIP. */
 function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
+  // Step two, once we know where: the morning note. Skippable.
+  const [picked, setPicked] = useState<{ street: string; zip: string } | null>(null);
+  if (picked) return <BlockJoinStep {...picked} onGo={onGo} />;
+  return <BlockAddress onPicked={setPicked} />;
+}
+
+function BlockAddress({ onPicked }: { onPicked: (p: { street: string; zip: string }) => void }) {
   const [value, setValue] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -369,7 +390,7 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
     } catch {
       /* private window */
     }
-    onGo(s, z);
+    onPicked({ street: s, zip: z });
   };
   const suggest = useStreetSuggest(
     value,
@@ -391,9 +412,7 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">{BLOCK_NAME.toLowerCase()}</p>
         </div>
       </header>
@@ -428,9 +447,55 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
             </button>
           </form>
           {nudge && <p className="nudge-line">{nudge}</p>}
-          <p className="blk-ask-note">
-            Your address stays on this phone. We only use it to put your street first.
+          <p className="blk-ask-note">Your address stays on this phone. We only use it to put your street first.</p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** After the address: "want this every morning?" One box, and a way past it. */
+function BlockJoinStep({ street, zip, onGo }: { street: string; zip: string; onGo: (street: string, zip: string) => void }) {
+  const where = street.replace(/^\d+[A-Za-z]?\s+/, "") || zip;
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    track("block_join_shown", { zip, has_street: !!street });
+  }, [zip, street]);
+  return (
+    <div className="hl">
+      <header className="mini-head">
+        <div className="mini-in">
+          <Wordmark />
+          <p className="mini-tag">{BLOCK_NAME.toLowerCase()}</p>
+        </div>
+      </header>
+      <main className="house-wrap">
+        <div className="house-ask blk-join-step">
+          <p className="eyebrow">
+            {BLOCK_NAME} · {zip}
           </p>
+          <h1>
+            Want the news around {where} <em>every morning?</em>
+          </h1>
+          <p className="hero-sub">What's proposed nearby, the big jobs, and anything new on your street. One short email, only when something's new. Free, and one tap to stop.</p>
+          <JoinForm zip={zip} street={street} source="ask" onDone={() => setDone(true)} />
+          <button
+            type="button"
+            className={done ? "btn blk-join-next" : "blk-join-skip"}
+            onClick={() => {
+              if (!done) track("block_join_skipped", { zip });
+              onGo(street, zip);
+            }}
+          >
+            {done ? (
+              <>
+                Show me {where} <span className="arr">→</span>
+              </>
+            ) : (
+              `Not now, just show me ${where}`
+            )}
+          </button>
+          <p className="blk-ask-note">We keep only your street name and email, never your house number. We never share either.</p>
         </div>
       </main>
     </div>

@@ -13,6 +13,7 @@
 // with that link. Nothing is sent or saved to anyone's account. Logic:
 // src/lib/demo.ts.
 import { useEffect, useMemo, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -442,7 +443,7 @@ const MattView = ({ demo }: { demo: DemoConfig }) => {
             {!opened ? (
               <motion.div key="text" exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }} className="min-h-full bg-background">
                 <div className="flex flex-col items-center border-b border-border px-4 pb-3 pt-4">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-accent font-display text-base font-semibold text-accent-foreground">h</span>
+                  <Wordmark to={null} size={20} />
                   <span className="mt-1 text-xs font-semibold">Haleo · for {demo.brand}</span>
                 </div>
                 <div className="px-3 py-4">

@@ -266,7 +266,7 @@
     padding: 0.4in 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
     font-family: var(--font-mono); font-size: 9pt; color: var(--muted);
   }
-  .hl .print-head .wordmark { font-size: 16pt; }
+  .hl .print-head .haleo-wordmark { font-size: 16pt; }
   .hl .print-foot {
     display: flex; justify-content: space-between; gap: 16px;
     padding: 10px 0 0.4in; margin-top: 14px; border-top: 1px solid var(--border);
