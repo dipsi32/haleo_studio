@@ -14,7 +14,8 @@ import { Check, Download, Loader2 } from "lucide-react";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
 import HistoryRows from "@/components/house/HistoryRows";
-import HomeTriage from "@/components/house/HomeTriage";
+import HomeTriage, { IntentAsk, useIntent } from "@/components/house/HomeTriage";
+import HouseAge from "@/components/house/HouseAge";
 import { ON_SCREEN } from "@/lib/historyFold";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
@@ -40,6 +41,7 @@ export default function HouseHistory() {
   // A buyer or seller: what to ask, or what to close out, leads their copy.
   const qAs = params.get("as");
   const as = qAs === "buyer" || qAs === "seller" ? qAs : null;
+  const [intent, choose] = useIntent(as === "seller" ? "selling" : null);
   const navigate = useNavigate();
   const ok = looksLikeStreet(street) && isSanJoseZip(zip);
   const address = useMemo(() => (ok ? houseAddress(street, zip) : undefined), [ok, street, zip]);
@@ -309,15 +311,10 @@ export default function HouseHistory() {
                   <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
                 ) : (
                   <>
-                    <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} signal={data.signal} />
-                    <HomeTriage
-                      rows={rows}
-                      place={`${place}, San José ${zip}`}
-                      initial={as === "seller" ? "selling" : null}
-                      email={member ? user?.email : null}
-                      onDownload={download}
-                      onFind={() => navigate(projectAskUrl(street, zip))}
-                    />
+                    <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} />
+                    {/* Only on the city's full file: the open-data feed carries only open or expired permits, so a newer signed-off replacement could be missing and age a part wrongly. */}
+                    {data.city && <HouseAge rows={rows} street={street} zip={zip} />}
+                    <HomeTriage rows={rows} place={`${place}, San José ${zip}`} intent={intent} email={member ? user?.email : null} />
                     {/* Every permit, word for word: one tap away on screen, always in the PDF. */}
                     <section className="tg-file mt-12 print:mt-6">
                       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -334,6 +331,15 @@ export default function HouseHistory() {
                       </div>
                     </section>
                     <ThumbsFeedback spot="house_history" prompt="Was your home's history useful?" className="mt-6 print:hidden" />
+                    {/* Last, after everything they paid for: what's next for them and this house. */}
+                    <IntentAsk
+                      rows={rows}
+                      place={`${place}, San José ${zip}`}
+                      intent={intent}
+                      choose={choose}
+                      onDownload={download}
+                      onFind={() => navigate(projectAskUrl(street, zip))}
+                    />
                   </>
                 )}
               </>

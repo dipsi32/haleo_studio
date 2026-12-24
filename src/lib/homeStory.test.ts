@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RecordRow } from "./homeRecord";
 import type { GroundRow } from "./houseReport";
-import { aerialUrl, homeStory, schoolLine } from "./homeStory";
+import { homeStory, schoolLine } from "./homeStory";
 
 const row = (year: number, what: string, state: RecordRow["state"], description: string | null = null): RecordRow =>
   ({
@@ -66,11 +66,3 @@ describe("schoolLine", () => {
   });
 });
 
-describe("aerialUrl", () => {
-  it("asks USGS for a picture centred on the house", () => {
-    const u = new URL(aerialUrl(37.2414, -121.9121));
-    expect(u.host).toBe("basemap.nationalmap.gov");
-    const [x1, , x2] = u.searchParams.get("bbox")!.split(",").map(Number);
-    expect(((x1 + x2) / 2 / 6378137) * (180 / Math.PI)).toBeCloseTo(-121.9121, 4);
-  });
-});

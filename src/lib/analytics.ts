@@ -226,6 +226,13 @@ export type AnalyticsEvent =
   | "house_history_downloaded"
   // The history, read for why they came (HomeTriage): which reason, what they copied, the closeout hook.
   | "history_intent_chosen"
+  // House-age card: what's aged, and who nearby has pulled permits for that work (lead routing).
+  | "history_age_viewed"
+  | "history_age_pros_opened"
+  | "history_age_pro_clicked"
+  | "history_age_quotes_clicked"
+  // The intent ask, now at the bottom, after everything they paid for.
+  | "history_intent_shown"
   | "history_note_copied"
   | "history_note_shared"
   | "account_home_opened"

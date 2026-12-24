@@ -314,3 +314,97 @@
 .hl .tg-tier.t2::before { background: var(--amber); box-shadow: 0 0 0 4px #fdf1dc; }
 .hl .tg-why-line { margin-top: 6px; color: var(--ink); font-size: 0.9375rem; }
 
+
+/* How old is everything (HouseAge.tsx): red is past its typical life, amber its last
+   stretch, grey can't be dated (never "fine"), green has years left. */
+.hl .ha {
+  margin-top: 26px; background: var(--card); border: 1px solid var(--border); border-radius: 28px;
+  padding: clamp(22px, 4vw, 32px);
+  box-shadow: 0 2px 6px rgba(38,33,26,0.03), 0 22px 44px -30px rgba(38,33,26,0.25);
+  --ha-past: #b42318; --ha-past-bg: #fdecea; --ha-past-line: #f4c7c1;
+  --ha-due: #b45309; --ha-due-bg: #fdf3e1; --ha-due-line: #f1d9ad;
+  --ha-unk: #6b645a; --ha-unk-bg: #f3efe7; --ha-unk-line: #e2dbcd;
+  --ha-ok: var(--sage-ink); --ha-ok-bg: var(--sage-pill); --ha-ok-line: #d6e0c8;
+}
+.hl .ha .eyebrow { margin-bottom: 10px; }
+.hl .ha h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); line-height: 1.2; }
+.hl .ha-sub { color: var(--muted); margin-top: 8px; font-size: 0.9375rem; max-width: 60ch; }
+.hl .ha-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; list-style: none; padding: 0; }
+.hl .ha-key li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
+.hl .ha-key li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.hl .ha-key .past { --c: var(--ha-past); } .hl .ha-key .due { --c: var(--ha-due); }
+.hl .ha-key .unknown { --c: var(--ha-unk-line); } .hl .ha-key .ok { --c: var(--ha-ok); }
+.hl .ha-list { list-style: none; padding: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.hl .ha-row {
+  position: relative; border: 1px solid var(--line); background: var(--bg); border-radius: 20px;
+  padding: 16px 18px 16px 22px; overflow: hidden;
+}
+.hl .ha-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.hl .ha-row.past { --c: var(--ha-past); --bg: var(--ha-past-bg); --line: var(--ha-past-line); }
+.hl .ha-row.due { --c: var(--ha-due); --bg: var(--ha-due-bg); --line: var(--ha-due-line); }
+.hl .ha-row.unknown { --c: repeating-linear-gradient(180deg, var(--ha-unk-line) 0 6px, transparent 6px 10px); --bg: #fbf9f4; --line: var(--ha-unk-line); }
+.hl .ha-row.ok { --c: var(--ha-ok); --bg: var(--card); --line: var(--divider); padding-top: 12px; padding-bottom: 12px; }
+.hl .ha-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hl .ha-row h3 { font-family: var(--font-display); font-weight: 550; font-size: 1.2rem; line-height: 1.2; }
+.hl .ha-pill {
+  padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--ha-c); background: #fff; border: 1px solid var(--ha-l);
+}
+.hl .ha-pill.past { --ha-c: var(--ha-past); --ha-l: var(--ha-past-line); }
+.hl .ha-pill.due { --ha-c: var(--ha-due); --ha-l: var(--ha-due-line); }
+.hl .ha-pill.unknown { --ha-c: var(--ha-unk); --ha-l: var(--ha-unk-line); }
+.hl .ha-pill.ok { --ha-c: var(--ha-ok); --ha-l: var(--ha-ok-line); background: var(--ha-ok-bg); }
+.hl .ha-line { margin-top: 4px; font-weight: 600; font-size: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hl .ha-next { margin-top: 8px; font-size: 0.9375rem; line-height: 1.5; color: var(--ink); max-width: 62ch; }
+.hl .ha-row.ok .ha-next { color: var(--muted); font-size: 0.875rem; margin-top: 4px; }
+.hl .ha-note { margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
+.hl .ha-flag { margin-top: 8px; font-size: 0.875rem; color: var(--warn); }
+
+.hl .ha-bar { position: relative; height: 8px; margin: 12px 0 24px; border-radius: 999px; background: var(--ha-ok-bg); }
+.hl .ha-bar-band { position: absolute; top: 0; bottom: 0; background: #f3d9a4; }
+.hl .ha-bar-past { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 0 999px 999px 0; background: #f2b8b0; }
+.hl .ha-bar-dot {
+  position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: var(--c); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(38,33,26,0.35);
+}
+.hl .ha-row.ok .ha-bar { margin-bottom: 22px; }
+.hl .ha-bar-lab { position: absolute; top: 14px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.625rem; color: var(--faint); white-space: nowrap; }
+
+.hl .ha-cta {
+  margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.9375rem;
+  background: var(--ink); color: var(--cream);
+}
+.hl .ha-cta.unknown { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ha-unk-line); }
+.hl .ha-cta:hover { transform: translateY(-1px); }
+.hl .ha-pros { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.hl .ha-pros-h { font-weight: 600; font-size: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hl .ha-pros ul { list-style: none; padding: 0; margin-top: 8px; }
+.hl .ha-pros li + li { border-top: 1px solid var(--divider); }
+.hl .ha-pros li a { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; color: inherit; text-decoration: none; }
+.hl .ha-pros li a b { font-weight: 650; }
+.hl .ha-pros li a span:not(.ha-go) { grid-column: 1; font-size: 0.8125rem; color: var(--muted); }
+.hl .ha-pros li a em { font-style: normal; color: var(--sage-ink); font-weight: 600; }
+.hl .ha-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--font-mono); font-weight: 600; }
+.hl .ha-pros li a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.hl .ha-pros-note { margin-top: 8px; font-size: 0.75rem; color: var(--faint); line-height: 1.45; }
+.hl .ha-quotes { margin-top: 10px; text-decoration: none; }
+@media print { .hl .ha-cta, .hl .ha-pros { display: none; } }
+
+/* What's next for you and this house: asked last, after everything they paid for. */
+.hl .tg-last {
+  margin-top: 36px; padding: clamp(22px, 4vw, 32px); border-radius: 28px;
+  background: linear-gradient(180deg, #fff8ea 0%, var(--card) 70%); border: 1px solid #f1e2c2;
+}
+.hl .tg-last .eyebrow { margin-bottom: 8px; }
+.hl .tg-last-q { font-size: clamp(1.4rem, 3.5vw, 1.85rem); line-height: 1.2; }
+.hl .tg-last-sub { margin-top: 8px; color: var(--muted); font-size: 0.9375rem; max-width: 58ch; }
+.hl .tg-last:has(.tg-plan) { background: none; border: 0; padding: 0; }
+.hl .tg-plan .tg-for { color: rgba(251,248,242,0.7); margin-bottom: 10px; }
+.hl .tg-plan .tg-for b { color: #fff; }
+.hl .tg-plan .tg-for button { background: transparent; border-color: rgba(251,248,242,0.35); color: var(--cream); }
+.hl .tg-plan-up { margin-top: 14px; }
+.hl .tg-plan-up button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.875rem; color: rgba(251,248,242,0.75); text-decoration: underline; text-underline-offset: 3px; }
+.hl #tg-older-loose .tg-cards { padding-bottom: 6px; }
+.hl .ha-what { font-weight: 400; color: var(--muted); }

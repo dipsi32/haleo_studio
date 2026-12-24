@@ -236,7 +236,8 @@ export function permitNote(r: RecordRow, place: string): string {
   return [
     `Hi, can you check this permit at ${place} while you're here?`,
     "",
-    `${OPEN} ${r.year ?? "Year unknown"} · ${cap(shortName(r))}`,
+    // The whole scope, not just its first part: "New furnace, water heater".
+    `${OPEN} ${r.year ?? "Year unknown"} · ${plainScope(r)}`,
     `Permit ${r.permit ?? "number not on file"} · ${where}, no final inspection`,
     "",
     "Can it be closed out?",
@@ -270,6 +271,10 @@ export const TIER_LABELS: Record<Intent, Record<Tier, string>> = {
   repair: { 1: "Tell your tech first", 2: "Mention if it comes up", 3: "Lower priority" },
 };
 
+/** Before they've said why they're here: the order by what the work was. */
+export const TIER_DEFAULT: Record<Tier, string> = { 1: "Look at these first", 2: "Worth closing out", 3: "Lower priority" };
+export const tierLabels = (intent: Intent | null): Record<Tier, string> => (intent ? TIER_LABELS[intent] : TIER_DEFAULT);
+
 /** Smaller, visible work: still worth closing out, rarely the first thing anyone asks about. */
 const LIGHT = /^(porch|covered porch|skylight|windows and doors|laundry room|fireplace removed)$/;
 
@@ -298,9 +303,10 @@ function baseTier(r: RecordRow): Tier {
 }
 
 /** Where one permit goes, for why they're here. */
-export function tierFor(r: RecordRow, intent: Intent): Tier {
+export function tierFor(r: RecordRow, intent: Intent | null): Tier {
   const keys = systemKeys(r);
   const base = baseTier(r);
+  if (!intent) return base;
   if (intent === "repair") {
     // A tech works on what's behind the walls: those first, whatever else the permit covered.
     if (keys.some((k) => k === "electrical" || k === "hvac" || k === "plumbing")) return 1;
@@ -318,11 +324,11 @@ export function tierFor(r: RecordRow, intent: Intent): Tier {
 export type Ranked = { r: RecordRow; tier: Tier; label: string; why: string };
 
 /** The open permits, in the order to deal with them: tier, then newest first. */
-export function ranked(t: Pick<Triage, "watch">, intent: Intent): Ranked[] {
+export function ranked(t: Pick<Triage, "watch">, intent: Intent | null): Ranked[] {
   return t.watch
     .map((r) => {
       const tier = tierFor(r, intent);
-      return { r, tier, label: TIER_LABELS[intent][tier], why: whyItMatters(r) };
+      return { r, tier, label: tierLabels(intent)[tier], why: whyItMatters(r) };
     })
     .sort((a, b) => a.tier - b.tier || (b.r.year ?? 0) - (a.r.year ?? 0));
 }
