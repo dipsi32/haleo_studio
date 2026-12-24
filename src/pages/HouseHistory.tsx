@@ -25,6 +25,7 @@ import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
 import HomeStory from "@/components/house/HomeStory";
+import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { historyFileName } from "@/lib/historyFileName";
 
 
@@ -343,6 +344,7 @@ export default function HouseHistory() {
                     >
                       <b>And next door?</b> See what your neighbors are building right now, free. →
                     </Link>
+                    <ThumbsFeedback spot="house_history" prompt="Was your home's history useful?" className="mt-6 print:hidden" />
                   </>
                 )}
               </>

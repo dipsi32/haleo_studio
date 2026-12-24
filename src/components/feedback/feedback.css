@@ -1,0 +1,9 @@
+/* The thumbs row (components/feedback/ThumbsFeedback.tsx). Quiet: a line, two round buttons. */
+.fb-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; padding: 14px 0 2px; color: hsl(var(--muted-foreground)); font-size: 14px; }
+.fb-prompt { font-weight: 500; }
+.fb-thumbs { display: inline-flex; gap: 8px; }
+.fb-thumb { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground) / 0.75); cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+.fb-thumb:hover { border-color: hsl(var(--foreground) / 0.4); transform: translateY(-1px); }
+.fb-thumb[aria-pressed="true"] { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.fb-thanks { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .fb-thumb { transition: none; } .fb-thumb:hover { transform: none; } }

@@ -38,6 +38,7 @@ import Account from "./pages/Account.tsx";
 import Admin from "./pages/Admin.tsx";
 import AdminPilot from "./pages/AdminPilot.tsx";
 import AdminReachOut from "./pages/AdminReachOut.tsx";
+import AdminFeedback from "./pages/AdminFeedback.tsx";
 import ProposalIntelligencePage from "./pages/ProposalIntelligencePage.tsx";
 import ProposalsCompare from "./pages/ProposalsCompare.tsx";
 import ContractorSubmit from "./pages/ContractorSubmit.tsx";
@@ -132,6 +133,16 @@ const App = () => (
                 <ProtectedRoute>
                   <AdminRoute>
                     <AdminReachOut />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/feedback"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <AdminFeedback />
                   </AdminRoute>
                 </ProtectedRoute>
               }

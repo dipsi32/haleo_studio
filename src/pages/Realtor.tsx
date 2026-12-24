@@ -10,6 +10,7 @@ import { Check, Copy, Gift as GiftIcon, Mail, MessageSquareText, Printer } from 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
+import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { track } from "@/lib/analytics";
 import { REALTOR_PRICE, startCheckout } from "@/lib/billing";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
@@ -390,6 +391,7 @@ function Sent({ sent, realtor, onAnother }: { sent: { token: string; client: str
       <button type="button" className="rt-self" onClick={onAnother}>
         Gift another home
       </button>
+      <ThumbsFeedback spot="realtor_sent" prompt="Was that easy?" />
     </div>
   );
 }
