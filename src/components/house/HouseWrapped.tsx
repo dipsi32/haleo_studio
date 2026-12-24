@@ -4,6 +4,7 @@
 // way in: "What's your house's story?" with haleo.studio/wrapped and a QR.
 // Every fact is from the city's record. The persona is labelled "Our read".
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import { AnimatePresence, motion } from "framer-motion";
 import QRCode from "qrcode";
 import { Check, Download, Loader2, RotateCcw, Share2, X } from "lucide-react";
@@ -371,14 +372,17 @@ function WrappedCard({
               flexDirection: "column",
             }}
           >
-            <div style={{ fontSize: 10.5, letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600, opacity: 0.8 }}>House Wrapped · Haleo</div>
-            <div style={{ fontFamily: "Outfit, sans-serif", fontWeight: 300, fontSize: 38, lineHeight: 1.04, marginTop: 14, letterSpacing: "-0.01em" }}>{place}</div>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+              <span style={{ fontSize: 10.5, letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600, opacity: 0.8 }}>House Wrapped</span>
+              <Wordmark to={null} size={16} inverse />
+            </div>
+            <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontWeight: 300, fontSize: 38, lineHeight: 1.04, marginTop: 14, letterSpacing: "-0.01em" }}>{place}</div>
             <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>San José{hideNumber ? "" : ` ${zip}`}</div>
 
             <div style={{ display: "flex", gap: 18, marginTop: 24 }}>
               {facts.map((f) => (
                 <div key={f.l}>
-                  <div style={{ fontFamily: "Outfit, sans-serif", fontWeight: 300, fontSize: 34, lineHeight: 1 }}>{f.n}</div>
+                  <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontWeight: 300, fontSize: 34, lineHeight: 1 }}>{f.n}</div>
                   <div style={{ fontSize: 10.5, opacity: 0.75, marginTop: 5, maxWidth: 82, lineHeight: 1.25 }}>{f.l}</div>
                 </div>
               ))}
@@ -388,7 +392,7 @@ function WrappedCard({
               {story.moments.length ? (
                 story.moments.map((m) => (
                   <div key={m.kind} style={{ display: "flex", gap: 14, alignItems: "baseline", marginBottom: 11 }}>
-                    <div style={{ fontFamily: "Outfit, sans-serif", fontSize: 18, width: 44, opacity: 0.9 }}>{m.year}</div>
+                    <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontSize: 18, width: 44, opacity: 0.9 }}>{m.year}</div>
                     <div style={{ fontSize: 15.5, lineHeight: 1.3 }}>{m.line.replace(/ in \d{4}$/, "")}</div>
                   </div>
                 ))
@@ -397,14 +401,14 @@ function WrappedCard({
               )}
               <div style={{ marginTop: 18 }}>
                 <div style={{ fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", opacity: 0.7 }}>This house is</div>
-                <div style={{ fontFamily: "Outfit, sans-serif", fontStyle: "italic", fontWeight: 300, fontSize: 26, marginTop: 4 }}>{story.persona.name}</div>
+                <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontStyle: "italic", fontWeight: 300, fontSize: 26, marginTop: 4 }}>{story.persona.name}</div>
               </div>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 12, background: CREAM, color: INK, borderRadius: 18, padding: "11px 12px" }}>
               {qr && <img src={qr} alt="" width={52} height={52} style={{ display: "block" }} />}
               <div>
-                <div style={{ fontFamily: "Outfit, sans-serif", fontSize: 16, lineHeight: 1.15 }}>What's your house's story?</div>
+                <div style={{ fontFamily: '"Fraunces", Georgia, serif', fontSize: 16, lineHeight: 1.15 }}>What's your house's story?</div>
                 <div style={{ fontSize: 11, marginTop: 3, opacity: 0.75 }}>{linkLabel} · free</div>
               </div>
             </div>

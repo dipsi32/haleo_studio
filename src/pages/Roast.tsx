@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import Wordmark from "@/components/Wordmark";
 import { NAV } from "@/lib/nav";
 import { Link, useNavigate } from "react-router-dom";
 import { takePendingQuote } from "@/lib/quoteHandoff";
@@ -920,13 +921,8 @@ export default function Roast() {
                 {/* Header */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{
-                      width: 40, height: 40, borderRadius: 12,
-                      background: "linear-gradient(135deg,#F59E0B,#F97316)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "#fff", fontWeight: 800, fontSize: 22, fontFamily: "Georgia, serif",
-                    }}>h</div>
-                    <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3 }}>Haleo · Quote Scorecard</div>
+                    <Wordmark to={null} size={30} />
+                    <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: -0.3, color: "#6f675a" }}>Quote scorecard</div>
                   </div>
                   <div style={{ fontSize: 16, color: "#6b7280", textTransform: "capitalize" }}>
                     {result.summary.spaceType} {result.summary.scope}

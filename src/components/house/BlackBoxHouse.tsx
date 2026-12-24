@@ -4,6 +4,7 @@
  * House.tsx loads the record (useHomeData) and hands it in, so it's read once.
  */
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate } from "react-router-dom";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
@@ -72,9 +73,7 @@ export default function BlackBoxHouse({ street, zip, address, home, outside, as 
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">{HOUSE_PAGE.tag}</p>
         </div>
       </header>

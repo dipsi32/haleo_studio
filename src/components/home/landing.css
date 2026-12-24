@@ -54,11 +54,7 @@ html:has(.hl) { scroll-behavior: smooth; }
   max-width: 1080px; margin: 0 auto; padding: 14px 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.hl .wordmark {
-  font-family: var(--font-display); font-weight: 600; font-size: 1.5rem;
-  letter-spacing: -0.02em; text-decoration: none; line-height: 1;
-}
-.hl .wordmark span { color: var(--amber-deep); }
+.hl .haleo-wordmark { color: var(--ink); }
 .hl .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; }
 .hl .nav-links a {
   text-decoration: none; font-size: 0.9375rem; font-weight: 600; color: var(--muted);

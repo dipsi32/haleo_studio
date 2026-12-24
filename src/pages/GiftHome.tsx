@@ -5,6 +5,7 @@
  * Logic: lib/realtorGifts.ts. Docs: docs/realtor-gifts.md.
  */
 import { useEffect, useMemo, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Gift as GiftIcon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -139,9 +140,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">a gift for you</p>
         </div>
       </header>

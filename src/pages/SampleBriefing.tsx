@@ -3,6 +3,7 @@
  * so people can see exactly what $4.99 gets them before they type their own address.
  */
 import { useEffect } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link } from "react-router-dom";
 import { SAMPLE, SITE_TITLE_SAMPLE } from "@/lib/landingCopy";
 import "@/components/home/landing.css";
@@ -20,9 +21,7 @@ export default function SampleBriefing() {
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">{SAMPLE.tag}</p>
         </div>
       </header>

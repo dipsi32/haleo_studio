@@ -8,6 +8,7 @@
 // The record shows once it's read, not row by row, and the download button
 // works from the first second (it waits for the record, then opens).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Download, Loader2 } from "lucide-react";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
@@ -163,9 +164,7 @@ export default function HouseHistory() {
       <style>{`@page { size: letter; margin: 0; } @media print { html, body { background: #fff; } }`}</style>
       <header className="mini-head print:hidden">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           {member ? (
             <Link className="mini-tag" to="/account#homes">
               your homes →
@@ -180,9 +179,7 @@ export default function HouseHistory() {
           <tr>
             <td>
               <div className="print-head">
-                <span className="wordmark">
-                  haleo<span>.</span>
-                </span>
+                <Wordmark to={null} />
                 <span>Your home history · {place}</span>
               </div>
             </td>

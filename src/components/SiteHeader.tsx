@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Wordmark from "@/components/Wordmark";
 import { useState } from "react";
 import { UserRound, LogIn, LogOut, Shield, MessageSquare, ChevronDown, Menu } from "lucide-react";
 import { NAV_ICON } from "@/components/navIcons";
@@ -163,7 +164,9 @@ const SiteHeader = ({ floating = true }: { floating?: boolean }) => {
           </SheetTrigger>
           <SheetContent side="right" className="w-[88%] max-w-sm p-0">
             <SheetHeader className="border-b border-border px-6 py-5 text-left">
-              <SheetTitle className="font-display text-2xl tracking-tight">Haleo</SheetTitle>
+              <SheetTitle>
+                <Wordmark to={null} />
+              </SheetTitle>
               <p className="text-xs text-muted-foreground">Hire on facts, not hope.</p>
             </SheetHeader>
             <nav className="flex flex-col px-3 py-4 text-base" aria-label="Main">

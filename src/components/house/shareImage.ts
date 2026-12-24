@@ -4,7 +4,7 @@
 // House Wrapped and anything else people share as a picture.
 import { toBlob } from "html-to-image";
 
-const FONT_CSS = "https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Figtree:wght@400;500;600&display=swap";
+const FONT_CSS = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Figtree:wght@400;500;600&display=swap";
 let fontCache: Promise<string> | null = null;
 
 const toDataUrl = (blob: Blob) =>

@@ -49,6 +49,14 @@ verify_jwt = false
 [functions.block-feed]
 verify_jwt = false
 
+[functions.block-subscribe]
+verify_jwt = false
+
+# Around the Block's morning note (.github/workflows/block-digest.yml). Idempotent:
+# skips anyone written to in the last 20 hours.
+[functions.send-block-digest]
+verify_jwt = false
+
 # The address box's suggestions: public addresses, asked before anyone signs in.
 [functions.address-suggest]
 verify_jwt = false

@@ -5,6 +5,7 @@
  * Logic: lib/realtorGifts.ts. Docs: docs/realtor-gifts.md.
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Copy, Gift as GiftIcon, Mail, MessageSquareText, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,9 +57,7 @@ export default function Realtor() {
     <div className="hl">
       <header className="mini-head">
         <div className="mini-in">
-          <Link className="wordmark" to="/">
-            haleo<span>.</span>
-          </Link>
+          <Wordmark />
           <p className="mini-tag">for realtors</p>
         </div>
       </header>

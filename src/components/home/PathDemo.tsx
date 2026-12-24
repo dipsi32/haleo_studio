@@ -3,6 +3,7 @@
 // Example data, labelled as such. It follows the path they pick in the
 // gateway; with nothing picked it plays them in turn.
 import { navForGateway } from "@/lib/nav";
+import Wordmark from "@/components/Wordmark";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, FileText, Loader2, Send } from "lucide-react";
@@ -461,7 +462,7 @@ export default function PathDemo({ path, onPath, className }: { path: GatewayPat
 
         <div className="relative mt-3 h-[420px] overflow-hidden rounded-3xl border border-border bg-background p-4 shadow-lift">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Haleo</span>
+            <Wordmark to={null} size={16} />
             <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] text-muted-foreground">Example</span>
           </div>
           <AnimatePresence mode="wait">

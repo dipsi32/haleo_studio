@@ -236,6 +236,13 @@ export type AnalyticsEvent =
   | "block_contractor_opened"
   | "block_me_too"
   | "block_doorway_clicked"
+  | "block_join_shown"
+  | "block_join_skipped"
+  | "block_subscribed"
+  | "block_confirmed"
+  | "block_stopped"
+  | "block_sponsor_clicked"
+  | "block_advertise_clicked"
   // Realtor gifts (docs/realtor-gifts.md): realtors give clients their home's history.
   | "realtor_profile_saved"
   | "realtor_gift_sent"
