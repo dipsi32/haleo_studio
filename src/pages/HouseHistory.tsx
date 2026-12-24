@@ -19,6 +19,7 @@ import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
+import { blockUrl } from "@/lib/blockFeed";
 import { hasHomeAccess } from "@/lib/billing";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
@@ -335,6 +336,13 @@ export default function HouseHistory() {
                         <HistoryRows rows={rows} />
                       </div>
                     </section>
+                    <Link
+                      className="tg-block print:hidden"
+                      to={blockUrl(street, zip, "history")}
+                      onClick={() => track("block_doorway_clicked", { door: "history", zip })}
+                    >
+                      <b>And next door?</b> See what your neighbors are building right now, free. →
+                    </Link>
                   </>
                 )}
               </>

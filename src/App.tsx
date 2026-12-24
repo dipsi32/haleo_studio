@@ -63,6 +63,9 @@ import DemoBanner from "./components/DemoBanner.tsx";
 import InviteSendRoute from "./components/auth/InviteSendRoute.tsx";
 import FrontDoor from "./pages/FrontDoor.tsx";
 import HouseCertificate from "./pages/HouseCertificate.tsx";
+import Block from "./pages/Block.tsx";
+import Realtor from "./pages/Realtor.tsx";
+import GiftHome from "./pages/GiftHome.tsx";
 import CityNext from "./pages/CityNext.tsx";
 
 const queryClient = new QueryClient();
@@ -154,6 +157,11 @@ const App = () => (
             {/* The quake check a neighbor was sent: their address, then their house's quake card */}
             <Route path="/quake-ready" element={<QuakeReady />} />
             <Route path="/permit-check" element={<PermitCheck />} />
+            {/* Around the Block: what's being built near you, free, from the city's permits */}
+            <Route path="/block" element={<Block />} />
+            {/* Realtors give clients their home's history; the client opens /gift/:token */}
+            <Route path="/realtor" element={<Realtor />} />
+            <Route path="/gift/:token" element={<GiftHome />} />
             <Route path="/wrapped" element={<Navigate to="/house?wrap=1&ref=wrapped" replace />} />
             {/* A house's birth certificate: printable, frameable */}
             {/* The home's full history, unlocked: one PDF (Homeowner Permit Unlock) */}

@@ -313,3 +313,8 @@
 .hl .tg-tier.t1::before { background: var(--warn); box-shadow: 0 0 0 4px #fbeee6; }
 .hl .tg-tier.t2::before { background: var(--amber); box-shadow: 0 0 0 4px #fdf1dc; }
 .hl .tg-why-line { margin-top: 6px; color: var(--ink); font-size: 0.9375rem; }
+
+/* Around the Block, from the history page. */
+.hl .tg-block { display: block; margin-top: 28px; padding: 16px 18px; border-radius: 16px; background: #fff8ea; border: 1px solid #f3dfb6; color: var(--ink); text-decoration: none; font-size: 0.9375rem; }
+.hl .tg-block b { font-weight: 650; margin-right: 4px; }
+.hl .tg-block:hover { border-color: var(--amber); }

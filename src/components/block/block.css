@@ -1,0 +1,74 @@
+/* Around the Block (/block): the homepage's look (.hl in home/landing.css). Paper, white
+   cards, hairlines; amber only for Haleo's own doors. */
+.hl .blk { max-width: 680px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) 20px 140px; }
+.hl .blk-h { font-size: clamp(2.1rem, 6vw, 3.4rem); margin: 10px 0 12px; }
+.hl .blk-h em { font-style: normal; color: var(--muted); }
+.hl .blk-sub { color: var(--muted); margin: 0 0 28px; }
+.hl .blk-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); padding: 28px 0; }
+.hl .blk-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--amber); animation: blk-pulse 1.1s ease-in-out infinite; }
+@keyframes blk-pulse { 50% { opacity: 0.25; transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .hl .blk-dot { animation: none; } }
+
+.hl .blk-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+.hl .blk-quiet p { color: var(--muted); margin: 4px 0 14px; }
+.hl .blk-btn { border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-weight: 600; background: transparent; cursor: pointer; }
+
+.hl .blk-era { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px 20px 16px; }
+.hl .blk-era-h { font-family: var(--font-display); font-size: clamp(1.25rem, 3.4vw, 1.6rem); line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+.hl .blk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hl .blk-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--cream); color: var(--ink); font-size: 0.875rem; font-weight: 500;
+}
+.hl .blk-chip:hover { border-color: var(--faint); }
+.hl .blk-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+
+.hl .blk-sec { margin-top: 34px; }
+.hl .blk-sec h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.hl .blk-empty { color: var(--muted); margin: 0; }
+.hl .blk-list { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.hl .blk-item { display: flex; gap: 14px; padding: 16px 18px; }
+.hl .blk-item + .blk-item { border-top: 1px solid var(--divider); }
+.hl .blk-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sage-pill); color: var(--sage-ink); }
+.hl .blk-ico.k-solar, .hl .blk-ico.k-battery, .hl .blk-ico.k-ev, .hl .blk-ico.k-electrical { background: #fdf1d8; color: #9a6410; }
+.hl .blk-ico.k-water-heater, .hl .blk-ico.k-plumbing, .hl .blk-ico.k-sewer, .hl .blk-ico.k-kitchen-bath { background: #e4eef2; color: #3c6475; }
+.hl .blk-ico.k-addition, .hl .blk-ico.k-adu, .hl .blk-ico.k-new-home, .hl .blk-ico.k-remodel { background: var(--tan-pill); color: var(--tan-ink); }
+.hl .blk-body { min-width: 0; flex: 1; }
+.hl .blk-what { font-weight: 650; margin: 0; }
+.hl .blk-meta { color: var(--muted); font-size: 0.875rem; margin: 2px 0 0; }
+.hl .blk-acts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.hl .blk-link {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer;
+  font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px;
+}
+.hl .blk-link:hover { text-decoration-color: var(--ink); }
+.hl .blk-link.quiet { color: var(--muted); font-weight: 500; }
+
+.hl .blk-doors { display: grid; gap: 10px; margin-top: 30px; }
+@media (min-width: 640px) { .hl .blk-doors { grid-template-columns: repeat(3, 1fr); } }
+.hl .blk-door {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 40px; border-radius: 16px; text-decoration: none; color: var(--ink);
+  background: #fff8ea; border: 1px solid #f3dfb6;
+}
+.hl .blk-door b { font-weight: 650; }
+.hl .blk-door span { color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+.hl .blk-door-go { position: absolute; left: 16px; bottom: 14px; color: var(--amber-deep); transition: transform 0.15s; }
+.hl .blk-door:hover .blk-door-go { transform: translateX(3px); }
+
+.hl .blk-more { display: block; margin: 14px auto 0; border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 9px 18px; font-weight: 600; cursor: pointer; }
+.hl .blk-foot { color: var(--faint); font-size: 0.8125rem; margin-top: 36px; line-height: 1.55; }
+.hl .blk-foot .tg-src { margin: 0 6px 0 0; }
+.hl .blk-ask-note { color: var(--faint); font-size: 0.875rem; margin-top: 18px; }
+
+.hl .blk-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--cream) 65%, transparent);
+}
+.hl .blk-dock .btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+/* landing.css pads every .hl section for the homepage; not here. */
+.hl .blk section { padding: 0; }
+@media (max-width: 639px) {
+  .hl .blk-door { padding: 14px 44px 14px 16px; }
+  .hl .blk-door-go { left: auto; right: 16px; bottom: auto; top: 50%; margin-top: -8px; }
+}
+.hl .blk .blk-era { padding: 20px 20px 16px; }

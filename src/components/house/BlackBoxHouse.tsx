@@ -9,6 +9,7 @@ import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import OutsideSanJose from "@/components/house/OutsideSanJose";
 import BlackBoxPeek from "@/components/house/BlackBoxPeek";
 import { track } from "@/lib/analytics";
+import { blockUrl } from "@/lib/blockFeed";
 import { HOUSE_PAGE } from "@/lib/blackBoxCopy";
 import { houseReport } from "@/lib/houseReport";
 import { houseUrl, looksLikeStreet } from "@/lib/houseLookup";
@@ -135,6 +136,9 @@ export default function BlackBoxHouse({ street, zip, address, home, outside, as 
               >
                 {HOUSE_PAGE.another}
               </button>
+              <Link className="house-block" to={blockUrl(street, zip, "house")} onClick={() => track("block_doorway_clicked", { door: "house", zip })}>
+                What's being built around {titled(street).replace(/^\d+[A-Za-z]?\s+/, "")}? →
+              </Link>
             </div>
           </>
         )}
