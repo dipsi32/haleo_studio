@@ -4,6 +4,7 @@
 // tapping the other opens the names, a call button where we hold a number, and a
 // one-tap search for it where we don't (the city's permit file carries no phones).
 // The words of the package live once, in concierge.ts (OFFER, OFFER_SHORT).
+import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarCheck, FileText, History, MessageSquareText, Phone, ScanSearch, Search, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,6 +145,7 @@ export default function RequestNext({ crews, price, job, checkout, onProfile }: 
             })}
           </ul>
           <p className="mt-3 text-[13px] text-muted-foreground">Change your mind? Haleo can still do the chasing, any time.</p>
+          <ThumbsFeedback spot="find_self" prompt="Did this get you what you needed?" className="mt-3 border-t border-border pt-4" />
         </div>
       )}
     </section>

@@ -30,6 +30,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import { useContractorJump } from "@/components/house/ContractorJump";
+import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet, houseUrl } from "@/lib/houseLookup";
 import { splitAddress } from "@/lib/landingCopy";
@@ -242,6 +243,7 @@ export default function Block() {
               </button>
             )}
 
+            <ThumbsFeedback spot="block" prompt="Good to know what's going on nearby?" className="mt-8" />
             <p className="blk-foot">
               <span className="tg-src">Public record</span> From the City of San José's open permit data
               {fetchedAt ? `, read ${new Date(fetchedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : ""}. It lists

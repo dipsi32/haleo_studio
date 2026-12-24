@@ -243,6 +243,9 @@ export type AnalyticsEvent =
   | "realtor_credit_used"
   | "gift_opened"
   | "gift_claimed"
+  // Thumbs up or down after finishing something, and the short survey (docs/feedback.md).
+  | "feedback_voted"
+  | "feedback_sent"
   | "history_path_chosen"
   | "history_action_clicked"
   | "history_closeout_interest"
