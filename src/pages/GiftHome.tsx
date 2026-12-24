@@ -124,7 +124,7 @@ export default function GiftHome() {
       {ready && r && r.rows.length > 0 && (
         <div className="gf-story">
           <p className="gf-peek">A first look, from the city's file</p>
-          <HomeStory street={g.street} rows={r.rows} facts={data.city?.property?.facts} ground={r.ground} signal={data.signal} />
+          <HomeStory street={g.street} rows={r.rows} facts={data.city?.property?.facts} ground={r.ground} />
         </div>
       )}
 

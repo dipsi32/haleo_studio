@@ -269,3 +269,26 @@ The paid history (`/house/history`) used to open as a reverse-chronological arch
 5. Folded away: what's installed, by system, and every permit word for word.
 
 "Haleo does it" no longer says "Coming soon" on the tile, so `history_closeout_interest` measures real interest; the form behind it still says plainly that it isn't open yet and takes an email (`history_closeout_waitlist_joined`).
+
+## The history page, late December 2026: delight first, the ask last
+
+What they paid for comes first, and why they're here is asked at the very end.
+
+1. **The house in a few sentences** (`HomeStory`). The USGS aerial is gone: a picture of the street told them nothing they didn't know.
+2. **How old is everything** (`HouseAge.tsx`, `lib/houseAge.ts`, tested). One row per part that wears out: roof, water heater, furnace, electrical panel, and, when the file has them, heat pump or AC, solar and a home battery.
+   - The year is the newest permit that names the part (Public record). A row says which permit when the part was part of a bigger job ("· EV charger and electrical service").
+   - The lifespan is a rule of thumb from home inspectors (Our inference), never a reading of the house: roof 20 to 30 years (asphalt shingle; tile or metal 40 to 60 when the permit says so), tank water heater 8 to 12 (tankless 15 to 20 when the permit says so), furnace 15 to 25, heat pump or AC 10 to 15, panel 25 to 40, solar 25 to 30, battery 10 to 15.
+   - Colour: red is past its typical life, amber is its last stretch (inside the range), green is years left. A core part with no permit is grey and striped, "Can't date it", with the two-minute way to find out (the sticker on the tank, the label in the furnace door). It's never "fine", and never "original".
+   - A bar shows where the age sits against that range.
+   - Every red, amber or grey row has one button: "Find a plumber who's done this, near you". It opens the crews in their ZIP who've pulled permits for that exact kind of work (`prosFor`, on `crewsForJob`): their street first, then those still doing it, then the most permits. Each line is a count from the city ("4 water heater permits in 95124 · latest Mar 2026") and links to the contractor's record, where they can be reached and claim their profile. A roof also gets "Get roof quotes" (`/find?job=roof`). Haleo doesn't rate or vet anyone, and the card says so.
+   - A part whose newest permit never got a final sign-off says so and points down to it.
+3. **What the city's file says**, then **every permit with no final sign-off, with its two ways to close it out**, shown straight away. Before, these cards only appeared after someone picked a reason, so most people never saw them. Until they say why they're here, the order is by what the work was ("Look at these first" / "Worth closing out" / "Lower priority").
+   - "You do it": what a missing final usually means, three steps, and a note to send, ready to copy or share.
+   - "Haleo does it", now on every one: the paid closeout (the city's permit fees plus Haleo's fee, both shown before anyone pays). For a swap-in-place job from the last 10 years, "We see it through to the final sign-off." For anything older or bigger, "We find out what it'll take, then see it through": the form says such a permit can need more than one inspection, plans or a fresh permit, and that we'll say what this one needs first. Still a waitlist (`permit_closeout`).
+   - Permits from before 2000 with no final sit one tap down ("And two from before 2000 · also no final sign-off"), with the same two ways.
+4. What's installed, then every permit word for word, then the thumbs.
+5. **Last: "So, what's next for you and this house?"** The same four reasons, asked like a friend would, and optional ("Everything above is yours either way"). Picking one lines up the plan card (a note already written, one next step) and reorders the permits above it.
+
+**Events:** `history_age_viewed` (with each part's status), `history_age_pros_opened`, `history_age_pro_clicked` (`on_street`), `history_age_quotes_clicked`, `history_intent_shown` (the ask scrolled into view) with `history_intent_chosen`, and `easy` on `history_closeout_interest` and `history_closeout_waitlist_joined`.
+
+**Metrics:** aged-part taps through to a contractor's record (homeowner to contractor: leads routed by the record) and the ask's answer rate (`history_intent_chosen` / `history_intent_shown`).

@@ -99,26 +99,3 @@ export function homeStory({
 
   return { title, paras: [`${place}${school}`.trim(), care, groundLine].filter(Boolean), sources };
 }
-
-/**
- * The street from above: USGS imagery (public domain), centred on the house. Only for an
- * exact geocode: a ZIP-level point would show the wrong street. About 500 m across, which
- * is as close as this imagery stays sharp.
- */
-export function aerialUrl(lat: number, lng: number, widthM = 500, px: [number, number] = [900, 540]): string {
-  const R = 6378137;
-  const x = ((lng * Math.PI) / 180) * R;
-  const y = Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * R;
-  const k = 1 / Math.cos((lat * Math.PI) / 180);
-  const w = (widthM / 2) * k;
-  const h = w * (px[1] / px[0]);
-  const bbox = [x - w, y - h, x + w, y + h].map((n) => n.toFixed(1)).join(",");
-  return `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?${new URLSearchParams({
-    bbox,
-    bboxSR: "3857",
-    imageSR: "3857",
-    size: px.join(","),
-    format: "jpg",
-    f: "image",
-  })}`;
-}
