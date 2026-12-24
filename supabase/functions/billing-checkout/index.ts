@@ -313,6 +313,9 @@ Deno.serve(async (req) => {
   } catch (e) {
     const status = e instanceof StripeError && e.status < 500 ? 400 : 500;
     console.error("billing-checkout", kind, e);
-    return reply({ error: e instanceof Error ? e.message : "Couldn't start the payment." }, status);
+    // A person's own mistake (a bad code) is theirs to see. Anything on our side
+    // (a missing Stripe price, Stripe down) stays in the log, never on their screen.
+    const mine = status === 400 && e instanceof Error;
+    return reply({ error: mine ? e.message : "Payments are taking a breather on our side. Your card wasn't charged. Try again in a few minutes.", code: mine ? undefined : "unavailable" }, status);
   }
 });

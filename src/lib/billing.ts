@@ -39,7 +39,8 @@ export async function startCheckout(req: CheckoutRequest): Promise<CheckoutResul
     let message = "We couldn't start the payment. Try again in a moment.";
     try {
       const body = await (error as { context?: Response })?.context?.json?.();
-      if (body?.error) message = body.error;
+      // Only a message meant for people: never a setup detail like a Stripe lookup key.
+      if (body?.error && !/stripe|lookup key|docs\//i.test(body.error)) message = body.error;
     } catch {
       /* keep the default */
     }
