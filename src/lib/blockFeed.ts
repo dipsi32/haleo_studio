@@ -1,10 +1,10 @@
 // Around the Block, the app's side: who's doing what near you, sorted for the page, plus
 // the one light line that makes it worth sharing. The permit reading itself is shared
 // with the edge function (supabase/functions/_shared/blockFeed.ts).
-import { streetKey, type BlockItem, type BlockKind } from "../../supabase/functions/_shared/blockFeed";
+import { money, streetKey, type BlockItem, type BlockKind, type NewsItem } from "../../supabase/functions/_shared/blockFeed";
 
-export { streetKey, buildFeed, kindOf, businessOf, placeOf, KIND_LABEL } from "../../supabase/functions/_shared/blockFeed";
-export type { BlockItem, BlockKind, FeedRow } from "../../supabase/functions/_shared/blockFeed";
+export { streetKey, buildFeed, buildNews, kindOf, businessOf, placeOf, money, projectTitle, KIND_LABEL } from "../../supabase/functions/_shared/blockFeed";
+export type { BlockItem, BlockKind, FeedRow, NewsItem, NewsKind } from "../../supabase/functions/_shared/blockFeed";
 
 export const BLOCK_NAME = "Around the Block";
 export const BLOCK_PATH = "/block";
@@ -105,13 +105,19 @@ export function freshness(iso: string | null, now = new Date()): string {
 }
 
 /** What they post back to the thread. */
-export function shareText(street: string | null | undefined, zip: string, v: BlockView): string {
+export function shareText(street: string | null | undefined, zip: string, v: BlockView, news: NewsItem[] = []): string {
   const where = street ? street.replace(/^\d+[A-Za-z]?\s+/, "") : zip;
-  const mine = v.street.slice(0, 3).map((i) => `${i.address}: ${i.label.toLowerCase()}`);
-  return [
-    `What's being built around ${where} right now, from the city's permits:`,
-    ...(mine.length ? mine : v.tally.slice(0, 3).map((t) => noun(t.kind, t.n))),
-  ].join("\n");
+  const mine = v.street.slice(0, 2).map((i) => `${i.address}: ${i.label.toLowerCase()}`);
+  // Lead with the news a neighbor would pass on, then their street.
+  const top = news.slice(0, 2).map(newsLine);
+  const lines = [...top, ...mine];
+  return [`What's going on around ${where}, from the city's records:`, ...(lines.length ? lines : v.tally.slice(0, 3).map((t) => noun(t.kind, t.n)))].join("\n");
+}
+
+/** One line of news for a post: "Good Samaritan parking garage (2333 Samaritan Dr): $37M in permits". */
+export function newsLine(n: NewsItem): string {
+  if (n.kind === "big") return `${n.title} at ${n.address}: ${money(n.value ?? 0)} in permits`;
+  return n.title;
 }
 
 /** Where "Thinking about one too?" goes: /find with the job it knows, or their own words for the rest. */

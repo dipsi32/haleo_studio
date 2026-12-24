@@ -59,7 +59,7 @@ describe("the page", () => {
   });
   it("writes the post for the thread", () => {
     expect(shareText("Lenora Ave", "95124", v)).toBe(
-      "What's being built around Lenora Ave right now, from the city's permits:\n5379 Lenora Ave: heat pump and ac\n5342 Lenora Ave: new water heater",
+      "What's going on around Lenora Ave, from the city's records:\n5379 Lenora Ave: heat pump and ac\n5342 Lenora Ave: new water heater",
     );
   });
   it("says how fresh each one is", () => {

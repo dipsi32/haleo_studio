@@ -504,8 +504,6 @@ html:has(.hl) { scroll-behavior: smooth; }
   font: inherit; font-weight: 600; font-size: 0.9375rem; min-height: 44px; padding: 0 8px;
 }
 .hl .house-another button:hover { color: var(--ink); }
-.hl .house-block { display: block; margin-top: 6px; color: var(--muted); font-weight: 600; font-size: 0.9375rem; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
-.hl .house-block:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .hl .reading-lines span { animation: none; opacity: 1; } }
 /* The address suggestions (useStreetSuggest) use Tailwind's border colours, which read
    --border as HSL; inside .hl it's a hex, so give them the page's own hairlines. */
