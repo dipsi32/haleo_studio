@@ -28,6 +28,10 @@ export type RequestInput = {
   record: string | null;
   /** Their record on Haleo (https://haleo.studio/contractors/<id>): proof the lead came through Haleo, and their way in. */
   profileUrl?: string | null;
+  /** Several jobs at once (the home history's job list): one line each, asked for together. */
+  list?: string[];
+  /** With a list: what else is happening at the house, so they see the size of it. */
+  also?: string | null;
 };
 
 const firstName = (name: string) => {
@@ -55,8 +59,12 @@ export function requestMessage(i: RequestInput): string {
     "",
     `Hi ${firstName(i.contractorName)},`,
     "",
-    `I found you on Haleo. San José's permit records show you've done work like this nearby. I'm planning ${what} at my home${where}.`,
+    i.list?.length
+      ? `I found you on Haleo. San José's permit records show you've done work like this nearby. I'd like a quote on ${i.list.length === 1 ? "this" : `these ${i.list.length} jobs`} at my home${where}, done together if you can:`
+      : `I found you on Haleo. San José's permit records show you've done work like this nearby. I'm planning ${what} at my home${where}.`,
   ];
+  if (i.list?.length) lines.push("", ...i.list.map((l) => `• ${l}`));
+  if (i.list?.length && i.also) lines.push("", i.also);
   const timing = TIMING.find((t) => t.id === i.timing);
   if (timing) lines.push("", timing.line);
   if (i.note.trim()) lines.push("", i.note.trim());
