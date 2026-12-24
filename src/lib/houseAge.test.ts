@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordRow } from "./homeRecord";
-import { ageHeadline, askFor, houseAge, proLine, prosFor } from "./houseAge";
+import { ageHeadline, askFor, houseAge, proLine, prosFor, tuneupFor } from "./houseAge";
 
 const row = (year: number, what: string, state: RecordRow["state"], description: string | null = null): RecordRow =>
   ({
@@ -34,13 +34,13 @@ describe("how old is everything", () => {
     expect(by["water-heater"].next).toMatch(/^Most last 8 to 12 years, so yours is past that/);
     expect(by.furnace).toMatchObject({ status: "ok", age: 10, noFinal: true });
     expect(by.roof).toMatchObject({ status: "ok", age: 2 });
-    expect(by.roof.next).toBe("Most last 20 to 30 years. Nothing to do for about 18 years.");
+    expect(by.roof.next).toBe("Most last 20 to 30 years. No replacing it for about 18 years.");
     expect(by.solar).toMatchObject({ status: "ok", age: 1 });
   });
 
   it("never calls a part with no permit fine", () => {
     expect(by.panel).toMatchObject({ status: "unknown", year: null, line: "No permit on file since 1956" });
-    expect(by.panel.next).toMatch(/can't say which/);
+    expect(by.panel.next).toMatch(/the file can't say/);
     // Optional parts with no permit (AC, battery) stay off the card.
     expect(by.cooling).toBeUndefined();
     expect(by.battery).toBeUndefined();
@@ -119,5 +119,41 @@ describe("reads the permit's own words for longer-lived kinds", () => {
   it("names the default's assumption when it applies", () => {
     const { parts } = houseAge([row(2010, "Plumbing", "finaled", "WATER HEATER")], NOW);
     expect(parts.find((p) => p.part.key === "water-heater")!.lifeNote).toBe("a tank water heater; tankless ones last longer");
+  });
+});
+
+describe("the service sticker", () => {
+  const solarAt = (year: number, desc: string) => houseAge([row(year, "Building and Electrical work", "finaled", desc)], NOW).parts.find((p) => p.part.key === "solar")!;
+
+  it("puts a solar cleaning in kWh and dollars, with the math shown", () => {
+    const a = solarAt(2015, "ROOF MOUNT 7.2 KW SOLAR");
+    expect(a.kw).toBe(7.2);
+    const t = tuneupFor(a)!;
+    // 7.2 × 1450 = 10,440 kWh; 3–5% = 313–522 kWh; × 40¢ = $125–$209.
+    expect(t.gain).toEqual({
+      big: "About 310–520 kWh a year back",
+      small: "Roughly $130–$210 a year at PG&E's ~40¢ a kWh",
+      math: "7.2 kW × about 1,450 kWh per kW a year in San José × 3–5% lost to a dry summer's dust",
+    });
+    expect(t.extra).toMatch(/about 6% less than new.*inverter/);
+  });
+
+  it("gives no dollar figure under the post-2023 export rules, and no numbers without a size", () => {
+    expect(tuneupFor(solarAt(2024, "ROOF MOUNT 5 KW SOLAR"))!.gain!.small).toBeNull();
+    expect(tuneupFor(solarAt(2024, "SOLAR PANELS"))!.gain).toBeNull();
+  });
+
+  it("warns that flushing a very old tank can stir up a leak", () => {
+    const { parts } = houseAge([row(2008, "Plumbing", "finaled", "WATER HEATER")], NOW);
+    expect(tuneupFor(parts.find((p) => p.part.key === "water-heater")!)!.extra).toMatch(/stir up a leak/);
+  });
+
+  it("has a sticker for every part, and life left only where we can date it", () => {
+    const { parts } = houseAge(ROWS, NOW);
+    for (const a of parts) expect(tuneupFor(a)).not.toBeNull();
+    const by = Object.fromEntries(parts.map((p) => [p.part.key, p]));
+    expect(by.panel.left).toBeNull();
+    expect(by["water-heater"].left).toBe(0);
+    expect(by.roof.left).toBeCloseTo(1 - 2 / 30);
   });
 });

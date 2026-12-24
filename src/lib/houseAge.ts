@@ -56,7 +56,7 @@ export const PARTS: Part[] = [
     trade: "roofer",
     pros: "roofers",
     kinds: ["Roof"],
-    check: "From the street: curling or missing shingles, or grit in the gutters, mean it's wearing out.",
+    check: "Curling or missing shingles, seen from the street, mean it's wearing out.",
     ask: "Replace or repair my roof",
     job: "roof",
     match: (p) => p === "reroof",
@@ -70,7 +70,7 @@ export const PARTS: Part[] = [
     trade: "plumber",
     pros: "plumbers who've done water heaters",
     kinds: ["Water heater"],
-    check: "The install date is on the sticker on the side of the tank.",
+    check: "The date's on a sticker on the tank.",
     ask: "Replace my water heater",
     job: "other",
     match: (p) => p === "water heater",
@@ -83,7 +83,7 @@ export const PARTS: Part[] = [
     trade: "HVAC contractor",
     pros: "HVAC contractors",
     kinds: ["Heating and cooling"],
-    check: "The date is on the label inside the furnace door, usually in the garage, attic or a hall closet.",
+    check: "The date's on a label inside the furnace door.",
     ask: "Replace my furnace",
     job: "other",
     match: (p) => /^new furnace/.test(p),
@@ -109,7 +109,7 @@ export const PARTS: Part[] = [
     trade: "electrician",
     pros: "electricians",
     kinds: ["EV charger or panel", "Electrical"],
-    check: "Open the panel door. Some older brands, like Federal Pacific and Zinsco, are worth an electrician's look.",
+    check: "Older brands like Federal Pacific and Zinsco are worth an electrician's look.",
     ask: "Upgrade my electrical panel",
     job: "other",
     match: (p) => p === "electrical panel or service" || p === "EV charger and electrical service",
@@ -150,6 +150,12 @@ function lifeOf(part: Part, r: RecordRow): [number, number] | null {
   return null;
 }
 
+const kwOf = (phrase: string | null): number | null => {
+  const m = phrase?.match(/(\d+(?:\.\d+)?)\s*kW/i);
+  const n = m ? Number(m[1]) : NaN;
+  return n > 0 && n < 100 ? n : null;
+};
+
 /** past: older than its typical life. due: inside the range, its last stretch. ok: plenty left. unknown: no permit to date it by. */
 export type Status = "past" | "due" | "ok" | "unknown";
 
@@ -172,6 +178,10 @@ export type Aged = {
   line: string;
   /** What to do, or why not to worry. */
   next: string;
+  /** Life left, 0 to 1, against the top of the typical range. Null when we can't date it. */
+  left: number | null;
+  /** A solar system's size, when the permit names it ("7.2 kW rooftop solar"). */
+  kw: number | null;
 };
 
 const ORDER: Status[] = ["past", "due", "unknown", "ok"];
@@ -210,11 +220,13 @@ export function houseAge(rows: RecordRow[], now = new Date()): { parts: Aged[]; 
         permit: null,
         noFinal: false,
         what: null,
+        left: null,
+        kw: null,
         line: since ? `No permit on file since ${since}` : "No permit on file",
         next:
           part.key === "water-heater"
-            ? `Water heaters are often swapped without a permit, so yours may be newer than the file shows. ${part.check}`
-            : `It may have been replaced without a permit, or never. The city's file can't say which. ${part.check}`,
+            ? `Often swapped without a permit, so it may be newer than the file shows. ${part.check}`
+            : `Maybe replaced without a permit, maybe never: the file can't say. ${part.check}`,
       });
       continue;
     }
@@ -229,9 +241,9 @@ export function houseAge(rows: RecordRow[], now = new Date()): { parts: Aged[]; 
         ? `${typical}, so yours is past that. Plan for it now, on your schedule, not on the day it fails.`
         : status === "due"
           ? `${typical}. Worth getting a quote now, so you're choosing, not scrambling.`
-          : `${typical}. Nothing to do for about ${yrs(lo - age)}.`;
+          : `${typical}. No replacing it for about ${yrs(lo - age)}.`;
     const what = scopeParts(r).find((p) => part.match(p.phrase))?.phrase ?? null;
-    parts.push({ part, life: [lo, hi], lifeNote: special ? null : part.lifeNote ?? null, status, year: r.year, age, permit: r.permit, noFinal: isLoose(r), what: what && what.toLowerCase() !== part.name.toLowerCase() ? what : null, line, next });
+    parts.push({ part, life: [lo, hi], lifeNote: special ? null : part.lifeNote ?? null, status, year: r.year, age, permit: r.permit, noFinal: isLoose(r), what: what && what.toLowerCase() !== part.name.toLowerCase() ? what : null, line, next, left: Math.max(0, Math.min(1, 1 - age / hi)), kw: kwOf(what) });
   }
   parts.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || (b.age ?? -1) - (a.age ?? -1));
   return { parts, since, attention: parts.filter((p) => p.status === "past" || p.status === "due").length };
@@ -269,3 +281,126 @@ export function proLine(c: ProjectCrew, part: Part, zip: string): string {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/* ── The service sticker: the one tune-up worth doing, whatever the age ──────────────────
+   Like the oil-change sticker on a windshield: what, and when. Where a payoff can be put in
+   numbers, the numbers come with their math and their source, and say "about". */
+
+export type Tuneup = {
+  /** "Clean the panels" */
+  title: string;
+  /** "Once a year, after the dry season" */
+  when: string;
+  /** Why it pays, in plain words. */
+  why: string;
+  /** The payoff, when it can be put in numbers. */
+  gain: { big: string; small: string | null; math: string } | null;
+  /** One more true thing worth knowing, when there is one. */
+  extra: string | null;
+  /** Where the numbers or the advice come from. */
+  source: string;
+};
+
+/** About how much a kW of rooftop solar makes in a year in San José (kWh). Conservative for a real roof. */
+export const SJ_KWH_PER_KW = 1450;
+/** What a dry California summer's dust typically costs a panel, low to high. */
+export const SOILING: [number, number] = [0.03, 0.05];
+/** PG&E's residential rate, roughly, in dollars per kWh. Exports under the post-2023 rules earn far less. */
+export const PGE_RATE = 0.4;
+/** How fast panels fade with age, per year (NREL's long-run median). */
+export const FADE = 0.005;
+
+const round10 = (n: number) => Math.round(n / 10) * 10;
+const num = (n: number) => round10(n).toLocaleString("en-US");
+
+export function tuneupFor(a: Aged): Tuneup | null {
+  switch (a.part.key) {
+    case "solar": {
+      let gain: Tuneup["gain"] = null;
+      if (a.kw) {
+        const made = a.kw * SJ_KWH_PER_KW;
+        const [lo, hi] = SOILING.map((f) => made * f);
+        // Before the 2023 rules, exported power was credited at about the retail rate; after, far less, so no dollar figure.
+        const retail = a.year !== null && a.year < 2023;
+        gain = {
+          big: `About ${num(lo)}–${num(hi)} kWh a year back`,
+          small: retail ? `Roughly $${num(lo * PGE_RATE)}–$${num(hi * PGE_RATE)} a year at PG&E's ~40¢ a kWh` : null,
+          math: `${a.kw} kW × about ${SJ_KWH_PER_KW.toLocaleString("en-US")} kWh per kW a year in San José × 3–5% lost to a dry summer's dust`,
+        };
+      }
+      const faded = a.age !== null && a.age >= 3 ? Math.round(a.age * FADE * 100) : 0;
+      return {
+        title: "Clean the panels",
+        when: "Once a year, after the dry season",
+        why: "Dust, pollen and bird droppings build up over a rainless summer and block light. It's roof work, so most people hire it out.",
+        gain,
+        extra:
+          a.age !== null && a.age >= 10
+            ? `Panels also fade about half a percent a year, so yours make about ${faded}% less than new; cleaning can't fix that part. At ${a.age} years, have the inverter checked too: it usually wears out well before the panels.`
+            : faded
+              ? `Panels also fade about half a percent a year, so yours make about ${faded}% less than new. Cleaning fixes the dust, not that part.`
+              : null,
+        source: "Our estimate, from typical San José sun, California studies of dust on panels, and NREL's research on how panels age",
+      };
+    }
+    case "water-heater":
+      return {
+        title: "Flush the tank",
+        when: "Once a year",
+        why: "Sediment settles at the bottom and the burner has to heat through it, so it works harder and wears out sooner.",
+        gain: null,
+        extra:
+          a.status === "past"
+            ? "On a tank this old, a flush can stir up a leak. Ask a plumber whether it's worth it, or time to replace."
+            : "Water heating is about a fifth of a home's energy use, so a tank that works harder shows up on the bill.",
+        source: "U.S. Department of Energy",
+      };
+    case "cooling":
+      return {
+        title: "Swap the filter, book a tune-up",
+        when: "Filter every 1–3 months, tune-up every spring",
+        why: "A clogged filter makes the system push air through a wall of dust.",
+        gain: { big: "5–15% less energy", small: "from a clean filter alone", math: "The U.S. Department of Energy's figure for replacing a dirty, clogged air conditioner filter" },
+        extra: null,
+        source: "U.S. Department of Energy",
+      };
+    case "furnace":
+      return {
+        title: "Swap the filter, book a tune-up",
+        when: "Filter every 1–3 months, tune-up every fall",
+        why: "A clogged filter makes the blower work harder. A tune-up also checks the burner and the carbon monoxide safety parts before the cold sets in.",
+        gain: null,
+        extra: null,
+        source: "U.S. Department of Energy",
+      };
+    case "roof":
+      return {
+        title: "Clear the gutters, check the flashing",
+        when: "Every fall, before the rains",
+        why: "Clogged gutters back water up under the roof's edge, and the metal around vents and chimneys is where small leaks start.",
+        gain: null,
+        extra: null,
+        source: "Our inference",
+      };
+    case "panel":
+      return {
+        title: "Check it has room for what's next",
+        when: "Before an EV charger, heat pump or induction stove",
+        why: "An electrician's load calculation tells you whether your panel can take it, or needs an upgrade first. Better to know before you buy the car.",
+        gain: null,
+        extra: null,
+        source: "Our inference",
+      };
+    case "battery":
+      return {
+        title: "Check how much it still holds",
+        when: "Once a year, in its app",
+        why: "Batteries slowly lose capacity. Most warranties promise a set share for about 10 years, so if yours has slipped below it, the warranty may cover it.",
+        gain: null,
+        extra: null,
+        source: "Our inference",
+      };
+    default:
+      return null;
+  }
+}
