@@ -243,3 +243,186 @@ export function buildFeed(active: FeedRow[], inspecting: FeedRow[], zip: string)
   }
   return [...byPermit.values()].sort((a, b) => (b.issued ?? "").localeCompare(a.issued ?? "") || a.address.localeCompare(b.address));
 }
+
+// ───── The talk of the ZIP: the news a neighbor would actually pass on ─────
+// From the same building feeds (the biggest projects by the value on the permit)
+// and the city's planning permits (what's being proposed: developments, lot splits,
+// rezonings, restaurant or bar license checks, new signs, trees coming down).
+// Still no people: owner, applicant and staff fields are never read.
+
+export type NewsKind = "big" | "development" | "lots" | "rezoning" | "restaurant" | "sign" | "trees";
+export type NewsItem = {
+  kind: NewsKind;
+  /** "Good Samaritan parking garage" or "Something new is planned at 14200 Union Ave". */
+  title: string;
+  /** One plain sentence on what it is. */
+  detail: string;
+  /** "2333 Samaritan Dr", or null for a ZIP-wide tally (trees). */
+  address: string | null;
+  /** ISO date of the newest permit behind it. */
+  date: string | null;
+  /** Dollars on the permit(s), for "big". */
+  value?: number;
+};
+
+export type PlanningRow = {
+  gx_location?: string | null;
+  FOLDERNUMBER?: string | null;
+  FOLDERDESCRIPTION?: string | null;
+  SUBDESCRIPTION?: string | null;
+  WORKDESCRIPTION?: string | null;
+  ISSUEDATE?: string | null;
+};
+export type BigRow = FeedRow & { PERMITVALUATION?: string | number | null };
+
+/** "$37M", "$1.8M", "$850K". */
+export function money(n: number): string {
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "")}M`;
+  if (n >= 1e3) return `$${Math.round(n / 1e3)}K`;
+  return `$${Math.round(n)}`;
+}
+
+const PLAIN_WORDS = new Set([
+  "parking", "garage", "concrete", "tanks", "and", "solar", "panel", "panels", "demo", "rebuild", "new", "construction", "addition",
+  "alteration", "canopies", "at", "lot", "tenant", "improvement", "for", "space", "remodel", "building", "office", "medical", "retail",
+  "the", "of", "pv", "interior", "exterior", "shell", "core",
+]);
+
+/** "GOOD SAMARITAN (BEPM 80%) BALANCE-TO-COMPLETE PARKING GARAGE" → "Good Samaritan parking garage". */
+export function projectTitle(name: string): string | null {
+  const t = name
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(BALANCE[- ]TO[- ]COMPLETE|FOUNDATION ONLY|PHASE \d+|SFR|RESIDENCE|NEW SPEC SPACE)\b/gi, " ")
+    .replace(/^\s*\d+\s+[A-Z]+(\s+(AV|AVE|ST|DR|WY|WAY|RD|LN|CT|BL|BLVD|PL))?\b/i, " ")
+    .replace(/\//g, " and ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t.length < 4) return null;
+  // Keep a business name's capitals ("Good Samaritan", "McDonald's"), plain words lower-case.
+  let business = true;
+  return t
+    .toLowerCase()
+    .split(" ")
+    .map((w) => {
+      if (PLAIN_WORDS.has(w.replace(/[^a-z]/g, ""))) business = false;
+      if (business) return w === "mcdonald's" ? "McDonald's" : w === "sj" ? "San José" : w.charAt(0).toUpperCase() + w.slice(1);
+      if (w === "demo") return "teardown";
+      if (w === "pv") return "solar";
+      return w;
+    })
+    .join(" ");
+}
+
+const isHomeRow = (r: FeedRow) => !r.SUBTYPEDESCRIPTION || HOMES.test(r.SUBTYPEDESCRIPTION);
+
+/** The biggest projects underway, by the value on their permits, one per address. */
+export function bigProjects(rows: BigRow[], zip: string, min = 500_000, take = 3): NewsItem[] {
+  const by = new Map<string, { value: number; top: BigRow; topValue: number; date: string | null; address: string }>();
+  for (const r of rows) {
+    const work = (r.WORKDESCRIPTION ?? "").trim();
+    const name = (r.FOLDERNAME ?? "").trim();
+    if (NOT_SHOWN.test(name) || NOT_SHOWN.test(work) || r.FINALDATE) continue;
+    const place = placeOf(r.gx_location ?? "");
+    const v = Number(r.PERMITVALUATION ?? 0);
+    if (!place || place.zip !== zip || !Number.isFinite(v) || v <= 0) continue;
+    const key = place.address.replace(/ #\w+$/, "");
+    const cur = by.get(key) ?? { value: 0, top: r, topValue: 0, date: null, address: key };
+    // The active and under-inspection feeds can both carry one permit: count it once.
+    const id = r.FOLDERNUMBER ?? "";
+    if (id && (cur as { ids?: Set<string> }).ids?.has(id)) continue;
+    ((cur as { ids?: Set<string> }).ids ??= new Set()).add(id);
+    cur.value += v;
+    if (v > cur.topValue) {
+      cur.top = r;
+      cur.topValue = v;
+    }
+    const d = isoDate(r.ISSUEDATE);
+    if (d && (!cur.date || d > cur.date)) cur.date = d;
+    by.set(key, cur);
+  }
+  return [...by.values()]
+    .filter((p) => p.value >= min)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, take)
+    .map((p) => {
+      const home = isHomeRow(p.top);
+      const named = projectTitle(p.top.FOLDERNAME ?? "");
+      const sub = (p.top.SUBTYPEDESCRIPTION ?? "").trim().toLowerCase();
+      // No business name in the title: say what the building is instead ("New apartment building").
+      const title = home
+        ? kindOf(p.top.FOLDERNAME ?? "", p.top.WORKDESCRIPTION ?? "").label
+        : named && /^[A-Z]/.test(named)
+          ? named
+          : /new construction/i.test(p.top.WORKDESCRIPTION ?? "") && sub
+            ? `New ${sub} building`
+            : named
+              ? named.charAt(0).toUpperCase() + named.slice(1)
+              : "A big project";
+      return {
+        kind: "big" as const,
+        title,
+        detail: `The permits here add up to ${money(p.value)}, by the city's figures.`,
+        address: p.address,
+        date: p.date,
+        value: p.value,
+      };
+    });
+}
+
+/** What's being proposed, from the city's planning permits. Trees become one tally. */
+export function planningNews(rows: PlanningRow[], zip: string): NewsItem[] {
+  const out: NewsItem[] = [];
+  let trees = 0;
+  let healthy = 0;
+  let treeDate: string | null = null;
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const place = placeOf(r.gx_location ?? "");
+    if (!place || place.zip !== zip) continue;
+    const folder = (r.FOLDERDESCRIPTION ?? "").trim();
+    const sub = (r.SUBDESCRIPTION ?? "").trim();
+    const work = (r.WORKDESCRIPTION ?? "").trim();
+    const date = isoDate(r.ISSUEDATE);
+    const address = place.address.replace(/^0 /, "");
+    const add = (kind: NewsKind, title: string, detail: string) => {
+      const k = `${kind}|${address}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push({ kind, title, detail, address, date });
+    };
+    if (/^tree removal/i.test(folder)) {
+      trees++;
+      if (/live/i.test(sub)) healthy++;
+      if (date && (!treeDate || date > treeDate)) treeDate = date;
+    } else if (/^development permit/i.test(folder)) {
+      const what = /mixed/i.test(work) ? "a mixed-use project" : /non-residential/i.test(work) ? "a commercial project" : /residential|single family/i.test(work) ? "new housing" : "a project";
+      const how = /conditional use|special use/i.test(sub) ? "asked the city to allow a new use" : "filed plans with the city";
+      add("development", `Something new is planned at ${address}`, `The owner ${how}: ${what}.`);
+    } else if (/^subdivision/i.test(folder) && /tentative map|parcel map/i.test(sub)) {
+      add("lots", `A lot may be split at ${address}`, "A map to divide the land into new lots was filed with the city.");
+    } else if (/zoning/i.test(folder) && /pd zoning|rezon/i.test(sub)) {
+      add("rezoning", `A rezoning is proposed at ${address}`, "The owner asked the city to change what can be built there.");
+    } else if (/abc license/i.test(sub) && /restaurant|bar|consumption/i.test(work)) {
+      add("restaurant", `A restaurant or bar may be coming to ${address}`, "Someone asked the city to confirm the spot for a liquor license.");
+    } else if (/sign permit/i.test(sub)) {
+      add("sign", `A new sign is going up at ${address}`, "Often the first sign of a new business.");
+    }
+  }
+  if (trees > 0)
+    out.push({
+      kind: "trees",
+      title: `${trees} tree${trees === 1 ? "" : "s"} cleared to come down in ${zip}`,
+      detail: healthy ? `${healthy} of them healthy, the rest dead or unsuitable, by the city's permits this season.` : "All dead or unsuitable, by the city's permits this season.",
+      address: null,
+      date: treeDate,
+    });
+  return out;
+}
+
+const NEWS_ORDER: NewsKind[] = ["development", "rezoning", "lots", "restaurant", "big", "trees", "sign"];
+/** The top of the page: proposals first, then the biggest jobs, trees, signs. */
+export function buildNews(building: BigRow[], planning: PlanningRow[], zip: string, take = 6): NewsItem[] {
+  return [...planningNews(planning, zip), ...bigProjects(building, zip)]
+    .sort((a, b) => NEWS_ORDER.indexOf(a.kind) - NEWS_ORDER.indexOf(b.kind) || (b.value ?? 0) - (a.value ?? 0) || (b.date ?? "").localeCompare(a.date ?? ""))
+    .slice(0, take);
+}

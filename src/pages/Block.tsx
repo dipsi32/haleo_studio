@@ -25,6 +25,14 @@ import {
   Warehouse,
   Wrench,
   Zap,
+  Building2,
+  Landmark,
+  Grid2x2,
+  UtensilsCrossed,
+  Construction,
+  TreeDeciduous,
+  Signpost,
+  MapPin,
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,7 +44,7 @@ import { isSanJoseZip, looksLikeStreet, houseUrl } from "@/lib/houseLookup";
 import { splitAddress } from "@/lib/landingCopy";
 import { findUrl } from "@/lib/findFlow";
 import { projectAskUrl } from "@/lib/projectScope";
-import { BLOCK_NAME, blockUrl, findFor, freshness, headline, noun, shareText, viewOf, type BlockItem, type BlockKind } from "@/lib/blockFeed";
+import { BLOCK_NAME, blockUrl, findFor, freshness, headline, noun, shareText, viewOf, type BlockItem, type BlockKind, type NewsItem, type NewsKind } from "@/lib/blockFeed";
 import "@/components/home/landing.css";
 import "@/components/block/block.css";
 
@@ -97,6 +105,7 @@ export default function Block() {
   }, [zip, navigate]);
 
   const [items, setItems] = useState<BlockItem[] | null>(null);
+  const [news, setNews] = useState<NewsItem[]>([]);
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -110,6 +119,7 @@ export default function Block() {
         if (!alive) return;
         if (error || !data?.ok) return setFailed(true);
         setItems(data.items as BlockItem[]);
+        setNews((data.news as NewsItem[] | undefined) ?? []);
         setFetchedAt(data.fetchedAt ?? null);
       })
       .catch(() => alive && setFailed(true));
@@ -130,7 +140,7 @@ export default function Block() {
   const share = async () => {
     if (!view) return;
     const url = `${window.location.origin}${blockUrl(street, zip, "share")}`;
-    const text = shareText(street, zip, view);
+    const text = shareText(street, zip, view, news);
     try {
       if (navigator.share) {
         await navigator.share({ title: `${BLOCK_NAME} · ${street || zip}`, text, url });
@@ -172,9 +182,13 @@ export default function Block() {
           {BLOCK_NAME} · San José {zip}
         </p>
         <h1 className="blk-h">
-          What's being built <em>around {street || zip}.</em>
+          What's going on <em>around {street || zip}.</em>
         </h1>
-        <p className="blk-sub">From the city's permits, in plain words. New ones show up as the city files them.</p>
+        <p className="blk-sub">From the city's permits and planning files, in plain words. New ones show up as the city files them.</p>
+        <StreetSwitch zip={zip} street={street} onGo={(s, z) => {
+          if (looksLikeStreet(s)) setHome(s);
+          navigate(blockUrl(s, z));
+        }} />
 
         {!items && !failed && (
           <div className="blk-loading" aria-live="polite">
@@ -193,6 +207,17 @@ export default function Block() {
 
         {view && (
           <>
+            {news.length > 0 && (
+              <section className="blk-news" aria-label={`The talk of ${zip}`}>
+                <h2>The talk of {zip}</h2>
+                <div className="blk-news-list">
+                  {news.map((n, i) => (
+                    <NewsCard key={`${n.kind}-${n.address ?? i}`} n={n} />
+                  ))}
+                </div>
+              </section>
+            )}
+
             <section className="blk-era" aria-label={`What ${zip} is building`}>
               <p className="blk-era-h">{headline(zip, view)}</p>
               <div className="blk-chips" role="group" aria-label="Show one kind">
@@ -376,7 +401,7 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
         <div className="house-ask">
           <p className="eyebrow">{BLOCK_NAME} · San José</p>
           <h1>
-            What's being built <em>around you?</em>
+            What's going on <em>around you?</em>
           </h1>
           <p className="hero-sub">That dumpster down the street, the scaffolding on the corner, the crew that starts at 7: the city's permits know. Free, every day.</p>
           <form className="lookup" noValidate onSubmit={submit}>
@@ -386,6 +411,7 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
                 className={nudge ? "nudge w-full" : "w-full"}
                 type="text"
                 autoComplete="off"
+                enterKeyHint="go"
                 placeholder="5343 Lenora Ave, 95124"
                 aria-label="Your address, or a ZIP"
                 value={value}
@@ -408,5 +434,109 @@ function BlockAsk({ onGo }: { onGo: (street: string, zip: string) => void }) {
         </div>
       </main>
     </div>
+  );
+}
+
+const NEWS_ICON: Record<NewsKind, LucideIcon> = {
+  development: Building2,
+  rezoning: Landmark,
+  lots: Grid2x2,
+  restaurant: UtensilsCrossed,
+  big: Construction,
+  trees: TreeDeciduous,
+  sign: Signpost,
+};
+
+/** One piece of news: what, where, when. Every line is the city's record. */
+function NewsCard({ n }: { n: NewsItem }) {
+  const Icon = NEWS_ICON[n.kind];
+  const when = n.date ? freshness(n.date).replace(/^issued /, n.kind === "trees" ? "latest permit " : "filed ") : null;
+  return (
+    <article className={`blk-news-card n-${n.kind}`}>
+      <span className="blk-news-ico" aria-hidden>
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="blk-news-t">{n.title}</p>
+        <p className="blk-news-d">{n.detail}</p>
+        <p className="blk-news-m">
+          {n.kind === "big" && n.address ? `${n.address} · ` : ""}
+          {when}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/** Not their street? One small box, right under the headline. */
+function StreetSwitch({ zip, street, onGo }: { zip: string; street: string; onGo: (street: string, zip: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const [nudge, setNudge] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const go = (s: string, z: string) => {
+    if (!isSanJoseZip(z)) return setNudge("Add a San José ZIP, like Lenora Ave, 95124, or just 95124.");
+    try {
+      localStorage.setItem(SAVED, JSON.stringify({ street: s, zip: z }));
+    } catch {
+      /* private window */
+    }
+    setOpen(false);
+    setValue("");
+    onGo(s, z);
+  };
+  const suggest = useStreetSuggest(
+    value,
+    (a) => {
+      setValue(a.zip ? `${a.street}, ${a.zip}` : a.street);
+      if (a.zip) go(a.street, a.zip);
+      else input.current?.focus();
+    },
+    "block_switch",
+  );
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
+  if (!open)
+    return (
+      <button type="button" className="blk-switch" onClick={() => setOpen(true)}>
+        <MapPin className="h-4 w-4" aria-hidden /> {street ? "Not your street? Show mine" : "Put my street first"}
+      </button>
+    );
+  return (
+    <form
+      className="blk-switch-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const v = value.trim();
+        if (/^\d{5}$/.test(v)) return go("", v);
+        const { street: s, zip: z } = splitAddress(v);
+        // A street with no ZIP: keep this ZIP.
+        go(s || v, z || zip);
+      }}
+    >
+      <div className="sugg">
+        <input
+          ref={input}
+          type="text"
+          enterKeyHint="go"
+          autoComplete="off"
+          placeholder={`Your street, ${zip}`}
+          aria-label="Your street, or a ZIP"
+          value={value}
+          {...suggest.inputProps}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setNudge(null);
+          }}
+        />
+        {suggest.list}
+      </div>
+      <button className="btn" type="submit">
+        Show <span className="arr">→</span>
+      </button>
+      {nudge && <p className="nudge-line">{nudge}</p>}
+    </form>
   );
 }
