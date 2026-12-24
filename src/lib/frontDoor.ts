@@ -24,6 +24,7 @@ export const RESERVED_HANDLES = new Set([
   "i", "login", "pro", "proposal", "reset-password", "roast", "share", "house", "shortlist", "find", "waitlist",
   "about", "api", "app", "blog", "help", "privacy", "settings", "terms", "haleo", "www",
   "wrapped", "quake-ready", "permit-check", "sample-briefing", "watch", "next", "certificate", "cities",
+  "block", "realtor", "realtors", "gift",
 ]);
 
 export type HandleCheck = { ok: true; handle: string } | { ok: false; why: string };

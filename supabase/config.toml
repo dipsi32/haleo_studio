@@ -45,6 +45,10 @@ verify_jwt = false
 [functions.city-record]
 verify_jwt = false
 
+# Around the Block: public permit records for a ZIP, with no people in them.
+[functions.block-feed]
+verify_jwt = false
+
 # The address box's suggestions: public addresses, asked before anyone signs in.
 [functions.address-suggest]
 verify_jwt = false

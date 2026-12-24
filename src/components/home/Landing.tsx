@@ -96,6 +96,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
             <li className="hide-m"><a href="#story">The $4.99 story</a></li>
             <li className="hide-m"><a href="#kit">The $49 kit</a></li>
             <li className="hide-m"><a href="#faq">Fair questions</a></li>
+            <li><Link to="/block" onClick={() => track("block_doorway_clicked", { door: "home_nav" })}>Around the block</Link></li>
             <li><Link className="signin" to="/login">Sign in</Link></li>
           </ul>
         </div>
@@ -380,7 +381,9 @@ export default function Landing({ onHire }: { onHire: () => void }) {
               <li><a href="#story">The $4.99 story</a></li>
               <li><a href="#kit">The $49 kit</a></li>
               <li><a href="#faq">Fair questions</a></li>
+              <li><Link to="/block">Around the block</Link></li>
               <li><Link to="/pro">For contractors</Link></li>
+              <li><Link to="/realtor">For realtors</Link></li>
               <li><Link to="/next">Not in San José?</Link></li>
               <li><Link to="/login">Sign in</Link></li>
             </ul>
