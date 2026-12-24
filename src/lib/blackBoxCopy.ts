@@ -24,15 +24,17 @@ export const HOUSE_PAGE = {
 export const PAYWALL = {
   button: "Get the whole history (PDF)",
   price: "$4.99",
-  terms: "once. not a subscription.",
+  /** The regular price, struck through: $4.99 is a limited-time promo. */
+  was: "$10.99",
+  terms: "per home · limited-time promo",
   sample: "see a sample first",
   signInTitle: "First, save it to you.",
-  signInSub: "So you can open it again anytime. Then the payment, one step.",
+  signInSub: "So it's kept in your Haleo account, to open again anytime. Then the payment, one step.",
   google: "Continue with Google",
   email: "Use email instead",
   emailOnly: "Continue with email",
   owned: "Open your home's history",
-  ownedSub: "It's yours. Every permit, inspection and city scan, ready to download.",
+  ownedSub: "It's yours, kept in your Haleo account. Every permit, inspection and city scan, ready to download.",
 };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

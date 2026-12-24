@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_LANDING_COPY, DOCK, FAQ, KIT, OFFER, OFFER_COPY, SAMPLE, STORY_PRICE, houseLink, splitAddress } from "./landingCopy";
+import { ALL_LANDING_COPY, DOCK, FAQ, HOW, KIT, LANDING_HERO, OFFER, OFFER_COPY, SAMPLE, STORY_LIST_PRICE, STORY_PRICE, houseLink, splitAddress } from "./landingCopy";
 
 const all = ALL_LANDING_COPY.join("\n");
 
@@ -34,10 +34,24 @@ describe("landing copy", () => {
     expect(OFFER_COPY.join(" ")).not.toMatch(/—|–| - /);
   });
 
+  it("says the $4.99 is per home, a promo cut from $10.99", () => {
+    const priced = [LANDING_HERO.terms, OFFER.aside, HOW.steps[1].title].join(" ");
+    expect(priced).not.toMatch(/\bonce\b/);
+    expect(LANDING_HERO.terms).toBe(`${STORY_PRICE} per home`);
+    expect(OFFER.aside).toMatch(/per home/);
+    expect(HOW.steps[1].body).toContain(STORY_LIST_PRICE);
+    expect(OFFER.receipt.map(([k]) => k)).toContain("regular price");
+  });
+
   it("sells the story at $4.99 and only there", () => {
     expect(OFFER.cta).toContain(STORY_PRICE);
     expect(DOCK.button).toBe(`Get it — ${STORY_PRICE}`);
     expect(KIT.button).toBe("Help me hire");
+  });
+
+  it("never claims to find work done without a permit", () => {
+    // The city's file only holds permits that were filed; unpermitted work isn't in it.
+    expect(all).not.toMatch(/no permit|unpermitted|without a permit|nobody pulled/i);
   });
 
   it("labels the sample as made up", () => {

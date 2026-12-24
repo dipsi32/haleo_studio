@@ -11,10 +11,11 @@ export type BillingRole = "homeowner" | "realtor" | "contractor";
  * Stripe prices are found by lookup key, set once in the dashboard (docs/billing.md).
  * `cents` is for showing the price in the app; Stripe's price is what's charged.
  */
-export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole; mode: "payment" | "subscription"; label: string; cents: number }> = {
+export const CATALOG: Record<BillingKind, { lookupKey: string; role: BillingRole; mode: "payment" | "subscription"; label: string; cents: number; listCents?: number }> = {
   // $4.99: a new lookup key on purpose, so checkout fails loudly until the $4.99 price exists in Stripe,
   // rather than charging the old $19 while the app says $4.99 (docs/billing.md).
-  home: { lookupKey: "haleo_homeowner_home_history_499", role: "homeowner", mode: "payment", label: "Your home's history", cents: 499 },
+  // Per home: each address looked up is its own $4.99. listCents is the regular price the promo is cut from, shown struck through.
+  home: { lookupKey: "haleo_homeowner_home_history_499", role: "homeowner", mode: "payment", label: "Your home's history", cents: 499, listCents: 1099 },
   realtor: { lookupKey: "haleo_realtor_sub_monthly_99", role: "realtor", mode: "subscription", label: "Realtor Pro Subscription", cents: 9900 },
   lead: { lookupKey: "haleo_contractor_remodel_lead_199", role: "contractor", mode: "payment", label: "Contractor Remodel Lead", cents: 19900 },
   // /find: we reach the contractors, line up their bids, unlock the home's history (docs/concierge.md).

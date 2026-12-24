@@ -248,3 +248,68 @@
 .hl .tg .tg-now, .hl .tg .tg-plan { padding: clamp(22px, 4vw, 34px); }
 .hl .tg .tg-zone { padding-top: 12px; }
 .hl .tg-file { padding: 0 !important; }
+
+/* The history's PDF frame (HouseHistory.tsx). On screen it's invisible; in print its header and
+   footer repeat on every page, and its padding is the page margin (the @page margin is 0, so the
+   browser prints no URL or date of its own). */
+.hl .print-frame, .hl .print-frame > tbody, .hl .print-frame > tbody > tr, .hl .print-frame > tbody > tr > td { display: block; width: 100%; }
+.hl .print-frame > thead, .hl .print-frame > tfoot { display: none; }
+@media print {
+  .hl .print-frame { display: table; width: 100%; border-collapse: collapse; }
+  .hl .print-frame > thead { display: table-header-group; }
+  .hl .print-frame > tfoot { display: table-footer-group; }
+  .hl .print-frame > tbody { display: table-row-group; }
+  .hl .print-frame > tbody > tr, .hl .print-frame > thead > tr, .hl .print-frame > tfoot > tr { display: table-row; }
+  .hl .print-frame > tbody > tr > td, .hl .print-frame > thead > tr > td, .hl .print-frame > tfoot > tr > td { display: table-cell; padding: 0 0.55in; }
+  .hl .print-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 0.4in 0 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 9pt; color: var(--muted);
+  }
+  .hl .print-head .wordmark { font-size: 16pt; }
+  .hl .print-foot {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 10px 0 0.4in; margin-top: 14px; border-top: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 8pt; color: var(--muted);
+  }
+}
+
+/* ── The house, in a few sentences (HomeStory.tsx) ─────────────────────────── */
+.hl section.hs { margin-top: 18px; padding: 0; }
+.hl .hs + .tg { margin-top: 24px; }
+.hl .hs-sky { position: relative; margin: 0 0 18px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: var(--cream); aspect-ratio: 5 / 3; max-height: 340px; width: 100%; }
+.hl .hs-sky img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) contrast(1.04); }
+.hl .hs-pin { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--amber); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(214,146,38,0.28), 0 4px 10px rgba(0,0,0,0.35); }
+.hl .hs-sky figcaption { position: absolute; right: 10px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.86); font-family: var(--font-mono); font-size: 0.6875rem; color: var(--muted); }
+.hl .hs h2 { font-size: clamp(1.5rem, 3.8vw, 2.05rem); line-height: 1.18; }
+.hl .hs > p { margin-top: 10px; font-size: 1.0625rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.hl .hs > p.hs-src { font-size: 0.8125rem; color: var(--muted); margin-top: 12px; }
+@media print { .hl .hs-sky { max-height: 3.2in; } }
+
+/* ── Why they're here, first; then what to do, in order ─────────────────────── */
+.hl .tg-ask-q { font-family: var(--font-display); font-size: clamp(1.3rem, 3.2vw, 1.6rem); font-weight: 550; line-height: 1.2; }
+.hl .tg-ask-sub { margin-top: 4px; color: var(--muted); font-size: 0.9375rem; }
+.hl .tg-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+@media (max-width: 560px) { .hl .tg-choices { grid-template-columns: 1fr; } }
+.hl .tg-choice {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+  min-height: 64px; padding: 14px 40px 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+  transition: border-color .15s, transform .15s;
+}
+.hl .tg-choice:hover { border-color: var(--ink); transform: translateY(-1px); }
+.hl .tg-choice[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.hl .tg-choice b { font-size: 1rem; font-weight: 650; }
+.hl .tg-choice span { font-size: 0.875rem; color: var(--muted); }
+.hl .tg-choice .tg-choice-go { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--ink); font-size: 1.1rem; }
+.hl .tg-for { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--muted); }
+.hl .tg-for b { color: var(--ink); }
+.hl .tg-for button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-weight: 600; font-size: 0.8125rem; }
+.hl .tg-good { margin-top: 12px; font-size: 0.9375rem; color: rgba(251,248,242,0.85); }
+.hl .tg-good span { color: #b9d39b; font-weight: 700; margin-right: 4px; }
+.hl .tg-tiergroup + .tg-tiergroup { margin-top: 22px; }
+.hl .tg-tier-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.hl .tg-tier { display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+.hl .tg-tier::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.hl .tg-tier.t1::before { background: var(--warn); box-shadow: 0 0 0 4px #fbeee6; }
+.hl .tg-tier.t2::before { background: var(--amber); box-shadow: 0 0 0 4px #fdf1dc; }
+.hl .tg-why-line { margin-top: 6px; color: var(--ink); font-size: 0.9375rem; }

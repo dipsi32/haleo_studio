@@ -5,6 +5,9 @@ import type { Area } from "../../supabase/functions/_shared/serviceArea";
 
 export type RiskSignal = {
   address_key: string;
+  /** Where the geocoder put the address (exact only when raw_response.geocodeLevel isn't "zip"). */
+  lat?: number | null;
+  lng?: number | null;
   fire_hazard_class: string | null;
   fire_hazard_zone: string | null;
   flood_zone: string | null;

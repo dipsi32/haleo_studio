@@ -9,19 +9,7 @@ import { track } from "@/lib/analytics";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import { houseUrl } from "@/lib/houseLookup";
 import { DISCLAIMER } from "@/lib/homeCopy";
-import {
-  CLOSING,
-  DOCK,
-  FAQ,
-  FOOT,
-  HOW,
-  KIT,
-  LANDING_HERO,
-  MARQUEE,
-  OFFER,
-  SAMPLE_PATH,
-  houseLink,
-} from "@/lib/landingCopy";
+import { CLOSING, DOCK, FAQ, FOOT, HOW, KIT, LANDING_HERO, MARQUEE, OFFER, SAMPLE_PATH, houseLink, STORY_LIST_PRICE, STORY_PROMO, STORY_PRICE } from "@/lib/landingCopy";
 import "./landing.css";
 
 type From = "hero" | "how" | "closing";
@@ -216,7 +204,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
                 </div>
               </div>
               <div className="reveal">
-                <div className="receipt" role="img" aria-label="A receipt: Haleo full home history, everything included, total $4.99">
+                <div className="receipt" role="img" aria-label={`A receipt: Haleo full home history, everything included, regular price ${STORY_LIST_PRICE}, total ${STORY_PRICE} per home`}>
                   <p className="r-head">
                     Haleo
                     <br />
@@ -234,9 +222,9 @@ export default function Landing({ onHire }: { onHire: () => void }) {
                   ))}
                   <hr />
                   <div className="r-total r-line">
-                    <span>total</span>
+                    <span>total, per home</span>
                     <span className="dots" />
-                    <span>$4.99</span>
+                    <span>{STORY_PRICE}</span>
                   </div>
                   <hr />
                   <div className="barcode" />
@@ -479,7 +467,9 @@ function Lookup({ from, inputRef }: { from: From; inputRef?: RefObject<HTMLInput
 function Terms({ from }: { from: From }) {
   return (
     <p className="hero-terms">
-      <b>{LANDING_HERO.terms}</b>
+      <s className="was">{STORY_LIST_PRICE}</s> <b>{LANDING_HERO.terms}</b>
+      <span className="dot">·</span>
+      <span className="promo">{STORY_PROMO}</span>
       <span className="dot">·</span>
       <a href={SAMPLE_PATH} target="_blank" rel="noopener" onClick={() => track("home_sample_opened", { from })}>
         {LANDING_HERO.sample} →

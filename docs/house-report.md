@@ -225,10 +225,10 @@ What even the full record can't show: work done without a permit, and permits fr
   - "12 more permits".
   - One line on what's unfinished and what the whole history holds.
   - Words in `lib/blackBoxCopy.ts` (`pilotRead`), with tests.
-- **The ask:** "Get the whole history (PDF)", $4.99 once. This is Stripe's `haleo_homeowner_home_history_499`, through `useHistoryCheckout`, which `/find`'s `HistoryUnlock` also uses.
+- **The ask:** "Get the whole history (PDF)", ~~$10.99~~ $4.99 per home, a limited-time promo (docs/billing.md). This is Stripe's `haleo_homeowner_home_history_499`, through `useHistoryCheckout`, which `/find`'s `HistoryUnlock` also uses.
   - Signed out, the ask becomes "First, save it to you" (Google or email), then payment.
   - Already bought, it becomes one tap to `/house/history`.
-  - After payment, `/house/history?paid=1` shows the whole list and the PDF download (file name `Your home history - <address>`).
+  - After payment, `/house/history?paid=1` shows the whole list and the PDF download (file name `Haleo - Your home history - <address>`). The PDF is Haleo's own: the page margin is zero, so the browser prints no URL or date, and a print-only frame repeats Haleo's wordmark and the address at the top of every page and "Made by Haleo · haleo.studio" at the foot. Signed-in owners see a "your homes →" link to `/account#homes`, where every home they've paid for is kept.
 - **Partial record:** If the city's full file didn't answer, the page shows no counts and no ask, only "didn't answer just now" and Try again.
 - **No permits on file:** The page sells nothing. It says what that does and doesn't mean (paper archive, unpermitted work).
 - **Old links keep the old page:** `?wrap=1`, `?job=`, `?focus=`, and `?ref=card` before an address still render `HouseReport`.
@@ -259,3 +259,13 @@ The paid history (`/house/history`) used to open as a reverse-chronological arch
 - **Notes:** every note to copy reads at a glance: one line saying what it is, then one line per permit, ✓ for signed off and ○ for no final sign-off. On phones, Share hands it straight to Messages or mail.
 - **Events:** `history_intent_chosen`, `history_note_copied`, `history_note_shared`, `history_path_chosen`, `history_action_clicked`, `history_closeout_interest`, `history_closeout_waitlist_joined`.
 - **Metrics:** notes copied, which are briefs carried to contractors and agents (distribution), and closeout waitlist sign-ups, which measure demand for a paid closeout service.
+
+## The history page, December 2026: the house first, why they're here, then what to do
+
+1. **The house in a few sentences** (`HomeStory.tsx`, `lib/homeStory.ts`). Before any permit, a warm and true summary: how long the city has kept notes on it (the oldest permit's year, never a guessed build year), when it joined San José, the lot, a park nearby, the school districts, the latest work (and "signed off" only where it was), and the ground (soil, groundwater, and only the hazard maps that came back clear or in a zone). Above it, the street from above: USGS imagery (public domain, `basemap.nationalmap.gov`), centred on the house, shown only for an exact geocode. A fact we don't have is left out.
+2. **What the city's file says**, in one line of plain fact.
+3. **"What brings you to this house?"** Four choices. Nothing is ranked before they answer.
+4. **What to do, in order** (`ranked`, `tierFor`, `TIER_LABELS` in `lib/homeTriage.ts`). Each open permit gets an action for why they're here, e.g. selling: "Close out before you list" / "Have an answer ready"; just bought: "Check first" / "Check this year". The order is labelled "Our read" and each permit says only what the work was ("Electrical work, mostly inside the walls"). One dark card leads with the answer ("Two to close out before you list, one to have an answer ready.") and one next step into another flow (agent summary, contractor brief, find a pro).
+5. Folded away: what's installed, by system, and every permit word for word.
+
+"Haleo does it" no longer says "Coming soon" on the tile, so `history_closeout_interest` measures real interest; the form behind it still says plainly that it isn't open yet and takes an email (`history_closeout_waitlist_joined`).

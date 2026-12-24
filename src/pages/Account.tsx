@@ -15,6 +15,7 @@ import { useIntake } from "@/lib/intake";
 import { toast } from "@/hooks/use-toast";
 import ProposalsReceivedSection from "@/components/ProposalsReceivedSection";
 import HomeownerPathChooser from "@/components/HomeownerPathChooser";
+import YourHomes from "@/components/house/YourHomes";
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -131,6 +132,8 @@ const Account = () => {
             ) : null}
           </div>
         </motion.div>
+
+        <YourHomes />
 
         <HomeownerPathChooser />
 

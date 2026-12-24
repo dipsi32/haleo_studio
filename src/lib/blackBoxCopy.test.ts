@@ -41,9 +41,11 @@ describe("house page copy", () => {
   it("never offers anything free or promises money back", () => {
     expect(all).not.toMatch(/\bfree\b|refund|comes back|without asking/i);
   });
-  it("prices the history at $4.99, once", () => {
+  it("prices the history at $4.99 per home, a promo cut from $10.99", () => {
     expect(PAYWALL.price).toBe("$4.99");
-    expect(PAYWALL.terms).toMatch(/once/);
+    expect(PAYWALL.was).toBe("$10.99");
+    expect(PAYWALL.terms).toMatch(/per home/);
+    expect(PAYWALL.terms).toMatch(/promo/);
   });
   it("never calls it a report", () => {
     expect(all).not.toMatch(/\breport\b/i);

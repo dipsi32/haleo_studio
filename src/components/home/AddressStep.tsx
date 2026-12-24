@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Download, FileText, Lock } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { INTENT_COPY, intentDestination, type Intent } from "@/lib/homeIntent";
-import { HOME_PRICE } from "@/lib/billing";
+import { HOME_LIST_PRICE, HOME_PRICE, HOME_PROMO } from "@/lib/billing";
 import { teaserHeadline, type CardTeaser } from "@/lib/cardArrival";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 
@@ -177,7 +177,7 @@ export default function AddressStep({
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[14px] leading-snug text-muted-foreground">Or all of them in one PDF, for your home. {HOME_PRICE}, one time.</p>
+        <p className="mt-3 text-[14px] leading-snug text-muted-foreground">Or all of them in one PDF, for your home: <s>{HOME_LIST_PRICE}</s> {HOME_PRICE} per home, a {HOME_PROMO}.</p>
         <button
           type="button"
           onClick={() => {

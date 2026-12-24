@@ -6,13 +6,12 @@
  * work, "We can get this done" (a waitlist). The city's own words stay one tap away.
  * Logic and words: lib/homeTriage.ts. Styles: house/triage.css (inside .hl).
  */
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import type { RecordRow } from "@/lib/homeRecord";
 import {
-  DEFAULT_INTENT,
   INTENTS,
   REASSURE,
   RECENT_FROM,
@@ -20,11 +19,16 @@ import {
   permitNote,
   plainScope,
   planFor,
+  ranked,
+  rankedTitle,
+  shortName,
   standing,
+  TIER_LABELS,
   tradeFor,
   triage,
   type Action,
   type Intent,
+  type Tier,
   type Zone,
 } from "@/lib/homeTriage";
 import "@/components/home/landing.css";
@@ -46,7 +50,7 @@ const cityPage = (rsn: string) => `https://permits.sanjoseca.gov/public-portal/p
 const readOn = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 function useIntent(initial?: Intent | null) {
-  const [intent, setIntent] = useState<Intent>(() => {
+  const [intent, setIntent] = useState<Intent | null>(() => {
     if (initial) return initial;
     try {
       const v = sessionStorage.getItem(KEY);
@@ -54,7 +58,7 @@ function useIntent(initial?: Intent | null) {
     } catch {
       /* private window: the default is fine */
     }
-    return DEFAULT_INTENT;
+    return null;
   });
   const choose = (k: Intent) => {
     setIntent(k);
@@ -145,7 +149,10 @@ function ActionButton({ a, quiet, onDownload, onFind, intent }: { a: Action; qui
     );
   const go = () => {
     track("history_action_clicked", { intent, action: a.kind, label: a.label });
-    if (a.kind === "scroll") scrollTo(a.to);
+    if (a.kind === "scroll") {
+      if (a.to === "systems") document.getElementById("tg-systems")?.setAttribute("open", "");
+      scrollTo(a.to);
+    }
     else if (a.kind === "download") onDownload();
     else onFind();
   };
@@ -153,39 +160,6 @@ function ActionButton({ a, quiet, onDownload, onFind, intent }: { a: Action; qui
     <button type="button" className={quiet ? "tg-btn quiet" : "tg-btn"} onClick={go}>
       {a.label} <span className="tg-ico" aria-hidden>→</span>
     </button>
-  );
-}
-
-/** The city's own words for one permit, one tap away, so pros can check our reading. */
-function Raw({ r }: { r: RecordRow }) {
-  const facts = [
-    ["Permit", r.permit],
-    ["City's title", r.what],
-    ["Type", r.detail.type],
-    ["Applied", r.detail.applied?.slice(0, 10)],
-    ["Issued", r.detail.issued?.slice(0, 10)],
-    ["Final", r.detail.finaled?.slice(0, 10)],
-    ["Expires", r.state === "finaled" ? null : r.detail.expires?.slice(0, 10)],
-    ["Status", r.stateLabel],
-  ].filter((x): x is [string, string] => !!x[1]);
-  return (
-    <details className="tg-raw">
-      <summary>View the city's own words</summary>
-      <dl>
-        {facts.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {r.detail.description && <pre>{r.detail.description}</pre>}
-      {r.rsn && (
-        <a href={cityPage(r.rsn)} target="_blank" rel="noreferrer">
-          Open it on the city's permit portal ↗
-        </a>
-      )}
-    </details>
   );
 }
 
@@ -217,7 +191,7 @@ function CloseoutWaitlist({ r, place, email: given }: { r: RecordRow; place: str
     );
   return (
     <form className="tg-wait" onSubmit={join} noValidate>
-      <b>We close it out for you. Coming soon.</b>
+      <b>We close it out for you.</b>
       <p>
         Haleo follows a permit like this one through to its final sign-off, so you don't have to chase the city or the inspector. It's a paid service: the city's own
         permit fees, plus our fee for seeing it through. You'll see both, for this permit, before you pay anything.
@@ -251,7 +225,7 @@ type Path = "you" | "haleo";
  * either/or: you do it (ink: you're in charge) or Haleo does it (amber: ours, always).
  * Everywhere else, just the way to do it yourself.
  */
-function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: string | null }) {
+function WatchCard({ r, why, place, email, intent }: { r: RecordRow; why: string; place: string; email?: string | null; intent: Intent }) {
   const [path, setPath] = useState<Path | null>(null);
   const easy = easyCloseout(r);
   const trade = tradeFor(r);
@@ -259,8 +233,8 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
   const pick = (p: Path) => {
     const next = path === p ? null : p;
     setPath(next);
-    if (next) track("history_path_chosen", { path: next, permit: r.permit, year: r.year });
-    if (next === "haleo") track("history_closeout_interest", { permit: r.permit, year: r.year });
+    if (next) track("history_path_chosen", { path: next, permit: r.permit, year: r.year, intent });
+    if (next === "haleo") track("history_closeout_interest", { permit: r.permit, year: r.year, intent });
   };
   return (
     <article className="tg-card">
@@ -269,6 +243,7 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
         <span className="tg-pill hmm">{standing(r)}</span>
       </div>
       <h4>{plainScope(r)}</h4>
+      <p className="tg-why-line">{why}</p>
       <p className="tg-meta">
         Permit {r.permit ?? "number not on file"} <span className="tg-src">Public record</span>
       </p>
@@ -283,7 +258,7 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
         {easy && (
           <button type="button" className="tg-path haleo" aria-pressed={path === "haleo"} onClick={() => pick("haleo")}>
             <span className="tg-path-k">
-              Haleo does it <span className="tg-soon">Coming soon</span>
+              Haleo does it
             </span>
             <span className="tg-path-d">We see it through to the final sign-off.</span>
             <span className="tg-path-go" aria-hidden>{path === "haleo" ? "−" : "+"}</span>
@@ -312,183 +287,147 @@ function WatchCard({ r, place, email }: { r: RecordRow; place: string; email?: s
         </div>
       )}
       {path === "haleo" && <CloseoutWaitlist r={r} place={place} email={email} />}
-      <Raw r={r} />
     </article>
-  );
-}
-
-function ZoneBox({ id, title, note, children }: { id: Zone; title: string; note?: ReactNode; children: ReactNode }) {
-  return (
-    <>
-      <div className="tg-zone-h">
-        <h3 id={`tg-${id}-h`}>{title}</h3>
-        {note && <p>{note}</p>}
-      </div>
-      {children}
-    </>
   );
 }
 
 export default function HomeTriage({ rows, place, initial, email, onDownload, onFind }: Props) {
   const t = useMemo(() => triage(rows), [rows]);
   const [intent, choose] = useIntent(initial);
-  const plan = useMemo(() => planFor(intent, t, place, readOn()), [intent, t, place]);
+  const [asking, setAsking] = useState(false);
   const still = useReducedMotion();
-  const why = INTENTS.find((i) => i.key === intent)?.why;
-  const olderLoose = t.older.filter((r) => r.state === "expired" || r.state === "open").length;
-
-  const zones: Record<Zone, ReactNode> = {
-    watch: t.watch.length ? (
-      <ZoneBox id="watch" title={plan.watchTitle} note="No final sign-off in the city's file. Newest first.">
-        <div className="tg-cards">
-          {t.watch.map((r) => (
-            <WatchCard key={r.permit ?? r.what} r={r} place={place} email={email} />
-          ))}
-        </div>
-      </ZoneBox>
-    ) : null,
-    systems: t.systems.length ? (
-      <ZoneBox id="systems" title="What's installed in your home" note={<>By system, newest first, with how long ago. <span className="tg-src">Our reading of the city's file</span></>}>
-        <div className="tg-bento">
-          {t.systems.map((g) => (
-            <div className="tg-tile" key={g.key}>
-              <p className="tg-tile-h">{g.title}</p>
-              <ul>
-                {g.items.map((it, i) => (
-                  <li key={i}>
-                    <span className="tg-age">
-                      {it.age === null ? "—" : it.age === 0 ? "This year" : `${it.age} yr${it.age === 1 ? "" : "s"}`}
-                      <small>{it.year ?? ""}</small>
-                    </span>
-                    <span className="tg-what">
-                      {it.label}
-                      <span className={`tg-dot ${it.loose ? "hmm" : it.state === "finaled" ? "ok" : ""}`}>{it.loose ? "No final" : it.state === "finaled" ? "Signed off" : it.standing}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {t.patterns.map((p) => (
-          <p className="tg-notice" key={p}>
-            <span className="tg-notice-tag">Haleo noticed</span>
-            {p}
-          </p>
-        ))}
-      </ZoneBox>
-    ) : null,
-    recent: t.recent.length ? (
-      <ZoneBox id="recent" title={plan.recentTitle}>
-        <ul className="tg-list">
-          {t.recent.map((r) => (
-            <li key={r.permit ?? r.what}>
-              <span className="tg-yr">{r.year}</span>
-              <div>
-                <p className="tg-list-what">{plainScope(r)}</p>
-                <p className="tg-meta">
-                  <span className={`tg-pill ${r.state === "finaled" ? "ok" : ""}`}>{standing(r)}</span> Permit {r.permit}
-                </p>
-                <Raw r={r} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </ZoneBox>
-    ) : null,
-    older: t.older.length ? (
-      <details className="tg-older" id="tg-older-d">
-        <summary>
-          <span>
-            <b>
-              Older history{t.olderSpan ? `, ${t.olderSpan[0]}–${t.olderSpan[1]}` : ""}
-            </b>{" "}
-            · {t.older.length} {t.older.length === 1 ? "permit" : "permits"}
-            {olderLoose ? ` · ${olderLoose} with no final` : ""}
-          </span>
-          <span aria-hidden className="tg-older-plus">+</span>
-        </summary>
-        <p className="tg-older-note">
-          Kept down here so the recent work comes first. The city marks most permits this old "Closed" without a final date, and its file doesn't say why.
-        </p>
-        <ul className="tg-list compact">
-          {t.older.map((r) => (
-            <li key={r.permit ?? r.what}>
-              <span className="tg-yr">{r.year ?? "—"}</span>
-              <div>
-                <p className="tg-list-what">{plainScope(r)}</p>
-                <p className="tg-meta">
-                  {r.stateLabel} · Permit {r.permit}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </details>
-    ) : null,
-  };
-
-  const stats: { n: number; label: string; tone: string; to: Zone }[] = [
-    { n: t.watch.length, label: "worth a look", tone: "hmm", to: "watch" },
-    { n: t.recent.length, label: t.recent.every((r) => r.state === "finaled") ? `signed off since ${RECENT_FROM}` : `since ${RECENT_FROM}, no loose ends`, tone: "ok", to: "recent" },
-    { n: t.older.length, label: t.olderSpan ? `older, ${t.olderSpan[0]}–${t.olderSpan[1]}` : "older", tone: "", to: "older" },
-  ];
+  const plan = useMemo(() => (intent ? planFor(intent, t, place, readOn()) : null), [intent, t, place]);
+  const list = useMemo(() => (intent ? ranked(t, intent) : []), [intent, t]);
+  const chip = INTENTS.find((i) => i.key === intent)?.chip;
+  const done = t.recent.filter((r) => r.state === "finaled");
+  const tiers = ([1, 2, 3] as Tier[]).map((tier) => ({ tier, items: list.filter((x) => x.tier === tier) })).filter((g) => g.items.length);
+  const showAsk = !intent || asking;
 
   return (
     <div className="tg">
+      {/* The facts first, plainly. What to do about them waits until we know why they're here. */}
       <section className="tg-now" aria-labelledby="tg-now-h">
-        <p className="eyebrow">What matters right now</p>
+        <p className="eyebrow">What the city's file says</p>
         <h2 id="tg-now-h">{t.headline}</h2>
-        <p className="tg-sub">{t.sub}</p>
-        <div className="tg-stats">
-          {stats
-            .filter((s) => s.n > 0)
-            .map((s) => (
-              <button key={s.to} type="button" className={`tg-stat ${s.tone}`} onClick={() => {
-                  if (s.to === "older") document.getElementById("tg-older-d")?.setAttribute("open", "");
-                  scrollTo(s.to);
-                }}>
-                <b>{s.n}</b>
-                <span>{s.label}</span>
-              </button>
-            ))}
-        </div>
       </section>
 
       <section className="tg-intent print-hide" aria-labelledby="tg-ask">
-        <p id="tg-ask" className="tg-ask">
-          What brings you here today?
-        </p>
-        <div className="tg-chips" role="radiogroup" aria-labelledby="tg-ask">
-          {INTENTS.map((i) => (
-            <button key={i.key} type="button" role="radio" aria-checked={intent === i.key} className="tg-chip" onClick={() => choose(i.key)}>
-              {intent === i.key && <motion.span layoutId="tg-lens" className="tg-lens" transition={still ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} />}
-              <span className="tg-chip-t">{i.chip}</span>
+        {showAsk ? (
+          <>
+            <p id="tg-ask" className="tg-ask-q">
+              What brings you to this house?
+            </p>
+            <p className="tg-ask-sub">Tell us, and we'll put what to do first, first.</p>
+            <div className="tg-choices" role="radiogroup" aria-labelledby="tg-ask">
+              {INTENTS.map((i) => (
+                <button
+                  key={i.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={intent === i.key}
+                  className="tg-choice"
+                  onClick={() => {
+                    choose(i.key);
+                    setAsking(false);
+                  }}
+                >
+                  <b>{i.chip}</b>
+                  <span>{i.why}</span>
+                  <span className="tg-choice-go" aria-hidden>
+                    →
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="tg-for">
+            For you: <b>{chip}</b>
+            <button type="button" onClick={() => setAsking(true)}>
+              Change
             </button>
-          ))}
-        </div>
-        <p className="tg-why">{why}</p>
+          </p>
+        )}
       </section>
 
-      <motion.section key={intent} className="tg-plan print-hide" initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
-        <h3>{plan.title}</h3>
-        <p>{plan.body}</p>
-        {plan.primary.kind === "copy" && <blockquote>{plan.primary.text}</blockquote>}
-        <div className="tg-row">
-          <ActionButton a={plan.primary} intent={intent} onDownload={onDownload} onFind={onFind} />
-          <ActionButton a={plan.secondary} intent={intent} quiet onDownload={onDownload} onFind={onFind} />
-        </div>
-      </motion.section>
+      {intent && plan && !asking && (
+        <motion.div key={intent} initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
+          <section className="tg-plan print-hide" aria-labelledby="tg-plan-h">
+            <h3 id="tg-plan-h">{rankedTitle(list, intent)}</h3>
+            <p>{plan.body}</p>
+            {done.length > 0 && (
+              <p className="tg-good">
+                <span aria-hidden>✓</span> Signed off since {RECENT_FROM}: {done.slice(0, 3).map((r) => `${r.year} ${shortName(r)}`).join(" · ")}
+              </p>
+            )}
+            <div className="tg-row">
+              <ActionButton a={plan.primary} intent={intent} onDownload={onDownload} onFind={onFind} />
+              <ActionButton a={plan.secondary} intent={intent} quiet onDownload={onDownload} onFind={onFind} />
+            </div>
+          </section>
 
-      <LayoutGroup>
-        {plan.order
-          .filter((z) => zones[z])
-          .map((z) => (
-            <motion.section key={z} id={`tg-${z}`} layout={still ? false : "position"} transition={{ type: "spring", stiffness: 300, damping: 34 }} className={`tg-zone tg-zone-${z}`}>
-              {zones[z]}
-            </motion.section>
-          ))}
-      </LayoutGroup>
+          {tiers.length > 0 && (
+            <section id="tg-watch" className="tg-zone" aria-label="What to do, in order">
+              {tiers.map((g) => (
+                <div key={g.tier} className="tg-tiergroup">
+                  <div className="tg-tier-h">
+                    <h3 className={`tg-tier t${g.tier}`}>{TIER_LABELS[intent][g.tier]}</h3>
+                    <span className="tg-src">Our read</span>
+                  </div>
+                  <div className="tg-cards">
+                    {g.items.map((x) => (
+                      <WatchCard key={x.r.permit ?? x.r.what} r={x.r} why={x.why} place={place} email={email} intent={intent} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {t.patterns.map((p) => (
+                <p className="tg-notice" key={p}>
+                  <span className="tg-notice-tag">Haleo noticed</span>
+                  {p}
+                </p>
+              ))}
+            </section>
+          )}
+        </motion.div>
+      )}
+
+      {t.systems.length > 0 && (
+        <details className="tg-older" id="tg-systems">
+          <summary>
+            <span>
+              <b>What's installed</b> · by system, with how long ago
+            </span>
+            <span aria-hidden className="tg-older-plus">
+              +
+            </span>
+          </summary>
+          <p className="tg-older-note">
+            Our reading of the city's file. <span className="tg-src">Our inference</span>
+          </p>
+          <div className="tg-bento">
+            {t.systems.map((g) => (
+              <div className="tg-tile" key={g.key}>
+                <p className="tg-tile-h">{g.title}</p>
+                <ul>
+                  {g.items.map((it, i) => (
+                    <li key={i}>
+                      <span className="tg-age">
+                        {it.age === null ? "—" : it.age === 0 ? "This year" : `${it.age} yr${it.age === 1 ? "" : "s"}`}
+                        <small>{it.year ?? ""}</small>
+                      </span>
+                      <span className="tg-what">
+                        {it.label}
+                        <span className={`tg-dot ${it.loose ? "hmm" : it.state === "finaled" ? "ok" : ""}`}>{it.loose ? "No final" : it.state === "finaled" ? "Signed off" : it.standing}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

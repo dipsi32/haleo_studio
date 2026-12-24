@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordRow, RecordState } from "./homeRecord";
-import { DEFAULT_INTENT, easyCloseout, INTENTS, permitNote, planFor, plainScope, standing, systemsOf, triage } from "./homeTriage";
+import { easyCloseout, ranked, rankedTitle, TIER_LABELS, tierFor, INTENTS, permitNote, planFor, plainScope, standing, systemsOf, triage } from "./homeTriage";
 
 const GENERIC = "Plumbing, electrical or mechanical work only (no structural changes).";
 const row = (o: { permit: string; year: number; what: string; state: RecordState; scope?: string | null; issued?: string; finaled?: string; expires?: string; label?: string }): RecordRow => ({
@@ -114,9 +114,10 @@ describe("easyCloseout", () => {
 describe("planFor", () => {
   const t = triage(LENORA, NOW);
   const all = INTENTS.map((i) => planFor(i.key, t, PLACE, "Dec 22, 2026"));
-  it("defaults to the calmest reading", () => {
-    expect(DEFAULT_INTENT).toBe("bought");
-    expect(planFor("bought", t, PLACE, "x").title).toMatch(/paperwork gaps, not findings/);
+  it("tells someone who just bought that these are paperwork gaps, and hands them to a pro", () => {
+    const p = planFor("bought", t, PLACE, "x");
+    expect(p.title).toMatch(/paperwork gaps, not findings/i);
+    expect(p.primary).toMatchObject({ kind: "find" });
   });
   it("writes the remodel brief from the house's own permits", () => {
     const p = planFor("remodel", t, PLACE, "x");
@@ -184,5 +185,30 @@ describe("permitNote", () => {
         "From the City of San José's permit records.",
       ].join("\n"),
     );
+  });
+});
+
+describe("what to do first", () => {
+  const t = triage(LENORA, NOW);
+  it("puts the wiring and the roof first for a sale, the furnace after", () => {
+    const list = ranked(t, "selling");
+    expect(list.map((x) => [x.r.year, x.tier])).toEqual([
+      [2021, 1],
+      [2016, 1],
+      [2009, 2],
+    ]);
+    expect(rankedTitle(list, "selling")).toBe("Two to close out before you list, one to have an answer ready.");
+  });
+  it("puts what a tech touches first for a repair", () => {
+    const tiers = Object.fromEntries(t.watch.map((r) => [r.year, tierFor(r, "repair")]));
+    expect(tiers).toEqual({ 2021: 1, 2016: 2, 2009: 1 });
+  });
+  it("gives a reason from what the work was, nothing more", () => {
+    const list = ranked(t, "bought");
+    expect(list.find((x) => x.r.year === 2016)?.why).toBe("On the roof, where nobody sees it day to day.");
+    expect(list.find((x) => x.r.year === 2021)?.why).toBe("Electrical work, mostly inside the walls.");
+  });
+  it("says so when nothing's open", () => {
+    expect(rankedTitle([], "selling")).toBe("Nothing to close out before you list.");
   });
 });

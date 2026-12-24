@@ -9,7 +9,7 @@ import Logo from "@/components/Logo";
 import HistoryRows from "@/components/house/HistoryRows";
 import { ON_SCREEN } from "@/lib/historyFold";
 import { track } from "@/lib/analytics";
-import { HOME_PRICE } from "@/lib/billing";
+import { HOME_LIST_PRICE, HOME_PRICE, HOME_PROMO } from "@/lib/billing";
 import { historyCounts } from "@/lib/findFlow";
 import { SAMPLE_HOME, SAMPLE_ROWS } from "@/lib/sampleHistory";
 
@@ -53,7 +53,7 @@ export default function HouseHistorySample() {
           <h2 className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]">
             Every permit and inspection note on your home. <span className="text-muted-foreground">One page, one PDF.</span>
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-foreground/80">Looking your home up is free. The full history, with a link to each of the city's documents, is {HOME_PRICE}, one time.</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-foreground/80">Looking your home up is free. The full history, with a link to each of the city's documents, is <s>{HOME_LIST_PRICE}</s> {HOME_PRICE} per home, a {HOME_PROMO}. It's kept in your Haleo account.</p>
           <Link
             to={yours}
             onClick={() => track("house_history_sample_cta", { as: as ?? "owner" })}

@@ -228,6 +228,7 @@ export type AnalyticsEvent =
   | "history_intent_chosen"
   | "history_note_copied"
   | "history_note_shared"
+  | "account_home_opened"
   | "history_path_chosen"
   | "history_action_clicked"
   | "history_closeout_interest"

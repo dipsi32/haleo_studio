@@ -20,10 +20,10 @@ import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { hasHomeAccess } from "@/lib/billing";
-import { historyCounts } from "@/lib/findFlow";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
+import HomeStory from "@/components/house/HomeStory";
 import { historyFileName } from "@/lib/historyFileName";
 
 
@@ -152,23 +152,54 @@ export default function HouseHistory() {
       </main>
     );
 
-  const inspections = rows.reduce((n, x) => n + (x.detail?.inspections?.length ?? 0), 0);
-  const docs = rows.reduce((n, x) => n + x.docs.length, 0);
-  const since = rows.reduce<number | null>((m, x) => (x.year && (!m || x.year < m) ? x.year : m), null);
   const place = street.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
   const download = () => (partial ? undefined : shown ? print() : setWantPrint(true));
 
   return (
     <div className="hl print:bg-white">
-      <style>{`@page { size: letter; margin: 0.5in; } @media print { html, body { background: #fff; } }`}</style>
+      {/* The PDF is Haleo's: no browser URL or date in the margins (page margin 0), and Haleo's own
+          header and footer on every page, repeated by the print frame below. */}
+      <style>{`@page { size: letter; margin: 0; } @media print { html, body { background: #fff; } }`}</style>
       <header className="mini-head print:hidden">
         <div className="mini-in">
           <Link className="wordmark" to="/">
             haleo<span>.</span>
           </Link>
-          <p className="mini-tag">your home history</p>
+          {member ? (
+            <Link className="mini-tag" to="/account#homes">
+              your homes →
+            </Link>
+          ) : (
+            <p className="mini-tag">your home history</p>
+          )}
         </div>
       </header>
+      <table className="print-frame">
+        <thead>
+          <tr>
+            <td>
+              <div className="print-head">
+                <span className="wordmark">
+                  haleo<span>.</span>
+                </span>
+                <span>Your home history · {place}</span>
+              </div>
+            </td>
+          </tr>
+        </thead>
+        <tfoot>
+          <tr>
+            <td>
+              <div className="print-foot">
+                <span>Made by Haleo · haleo.studio</span>
+                <span>From the City of San José's permit records</span>
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+        <tbody>
+          <tr>
+            <td>
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 print:max-w-none print:px-0">
         {access === null ? (
           <div className="mt-10 max-w-xl">
@@ -215,12 +246,12 @@ export default function HouseHistory() {
                     </>
                   )}{" "}
                   {member
-                    ? "It's saved to your account, so you can open it or download it again anytime."
+                    ? "It's kept in your Haleo account, under Your homes, to open or download again anytime."
                     : "Saved in this browser. To open it anywhere, sign in with the email you paid with."}
                 </span>
               </p>
             )}
-            <p className="eyebrow">Your home's history · City of San José records</p>
+            <p className="eyebrow">Your home's history</p>
             <h1 className="mt-2 text-[clamp(2rem,5.6vw,3rem)]">{place}</h1>
             {partial ? (
               <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
@@ -240,7 +271,7 @@ export default function HouseHistory() {
             ) : (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <p className="text-[15px] text-[color:var(--muted)]">
-                  San José {zip} · {shown ? `${historyCounts({ permits: rows.length, inspections, docs, since })}` : "Reading every permit the city has on this home…"} · Read{" "}
+                  San José {zip} · {shown ? "Read" : "Reading every permit the city has on this home…"}{" "}
                   {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                 </p>
                 <button type="button" onClick={download} aria-busy={wantPrint} className="tg-btn quiet print:hidden" style={{ minHeight: 44 }}>
@@ -280,6 +311,7 @@ export default function HouseHistory() {
                   <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
                 ) : (
                   <>
+                    <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} signal={data.signal} />
                     <HomeTriage
                       rows={rows}
                       place={`${place}, San José ${zip}`}
@@ -318,6 +350,10 @@ export default function HouseHistory() {
           </>
         )}
       </main>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }

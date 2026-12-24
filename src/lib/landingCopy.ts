@@ -6,6 +6,9 @@
  */
 
 export const STORY_PRICE = "$4.99";
+/** The regular price, struck through next to the promo. Both are per home: every address looked up is its own. */
+export const STORY_LIST_PRICE = "$10.99";
+export const STORY_PROMO = "limited-time promo";
 export const KIT_PRICE = "$49";
 export const PERMIT_CHECK_PRICE = "$19";
 
@@ -18,13 +21,12 @@ export const LANDING_HERO = {
   sub: "Permits, inspections, fixes and flags: your city's been keeping notes since day one. Your permit pilot reads every page and tells you the story.",
   placeholder: "123 Willow St, San José",
   button: "Read my house",
-  terms: `${STORY_PRICE}, once`,
+  terms: `${STORY_PRICE} per home`,
   sample: "see a sample first",
 };
 
 export const MARQUEE = [
   "no final inspection on the water heater",
-  "the patio nobody pulled a permit for",
   "roof passed in 2011",
   "built 1958 · 14 permits",
   `read the whole thing for ${STORY_PRICE}`,
@@ -36,8 +38,8 @@ export const HOW = {
   /** Each step carries its own action: the address box, the sample, then what they get. */
   steps: [
     { title: "Type your address.", body: "That's the whole checkout. No sales call, no \"book a demo.\"" },
-    { title: `Pay ${STORY_PRICE}, once.`, body: "Cheaper than parking at city hall.", link: "Peek inside a sample first" },
-    { title: "Open your black box.", body: "Every permit, every flag, the whole paper trail, in plain words. Yours to open anytime." },
+    { title: `Pay ${STORY_PRICE} per home.`, body: `Usually ${STORY_LIST_PRICE}, now a ${STORY_PROMO}. Cheaper than parking at city hall.`, link: "Peek inside a sample first" },
+    { title: "Open your black box.", body: "Every permit, every flag, the whole paper trail, in plain words. Kept in your Haleo account, to open anytime." },
   ],
 };
 
@@ -50,12 +52,11 @@ export const OFFER = {
     { lead: "Every permit on file:", rest: "what was done, when, and by whom" },
     { lead: "What passed, and what failed:", rest: "every inspection the city logged, and how it went" },
     { lead: "What never got a final inspection.", rest: "The one that got skipped" },
-    { lead: "Work with no permit at all:", rest: "hello, surprise patio" },
     { lead: "Flags raised once,", rest: "then quietly forgotten" },
-    { lead: "One tidy page, a keepsake.", rest: "Log in and open it anytime" },
+    { lead: "A keepsake, kept for you.", rest: "Saved to your Haleo account. Come back to it anytime" },
   ],
   cta: `Get my home's story · ${STORY_PRICE}`,
-  aside: "once. not a subscription. obviously.",
+  aside: `per home, a ${STORY_PROMO}. not a subscription. obviously.`,
   receipt: [
     ["address", "yours"],
     ["permits", "every one"],
@@ -64,6 +65,8 @@ export const OFFER = {
     ["plain words", "included"],
     ["your pilot", "standing by"],
     ["subscription", "never"],
+    ["regular price", STORY_LIST_PRICE],
+    ["limited promo", "−$6.00"],
   ] as const,
   thanks: "thank you, honestly",
 };
@@ -90,7 +93,7 @@ export const KIT = {
   sideTitle: "Not hiring yet?",
   side: [
     { title: "Just check on a permit", body: "Applied for one? We'll chase it down.", price: PERMIT_CHECK_PRICE, to: "/permit-check" },
-    { title: "Full home history", body: "Everything above, the whole story.", price: STORY_PRICE, to: "#top" },
+    { title: "Full home history", body: "Everything above, the whole story. Per home.", price: STORY_PRICE, to: "#top" },
   ],
   sponsorsBold: "No sponsors.",
   sponsors: "Contractors can't pay to be on your list, mentioned, or recommended.",
@@ -172,11 +175,11 @@ export const SAMPLE = {
     { year: "1996", title: "Panel upgrade.", body: "200 amps, permitted and signed off. The good kind of paperwork.", status: "passed ✓", ok: true },
     {
       year: "1983",
-      title: "Patio added.",
-      body: "",
-      flag: "No permit found.",
+      title: "Patio cover added.",
+      body: "Permit filed, but it",
+      flag: "expired before a final inspection.",
       after: "It happens more than you'd think, and it can come up the day you sell.",
-      status: "no permit",
+      status: "expired",
       ok: false,
     },
     { year: "1958", title: "Built.", body: "Single-family residence. The first note your house ever got.", status: "on file ✓", ok: true },
@@ -184,7 +187,7 @@ export const SAMPLE = {
   verdict: "The short version: a solid house that kept decent notes, with two things worth asking about.",
   ctaLead: "This one's a sample. Yours is",
   ctaTurn: "real.",
-  ctaSub: `Your whole story: ${STORY_PRICE}, once. A keepsake you can log in and open anytime.`,
+  ctaSub: `Your whole story: ${STORY_PRICE} per home (usually ${STORY_LIST_PRICE}), a ${STORY_PROMO}. A keepsake, kept in your Haleo account to open anytime.`,
   cta: "Read my house",
 };
 
