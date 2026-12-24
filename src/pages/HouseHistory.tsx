@@ -16,12 +16,17 @@ import { NextSteps } from "@/components/house/HouseLead";
 import HistoryRows from "@/components/house/HistoryRows";
 import HomeTriage, { IntentAsk, useIntent } from "@/components/house/HomeTriage";
 import HouseAge from "@/components/house/HouseAge";
+import JobList from "@/components/house/JobList";
+import { houseAge } from "@/lib/houseAge";
+import { isLoose, triage } from "@/lib/homeTriage";
+import { startingList } from "@/lib/jobList";
+import { useJobList } from "@/lib/useJobList";
 import { ON_SCREEN } from "@/lib/historyFold";
 import { shortlistUrl } from "@/lib/homeGateway";
 import { projectAskUrl } from "@/lib/projectScope";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
-import { hasHomeAccess } from "@/lib/billing";
+import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
@@ -114,6 +119,16 @@ export default function HouseHistory() {
   // The city's own file didn't answer: what we have is a few recent permits, not the history.
   // Never print it or count it as the whole thing.
   const partial = shown && !!r?.partial;
+
+  // The job list: starts once, on the city's full file, with what's due and the open permits
+  // the same crew can close; after that it's theirs (lib/useJobList.ts).
+  const full = shown && !partial && !!data.city && rows.length > 0;
+  const start = useMemo(() => {
+    if (!full) return null;
+    const t = triage(rows);
+    return startingList(houseAge(rows).parts, [...t.watch, ...t.older.filter(isLoose)]);
+  }, [full, rows]);
+  const jobs = useJobList(homeKey(street, zip), start);
 
   // The download is the browser's print-to-PDF, which names the file after the page title:
   // "Your home history - <address>". Set while the history is open, so Cmd+P gets it too.
@@ -313,8 +328,8 @@ export default function HouseHistory() {
                   <>
                     <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} />
                     {/* Only on the city's full file: the open-data feed carries only open or expired permits, so a newer signed-off replacement could be missing and age a part wrongly. */}
-                    {data.city && <HouseAge rows={rows} street={street} zip={zip} />}
-                    <HomeTriage rows={rows} place={`${place}, San José ${zip}`} intent={intent} email={member ? user?.email : null} />
+                    {data.city && <HouseAge rows={rows} jobs={jobs} />}
+                    <HomeTriage rows={rows} place={`${place}, San José ${zip}`} intent={intent} jobs={data.city ? jobs : undefined} />
                     {/* Every permit, word for word: one tap away on screen, always in the PDF. */}
                     <section className="tg-file mt-12 print:mt-6">
                       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -330,6 +345,8 @@ export default function HouseHistory() {
                         <HistoryRows rows={rows} />
                       </div>
                     </section>
+                    {/* Everything they gathered above, as one job for one crew, through the usual quote request. */}
+                    {data.city && <JobList jobs={jobs} street={street} zip={zip} onSharpen={() => navigate(projectAskUrl(street, zip))} />}
                     <ThumbsFeedback spot="house_history" prompt="Was your home's history useful?" className="mt-6 print:hidden" />
                     {/* Last, after everything they paid for: what's next for them and this house. */}
                     <IntentAsk

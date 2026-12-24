@@ -82,3 +82,20 @@ describe("nextSend", () => {
     expect(findContactHref("Joe Wetzel")).toContain("Joe%20Wetzel%20contractor%20San%20Jose%20CA");
   });
 });
+
+describe("a request for several jobs at once", () => {
+  it("lists every job and asks for them together", () => {
+    const m = requestMessage({ contractorName: "Super Brothers Plumbing", job: "2 jobs at once", street: "Hallbrook Dr", zip: "95124", timing: null, note: "", record: null, list: ["Water heater: replace it (18 years old, from 2008)", "Furnace: replace it (18 years old, from 2008)"] });
+    expect(m).toContain("I'd like a quote on these 2 jobs at my home on Hallbrook Dr in San José (95124), done together if you can:");
+    expect(m).toContain("• Water heater: replace it (18 years old, from 2008)\n• Furnace: replace it (18 years old, from 2008)");
+    expect(m).not.toContain("I'm planning");
+  });
+});
+
+describe("a crew's part of a bigger job", () => {
+  it("adds what else is happening at the house", () => {
+    const m = requestMessage({ ...base, job: "a few jobs, done together", list: ["Roof: replace it (20 years old, from 2006)"], also: "I'm also lining up the water heater for the same stretch, so the work could overlap." });
+    expect(m).toContain("I'd like a quote on this at my home");
+    expect(m).toContain("• Roof: replace it (20 years old, from 2006)\n\nI'm also lining up the water heater");
+  });
+});
