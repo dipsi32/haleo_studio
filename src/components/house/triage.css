@@ -361,22 +361,11 @@
 .hl .ha-note { margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
 .hl .ha-flag { margin-top: 8px; font-size: 0.875rem; color: var(--warn); }
 
-.hl .ha-bar { position: relative; height: 8px; margin: 12px 0 24px; border-radius: 999px; background: var(--ha-ok-bg); }
-.hl .ha-bar-band { position: absolute; top: 0; bottom: 0; background: #f3d9a4; }
-.hl .ha-bar-past { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 0 999px 999px 0; background: #f2b8b0; }
-.hl .ha-bar-dot {
-  position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
-  background: var(--c); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(38,33,26,0.35);
-}
-.hl .ha-row.ok .ha-bar { margin-bottom: 22px; }
-.hl .ha-bar-lab { position: absolute; top: 14px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.625rem; color: var(--faint); white-space: nowrap; }
-
 .hl .ha-cta {
   margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px;
   border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.9375rem;
   background: var(--ink); color: var(--cream);
 }
-.hl .ha-cta.unknown { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ha-unk-line); }
 .hl .ha-cta:hover { transform: translateY(-1px); }
 .hl .ha-pros { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
 .hl .ha-pros-h { font-weight: 600; font-size: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -408,3 +397,64 @@
 .hl .tg-plan-up button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.875rem; color: rgba(251,248,242,0.75); text-decoration: underline; text-underline-offset: 3px; }
 .hl #tg-older-loose .tg-cards { padding-bottom: 6px; }
 .hl .ha-what { font-weight: 400; color: var(--muted); }
+
+/* The battery (life left) and the windshield sticker (the one tune-up worth doing). */
+.hl .ha-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 16px 18px 16px 14px; }
+.hl .ha-row::before { display: none; }
+.hl .ha-row.ok { padding-top: 14px; padding-bottom: 14px; }
+.hl .ha-batt-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.hl .ha-batt {
+  position: relative; width: 34px; height: 56px; border-radius: 8px; border: 2.5px solid var(--c);
+  background: #fff; display: flex; align-items: flex-end; justify-content: center; padding: 3px; overflow: visible;
+}
+.hl .ha-batt-cap { position: absolute; top: -7px; left: 50%; width: 14px; height: 5px; margin-left: -7px; border-radius: 3px 3px 0 0; background: var(--c); }
+.hl .ha-batt-fill { display: block; width: 100%; border-radius: 4px; background: var(--c); transition: height 700ms cubic-bezier(.2,.8,.2,1); }
+.hl .ha-batt.unknown { border-style: dashed; border-color: #c9bfae; align-items: center; }
+.hl .ha-batt.unknown .ha-batt-cap { background: #c9bfae; }
+.hl .ha-batt-q { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--ha-unk); }
+.hl .ha-batt.past .ha-batt-fill { animation: ha-low 1.6s ease-in-out infinite; }
+@keyframes ha-low { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .hl .ha-batt.past .ha-batt-fill { animation: none; } .hl .ha-batt-fill { transition: none; } }
+.hl .ha-batt-age { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; color: var(--c); white-space: nowrap; }
+.hl .ha-row.unknown .ha-batt-age { color: var(--ha-unk); }
+.hl .ha-row.unknown { --c: var(--ha-unk); }
+
+.hl .ha-acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.hl .ha-acts .ha-cta { margin-top: 0; }
+.hl .ha-sticker {
+  position: relative; display: grid; gap: 1px; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+  min-width: 210px; max-width: 290px; padding: 10px 14px 9px; border-radius: 12px;
+  background: #fff; border: 1.5px solid #e7c98c;
+  box-shadow: 0 1px 0 #f1e2c2, 0 8px 16px -12px rgba(38,33,26,0.45);
+  transform: rotate(-1.5deg); transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.hl .ha-sticker::before {
+  content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 4px;
+  background: repeating-linear-gradient(90deg, var(--amber) 0 10px, transparent 10px 16px); border-radius: 0 0 3px 3px;
+}
+.hl .ha-sticker:hover, .hl .ha-sticker[aria-expanded="true"] { transform: rotate(0deg) translateY(-1px); box-shadow: 0 1px 0 #f1e2c2, 0 12px 22px -12px rgba(38,33,26,0.5); }
+.hl .ha-sticker-k { margin-top: 3px; font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber-deep); }
+.hl .ha-sticker b { font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
+.hl .ha-sticker-when { font-size: 0.8125rem; color: var(--muted); }
+.hl .ha-sticker-gain { margin-top: 4px; justify-self: start; padding: 2px 8px; border-radius: 999px; background: var(--ha-ok-bg); color: var(--ha-ok); font-weight: 700; font-size: 0.8125rem; }
+.hl .ha-sticker-more { margin-top: 5px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hl .ha-sticker { transform: none; transition: none; } }
+
+.hl .ha-tune { margin-top: 12px; background: #fff; border: 1px solid #ecdcb9; border-radius: 16px; padding: 14px 16px; }
+.hl .ha-tune > p { font-size: 0.9375rem; line-height: 1.5; }
+.hl .ha-gain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ha-ok-bg); }
+.hl .ha-gain b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; color: var(--ha-ok); }
+.hl .ha-gain > span { display: block; margin-top: 2px; font-weight: 600; font-size: 0.9375rem; color: var(--ink); }
+.hl .ha-math { margin-top: 8px; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
+.hl .ha-math span { font-weight: 700; color: var(--ink); }
+.hl .ha-extra { margin-top: 10px; font-size: 0.875rem !important; color: var(--ink); }
+.hl .ha-tune-src { margin-top: 10px; font-size: 0.75rem !important; color: var(--faint); }
+.hl .ha-tune .ha-pros { border-color: var(--divider); }
+.hl .ha-foot { margin-top: 14px; font-size: 0.75rem; color: var(--faint); }
+@media (max-width: 480px) {
+  .hl .ha-row { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; }
+  .hl .ha-batt { width: 28px; height: 48px; }
+  .hl .ha-sticker { min-width: 0; max-width: none; width: 100%; }
+}
+@media print { .hl .ha-sticker-more, .hl .ha-tune .ha-pros { display: none; } }
+.hl .ha-row.unknown .ha-next { font-size: 0.875rem; color: var(--muted); margin-top: 4px; }

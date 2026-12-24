@@ -292,3 +292,14 @@ What they paid for comes first, and why they're here is asked at the very end.
 **Events:** `history_age_viewed` (with each part's status), `history_age_pros_opened`, `history_age_pro_clicked` (`on_street`), `history_age_quotes_clicked`, `history_intent_shown` (the ask scrolled into view) with `history_intent_chosen`, and `easy` on `history_closeout_interest` and `history_closeout_waitlist_joined`.
 
 **Metrics:** aged-part taps through to a contractor's record (homeowner to contractor: leads routed by the record) and the ask's answer rate (`history_intent_chosen` / `history_intent_shown`).
+
+### The battery and the service sticker (late December 2026)
+
+The age card now uses two metaphors everyone already reads without a legend:
+
+- **A battery for life left** (the share of the typical life still ahead). Green and full means years left, amber means draining, red means nearly empty (it blinks gently unless reduced motion is on). A dashed battery with a "?" means we can't date it.
+- **A service sticker, like the oil-change sticker on a windshield**, on every part, even the young ones: the one tune-up worth doing this year, and when (`tuneupFor` in `lib/houseAge.ts`). Tap it for why it pays, the payoff in numbers where there is one, and the crews in the ZIP who've pulled permits for that work.
+  - Solar: "Clean the panels". When the permit names the size, the payoff is worked out and the math is shown: kW × about 1,450 kWh per kW a year in San José × 3–5% lost to a dry summer's dust. The kWh figure always shows. A dollar figure (at PG&E's ~40¢ a kWh) shows only for systems from before 2023, because exports under the post-2023 rules earn far less. The panel also says how much it has faded with age (about half a percent a year, NREL) and that cleaning can't fix that part. At 10 years or more it suggests an inverter check. On real permits: 6.63 kW at 1617 Shreen Ct comes to about 290–480 kWh, roughly $120–$190 a year.
+  - Water heater: "Flush the tank", with a warning that on a tank past its life a flush can stir up a leak. Heat pump or AC: a clean filter means 5–15% less energy (U.S. Department of Energy). Furnace, roof, panel and battery each get their one check, labelled Our inference.
+- Replacing is the question only for parts that are past it or in their last stretch. Parts we can't date get one short line and their sticker.
+- Event: `history_age_tuneup_opened` (`has_gain`). `history_age_pro_clicked` now carries `mode` (`replace` or `tune`), so leads from tune-ups and from replacements can be counted separately.

@@ -229,6 +229,7 @@ export type AnalyticsEvent =
   // House-age card: what's aged, and who nearby has pulled permits for that work (lead routing).
   | "history_age_viewed"
   | "history_age_pros_opened"
+  | "history_age_tuneup_opened"
   | "history_age_pro_clicked"
   | "history_age_quotes_clicked"
   // The intent ask, now at the bottom, after everything they paid for.
