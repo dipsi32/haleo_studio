@@ -231,51 +231,53 @@ export function CloseoutWaitlist({ r, place, email: given, easy }: { r: RecordRo
 }
 
 /**
- * One permit with no final sign-off, and two ways to close it out, both through a
- * licensed contractor: send the note yourself (the steps and a note already written),
- * or put it on the job list, so the crew coming for other work closes it out on the
- * same visit. ("Haleo does it", the paid closeout, is paused: see CloseoutWaitlist.)
+ * What to do about one permit with no final sign-off. It needs a licensed contractor either
+ * way; the choice is how to reach one: ask about just this one (the note, already written), or
+ * bundle it on the job list, where it goes out with everything else as one bigger job: one
+ * trip for the crew, worth a good one's time, and one price to ask for.
+ * ("Haleo does it", the paid closeout, is paused: see CloseoutWaitlist.)
  */
-function WatchCard({ r, why, place, intent, jobs }: { r: RecordRow; why: string; place: string; intent: Intent | null; jobs?: JobListApi }) {
+export function Closeout({ r, place, jobs }: { r: RecordRow; place: string; jobs?: JobListApi }) {
   const [open, setOpen] = useState(false);
   const trade = tradeFor(r);
   const note = permitNote(r, place);
   const item = closeoutItem(r);
   const listed = !!jobs?.has(item.key);
-  const toggleNote = () => {
+  const others = (jobs?.items ?? []).filter((i) => i.key !== item.key).length;
+  // Why bundle is said once, in the permit history's intro, not on every permit.
+  const one = () => {
     setOpen(!open);
-    if (!open) track("history_path_chosen", { path: "you", permit: r.permit, year: r.year, intent });
+    if (!open) track("history_path_chosen", { path: "one", permit: r.permit, year: r.year });
+  };
+  const bundle = () => {
+    jobs?.toggle(item, "permit");
+    if (!listed) track("history_path_chosen", { path: "bundle", permit: r.permit, year: r.year, others });
   };
   return (
-    <article className="tg-card">
-      <div className="tg-card-top">
-        <span className="tg-yr">{r.year ?? "—"}</span>
-        <span className="tg-pill hmm">{standing(r)}</span>
-      </div>
-      <h4>{plainScope(r)}</h4>
-      <p className="tg-why-line">{why}</p>
-      <p className="tg-meta">
-        Permit {r.permit ?? "number not on file"} <span className="tg-src">Public record</span>
+    <div className="co">
+      <p className="co-h">
+        Needs a licensed {trade} to close out <span className="tg-src">Our read</span>
       </p>
-
-      <p className="tg-ask-sm">Two ways to close it out</p>
-      <div className={`tg-paths${jobs ? "" : " one"}`} role="group" aria-label="How to close it out">
-        <button type="button" className="tg-path you" aria-pressed={open} onClick={toggleNote}>
-          <span className="tg-path-k">Send the note yourself</span>
-          <span className="tg-path-d">To a licensed {trade}, already written.</span>
-          <span className="tg-path-go" aria-hidden>{open ? "−" : "+"}</span>
+      <p className="co-why">{whyItMatters(r)}</p>
+      <div className="co-acts" role="group" aria-label="How to reach a contractor">
+        <button type="button" className="co-btn" aria-pressed={open} onClick={one}>
+          Ask about just this one <i aria-hidden>{open ? "−" : "+"}</i>
         </button>
         {jobs && (
-          <button type="button" className="tg-path list" aria-pressed={listed} onClick={() => jobs.toggle(item, "permit")}>
-            <span className="tg-path-k">{listed ? "On your job list" : "Add to my job list"}</span>
-            <span className="tg-path-d">{listed ? "The crew closes it out on the same visit as your other work." : `A ${trade} closes it out on the same visit as your other work.`}</span>
-            <span className="tg-path-go" aria-hidden>{listed ? "✓" : "+"}</span>
+          <button type="button" className="co-btn bundle" aria-pressed={listed} onClick={bundle}>
+            {listed ? "✓ Bundled on your job list" : (
+              <>
+                + Bundle with other jobs <em>· often better value</em>
+              </>
+            )}
           </button>
         )}
-        {/* Paused: "Haleo does it", the paid closeout (city fees plus ours). Bring back with <CloseoutWaitlist />.
-        <button type="button" className="tg-path haleo" ...>Haleo does it</button> */}
       </div>
-
+      {listed && (
+        <a className="co-go" href="#job-list">
+          See your job list ↓
+        </a>
+      )}
       {open && (
         <div className="tg-do">
           <p>{REASSURE}</p>
@@ -296,6 +298,21 @@ function WatchCard({ r, why, place, intent, jobs }: { r: RecordRow; why: string;
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The older page section (tiers of watch cards). Kept for reference; the history page now uses PermitTimeline. */
+function WatchCard({ r, why, place, jobs }: { r: RecordRow; why: string; place: string; intent: Intent | null; jobs?: JobListApi }) {
+  return (
+    <article className="tg-card">
+      <div className="tg-card-top">
+        <span className="tg-yr">{r.year ?? "—"}</span>
+        <span className="tg-pill hmm">{standing(r)}</span>
+      </div>
+      <h4>{plainScope(r)}</h4>
+      <p className="tg-why-line">{why}</p>
+      <Closeout r={r} place={place} jobs={jobs} />
     </article>
   );
 }
@@ -496,13 +513,7 @@ export function IntentAsk({ rows, place, intent, choose, onDownload, onFind }: A
                 <ActionButton a={plan.primary} intent={intent} onDownload={onDownload} onFind={onFind} />
                 <ActionButton a={plan.secondary} intent={intent} quiet onDownload={onDownload} onFind={onFind} />
               </div>
-              {list.length > 0 && (
-                <p className="tg-plan-up">
-                  <button type="button" onClick={() => scrollTo("watch")}>
-                    The permits above are now in that order ↑
-                  </button>
-                </p>
-              )}
+
             </section>
           </motion.div>
         )

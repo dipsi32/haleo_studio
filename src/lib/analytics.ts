@@ -235,6 +235,8 @@ export type AnalyticsEvent =
   | "history_joblist_removed"
   | "history_joblist_crew_opened"
   | "history_joblist_request_opened"
+  | "history_nav_clicked"
+  | "history_permit_opened"
   | "history_age_pro_clicked"
   | "history_age_quotes_clicked"
   // The intent ask, now at the bottom, after everything they paid for.

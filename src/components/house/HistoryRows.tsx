@@ -30,47 +30,7 @@ export default function HistoryRows({ rows, onScreen, onDownload }: { rows: Reco
               {x.stateLabel}
             </span>
           </div>
-          <p className="mt-1 text-[14px] text-muted-foreground">
-            {[x.permit && `Permit ${x.permit}`, x.contractor, x.detail.issued && `Issued ${x.detail.issued.slice(0, 10)}`, x.detail.finaled && `Final ${x.detail.finaled.slice(0, 10)}`]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          {x.detail.description && <p className="mt-1.5 text-[14px] leading-snug text-foreground/85">{x.detail.description}</p>}
-          {x.detail.inspections.length > 0 && (
-            <div className="mt-2.5">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Inspections</p>
-              <ul className="mt-1 space-y-0.5 text-[14px]">
-                {x.detail.inspections.map((n, j) => (
-                  <li key={j}>
-                    {n.label}: <span className="text-foreground/70">{n.status}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {x.docs.length > 0 && (
-            <div className="mt-2.5">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">City documents</p>
-              <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
-                {x.docs.map((d) => (
-                  <li key={d.id}>
-                    {d.url ? (
-                      <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
-                        {d.kind}
-                        {d.date ? ` (${d.date.slice(0, 10)})` : ""} <ExternalLink className="h-3 w-3 print:hidden" />
-                      </a>
-                    ) : (
-                      // The sample's documents: named, not linked (there's no real file behind them).
-                      <span className="inline-flex items-center gap-1 text-foreground/80">
-                        <FileText className="h-3 w-3" /> {d.kind}
-                        {d.date ? ` (${d.date.slice(0, 10)})` : ""}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <PermitDetail x={x} />
         </li>
       ))}
     </ol>
@@ -87,6 +47,55 @@ export default function HistoryRows({ rows, onScreen, onDownload }: { rows: Reco
             Or show them here
           </button>
         </div>
+      </div>
+    )}
+    </>
+  );
+}
+
+/** Everything the city's file says about one permit: number, who, dates, scope, inspections, documents. */
+export function PermitDetail({ x }: { x: RecordRow }) {
+  return (
+    <>
+    <p className="mt-1 text-[14px] text-muted-foreground">
+      {[x.permit && `Permit ${x.permit}`, x.contractor, x.detail.issued && `Issued ${x.detail.issued.slice(0, 10)}`, x.detail.finaled && `Final ${x.detail.finaled.slice(0, 10)}`]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
+    {x.detail.description && <p className="mt-1.5 text-[14px] leading-snug text-foreground/85">{x.detail.description}</p>}
+    {x.detail.inspections.length > 0 && (
+      <div className="mt-2.5">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Inspections</p>
+        <ul className="mt-1 space-y-0.5 text-[14px]">
+          {x.detail.inspections.map((n, j) => (
+            <li key={j}>
+              {n.label}: <span className="text-foreground/70">{n.status}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {x.docs.length > 0 && (
+      <div className="mt-2.5">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">City documents</p>
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+          {x.docs.map((d) => (
+            <li key={d.id}>
+              {d.url ? (
+                <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
+                  {d.kind}
+                  {d.date ? ` (${d.date.slice(0, 10)})` : ""} <ExternalLink className="h-3 w-3 print:hidden" />
+                </a>
+              ) : (
+                // The sample's documents: named, not linked (there's no real file behind them).
+                <span className="inline-flex items-center gap-1 text-foreground/80">
+                  <FileText className="h-3 w-3" /> {d.kind}
+                  {d.date ? ` (${d.date.slice(0, 10)})` : ""}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     )}
     </>

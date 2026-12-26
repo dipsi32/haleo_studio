@@ -1,17 +1,18 @@
-// "How old is everything?": each part of the house that wears out, drawn as two
-// things everyone already knows how to read.
+// "How old is everything?": a row of cards to swipe through, one per part of the house
+// that wears out, most urgent first. Each card flips, like a card in a wallet:
 //   A battery: how much of its typical life is left. Green and full, amber and
 //     draining, red and nearly empty. A dashed battery with a "?" when we can't
 //     date it (never "fine").
-//   A service sticker, like the oil-change sticker on a windshield: the one
-//     tune-up worth doing this year, whatever the age, with the payoff in numbers
+//   On the back, a service sticker, like the oil-change sticker on a windshield: the
+//     one tune-up worth doing this year, whatever the age, with the payoff in numbers
 //     where it can be put in numbers (the math and the source one tap away).
+// One row instead of seven tall cards, so the sections below stay in reach.
 // Every replacement and every tune-up goes on their job list (JobList), so it all
 // reaches a contractor as one bigger job. Logic and wording: lib/houseAge.ts.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { track } from "@/lib/analytics";
 import type { RecordRow } from "@/lib/homeRecord";
-import { ageHeadline, houseAge, STATUS_LABEL, tuneupFor, type Aged, type Tuneup } from "@/lib/houseAge";
+import { ageHeadline, houseAge, STATUS_LABEL, tuneupFor, type Aged } from "@/lib/houseAge";
 import { replaceItem, tuneItem, type JobItem } from "@/lib/jobList";
 import type { JobListApi } from "@/lib/useJobList";
 
@@ -44,72 +45,73 @@ function Battery({ a }: { a: Aged }) {
   );
 }
 
-/** The windshield sticker: what to do, and when. The payoff in numbers when there is one. */
-function Sticker({ t, open, onClick }: { t: Tuneup; open: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className="ha-sticker" aria-expanded={open} onClick={onClick}>
-      <span className="ha-sticker-k">Next service</span>
-      <b>{t.title}</b>
-      <span className="ha-sticker-when">{t.when}</span>
-      {t.gain && <span className="ha-sticker-gain">{t.gain.big}</span>}
-      <span className="ha-sticker-more">{open ? "Close −" : "Why it pays +"}</span>
-    </button>
-  );
-}
+/** Flip on a tap anywhere on the card that isn't its own button or link. */
+const onCard = (flip: () => void) => (e: MouseEvent) => {
+  if ((e.target as HTMLElement).closest("button, a, summary, details")) return;
+  flip();
+};
 
-function TuneupPanel({ a, t, jobs }: { a: Aged; t: Tuneup; jobs: JobListApi }) {
-  const estimate = t.source !== "Our inference";
-  return (
-    <div className="ha-tune">
-      <p>{t.why}</p>
-      {t.gain && (
-        <div className="ha-gain">
-          <b>{t.gain.big}</b>
-          {t.gain.small && <span>{t.gain.small}</span>}
-          <p className="ha-math">
-            <span>The math:</span> {t.gain.math}.
-          </p>
-        </div>
-      )}
-      {t.extra && <p className="ha-extra">{t.extra}</p>}
-      <p className="ha-tune-src">
-        <span className="tg-src">{estimate ? "Our estimate" : "Our inference"}</span>
-        {estimate && <span> From {t.source.replace(/^Our estimate, from /, "")}.</span>}
-      </p>
-      <AddButton item={tuneItem(a, t)} jobs={jobs} label={`Add this to my job list`} where="tuneup" strong />
-      <p className="ha-tune-why">A tune-up rides along with bigger work: the crew's already there.</p>
-    </div>
-  );
-}
-
-function PartRow({ a, open, onOpen, jobs }: { a: Aged; open: boolean; onOpen: () => void; jobs: JobListApi }) {
-  // Replacing is the question only for what's past or near its end. Everything else gets just its sticker.
+function Card({ a, flipped, onFlip, jobs, index, total }: { a: Aged; flipped: boolean; onFlip: () => void; jobs: JobListApi; index: number; total: number }) {
   const act = a.status === "past" || a.status === "due";
   const t = tuneupFor(a);
+  const estimate = t?.source !== "Our inference";
   return (
-    <li className={`ha-row ${a.status}`}>
-      <Battery a={a} />
-      <div className="ha-body">
-        <div className="ha-top">
+    <li className={`hf ${a.status}${flipped ? " flipped" : ""}`} aria-roledescription="card" aria-label={`${a.part.name}, ${index + 1} of ${total}`}>
+      <div className="hf-in">
+        <div className="hf-face hf-front" aria-hidden={flipped} onClick={onCard(onFlip)}>
+          <div className="hf-top">
+            <Battery a={a} />
+            <span className={`ha-pill ${a.status}`}>{STATUS_LABEL[a.status]}</span>
+          </div>
           <h3>{a.part.name}</h3>
-          <span className={`ha-pill ${a.status}`}>{STATUS_LABEL[a.status]}</span>
+          <p className="hf-line">
+            {a.line}
+            {a.year !== null && <span className="tg-src">Public record</span>}
+          </p>
+          <p className="hf-next">{a.next}</p>
+          {a.noFinal && <p className="hf-flag">Its permit has no final sign-off. It's in your permit history above.</p>}
+          <div className="hf-foot">
+            {act && <AddButton item={replaceItem(a)} jobs={jobs} label="Add replacing it to my job list" where={`age_${a.status}`} strong />}
+            {t && (
+              <button type="button" className="hf-tab" onClick={onFlip} tabIndex={flipped ? -1 : 0}>
+                <span>Next service</span>
+                <b>{t.title}</b>
+                <i aria-hidden>↻</i>
+              </button>
+            )}
+          </div>
         </div>
-        <p className="ha-line">
-          {a.line}
-          {a.what && <span className="ha-what">· {a.what}</span>}
-          {a.year !== null && <span className="tg-src">Public record</span>}
-        </p>
-        <p className="ha-next">
-          {a.next} <span className="tg-src">Our inference</span>
-        </p>
-        {a.lifeNote && a.year !== null && <p className="ha-note">That range is for {a.lifeNote}.</p>}
-        {a.noFinal && <p className="ha-flag">That permit never got a final sign-off. It's below, and a contractor can close it out on the same visit.</p>}
-
-        <div className="ha-acts">
-          {act && <AddButton item={replaceItem(a)} jobs={jobs} label="Add the replacement to my job list" where={`age_${a.status}`} strong />}
-          {t && <Sticker t={t} open={open} onClick={onOpen} />}
-        </div>
-        {open && t && <TuneupPanel a={a} t={t} jobs={jobs} />}
+        {t && (
+          <div className="hf-face hf-back" aria-hidden={!flipped} onClick={onCard(onFlip)}>
+            <p className="hf-k">
+              Next service <span>· {a.part.name}</span>
+            </p>
+            <h4>{t.title}</h4>
+            <p className="hf-when">{t.when}</p>
+            {t.gain && (
+              <div className="hf-gain">
+                <b>{t.gain.big}</b>
+                {t.gain.small && <span>{t.gain.small}</span>}
+              </div>
+            )}
+            <p className="hf-why">{t.why}</p>
+            {t.extra && <p className="hf-extra">{t.extra}</p>}
+            <details className="hf-math">
+              <summary>{t.gain ? "How we worked it out" : "Where this comes from"}</summary>
+              {t.gain && <p>{t.gain.math}.</p>}
+              <p>
+                <span className="tg-src">{estimate ? "Our estimate" : "Our inference"}</span>
+                {estimate && ` From ${t.source.replace(/^Our estimate, from /, "")}.`}
+              </p>
+            </details>
+            <div className="hf-foot">
+              <AddButton item={tuneItem(a, t)} jobs={jobs} label="Add to my job list" where="tuneup" strong />
+              <button type="button" className="hf-back-btn" onClick={onFlip} tabIndex={flipped ? 0 : -1}>
+                ↺ Flip back
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </li>
   );
@@ -117,7 +119,9 @@ function PartRow({ a, open, onOpen, jobs }: { a: Aged; open: boolean; onOpen: ()
 
 export default function HouseAge({ rows, jobs }: Props) {
   const { parts, attention } = useMemo(() => houseAge(rows), [rows]);
-  const [open, setOpen] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const [at, setAt] = useState(0);
+  const track$ = useRef<HTMLUListElement>(null);
   const seen = useRef(false);
   useEffect(() => {
     if (seen.current || !parts.length) return;
@@ -125,28 +129,52 @@ export default function HouseAge({ rows, jobs }: Props) {
     track("history_age_viewed", { attention, parts: parts.map((p) => `${p.part.key}:${p.status}`).join(",") });
   }, [parts, attention]);
   if (!parts.length) return null;
-  const toggle = (a: Aged) => {
-    const same = open === a.part.key;
-    setOpen(same ? null : a.part.key);
-    if (!same) track("history_age_tuneup_opened", { part: a.part.key, status: a.status, age: a.age, has_gain: !!tuneupFor(a)?.gain });
+  const flip = (a: Aged) => {
+    const next = new Set(flipped);
+    const toBack = !next.has(a.part.key);
+    if (toBack) next.add(a.part.key);
+    else next.delete(a.part.key);
+    setFlipped(next);
+    if (toBack) track("history_age_tuneup_opened", { part: a.part.key, status: a.status, age: a.age, has_gain: !!tuneupFor(a)?.gain });
+  };
+  const go = (d: number) => {
+    const el = track$.current;
+    const card = el?.querySelector<HTMLElement>(".hf");
+    if (!el || !card) return;
+    el.scrollBy({ left: d * (card.offsetWidth + 14), behavior: "smooth" });
+  };
+  const onScroll = () => {
+    const el = track$.current;
+    const card = el?.querySelector<HTMLElement>(".hf");
+    if (!el || !card) return;
+    setAt(Math.min(parts.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 14))));
   };
   return (
-    <section className="ha" aria-labelledby="ha-h">
+    <section id="ages" className="ha" aria-labelledby="ha-h">
       <p className="eyebrow">How old is everything</p>
       <h2 id="ha-h">{ageHeadline(parts)}</h2>
-      <p className="ha-sub">The battery is how much of its typical life is left, dated from your home's own permits. The sticker is the one thing worth doing this year, even for the young ones.</p>
-      <ul className="ha-key" aria-label="What the colours mean">
-        <li className="past">Past its typical life</li>
-        <li className="due">Last stretch</li>
-        <li className="unknown">Can't date it</li>
-        <li className="ok">Years left</li>
-      </ul>
-      <ul className="ha-list">
-        {parts.map((a) => (
-          <PartRow key={a.part.key} a={a} open={open === a.part.key} onOpen={() => toggle(a)} jobs={jobs} />
-        ))}
-      </ul>
-      <p className="ha-foot">How long things last is a rule of thumb from home inspectors, not a reading of your house.</p>
+      <p className="ha-sub">Dated from your home's own permits. Flip any card for the one service worth doing this year.</p>
+      <div className="hc">
+        <ul ref={track$} className="hc-track" onScroll={onScroll} aria-label="Parts of your house, most urgent first">
+          {parts.map((a, i) => (
+            <Card key={a.part.key} a={a} flipped={flipped.has(a.part.key)} onFlip={() => flip(a)} jobs={jobs} index={i} total={parts.length} />
+          ))}
+        </ul>
+        <div className="hc-ctrl print:hidden">
+          <button type="button" className="hc-arrow" aria-label="Previous card" disabled={at === 0} onClick={() => go(-1)}>
+            ←
+          </button>
+          <div className="hc-dots" aria-hidden>
+            {parts.map((a, i) => (
+              <span key={a.part.key} className={`hc-dot ${a.status}${i === at ? " on" : ""}`} />
+            ))}
+          </div>
+          <button type="button" className="hc-arrow" aria-label="Next card" disabled={at >= parts.length - 1} onClick={() => go(1)}>
+            →
+          </button>
+        </div>
+      </div>
+      <p className="ha-foot">How long things last is a rule of thumb from home inspectors, not a reading of your house. <span className="tg-src">Our inference</span></p>
     </section>
   );
 }

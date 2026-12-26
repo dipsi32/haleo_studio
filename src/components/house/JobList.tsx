@@ -2,9 +2,8 @@
 // and the open permits, sent as one bigger job. The crews shown are the ones in the
 // ZIP who've pulled permits for the most of it; the request goes out through the same
 // sheet as every other quote request (QuoteRequest), one message listing every job.
-// A slim bar follows them down the page once the list has something on it.
 // Logic: lib/jobList.ts. State: lib/useJobList.ts.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { streetOf } from "@/lib/areaContractors";
@@ -29,20 +28,11 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
   const toAsk: Picked[] = crews.filter((c) => chosen.has(c.crew.id)).map((c) => ({ id: c.crew.id, name: c.crew.name }));
   const [asking, setAsking] = useState(false);
   const [sent, setSent] = useState<SavedRequest | null>(null);
-  const ref = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
   const loading = area.status === "idle" || area.status === "loading";
   const note = bundleNote(items, crews, zip);
   const together = oneCrew(crews, items);
   const hk = homeKey(street, zip);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((es) => setInView(es.some((e) => e.isIntersecting)), { threshold: 0.15 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [items.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A new list means a new pick of who fits it.
   const sig = items.map((i) => i.key).join("|");
@@ -50,7 +40,14 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
     setPicked(null);
   }, [sig]);
 
-  if (!items.length) return null;
+  if (!items.length)
+    return (
+      <section id="job-list" className="jl empty" aria-labelledby="jl-h">
+        <p className="eyebrow">Your job list</p>
+        <h2 id="jl-h">Nothing on it yet</h2>
+        <p className="jl-sub">Tap "Bundle it" on a permit, or "Add to my job list" on any card above. It all goes to one crew as one job: one trip, one price to ask for.</p>
+      </section>
+    );
   const toggle = (id: string) => {
     const next = new Set(chosen);
     if (next.has(id)) next.delete(id);
@@ -60,7 +57,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
 
   return (
     <>
-      <section ref={ref} id="job-list" className="jl" aria-labelledby="jl-h">
+      <section id="job-list" className="jl" aria-labelledby="jl-h">
         <p className="eyebrow">Your job list</p>
         <h2 id="jl-h">{listTitle(items.length)}</h2>
         <p className="jl-sub">
@@ -133,16 +130,6 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
         </div>
       </section>
 
-      {!inView && (
-        <button type="button" className="jl-bar print-hide" onClick={() => document.getElementById("job-list")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-          <span className="jl-bar-n">{items.length}</span>
-          <span className="jl-bar-t">
-            <b>{items.length === 1 ? "1 job" : `${items.length} jobs`} on your list</b>
-            <span>Find one crew for all of it</span>
-          </span>
-          <span aria-hidden>↓</span>
-        </button>
-      )}
 
       <QuoteRequest
         open={asking}

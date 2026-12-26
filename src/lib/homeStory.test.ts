@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RecordRow } from "./homeRecord";
 import type { GroundRow } from "./houseReport";
-import { homeStory, schoolLine } from "./homeStory";
+import { homeFacts, homeStory, schoolLine } from "./homeStory";
 
 const row = (year: number, what: string, state: RecordRow["state"], description: string | null = null): RecordRow =>
   ({
@@ -66,3 +66,18 @@ describe("schoolLine", () => {
   });
 });
 
+
+describe("home facts, at a glance", () => {
+  it("cuts the story into small true pieces, and leaves out what we don't have", () => {
+    const f = homeFacts({
+      rows: [row(1956, "Building permit", "finaled"), row(2016, "Reroof", "finaled")],
+      facts: [{ label: "Lot size", value: "7,858 sq. ft." }],
+      ground: [],
+      now: new Date("2026-12-24"),
+    });
+    expect(f[0]).toEqual({ label: "On file", value: "2 permits", note: "since 1956, 70 years" });
+    expect(f[1]).toMatchObject({ label: "Latest work", note: "signed off" });
+    expect(f.find((x) => x.label === "Lot")?.value).toBe("7,858 sq ft");
+    expect(f.some((x) => x.label === "Schools" || x.label === "Hazard maps")).toBe(false);
+  });
+});
