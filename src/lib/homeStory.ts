@@ -99,3 +99,52 @@ export function homeStory({
 
   return { title, paras: [`${place}${school}`.trim(), care, groundLine].filter(Boolean), sources };
 }
+
+export type HomeFact = { label: string; value: string; note?: string };
+
+/**
+ * The same true facts as homeStory, cut into small pieces a person can take in at a glance:
+ * one label, one value, an optional note. Nothing here that homeStory doesn't say; a fact we
+ * don't have is left out.
+ */
+export function homeFacts({
+  rows,
+  facts = [],
+  ground = [],
+  now = new Date(),
+}: {
+  rows: RecordRow[];
+  facts?: { label: string; value: string }[];
+  ground?: GroundRow[];
+  now?: Date;
+}): HomeFact[] {
+  const real = rows.filter((r) => r.state !== "cancelled");
+  const years = real.map((r) => r.year).filter((y): y is number => !!y);
+  const first = years.length ? Math.min(...years) : null;
+  const out: HomeFact[] = [];
+  out.push({
+    label: "On file",
+    value: rows.length === 1 ? "1 permit" : `${rows.length} permits`,
+    note: first ? `since ${first}${now.getFullYear() - first > 1 ? `, ${now.getFullYear() - first} years` : ""}` : undefined,
+  });
+  const latest = [...real].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).find((r) => !/^building permit$/i.test(shortName(r)));
+  if (latest?.year) out.push({ label: "Latest work", value: `${latest.year} · ${shortName(latest)}`, note: latest.state === "finaled" ? "signed off" : undefined });
+  const joined = yearOf(fact(facts, "Part of San José since"));
+  if (joined) out.push({ label: "Part of San José", value: `since ${joined}` });
+  const lot = fact(facts, "Lot size");
+  if (lot && /sq\.?\s*ft/i.test(lot)) out.push({ label: "Lot", value: lot.replace(/sq\.?\s*ft\.?/i, "sq ft"), note: /^yes/i.test(fact(facts, "Near a park or trail") ?? "") ? "near a park or trail" : undefined });
+  const schools = schoolLine(fact(facts, "School district"));
+  if (schools) out.push({ label: "Schools", value: schools.replace(/ school districts?$/, "") });
+  const zones = ground.filter((g) => g.status === "zone");
+  const clear = ground.filter((g) => g.status === "clear");
+  if (zones.length) out.push({ label: "Hazard maps", value: zones.map((z) => z.title).join("; ") });
+  else if (clear.length)
+    out.push({
+      label: "Hazard maps",
+      value: "Clear",
+      note: and(clear.map((g) => (g.id === "fire" ? "fire" : g.id === "seismic" ? "liquefaction and landslide" : "flood"))) + " zones",
+    });
+  const soil = fact(facts, "Soil");
+  if (soil) out.push({ label: "Underneath", value: `${soil} soil`, note: fact(facts, "Groundwater depth") ? `groundwater ${fact(facts, "Groundwater depth")!.replace(/\.$/, "")} down` : undefined });
+  return out;
+}

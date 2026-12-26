@@ -317,3 +317,24 @@ Why one list: a contractor takes a bigger job seriously, and a homeowner would r
 - **What each crew is asked** (`askFor`): only the items they've done, plus one line on the rest ("I'm also lining up the roof for the same stretch…"). They see the size of the job without being asked to quote work they don't do. It sends through the usual `QuoteRequest` sheet.
 - **Honesty**: crew matches are counted from the city's permits and labelled Public record. Haleo doesn't rate or vet anyone. When one crew has done it all, we say so. When no one has, we say that too.
 - **Events**: `history_joblist_started`, `history_joblist_added` (`where`: age_past / age_due / tuneup / permit), `history_joblist_removed`, `history_joblist_crew_opened`, `history_joblist_request_opened` (items, crews, trades). Each request then fires `quote_request_sent` as before.
+
+### The page, reorganised (late December 2026): what they came for, first
+
+Homeowners open this page for the permit history, so it now leads. The order:
+
+1. **What's inside.** Right under the address: one tile per section, each with its count and its one-line news ("17 Permits · 3 never signed off", "5 Parts dated · each with its next service", "Job list · 3"). Tapping a tile jumps to its section. Once the tiles scroll away, the same map stays in a slim sticky bar that highlights the section you're in. This replaces the floating job-list bar. Built by `HistoryGlance.tsx`.
+2. **About the house.** The intro story, cut into small labelled facts in one card: on file, latest work, part of San José, lot, schools, hazard maps, underneath. It says the same true things as before, with nothing added. Built by `homeFacts` in `lib/homeStory.ts`; the gift page still uses the paragraph version.
+3. **Permit history.** A timeline, newest first, one line per permit. Tap a line for the city's full detail. Past the first eight, only open permits stay on screen; the rest are one tap away, and all of them print. Built by `PermitTimeline.tsx`.
+   - Open permits are marked amber on the line, each saying "Needs a licensed {trade} to close out".
+   - Each offers two choices: **Ask about just this one**, which opens the note already written, or **Bundle with other jobs** (often better value), which adds it to the job list.
+   - Why bundling helps is said once, in the section intro: one trip is worth a good crew's time, and you get one price for all of it.
+   - The intent-ranked tiers and the "What's installed" bento are gone from this page; the age cards cover the same ground.
+4. **How old is everything.** A horizontal carousel of flip cards, most urgent first, with no colour legend (each card's pill says it in words).
+   - The front shows the battery, the age, the verdict, and "Add replacing it" when the part is due.
+   - A service sticker peeks from the bottom of the front. Tapping it flips the card to the back: the next service, its payoff, the math, and "Add to my job list".
+   - Both faces share one grid cell, so cards in a row match the tallest face.
+   - Under reduced motion the flip doesn't animate. In print, fronts only.
+5. **Job list.** Unchanged, except that it now shows an empty state, so its tile always has somewhere to jump to.
+6. Feedback, then the closing intent ask.
+
+New events: `history_nav_clicked` (`to`, `from`: tiles or bar) and `history_permit_opened`. `history_path_chosen` now carries `path`: one or bundle.

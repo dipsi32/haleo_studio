@@ -14,8 +14,10 @@ import { Check, Download, Loader2 } from "lucide-react";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
 import { NextSteps } from "@/components/house/HouseLead";
 import HistoryRows from "@/components/house/HistoryRows";
-import HomeTriage, { IntentAsk, useIntent } from "@/components/house/HomeTriage";
+import { IntentAsk, useIntent } from "@/components/house/HomeTriage";
 import HouseAge from "@/components/house/HouseAge";
+import HistoryGlance, { type MapTile } from "@/components/house/HistoryGlance";
+import PermitTimeline from "@/components/house/PermitTimeline";
 import JobList from "@/components/house/JobList";
 import { houseAge } from "@/lib/houseAge";
 import { isLoose, triage } from "@/lib/homeTriage";
@@ -30,7 +32,6 @@ import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
-import HomeStory from "@/components/house/HomeStory";
 import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { historyFileName } from "@/lib/historyFileName";
 
@@ -130,6 +131,31 @@ export default function HouseHistory() {
   }, [full, rows]);
   const jobs = useJobList(homeKey(street, zip), start);
 
+  // The map at the top: each section, its count, and its one-line news, in page order.
+  const tiles = useMemo<MapTile[]>(() => {
+    if (!full) return [];
+    const loose = rows.filter(isLoose).length;
+    const { parts } = houseAge(rows);
+    const past = parts.filter((a) => a.status === "past").length;
+    const due = parts.filter((a) => a.status === "due").length;
+    const n = jobs.items.length;
+    return [
+      { id: "permits", n: String(rows.length), label: "Permits", news: loose ? `${loose} never signed off` : "All signed off or closed", tone: loose ? "hmm" : "ok" },
+      ...(parts.length
+        ? [
+            {
+              id: "ages",
+              n: String(parts.length),
+              label: "Parts dated",
+              news: past ? `${past} past ${past === 1 ? "its" : "their"} typical life` : due ? `${due} in ${due === 1 ? "its" : "their"} last stretch` : "Each with its next service",
+              tone: (past || due ? "hmm" : "ok") as MapTile["tone"],
+            },
+          ]
+        : []),
+      { id: "job-list", n: String(n), label: "Job list", news: n ? "Ready for one crew" : "Add as you go", tone: "quiet" },
+    ];
+  }, [full, rows, jobs.items.length]);
+
   // The download is the browser's print-to-PDF, which names the file after the page title:
   // "Your home history - <address>". Set while the history is open, so Cmd+P gets it too.
   useEffect(() => {
@@ -143,8 +169,6 @@ export default function HouseHistory() {
 
   // Download works from the first tap: before the record is read, it waits, then opens.
   const [wantPrint, setWantPrint] = useState(false);
-  // The full file, word for word: folded on screen, always in the PDF.
-  const [fileOpen, setFileOpen] = useState(false);
   const printed = useRef(false);
   const print = useCallback(() => {
     track("house_history_downloaded", { permits: rows.length, docs: rows.reduce((n, x) => n + x.docs.length, 0), waited: !shown });
@@ -326,25 +350,12 @@ export default function HouseHistory() {
                   <HistoryRows rows={rows} onScreen={ON_SCREEN} onDownload={download} />
                 ) : (
                   <>
-                    <HomeStory street={place} rows={rows} facts={data.city?.property?.facts} ground={r?.ground} />
+                    {/* At a glance: the house in small true facts, then a map of everything below. */}
+                    <HistoryGlance rows={rows} facts={data.city?.property?.facts} ground={r?.ground} tiles={tiles} />
+                    {/* What they came for, first: the permit history, with what to do about the open ones right on them. */}
+                    <PermitTimeline rows={rows} place={`${place}, San José ${zip}`} jobs={data.city ? jobs : undefined} />
                     {/* Only on the city's full file: the open-data feed carries only open or expired permits, so a newer signed-off replacement could be missing and age a part wrongly. */}
                     {data.city && <HouseAge rows={rows} jobs={jobs} />}
-                    <HomeTriage rows={rows} place={`${place}, San José ${zip}`} intent={intent} jobs={data.city ? jobs : undefined} />
-                    {/* Every permit, word for word: one tap away on screen, always in the PDF. */}
-                    <section className="tg-file mt-12 print:mt-6">
-                      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-                        <div>
-                          <h3 className="text-[1.25rem]">Every permit, word for word</h3>
-                          <p className="text-[14px] text-[color:var(--muted)]">The city's full file, newest first, with every inspection note and document.</p>
-                        </div>
-                        <button type="button" className="tg-btn quiet" style={{ minHeight: 44 }} aria-expanded={fileOpen} onClick={() => setFileOpen((v) => !v)}>
-                          {fileOpen ? "Hide it" : `Show all ${rows.length}`}
-                        </button>
-                      </div>
-                      <div className={fileOpen ? "" : "hidden print:block"}>
-                        <HistoryRows rows={rows} />
-                      </div>
-                    </section>
                     {/* Everything they gathered above, as one job for one crew, through the usual quote request. */}
                     {data.city && <JobList jobs={jobs} street={street} zip={zip} onSharpen={() => navigate(projectAskUrl(street, zip))} />}
                     <ThumbsFeedback spot="house_history" prompt="Was your home's history useful?" className="mt-6 print:hidden" />
