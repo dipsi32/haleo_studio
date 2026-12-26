@@ -230,6 +230,11 @@ export type AnalyticsEvent =
   | "history_age_viewed"
   | "history_age_pros_opened"
   | "history_age_tuneup_opened"
+  | "history_joblist_started"
+  | "history_joblist_added"
+  | "history_joblist_removed"
+  | "history_joblist_crew_opened"
+  | "history_joblist_request_opened"
   | "history_age_pro_clicked"
   | "history_age_quotes_clicked"
   // The intent ask, now at the bottom, after everything they paid for.

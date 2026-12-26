@@ -28,9 +28,11 @@ type Props = {
   record: string | null;
   onSharpen: () => void;
   onSent: (r: SavedRequest) => void;
+  /** Several jobs at once (the home history's job list): each contractor's part, one line each, and what else is happening. */
+  listFor?: (id: string | undefined) => { lines: string[]; also: string | null };
 };
 
-export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job, street, zip, record, onSharpen, onSent }: Props) {
+export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job, street, zip, record, onSharpen, onSent, listFor }: Props) {
   const [timing, setTiming] = useState<Timing | null>(null);
   const [note, setNote] = useState("");
   const [withRecord, setWithRecord] = useState(true);
@@ -61,9 +63,9 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://haleo.studio";
   const messageFor = (name: string, id?: string) =>
-    requestMessage({ contractorName: name, job, street, zip, timing, note, record: withRecord ? record : null, profileUrl: id ? `${origin}/contractors/${id}` : null });
+    requestMessage({ contractorName: name, job, street, zip, timing, note, record: withRecord ? record : null, profileUrl: id ? `${origin}/contractors/${id}` : null, list: listFor?.(id).lines, also: listFor?.(id).also });
   const subject = requestSubject(job, street);
-  const preview = useMemo(() => messageFor(picked[0]?.name ?? "there", picked[0]?.id), [picked, job, street, zip, timing, note, withRecord, record]); // eslint-disable-line react-hooks/exhaustive-deps
+  const preview = useMemo(() => messageFor(picked[0]?.name ?? "there", picked[0]?.id), [picked, job, street, zip, timing, note, withRecord, record, listFor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const mark = (p: Picked, via: Via) => {
     const next = { ...sent, [p.id]: via };

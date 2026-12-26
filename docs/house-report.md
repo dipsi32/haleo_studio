@@ -303,3 +303,17 @@ The age card now uses two metaphors everyone already reads without a legend:
   - Water heater: "Flush the tank", with a warning that on a tank past its life a flush can stir up a leak. Heat pump or AC: a clean filter means 5–15% less energy (U.S. Department of Energy). Furnace, roof, panel and battery each get their one check, labelled Our inference.
 - Replacing is the question only for parts that are past it or in their last stretch. Parts we can't date get one short line and their sticker.
 - Event: `history_age_tuneup_opened` (`has_gain`). `history_age_pro_clicked` now carries `mode` (`replace` or `tune`), so leads from tune-ups and from replacements can be counted separately.
+
+### The job list (late December 2026): one visit, not three
+
+"Haleo does it" (the paid closeout) is paused. The component (`CloseoutWaitlist` in `HomeTriage.tsx`) is kept but not rendered. Every open permit now has two ways out, both through a licensed contractor: send the note yourself, or **add it to my job list**.
+
+The age card's replace buttons and service stickers now feed the same list.
+
+Why one list: a contractor takes a bigger job seriously, and a homeowner would rather live through one disruption than three.
+
+- **Starting state** (`startingList` in `src/lib/jobList.ts`): the list opens with what's past its typical life or in its last stretch, plus open permits in the same trades, since the crew is coming anyway. Tune-ups and other closeouts are the homeowner's to add. After that first fill, the list is theirs, remembered per home in this browser (`useJobList`).
+- **Who to ask** (`crewsForList`): set cover over the ZIP's permit records. It repeatedly picks the crew who has pulled permits for the most of what's still uncovered. Ties go to crews who've worked on their street, then to crews still working, then to the most permits. The top crews come pre-ticked, topped up to three so there's something to compare. No crew who has done none of it is ever shown.
+- **What each crew is asked** (`askFor`): only the items they've done, plus one line on the rest ("I'm also lining up the roof for the same stretch…"). They see the size of the job without being asked to quote work they don't do. It sends through the usual `QuoteRequest` sheet.
+- **Honesty**: crew matches are counted from the city's permits and labelled Public record. Haleo doesn't rate or vet anyone. When one crew has done it all, we say so. When no one has, we say that too.
+- **Events**: `history_joblist_started`, `history_joblist_added` (`where`: age_past / age_due / tuneup / permit), `history_joblist_removed`, `history_joblist_crew_opened`, `history_joblist_request_opened` (items, crews, trades). Each request then fires `quote_request_sent` as before.

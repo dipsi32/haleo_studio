@@ -1,8 +1,8 @@
 /**
  * The home history, read for the person: what the city's file says, then every permit
- * with no final sign-off, each with its two ways to close it out: "You do it" (the
- * steps and a note already written) and, where it's trade work, "Haleo does it" (the
- * paid closeout, a waitlist for now). Older gaps one tap down, then what's installed.
+ * with no final sign-off, each with its two ways to close it out, both through a licensed
+ * contractor: send the note yourself, or add it to the job list (JobList) for the crew
+ * coming anyway. Older gaps one tap down, then what's installed.
  * Why they're here is asked last (IntentAsk), after everything they paid for; their
  * answer lines up the next step and reorders the permits. The city's own words stay one tap away.
  * Logic and words: lib/homeTriage.ts. Styles: house/triage.css (inside .hl).
@@ -17,7 +17,6 @@ import {
   REASSURE,
   RECENT_FROM,
   countWord,
-  easyCloseout,
   isLoose,
   permitNote,
   plainScope,
@@ -35,6 +34,8 @@ import {
   type Tier,
   type Zone,
 } from "@/lib/homeTriage";
+import { closeoutItem } from "@/lib/jobList";
+import type { JobListApi } from "@/lib/useJobList";
 import "@/components/home/landing.css";
 import "./triage.css";
 
@@ -45,6 +46,8 @@ type Props = {
   /** Why they're here, once they've said (IntentAsk, at the bottom). Until then, the order is by what the work was. */
   intent: Intent | null;
   email?: string | null;
+  /** Their job list: each open permit can go on it, for the crew coming anyway. */
+  jobs?: JobListApi;
 };
 
 const KEY = "haleo.history.intent";
@@ -167,7 +170,8 @@ function ActionButton({ a, quiet, onDownload, onFind, intent }: { a: Action; qui
 }
 
 /** "We can get this done": the paid closeout service (city permit fees plus Haleo's fee), coming soon. One email, honestly a waitlist. */
-function CloseoutWaitlist({ r, place, email: given, easy }: { r: RecordRow; place: string; email?: string | null; easy: boolean }) {
+// Paused for now (contractor referrals only); kept for when the paid closeout opens.
+export function CloseoutWaitlist({ r, place, email: given, easy }: { r: RecordRow; place: string; email?: string | null; easy: boolean }) {
   const [email, setEmail] = useState(given ?? "");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [nudge, setNudge] = useState<string | null>(null);
@@ -226,24 +230,21 @@ function CloseoutWaitlist({ r, place, email: given, easy }: { r: RecordRow; plac
   );
 }
 
-type Path = "you" | "haleo";
-
 /**
- * One permit with no final sign-off, and two ways to close it out: you do it (ink:
- * you're in charge; the steps and a note already written) or Haleo does it (amber:
- * ours, always; the paid closeout). Swap-in-place trade work we see straight through;
- * older or bigger work we scope first, and say so.
+ * One permit with no final sign-off, and two ways to close it out, both through a
+ * licensed contractor: send the note yourself (the steps and a note already written),
+ * or put it on the job list, so the crew coming for other work closes it out on the
+ * same visit. ("Haleo does it", the paid closeout, is paused: see CloseoutWaitlist.)
  */
-function WatchCard({ r, why, place, email, intent }: { r: RecordRow; why: string; place: string; email?: string | null; intent: Intent | null }) {
-  const [path, setPath] = useState<Path | null>(null);
-  const easy = easyCloseout(r);
+function WatchCard({ r, why, place, intent, jobs }: { r: RecordRow; why: string; place: string; intent: Intent | null; jobs?: JobListApi }) {
+  const [open, setOpen] = useState(false);
   const trade = tradeFor(r);
   const note = permitNote(r, place);
-  const pick = (p: Path) => {
-    const next = path === p ? null : p;
-    setPath(next);
-    if (next) track("history_path_chosen", { path: next, permit: r.permit, year: r.year, intent });
-    if (next === "haleo") track("history_closeout_interest", { permit: r.permit, year: r.year, intent, easy });
+  const item = closeoutItem(r);
+  const listed = !!jobs?.has(item.key);
+  const toggleNote = () => {
+    setOpen(!open);
+    if (!open) track("history_path_chosen", { path: "you", permit: r.permit, year: r.year, intent });
   };
   return (
     <article className="tg-card">
@@ -258,20 +259,24 @@ function WatchCard({ r, why, place, email, intent }: { r: RecordRow; why: string
       </p>
 
       <p className="tg-ask-sm">Two ways to close it out</p>
-      <div className="tg-paths" role="group" aria-label="How to close it out">
-        <button type="button" className="tg-path you" aria-pressed={path === "you"} onClick={() => pick("you")}>
-          <span className="tg-path-k">You do it</span>
-          <span className="tg-path-d">Send a licensed {trade} the note we wrote.</span>
-          <span className="tg-path-go" aria-hidden>{path === "you" ? "−" : "+"}</span>
+      <div className={`tg-paths${jobs ? "" : " one"}`} role="group" aria-label="How to close it out">
+        <button type="button" className="tg-path you" aria-pressed={open} onClick={toggleNote}>
+          <span className="tg-path-k">Send the note yourself</span>
+          <span className="tg-path-d">To a licensed {trade}, already written.</span>
+          <span className="tg-path-go" aria-hidden>{open ? "−" : "+"}</span>
         </button>
-        <button type="button" className="tg-path haleo" aria-pressed={path === "haleo"} onClick={() => pick("haleo")}>
-          <span className="tg-path-k">Haleo does it</span>
-          <span className="tg-path-d">{easy ? "We see it through to the final sign-off." : "We find out what it'll take, then see it through."}</span>
-          <span className="tg-path-go" aria-hidden>{path === "haleo" ? "−" : "+"}</span>
-        </button>
+        {jobs && (
+          <button type="button" className="tg-path list" aria-pressed={listed} onClick={() => jobs.toggle(item, "permit")}>
+            <span className="tg-path-k">{listed ? "On your job list" : "Add to my job list"}</span>
+            <span className="tg-path-d">{listed ? "The crew closes it out on the same visit as your other work." : `A ${trade} closes it out on the same visit as your other work.`}</span>
+            <span className="tg-path-go" aria-hidden>{listed ? "✓" : "+"}</span>
+          </button>
+        )}
+        {/* Paused: "Haleo does it", the paid closeout (city fees plus ours). Bring back with <CloseoutWaitlist />.
+        <button type="button" className="tg-path haleo" ...>Haleo does it</button> */}
       </div>
 
-      {path === "you" && (
+      {open && (
         <div className="tg-do">
           <p>{REASSURE}</p>
           <ol className="tg-steps">
@@ -291,12 +296,11 @@ function WatchCard({ r, why, place, email, intent }: { r: RecordRow; why: string
           )}
         </div>
       )}
-      {path === "haleo" && <CloseoutWaitlist r={r} place={place} email={email} easy={easy} />}
     </article>
   );
 }
 
-export default function HomeTriage({ rows, place, intent, email }: Props) {
+export default function HomeTriage({ rows, place, intent, jobs }: Props) {
   const t = useMemo(() => triage(rows), [rows]);
   const list = useMemo(() => ranked(t, intent), [intent, t]);
   const labels = tierLabels(intent);
@@ -323,7 +327,7 @@ export default function HomeTriage({ rows, place, intent, email }: Props) {
               </div>
               <div className="tg-cards">
                 {g.items.map((x) => (
-                  <WatchCard key={x.r.permit ?? x.r.what} r={x.r} why={x.why} place={place} email={email} intent={intent} />
+                  <WatchCard key={x.r.permit ?? x.r.what} r={x.r} why={x.why} place={place} intent={intent} jobs={jobs} />
                 ))}
               </div>
             </div>
@@ -356,7 +360,7 @@ export default function HomeTriage({ rows, place, intent, email }: Props) {
           </p>
           <div className="tg-cards">
             {olderLoose.map((r) => (
-              <WatchCard key={r.permit ?? r.what} r={r} why={whyItMatters(r)} place={place} email={email} intent={intent} />
+              <WatchCard key={r.permit ?? r.what} r={r} why={whyItMatters(r)} place={place} intent={intent} jobs={jobs} />
             ))}
           </div>
         </details>
