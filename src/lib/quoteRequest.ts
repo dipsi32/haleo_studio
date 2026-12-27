@@ -37,7 +37,7 @@ export type RequestInput = {
 const firstName = (name: string) => {
   const n = name.trim();
   // A company stays whole ("Hi Aria Build & Construction,"); a person gets their first name.
-  return /\b(inc|llc|co|corp|construction|builders?|roofing|electric|plumbing|solar|homes?|remodel\w*|design|group|services?)\b/i.test(n) || n.split(/\s+/).length > 3
+  return /\b(inc|llc|co|corp|construction|builders?|roofing|electric|plumbing|solar|homes?|remodel\w*|design|group|services?|heat\w*|water|air\w*|hvac|energy|operations|electri\w*|mechanical|enterprises?|company|contract\w*|development|landscap\w*|pools?|windows?|doors?|painting|concrete|tile|floor\w*|cabinet\w*|kitchens?|bath\w*|systems?|power|solutions?)\b/i.test(n) || n.split(/\s+/).length > 3
     ? n
     : n.split(/\s+/)[0];
 };
@@ -68,7 +68,7 @@ export function requestMessage(i: RequestInput): string {
   const timing = TIMING.find((t) => t.id === i.timing);
   if (timing) lines.push("", timing.line);
   if (i.note.trim()) lines.push("", i.note.trim());
-  if (i.record) lines.push("", `Good to know before you quote: ${i.record}`);
+  if (i.record) lines.push("", recordLine(i.record));
   lines.push("", "If it's a fit, could you send a written, itemized quote, your CSLB license number, and when you could start? Happy to set up a time for you to see the space.", "", "Thanks!");
   if (i.profileUrl) lines.push("", `Your record on Haleo: ${i.profileUrl}`);
   return lines.join("\n");
@@ -152,3 +152,61 @@ export function nextSend(picked: Picked[], sent: Record<string, Via>, contacts: 
 
 /** A web search for a contractor's contact, when the city has none on file. */
 export const findContactHref = (name: string) => `https://www.google.com/search?q=${encodeURIComponent(`${name} contractor San Jose CA`)}`;
+
+// ── One editable note, sent to each contractor ────────────────────────────
+
+/** "(408) 555-0134", from whatever the license record holds. */
+export const prettyPhone = (s?: string | null): string | null => {
+  const d = phoneDigits(s);
+  return d ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : null;
+};
+
+const paras = (s: string) => s.split(/\n{2,}/);
+const isGreeting = (p: string) => /^Hi [^\n]+,$/.test(p.trim());
+const isBullets = (p: string) => p.trim().split("\n").every((l) => l.trim().startsWith("• "));
+const isAlso = (p: string) => p.trim().startsWith("I'm also lining up");
+const isProfile = (p: string) => p.trim().startsWith("Your record on Haleo:");
+
+/**
+ * The note they edited, made right for one contractor: their name in the
+ * greeting, their part of the job list, and their own record link. Whatever
+ * else the homeowner wrote stays exactly as they wrote it.
+ */
+export function personalize(edited: string, fresh: string): string {
+  const f = paras(fresh);
+  const greet = f.find(isGreeting);
+  const bullets = f.find(isBullets);
+  const also = f.find(isAlso) ?? null;
+  const profile = f.find(isProfile) ?? null;
+  const quoteOn = /I'd like a quote on (this|these \d+ jobs)/;
+  const theirs = fresh.match(quoteOn)?.[0];
+  let out = paras(edited).map((p) => (greet && isGreeting(p) ? greet : bullets && isBullets(p) && p.trim() ? bullets : theirs ? p.replace(quoteOn, theirs) : p));
+  // Their part of the list may or may not have an "also" line; keep it in step.
+  const hadAlso = out.findIndex(isAlso);
+  if (hadAlso >= 0) out = also ? out.map((p, i) => (i === hadAlso ? also : p)) : out.filter((_, i) => i !== hadAlso);
+  else if (also) {
+    const b = out.findIndex(isBullets);
+    if (b >= 0) out.splice(b + 1, 0, also);
+  }
+  out = out.filter((p) => !isProfile(p));
+  if (profile) out.push(profile);
+  return out.join("\n\n");
+}
+
+/**
+ * Swap one of a set of known lines (a timing line, the record line) in a note
+ * they may have edited: drop any of the old ones, put the new one just before
+ * the ask. Null removes it.
+ */
+export function swapLine(note: string, known: string[], line: string | null): string {
+  const ps = paras(note).filter((p) => !known.includes(p.trim()));
+  if (!line) return ps.join("\n\n");
+  const at = ps.findIndex((p) => p.startsWith("If it's a fit") || p.trim() === "Thanks!");
+  ps.splice(at < 0 ? ps.length : at, 0, line);
+  return ps.join("\n\n");
+}
+
+export const recordLine = (record: string) => `Good to know before you quote: ${record}`;
+
+/** The note as they edit it: their record link is added per contractor when it goes out, so it isn't in the editor. */
+export const withoutLink = (s: string) => paras(s).filter((p) => !isProfile(p)).join("\n\n");
