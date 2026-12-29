@@ -268,6 +268,9 @@ export type AnalyticsEvent =
   // Thumbs up or down after finishing something, and the short survey (docs/feedback.md).
   | "feedback_voted"
   | "feedback_sent"
+  | "paywall_ask_shown"
+  | "paywall_ask_sent"
+  | "paywall_ask_dismissed"
   | "history_path_chosen"
   | "history_action_clicked"
   | "history_closeout_interest"

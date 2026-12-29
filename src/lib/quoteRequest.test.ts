@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findContactHref, nextSend, reachFor, requestMessage, requestSubject, shareSummary } from "./quoteRequest";
+import { findContactHref, nextSend, personalize, prettyPhone, reachFor, requestMessage, requestSubject, shareSummary, swapLine, TIMING, withoutLink } from "./quoteRequest";
 
 const base = { contractorName: "Jon R Crase", job: "kitchen remodel", street: "Lenora Ave", zip: "95124", timing: null, note: "", record: null } as const;
 
@@ -97,5 +97,62 @@ describe("a crew's part of a bigger job", () => {
     const m = requestMessage({ ...base, job: "a few jobs, done together", list: ["Roof: replace it (20 years old, from 2006)"], also: "I'm also lining up the water heater for the same stretch, so the work could overlap." });
     expect(m).toContain("I'd like a quote on this at my home");
     expect(m).toContain("• Roof: replace it (20 years old, from 2006)\n\nI'm also lining up the water heater");
+  });
+});
+
+describe("one editable note, per contractor", () => {
+  const base = { job: "a few jobs, done together", street: "Lenora Ave", zip: "95124", timing: null, note: "", record: null } as const;
+  const a = requestMessage({ ...base, contractorName: "Tesla Energy Operations", list: ["Replace the water heater", "Close out the 2021 EV charger permit"], also: null, profileUrl: "https://haleo.studio/contractors/a" });
+  const b = requestMessage({ ...base, contractorName: "Jon R Crase", list: ["Replace the water heater"], also: "I'm also lining up a permit closeout for the same stretch, so the work could overlap.", profileUrl: "https://haleo.studio/contractors/b" });
+
+  it("keeps their words and swaps name, list, also and link", () => {
+    const edited = a.replace("Thanks!", "We have a dog, so please text before you come.\n\nThanks!");
+    const out = personalize(edited, b);
+    expect(out).toContain("Hi Jon,");
+    expect(out).not.toContain("Tesla");
+    expect(out).toContain("We have a dog");
+    expect(out).toContain("• Replace the water heater");
+    expect(out).not.toContain("EV charger permit");
+    expect(out).toContain("I'm also lining up");
+    expect(out.trim().endsWith("https://haleo.studio/contractors/b")).toBe(true);
+  });
+
+  it("unedited, it's exactly the fresh message", () => {
+    expect(personalize(a, b)).toBe(b);
+  });
+
+  it("swaps the timing line in place, before the ask", () => {
+    const lines = TIMING.map((t) => t.line);
+    const once = swapLine(a, lines, TIMING[0].line);
+    expect(once).toContain(TIMING[0].line);
+    const twice = swapLine(once, lines, TIMING[2].line);
+    expect(twice).not.toContain(TIMING[0].line);
+    expect(twice.indexOf(TIMING[2].line)).toBeLessThan(twice.indexOf("If it's a fit"));
+    expect(swapLine(twice, lines, null)).toBe(a);
+  });
+
+  it("formats a phone", () => {
+    expect(prettyPhone("1-408-555-0134")).toBe("(408) 555-0134");
+    expect(prettyPhone("555")).toBeNull();
+  });
+});
+
+describe("greeting", () => {
+  it("keeps a business whole, greets a person by first name", () => {
+    const m = (n: string) => requestMessage({ ...base, contractorName: n }).split("\n")[2];
+    expect(m("Fast Water Heater")).toBe("Hi Fast Water Heater,");
+    expect(m("Tesla Energy Operations")).toBe("Hi Tesla Energy Operations,");
+    expect(m("Atlas Trillo Heating & Airco")).toBe("Hi Atlas Trillo Heating & Airco,");
+    expect(m("Jon R Crase")).toBe("Hi Jon,");
+  });
+});
+
+describe("withoutLink", () => {
+  it("drops the record link, and personalize puts it back last", () => {
+    const m = requestMessage({ ...base, profileUrl: "https://haleo.studio/contractors/x" });
+    const shown = withoutLink(m) + "\n\nWe have a dog.";
+    expect(shown).not.toContain("contractors/x");
+    const out = personalize(shown, m);
+    expect(out.indexOf("We have a dog.")).toBeLessThan(out.indexOf("Your record on Haleo"));
   });
 });

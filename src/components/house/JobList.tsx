@@ -136,7 +136,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
         onOpenChange={setAsking}
         homeKey={hk}
         picked={toAsk}
-        job={items.length === 1 ? items[0].title.toLowerCase() : "a few jobs, done together"}
+        job={items.length === 1 ? items[0].title.charAt(0).toLowerCase() + items[0].title.slice(1) : "a few jobs, done together"}
         street={name}
         zip={zip}
         record={null}

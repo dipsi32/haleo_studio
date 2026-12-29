@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAuthProviders } from "@/lib/useAuthProviders";
 import { startCheckout } from "@/lib/billing";
 import { track } from "@/lib/analytics";
+import { markCheckoutStarted } from "@/lib/notYet";
 import type { HouseAs } from "@/lib/homeIntent";
 
 export function useHistoryCheckout({ street, zip, as = null, from, permits = 0 }: { street: string; zip: string; as?: HouseAs | null; from: string; permits?: number }) {
@@ -16,8 +17,10 @@ export function useHistoryCheckout({ street, zip, as = null, from, permits = 0 }
   const [busy, setBusy] = useState(false);
   const [askSignIn, setAskSignIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Where the history lives once it's theirs; ?paid=1 waits for the payment to land.
-  const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}), paid: "1" }).toString()}`;
+  // Where the history lives once it's theirs. The server adds ?paid=1 to Stripe's success
+  // link only (that waits for the payment to land); backing out of Stripe returns here
+  // without it, so nobody is told "Payment received" when they didn't pay.
+  const back = `/house/history?${new URLSearchParams({ street, zip, ...(as ? { as } : {}) }).toString()}`;
   // Come back here after signing in, and pick up where they left off.
   const here = () => {
     const u = new URL(window.location.href);
@@ -28,6 +31,7 @@ export function useHistoryCheckout({ street, zip, as = null, from, permits = 0 }
   const checkout = async () => {
     setBusy(true);
     setError(null);
+    markCheckoutStarted(street, zip);
     const res = await startCheckout({ kind: "home", street, zip, returnPath: back });
     if ("granted" in res) window.location.assign(back);
     else if ("error" in res) {
