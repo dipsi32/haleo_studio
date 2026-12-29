@@ -30,7 +30,7 @@ export function useJobList(home: string, start: JobItem[] | null): JobListApi {
   // Seed once, when the record is in and we know what's due.
   useEffect(() => {
     if (state.seeded || !start) return;
-    setState({ items: start, seeded: true });
+    setState({ items: start.map((i) => ({ ...i, suggested: true })), seeded: true });
     if (start.length) track("history_joblist_started", { items: start.length, keys: start.map((i) => i.key).join(",") });
   }, [start, state.seeded]);
 
@@ -47,7 +47,7 @@ export function useJobList(home: string, start: JobItem[] | null): JobListApi {
     (item: JobItem, where: string) => {
       const on = state.items.some((i) => i.key === item.key);
       track(on ? "history_joblist_removed" : "history_joblist_added", { key: item.key, kind: item.kind, where, items: state.items.length + (on ? -1 : 1) });
-      setState((s) => ({ ...s, seeded: true, items: on ? s.items.filter((i) => i.key !== item.key) : [...s.items.filter((i) => i.key !== item.key), item] }));
+      setState((s) => ({ ...s, seeded: true, items: on ? s.items.filter((i) => i.key !== item.key) : [...s.items.filter((i) => i.key !== item.key), { ...item, suggested: false }] }));
     },
     [state.items],
   );

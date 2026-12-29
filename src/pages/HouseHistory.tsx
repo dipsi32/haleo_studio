@@ -160,7 +160,7 @@ export default function HouseHistory() {
             },
           ]
         : []),
-      { id: "job-list", n: String(n), label: "Job list", news: n ? "Ready for one crew" : "Add as you go", tone: "quiet" },
+      { id: "job-list", n: String(n), label: "Job list", news: n ? "Yours to review" : "Add as you go", tone: "quiet" },
     ];
   }, [full, rows, jobs.items.length]);
 

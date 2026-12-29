@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { streetOf } from "@/lib/areaContractors";
 import { homeKey } from "@/lib/billing";
-import { askFor, bundleNote, coverLine, crewsForList, defaultPicks, listTitle, oneCrew } from "@/lib/jobList";
+import { askFor, bundleNote, coverLine, crewsForList, defaultPicks, listSub, listTitle, oneCrew } from "@/lib/jobList";
 import type { Picked, SavedRequest } from "@/lib/quoteRequest";
 import { useAreaContractors } from "@/lib/useAreaData";
 import type { JobListApi } from "@/lib/useJobList";
@@ -60,9 +60,8 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
       <section id="job-list" className="jl" aria-labelledby="jl-h">
         <p className="eyebrow">Your job list</p>
         <h2 id="jl-h">{listTitle(items.length)}</h2>
-        <p className="jl-sub">
-          {note ?? "Add anything from the age card or the permits above, and we'll find who's done it."}
-        </p>
+        <p className="jl-sub">{listSub(items)}</p>
+        {note && <p className="jl-sub jl-why">{note}</p>}
 
         <ul className="jl-items">
           {items.map((i) => (
@@ -72,7 +71,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
                 <b>{i.title}</b>
                 <span>{i.detail}</span>
               </span>
-              <button type="button" className="jl-x" aria-label={`Take ${i.title} off the list`} onClick={() => jobs.remove(i.key)}>
+              <button type="button" className="jl-x" aria-label={`Take ${i.title} off the list`} title="Take it off" onClick={() => jobs.remove(i.key)}>
                 ×
               </button>
             </li>
