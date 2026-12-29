@@ -10,6 +10,8 @@ export const SPOTS = {
   house_history: "Home history",
   block: "Around the Block",
   realtor_sent: "Realtor: gift sent",
+  house_paywall: "Home history: looked, didn't buy",
+  history_checkout_left: "Home history: backed out of paying",
 } as const;
 export type Spot = keyof typeof SPOTS;
 

@@ -12,6 +12,8 @@ import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Download, Loader2 } from "lucide-react";
 import HistoryUnlock from "@/components/find/HistoryUnlock";
+import NotYetAsk from "@/components/house/NotYetAsk";
+import { clearCheckout, takeCheckoutLeft } from "@/lib/notYet";
 import { NextSteps } from "@/components/house/HouseLead";
 import HistoryRows from "@/components/house/HistoryRows";
 import { IntentAsk, useIntent } from "@/components/house/HomeTriage";
@@ -64,6 +66,12 @@ export default function HouseHistory() {
   // Who, not the session object: a token refresh shouldn't re-check and flash the page.
   const uid = user?.id ?? null;
   const [access, setAccess] = useState<boolean | null>(null);
+  // Back from Stripe without paying? Then the history isn't theirs, and we ask why (NotYetAsk).
+  const [leftCheckout, setLeftCheckout] = useState(false);
+  useEffect(() => {
+    if (access === false) setLeftCheckout(takeCheckoutLeft(street, zip));
+    else if (access) clearCheckout(street, zip);
+  }, [access, street, zip]);
   // Back from Stripe and confirmed: said once, at the top.
   const [justPaid, setJustPaid] = useState(false);
   // Back from Stripe, and the confirmation is slower than usual.
@@ -268,6 +276,7 @@ export default function HouseHistory() {
         ) : !access ? (
           <div className="mt-4">
             <HistoryUnlock street={street} zip={zip} rows={rows} reading={!ready || !!r?.partial} as={as} from="history" />
+            <NotYetAsk from="history" armed={ready && !r?.partial} leftCheckout={leftCheckout} />
           </div>
         ) : (
           <>

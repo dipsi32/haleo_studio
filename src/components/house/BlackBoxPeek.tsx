@@ -16,6 +16,7 @@ import { tidyName } from "@/lib/houseReport";
 import { HOUSE_PAGE, PAYWALL, pilotRead } from "@/lib/blackBoxCopy";
 import { SAMPLE_PATH } from "@/lib/landingCopy";
 import { useHistoryCheckout } from "@/lib/useHistoryCheckout";
+import NotYetAsk from "@/components/house/NotYetAsk";
 
 type Props = {
   street: string;
@@ -159,6 +160,7 @@ export default function BlackBoxPeek({ street, zip, rows, ready, partial }: Prop
           {pay.error && <p className="err">{pay.error}</p>}
         </div>
       )}
+      <NotYetAsk from="house" armed={read.sell && !owned && !pay.busy} signInStep={pay.askSignIn} />
     </div>
   );
 }
