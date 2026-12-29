@@ -37,3 +37,16 @@ describe("the home's record", () => {
     expect(homeRecord([]).headline).toBe("No permits on file for this address.");
   });
 });
+
+describe("approvals and records the city doesn't inspect", () => {
+  const city = (over: Record<string, unknown>) => p({ contractors: [], issued_date: "2013-12-27", final_date: null, ...over });
+  it("never reads an approval with no final as unfinished (a 2013 tree removal)", () => {
+    const r = homeRecord([city({ status: "Approved", inspected: false })] as never).rows[0];
+    expect(r.state).toBe("unknown");
+    expect(r.stateLabel).toBe("City status: Approved");
+  });
+  it("still reads inspected work with no final as open", () => {
+    const r = homeRecord([city({ status: "Issued", inspected: true, issued_date: "2015-01-01" })] as never).rows[0];
+    expect(r.state).toBe("open");
+  });
+});

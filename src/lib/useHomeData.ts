@@ -101,7 +101,7 @@ export const useHomeData = (address?: Address): HomeData => {
         await new Promise((r) => setTimeout(r, 2000));
         return active ? ask() : null;
       })().then((d) => {
-        if (active && d) setCity({ found: !!d.found, property: d.property ?? null, permits: d.permits ?? [] });
+        if (active && d) setCity({ found: !!d.found, miss: d.miss ?? null, property: d.property ?? null, permits: d.permits ?? [] });
         return d;
       });
       await Promise.race([answer, new Promise((r) => setTimeout(r, 15000))]);

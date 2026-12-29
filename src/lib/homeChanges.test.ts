@@ -37,6 +37,7 @@ describe("snapshotOf", () => {
         status: "Issued",
         finaled: null,
         docs: 2,
+        filed: null,
       },
     ]);
   });
@@ -72,6 +73,23 @@ describe("changesSince", () => {
     expect(changeText(c)).toBe(
       "Reroof: the city now lists it as “Expired”, where before it said “Issued”.",
     );
+  });
+  it("tells a permit filed before they last looked apart from a new one", () => {
+    const [c] = changesSince(
+      [],
+      [snap({ permit: "a", what: "New second unit", filed: "2020-06-22" })],
+      "2027-03-03T18:00:00Z",
+    );
+    expect(c).toMatchObject({ kind: "new", earlier: true });
+    expect(changeText(c)).toBe(
+      "Now in your history: new second unit, filed Jun 22, 2020.",
+    );
+    const [d] = changesSince(
+      [],
+      [snap({ permit: "b", what: "Solar", filed: "2027-04-01" })],
+      "2027-03-03T18:00:00Z",
+    );
+    expect(d).toMatchObject({ kind: "new", earlier: false });
   });
   it("ignores a permit that's no longer listed rather than guess why", () => {
     expect(changesSince([snap({ permit: "a" })], [])).toEqual([]);

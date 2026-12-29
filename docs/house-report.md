@@ -338,3 +338,37 @@ Homeowners open this page for the permit history, so it now leads. The order:
 6. Feedback, then the closing intent ask.
 
 New events: `history_nav_clicked` (`to`, `from`: tiles or bar) and `history_permit_opened`. `history_path_chosen` now carries `path`: one or bundle.
+
+## Reading the whole file: which records are the home (Dec 2026)
+
+The city's portal can keep several property records at one address. The lot is
+one; each ADU or junior ADU added later gets an "Addtl Address" record of its
+own, often with its own permits (1849 Potrero Dr has three records; the home's
+10 permits are spread across them). `homeRecords` in
+`supabase/functions/_shared/cityProperty.ts` decides:
+
+- The lot, plus every "Addtl Address" on the same parcel (same APN, or none
+  given), read together. A permit filed under two of them counts once.
+- The same parcel filed as two lots (1150 Meredith Av) is one home.
+- Units with their own parcel (condos) are different homes: never merged.
+- Two lots with no way to tell them apart, or only unit records with no lot:
+  we show nothing, and say why (`miss: "ambiguous"`). No property at all:
+  `miss: "none"`. The page says which; "the city didn't answer" is only said
+  when it didn't.
+- If any of the records' permits or documents doesn't answer, the whole read
+  fails rather than show a history with a hole in it.
+
+Audit (250 single-family and ADU addresses from the city's active-permit feed):
+189 were already complete; 54 were missing permits under the old
+first-match rule and are complete now; 3 have no record in the portal; 4 are
+ambiguous and now say so.
+
+**What counts as unfinished.** Only construction permits the city inspects
+(`INSPECTED`: dwellings, building, solar and battery, multi-unit, fire,
+grading, improvement plans) can be "never signed off" or "open". Approvals and
+records (tree removals, driveways, geologic clearances, violations) show the
+city's own status word ("City status: Approved") and never count as
+unfinished. Pure paperwork (fee agreements, maps, information requests,
+service tickets, zonings) isn't listed, as before for tract maps. "The city
+signed off on every one" is said only when every permit has a final sign-off;
+otherwise the count ("6 of the 10 have the city's final sign-off").

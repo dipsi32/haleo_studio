@@ -120,7 +120,7 @@ export default function BlackBoxHouse({ street, zip, address, home, outside, as 
                 <OutsideSanJose street={street} zip={zip} city={outside.city} county={outside.county} why="zip" onRetry={() => setEditing(true)} />
               </div>
             ) : (
-              <BlackBoxPeek street={street} zip={zip} rows={r?.rows ?? []} ready={ready} partial={!!r?.partial} />
+              <BlackBoxPeek street={street} zip={zip} rows={r?.rows ?? []} ready={ready} partial={!!r?.partial} city={home.city} />
             )}
             <div className="house-another">
               <button

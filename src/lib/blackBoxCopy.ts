@@ -65,9 +65,13 @@ export function pilotRead(peek: HistoryPeek, since: number | null): PilotRead {
     const v = xs.filter(Boolean) as string[];
     return v.length > 1 ? `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]}` : v[0];
   };
+  const inspections = peek.notes ? `the result of ${peek.notes === 1 ? "its one inspection" : `all ${peek.notes} inspections`}` : null;
+  // "Every one" only when every one has the city's final sign-off; otherwise the count, never more.
   const note = peek.loose
-    ? `${peek.loose === peek.permits && peek.permits > 1 ? "None of them got" : `${plural(peek.loose, "permit")} never got`} a final sign-off from the city. The whole history shows which ones, ${and(["who pulled each", peek.notes ? `the result of ${peek.notes === 1 ? "its one inspection" : `all ${peek.notes} inspections`}` : null, docs])}.`
-    : `The city signed off on every one. The whole history shows ${and(["who did the work and when", peek.notes ? `the result of ${peek.notes === 1 ? "its one inspection" : `all ${peek.notes} inspections`}` : null, docs])}.`;
+    ? `${peek.loose === peek.permits && peek.permits > 1 ? "None of them got" : `${plural(peek.loose, "permit")} never got`} a final sign-off from the city. The whole history shows ${peek.loose === 1 ? "which one" : "which ones"}, ${and(["who pulled each", inspections, docs])}.`
+    : peek.signed === peek.permits
+      ? `The city signed off on every one. The whole history shows ${and(["when each job was done", "who did it", inspections, docs])}.`
+      : `${peek.signed ? `${peek.signed} of the ${peek.permits} have the city's final sign-off.` : "None has the city's final sign-off yet."} The whole history shows where each one stands, ${and(["who did it", inspections, docs])}.`;
   // Just how much more there is: what's unfinished is said once, in the note.
   return { headline, note, rest: peek.rest ? peek.rest.split(" · ")[0] : null, sell: true };
 }

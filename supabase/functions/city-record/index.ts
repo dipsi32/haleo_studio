@@ -12,6 +12,8 @@
 // Privacy: the portal's "people" records include owners' and applicants'
 // names and emails. Only people listed as Contractor ever leave this
 // function; everything else is dropped here, on the server.
+import { homeRecords, parseStreet } from "../_shared/cityProperty.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -21,8 +23,20 @@ const corsHeaders = {
 const API = "https://permits.sanjoseca.gov/api/public-portal";
 const DOC_URL = (docId: string) => `${API}/permit/document?docId=${encodeURIComponent(docId)}`;
 
-// Folder types that are paperwork, not work on the house.
-const NOT_WORK = new Set(["TM", "IR"]);
+// Folder types that are paperwork, not work on the house: maps, fee agreements,
+// information requests, service tickets, zonings (checked against 1,177 records
+// on 120 San José homes, Dec 2026).
+const NOT_WORK = new Set(["TM", "TR", "TF", "PM", "SV", "SB", "IR", "IF", "PA", "RFCS", "HCP", "ENV", "ZN", "ZONE", "FL"]);
+// Construction permits the city inspects and signs off. Everything else kept (tree removals,
+// driveways, geologic clearances, violations…) has no final sign-off to miss: its status is
+// the city's word for it, never read as "unfinished".
+const INSPECTED = new Set(["RS", "BD", "SI", "MF", "FE", "GR", "IP", "MH", "SF"]);
+// Those approvals and records, in plain words: their own names are often an address or a lot description.
+const PLAIN: Record<string, string> = {
+  TS: "Tree removal", TREE: "Tree removal", DW: "Driveway", GC: "Geologic clearance", VT: "Code violation case",
+  GCE: "Code enforcement case", RV: "Encroachment permit", JT: "Private utility permit", HZ: "Hazardous materials",
+  DV: "Development permit", DEV: "Development permit", CO: "Over-the-counter approval", AO: "Other city approval",
+};
 
 // Property facts a homeowner can use, in their words.
 const FACTS: [string, string][] = [
@@ -167,64 +181,13 @@ const describe = (name: string | null, work: string | null, type: string | null,
     const t = tidy(first);
     if (t) return t;
   }
+  // The kind of permit says it ("Solar Installation and/or Stationary Storage Battery").
+  const kind = jobsIn(type);
+  if (kind) return kind;
   const trades = [...codes].map((c) => TRADES[c]);
   if (trades.length) return `${trades.join(", ").replace(/, ([^,]*)$/, " and $1")} work`;
   if (work && /sub-?trades? only/i.test(work)) return "Plumbing, electrical or mechanical work";
   return (work && !/^other$/i.test(work) ? work : null) ?? type ?? "Permitted work";
-};
-
-const DIRECTIONS = new Set(["n", "s", "e", "w", "north", "south", "east", "west"]);
-// Street types, as people write them → the city's code. "1691 Merrill Dr" and
-// "1691 Merrill Loop" are different houses in the same ZIP.
-const TYPES: Record<string, string> = {
-  ave: "AV", av: "AV", avenue: "AV", st: "ST", street: "ST", dr: "DR", drive: "DR", rd: "RD", road: "RD",
-  ln: "LN", lane: "LN", ct: "CT", court: "CT", way: "WY", wy: "WY", blvd: "BL", bl: "BL", boulevard: "BL",
-  // The city writes Circle as CL (checked against its permit data: DR AV CT WY ST RD LN CL PL BL LP EX PY SQ TR CM HY).
-  pl: "PL", place: "PL", cir: "CL", cr: "CL", cl: "CL", circle: "CL", ter: "TR", tr: "TR", terrace: "TR",
-  pkwy: "PY", py: "PY", parkway: "PY", loop: "LP", lp: "LP", sq: "SQ", square: "SQ", hwy: "HY", highway: "HY", hy: "HY",
-  expy: "EX", ex: "EX", expressway: "EX", cm: "CM", cmn: "CM", common: "CM", commons: "CM",
-};
-
-/** Just the number and street: "5343 Lenora ave san jose CA 95124" → "5343 Lenora ave" (mirrors cleanStreet in src/lib/houseLookup.ts). */
-const cleanStreet = (raw: string): string => {
-  const looks = (x: string) => /^\s*\d+[a-z]?\s+\S+/i.test(x);
-  let s = raw.split(",")[0].replace(/[\u00a0\s]+/g, " ").trim();
-  const tail = /\s+(\d{5}(?:-\d{4})?|ca|calif|california|usa|us|san\s+jos[eé]|sanjose|sj)\.?$/i;
-  for (let i = 0; i < 6; i++) {
-    // The place, or an apartment or unit ("Apt 2", "Unit B", "#12"): neither is the street's name.
-    const next = s.replace(tail, "").replace(/\s+(?:(?:apt|apartment|unit|ste|suite)\.?\s*|#\s*)[\w-]+$/i, "")
-      // A bare unit number after the street type: "165 Lewis Rd 11".
-      .replace(/(\s(?:st|street|av|ave|avenue|dr|drive|rd|road|ln|lane|ct|court|wy|way|bl|blvd|cl|cir|circle|pl|place|lp|loop|py|pkwy|sq|tr|ter|cm|common|hy|hwy|ex|expy))\s+(?:\d+[a-z]?|[a-z])$/i, "$1")
-      .trim();
-    if (next === s || !looks(next)) break;
-    s = next;
-  }
-  return s;
-};
-
-/** "5343 Lenora Ave" → { num: "5343", street: "LENORA", type: "AV" } (the portal searches by the street's name alone). */
-export const parseStreet = (s: string) => {
-  const m = cleanStreet(s).match(/^(\d+)[a-z]?\s+(.+)$/i);
-  if (!m) return null;
-  const words = m[2].toLowerCase().replace(/[.,#]/g, " ").split(/\s+/).filter(Boolean);
-  const last = words[words.length - 1];
-  const type = words.length > 1 ? TYPES[last] ?? null : null;
-  const core = words.filter((w, i) => !(i === 0 && DIRECTIONS.has(w) && words.length > 1) && !(i === words.length - 1 && type));
-  return core.length ? { num: m[1], street: core.join(" ").toUpperCase(), type } : null;
-};
-
-/** The property that is this address: same ZIP and, when they told us, the same street type. Never a near miss. */
-export const pickProperty = (props: any[], zip: string, type: string | null) => {
-  const inZip = props.filter((p) => !zip || String(p?.address?.zipcode ?? "").startsWith(zip));
-  const pool = inZip.length ? inZip : props.length === 1 ? props : [];
-  if (type) {
-    const typed = pool.find((p) => String(p?.address?.streetType ?? "").trim().toUpperCase() === type);
-    if (typed) return typed;
-    // A different street type is a different house: don't show its record.
-    if (pool.some((p) => String(p?.address?.streetType ?? "").trim())) return null;
-  }
-  // Two houses share this number and street name, and we don't know which: don't guess.
-  return pool.length === 1 ? pool[0] : null;
 };
 
 Deno.serve(async (req) => {
@@ -236,21 +199,46 @@ Deno.serve(async (req) => {
     const parsed = parseStreet(street);
     if (!parsed) return json({ ok: false, error: "Add the house number and street." }, 400);
 
-    // 1. The property.
-    const found = await get(`/property/search?offset=0&limit=20&houseNumber=${encodeURIComponent(parsed.num)}&street=${encodeURIComponent(parsed.street)}`);
-    const props: any[] = found?.data?.records ?? [];
-    const prop = pickProperty(props, zip, parsed.type);
-    if (!prop?.rsn) return json({ ok: true, found: false, property: null, permits: [] });
+    // 1. The home's records: the lot, and any ADU addresses the city keeps on it (_shared/cityProperty.ts).
+    const search = async (name: string) =>
+      ((await get(`/property/search?offset=0&limit=100&houseNumber=${encodeURIComponent(parsed.num)}&street=${encodeURIComponent(name)}`))?.data?.records ?? []) as any[];
+    let props = await search(parsed.street);
+    // "1225 Camino Ramon 2": a street with no type word can't shed a unit number up front. Nothing found? Try without it.
+    const bare = parsed.street.replace(/\s+(\d+[A-Z]?|[A-Z])$/, "");
+    if (!props.length && !parsed.type && bare !== parsed.street) props = await search(bare);
+    const match = homeRecords(props, zip, parsed.type);
+    const homes = "records" in match ? match.records.filter((p) => p?.rsn) : [];
+    // Not found, or more than one home at this address: say which, and show nothing rather than the wrong history.
+    if (!homes.length) return json({ ok: true, found: false, miss: "miss" in match ? match.miss : "none", property: null, permits: [] });
+    const prop = homes[0];
 
-    // 2. Every permit on it, its documents, and the lot's facts, together.
-    const [permitsRes, docsRes, infoRes] = await Promise.allSettled([
-      get(`/permit/rsn/${prop.rsn}`),
-      get(`/property/documents?rsn=${prop.rsn}`),
-      get(`/property/info?rsn=${prop.rsn}`),
+    // 2. Every permit on each of them, their documents, and the lot's facts. A permit can be filed
+    // under the lot and its ADU address both: it's one permit. If any part doesn't answer, the
+    // whole read fails: a history with a hole in it is never shown as the history.
+    const [permitsRes, docsRes, infoRes] = await Promise.all([
+      Promise.all(homes.map((h) => get(`/permit/rsn/${h.rsn}`))),
+      Promise.all(homes.map((h) => get(`/property/documents?rsn=${h.rsn}`))),
+      get(`/property/info?rsn=${prop.rsn}`).catch(() => null),
     ]);
-    const records: any[] = permitsRes.status === "fulfilled" ? permitsRes.value?.data?.records ?? [] : [];
-    const docs: any[] = docsRes.status === "fulfilled" ? docsRes.value?.data?.records ?? [] : [];
-    const info: Record<string, string> = infoRes.status === "fulfilled" ? infoRes.value?.data?.records ?? {} : {};
+    const seen = new Set<string>();
+    const records: any[] = permitsRes
+      .flatMap((r) => (r?.data?.records ?? []) as any[])
+      .filter((r) => {
+        const k = String(r?.folder?.rsn ?? r?.permitNumber ?? "");
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    const docIds = new Set<string>();
+    const docs: any[] = docsRes
+      .flatMap((r) => (r?.data?.records ?? []) as any[])
+      .filter((d) => {
+        const k = String(d?.docId ?? "");
+        if (!k || docIds.has(k)) return false;
+        docIds.add(k);
+        return true;
+      });
+    const info: Record<string, string> = infoRes?.data?.records ?? {};
 
     const work = records.filter((r) => r?.folder?.rsn && !NOT_WORK.has(String(r.folder.type ?? "").toUpperCase()));
 
@@ -294,7 +282,7 @@ Deno.serve(async (req) => {
           permit: number,
           rsn: String(f.rsn),
           // Plain words; never the applicant's or owner's name (see describe()).
-          what: describe(f.name ?? null, r.validWork?.description ?? null, r.validFolder?.description ?? null, f.description ?? null),
+          what: PLAIN[String(f.type ?? "").toUpperCase()] ?? describe(f.name ?? null, r.validWork?.description ?? null, r.validFolder?.description ?? null, f.description ?? null),
           scope: String(f.description ?? "").trim() || null,
           type: r.validFolder?.description ?? null,
           work: r.validWork?.description ?? null,
@@ -305,6 +293,7 @@ Deno.serve(async (req) => {
           finaled: iso(f.finalDate),
           expires: iso(f.expiryDate),
           contractors: people[i],
+          inspected: INSPECTED.has(String(f.type ?? "").toUpperCase()),
           docs: fdocs,
         };
       })

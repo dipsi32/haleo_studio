@@ -21,6 +21,8 @@ export type CityPermit = {
   expires: string | null;
   contractors: string[];
   docs: CityDoc[];
+  /** A construction permit the city inspects and signs off; false for approvals and records (tree removals, driveways, violations). */
+  inspected?: boolean;
 };
 
 export type CityRecord = {
@@ -34,6 +36,29 @@ export type CityRecord = {
     documents: number;
   } | null;
   permits: CityPermit[];
+  /** Why there's no record (found: false): the city has no property at this address, or more than one and we won't guess. */
+  miss?: "none" | "ambiguous" | null;
+};
+
+/** What to say when the city's file isn't shown, true to why (city-record's `miss`; no record at all means it didn't answer). */
+export const missNote = (city: CityRecord | null | undefined): { title: string; body: string; retry: boolean } => {
+  if (city && !city.found && city.miss === "ambiguous")
+    return {
+      title: "The city keeps more than one property under this address.",
+      body: "We can't tell which one is your home, so rather than show you someone else's permits, we're not showing a history for it. If there's a unit number, add it to the street and try again.",
+      retry: false,
+    };
+  if (city && !city.found)
+    return {
+      title: "The city's permit portal has no property under this address.",
+      body: "Check the house number and street. Some homes are filed under a neighboring or older address; we only show a history when we find this exact one.",
+      retry: false,
+    };
+  return {
+    title: "The city's full permit file didn't answer just now.",
+    body: "Rather than show you a few recent permits as if they were the whole story, we're waiting for the full file. Give it a minute and try again.",
+    retry: true,
+  };
 };
 
 /** A city permit, in the shape the house report reads (with the city's extra detail riding along). */
@@ -47,8 +72,9 @@ export const fromCity = (c: CityPermit): ParcelPermit => ({
   issued_date: c.issued,
   final_date: c.finaled,
   status: c.status,
-  is_open: !c.finaled && !/expired|cancel|withdraw|closed/i.test(c.status ?? ""),
-  is_expired_without_final: /expired/i.test(c.status ?? "") && !!c.issued && !c.finaled,
+  is_open: c.inspected !== false && !c.finaled && !/expired|cancel|withdraw|closed/i.test(c.status ?? ""),
+  is_expired_without_final: c.inspected !== false && /expired/i.test(c.status ?? "") && !!c.issued && !c.finaled,
+  inspected: c.inspected,
   source: "city",
   what: c.what,
   scope: c.scope,
