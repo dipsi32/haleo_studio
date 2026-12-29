@@ -51,7 +51,7 @@ export default function HouseHistorySample() {
         <section className="mt-10 rounded-3xl border border-[#EBEBEB] bg-card p-5 shadow-soft md:p-7">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent-soft-foreground">Your home has one too</p>
           <h2 className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]">
-            Every permit and inspection note on your home. <span className="text-muted-foreground">One page, one PDF.</span>
+            Every permit and inspection result on your home. <span className="text-muted-foreground">One page, one PDF.</span>
           </h2>
           <p className="mt-3 text-[16px] leading-relaxed text-foreground/80">Looking your home up is free. The full history, with a link to each of the city's documents, is <s>{HOME_LIST_PRICE}</s> {HOME_PRICE} per home, a {HOME_PROMO}. It's kept in your Haleo account.</p>
           <Link

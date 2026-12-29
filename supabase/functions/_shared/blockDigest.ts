@@ -90,3 +90,6 @@ export function digestEmail(o: { street: string | null; zip: string; digest: Dig
     html: shell(`Around ${w}`, first, sections, button, FOOT(o.stop)),
   };
 }
+
+/** The same frame for Haleo's other emails (homeChanges.ts). */
+export { esc as escHtml, shell as emailShell };

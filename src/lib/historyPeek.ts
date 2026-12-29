@@ -7,12 +7,34 @@ export const isLoose = (r: Pick<RecordRow, "state">) => LOOSE.has(r.state);
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** What the city filed under the permits, by kind: "Inspection Notice", "Plans · Building", the rest is permit paperwork. */
+export type DocKinds = { inspections: number; plans: number };
+
+/** "36 documents from the city's files (14 inspection notices, 3 sets of plans and the permit paperwork)" */
+export const docsPhrase = (total: number, k: DocKinds) => {
+  const rest = total - k.inspections - k.plans;
+  const parts = [
+    k.inspections ? plural(k.inspections, "inspection notice") : null,
+    k.plans ? plural(k.plans, "set of plans", "sets of plans") : null,
+    rest > 0 && (k.inspections || k.plans) ? "the permit paperwork" : null,
+  ].filter(Boolean) as string[];
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  return `${plural(total, "document")} from the city's files${list ? ` (${list})` : ""}`;
+};
+
+export const docKinds = (rows: Pick<RecordRow, "docs">[]): DocKinds => {
+  const kinds = rows.flatMap((r) => (r.docs ?? []).map((d) => d.kind ?? ""));
+  return { inspections: kinds.filter((k) => /inspection/i.test(k)).length, plans: kinds.filter((k) => /^plans\b/i.test(k)).length };
+};
+
 export type HistoryPeek = {
   permits: number;
   notes: number;
+  /** Documents the city filed under these permits (scanned PDFs), and what they are. */
   scans: number;
+  kinds: DocKinds;
   loose: number;
-  /** "14 permits. 4 inspection notes. 36 city scans." */
+  /** "14 permits. 4 inspection results. 36 documents from the city's files." */
   counts: string;
   /** "3 never got a final sign-off." — the city's fact, said plainly. Null when everything closed. */
   finding: string | null;
@@ -37,13 +59,14 @@ export const historyPeek = (all: RecordRow[], n = 3): HistoryPeek => {
 
   const hiddenLoose = loose - shown.filter(isLoose).length;
   const morePermits = permits - shown.length;
-  const counts = [permits ? `${plural(permits, "permit")}.` : null, notes ? `${plural(notes, "inspection note")}.` : null, scans ? `${plural(scans, "city scan")}.` : null]
+  const counts = [permits ? `${plural(permits, "permit")}.` : null, notes ? `${plural(notes, "inspection result")}.` : null, scans ? `${plural(scans, "document")} from the city's files.` : null]
     .filter(Boolean)
     .join(" ");
   return {
     permits,
     notes,
     scans,
+    kinds: docKinds(real),
     loose,
     counts,
     finding: loose ? (loose === permits && permits > 1 ? "None of them got a final sign-off." : `${loose} never got a final sign-off.`) : null,

@@ -1745,6 +1745,9 @@ export type Database = {
       admin_pilot_scorecard: { Args: never; Returns: Json }
       has_home_access: { Args: { p_address_key: string }; Returns: boolean }
       has_realtor_plan: { Args: never; Returns: boolean }
+      record_home_seen: { Args: { p_address_key: string; p_street: string; p_zip: string; p_permits: Json }; Returns: Json }
+      set_home_updates: { Args: { p_address_key: string; p_on: boolean }; Returns: boolean }
+      stop_home_updates: { Args: { p_token: string }; Returns: string }
       mark_front_door_viewed: { Args: { _contractor_id: string }; Returns: undefined }
       mark_invite_started: { Args: { _token: string }; Returns: undefined }
       claim_contractor_profile: { Args: { _contractor_id: string; _license: string }; Returns: string }

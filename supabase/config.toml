@@ -57,6 +57,11 @@ verify_jwt = false
 [functions.send-block-digest]
 verify_jwt = false
 
+# A bought home's weekly check (.github/workflows/home-changes.yml). Idempotent:
+# homes checked in the last six days are skipped; a change is emailed once.
+[functions.send-home-changes]
+verify_jwt = false
+
 # The address box's suggestions: public addresses, asked before anyone signs in.
 [functions.address-suggest]
 verify_jwt = false

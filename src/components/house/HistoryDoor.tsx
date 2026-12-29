@@ -1,6 +1,6 @@
 // The way into a home's history once it's theirs. Not a repeat of the page
 // above it: what's inside that they haven't seen yet (the inspectors' notes,
-// the city's scans, who did the work, the oldest thing on file), then one
+// the documents the city filed, who did the work, the oldest thing on file), then one
 // door. The reading lives in src/lib/historyDoor.ts.
 import { useEffect, useMemo, useRef } from "react";
 import { motion } from "framer-motion";

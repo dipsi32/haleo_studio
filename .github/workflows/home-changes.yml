@@ -1,0 +1,35 @@
+# Bought home histories, kept current: once a day, ask each environment's
+# backend to check the homes not checked in six days against the city's file
+# and email owners only what changed. See docs/home-history-updates.md.
+# 15:41 UTC is 7:41 or 8:41 in San José, after the block digest.
+#
+# The function skips homes checked recently and never emails a change twice,
+# so a late or doubled run sends nothing twice. Only public settings from
+# deploy/<environment>.env are used; no secrets.
+name: Home changes
+
+on:
+  schedule:
+    - cron: "41 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check bought homes against the city's file
+        run: |
+          for f in deploy/production.env deploy/demo.env deploy/dev.env; do
+            url=$(grep -E '^SUPABASE_URL=' "$f" | cut -d= -f2-)
+            key=$(grep -E '^SUPABASE_PUBLISHABLE_KEY=' "$f" | cut -d= -f2-)
+            [ -n "$url" ] && [ -n "$key" ] || { echo "$(basename "$f" .env): not set up, skipping"; continue; }
+            echo "$(basename "$f" .env):"
+            curl -sS --max-time 900 -X POST "${url%/}/functions/v1/send-home-changes" \
+              -H "apikey: $key" -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d '{}' || echo "  call failed"
+            echo
+          done

@@ -18,7 +18,7 @@ const rows = (...ps: RecordPermitIn[]) => homeRecord(ps, [], now).rows;
 describe("historyPeek", () => {
   it("counts the home's record in its own numbers", () => {
     const h = historyPeek(rows(p(2025, false, 3), p(2021, true, 2), p(2016, true)));
-    expect(h.counts).toBe("3 permits. 5 city scans.");
+    expect(h.counts).toBe("3 permits. 5 documents from the city's files.");
     expect(h.finding).toBe("2 never got a final sign-off.");
   });
 
@@ -46,5 +46,14 @@ describe("historyPeek", () => {
 
   it("says it plainly when every permit is unfinished", () => {
     expect(historyPeek(rows(p(2021, true), p(2016, true))).finding).toBe("None of them got a final sign-off.");
+  });
+});
+
+describe("docsPhrase", () => {
+  it("says what the documents are, not 'scans'", async () => {
+    const { docsPhrase } = await import("./historyPeek");
+    expect(docsPhrase(36, { inspections: 14, plans: 3 })).toBe("36 documents from the city's files (14 inspection notices, 3 sets of plans and the permit paperwork)");
+    expect(docsPhrase(1, { inspections: 1, plans: 0 })).toBe("1 document from the city's files (1 inspection notice)");
+    expect(docsPhrase(4, { inspections: 0, plans: 0 })).toBe("4 documents from the city's files");
   });
 });

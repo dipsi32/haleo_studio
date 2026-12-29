@@ -88,8 +88,8 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
               It's all public, but San José files it permit by permit. Seeing everything means{" "}
               {[
                 permits === 1 ? "opening the permit" : `opening ${permits} permits`,
-                notes ? `reading ${notes === 1 ? "its inspection note" : `${notes} inspection notes`}` : null,
-                docs ? `downloading ${docs} scan${docs === 1 ? "" : "s"}` : null,
+                notes ? `reading ${notes === 1 ? "its inspection result" : `${notes} inspection results`}` : null,
+                docs ? `downloading ${docs} document${docs === 1 ? "" : "s"}` : null,
               ]
                 .filter(Boolean)
                 .join(", ")
@@ -128,7 +128,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
             )}
             {loose > 0 && !compact && (
               <p className="mt-4 text-[15px] leading-[1.45] text-background">
-                For each one never signed off: who pulled it, which inspections it passed, and the city's own scans. What you'd want in hand before a buyer, an inspector or the next contractor asks.
+                For each one never signed off: who pulled it, which inspections it passed, and the documents the city filed. What you'd want in hand before a buyer, an inspector or the next contractor asks.
               </p>
             )}
           </>
@@ -151,7 +151,7 @@ export default function HistoryUnlock({ street, zip, rows, reading, as = null, f
             </button>
             <p className="mt-2.5 text-center text-[14px] leading-[1.4] text-background/60">
               {reading ? "Every permit the city has on this home, in one download, once we've read it all." : null}
-              {!reading && [permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection note${notes === 1 ? "" : "s"}` : null, docs ? `${docs} city scan${docs === 1 ? "" : "s"}` : null]
+              {!reading && [permits ? `All ${permits} permit${permits === 1 ? "" : "s"}` : null, notes ? `${notes} inspection result${notes === 1 ? "" : "s"}` : null, docs ? `${docs} document${docs === 1 ? "" : "s"} from the city's files` : null]
                 .filter(Boolean)
                 .join(", ")
                 .replace(/, ([^,]*)$/, " and $1")}
