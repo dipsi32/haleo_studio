@@ -102,7 +102,7 @@ function Pitch() {
       </ol>
       <p className="rt-fine">
         A closing gift that's actually useful the day something breaks. Want to see one first?{" "}
-        <Link to="/house/history/sample">Here's a sample home history.</Link>
+        <Link to="/house/history/sample">Here's a sample Home Dossier.</Link>
       </p>
     </section>
   );

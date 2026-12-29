@@ -256,7 +256,7 @@ function HouseHistory() {
               your homes →
             </Link>
           ) : (
-            <p className="mini-tag">your home history</p>
+            <p className="mini-tag">your home dossier</p>
           )}
         </div>
       </header>
@@ -266,7 +266,7 @@ function HouseHistory() {
             <td>
               <div className="print-head">
                 <Wordmark to={null} />
-                <span>Your home history · {place}</span>
+                <span>Your Home Dossier · {place}</span>
               </div>
             </td>
           </tr>
@@ -336,7 +336,7 @@ function HouseHistory() {
                 </span>
               </p>
             )}
-            <p className="eyebrow">Your home's history</p>
+            <p className="eyebrow">Your Home Dossier</p>
             <h1 className="mt-2 text-[clamp(2rem,5.6vw,3rem)]">{place}</h1>
             {partial ? (
               <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
