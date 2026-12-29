@@ -71,7 +71,7 @@ function Card({ a, flipped, onFlip, jobs, index, total }: { a: Aged; flipped: bo
           <p className="hf-next">{a.next}</p>
           {a.noFinal && <p className="hf-flag">Its permit has no final sign-off. It's in your permit history above.</p>}
           <div className="hf-foot">
-            {act && <AddButton item={replaceItem(a)} jobs={jobs} label="Add replacing it to my job list" where={`age_${a.status}`} strong />}
+            {act && <AddButton item={replaceItem(a)} jobs={jobs} label="Add to job list" where={`age_${a.status}`} strong />}
             {t && (
               <button type="button" className="hf-tab" onClick={onFlip} tabIndex={flipped ? -1 : 0}>
                 <span>Next service</span>
@@ -105,7 +105,7 @@ function Card({ a, flipped, onFlip, jobs, index, total }: { a: Aged; flipped: bo
               </p>
             </details>
             <div className="hf-foot">
-              <AddButton item={tuneItem(a, t)} jobs={jobs} label="Add to my job list" where="tuneup" strong />
+              <AddButton item={tuneItem(a, t)} jobs={jobs} label="Add to job list" where="tuneup" strong />
               <button type="button" className="hf-back-btn" onClick={onFlip} tabIndex={flipped ? 0 : -1}>
                 ↺ Flip back
               </button>

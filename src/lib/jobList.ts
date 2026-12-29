@@ -264,7 +264,7 @@ export function listSub(items: JobItem[]): string {
       : ours > 0
         ? "Some of these came from your records, the rest you added."
         : "Everything here, you added.";
-  return `${lead} Keep what matters to you, take off what doesn't, add more from above. Nothing goes to anyone until you send it.`;
+  return `${lead} Keep what matters to you, take off what doesn't, add more with "Add to job list" above. Nothing goes to anyone until you send it.`;
 }
 
 /** "Covers 2 of your 3: water heater, furnace" */
@@ -292,7 +292,7 @@ export function bundleNote(
   const fill = list.filter((x) => x.fills).length;
   if (fill > 1)
     return `No one in ${zip} has permits for all of it, so each crew below gets their part and hears the rest is happening the same weeks. Fewer disruptions for you, a bigger job for them.`;
-  return "Bundled, it's one bigger job: worth a contractor's drive, and fewer weeks of people in your house.";
+  return "Done together, it's one bigger job: worth a contractor's drive, and fewer weeks of people in your house.";
 }
 
 /** The list as it goes in the quote request, one line each. */
