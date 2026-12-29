@@ -157,8 +157,8 @@ export function changeText(c: HomeChange): string {
       return `${what}: the city gave it its final sign-off on ${shortDate(c.date)}.`;
     case "new":
       if (c.earlier)
-        return `Now in your history: ${c.what.charAt(0).toLowerCase() + c.what.slice(1)}${c.filed ? `, filed ${shortDate(c.filed)}` : ""}.`;
-      return `A new permit is on file: ${c.what.charAt(0).toLowerCase() + c.what.slice(1)}${c.status ? ` (the city lists it as “${c.status}”)` : ""}.`;
+        return `Now in your history: ${what}${c.filed ? `, filed ${shortDate(c.filed)}` : ""}.`;
+      return `A new permit is on file: ${what}${c.status ? ` (the city lists it as “${c.status}”)` : ""}.`;
     case "status":
       return `${what}: the city now lists it as “${c.now ?? "no status"}”${c.was ? `, where before it said “${c.was}”` : ""}.`;
     case "docs":

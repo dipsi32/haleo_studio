@@ -36,7 +36,7 @@ import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
 import { missNote } from "@/lib/cityRecord";
 import { useHomeWatch } from "@/lib/useHomeWatch";
-import { SinceYouLooked } from "@/components/house/SinceYouLooked";
+import { quietSince, WatchNews, WatchSwitch } from "@/components/house/SinceYouLooked";
 import { HomeUpdatesStop } from "@/components/house/HomeUpdatesStop";
 import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { historyFileName } from "@/lib/historyFileName";
@@ -344,12 +344,14 @@ function HouseHistory() {
                 <p className="text-[15px] text-[color:var(--muted)]">
                   San José {zip} · {shown ? "Read" : "Reading every permit the city has on this home…"}{" "}
                   {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {quietSince(watch) && <span className="print:hidden"> · {quietSince(watch)}</span>}
                 </p>
                 <button type="button" onClick={download} aria-busy={wantPrint} className="tg-btn quiet print:hidden" style={{ minHeight: 44 }}>
                   {wantPrint ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {wantPrint ? "Getting every page ready…" : "Download everything (PDF)"}
                 </button>
               </div>
             )}
+            {watch && !partial && <WatchSwitch watch={watch} onNotify={setNotify} />}
 
             {as === "buyer" && shown && steps.length > 0 && (
               <div className="mt-8 print:break-inside-avoid">
@@ -383,7 +385,7 @@ function HouseHistory() {
                 ) : (
                   <>
                     {/* At a glance: the house in small true facts, then a map of everything below. */}
-                    {watch && <SinceYouLooked watch={watch} onNotify={setNotify} />}
+                    {watch && <WatchNews watch={watch} />}
                     <HistoryGlance rows={rows} facts={data.city?.property?.facts} ground={r?.ground} tiles={tiles} />
                     {/* What they came for, first: the permit history, with what to do about the open ones right on them. */}
                     <PermitTimeline rows={rows} place={`${place}, San José ${zip}`} jobs={data.city ? jobs : undefined} />

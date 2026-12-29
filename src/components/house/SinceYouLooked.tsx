@@ -1,95 +1,40 @@
-// What changed in the city's file since the owner last opened this history, and
-// the switch for the weekly email (docs/home-history-updates.md). Logic in
+// A bought history, kept current (docs/home-history-updates.md), in the page's own
+// patterns: what changed since their last visit as a notice (tg-notice), "nothing new"
+// on the date line, and the weekly email as one quiet switch under it. Logic in
 // supabase/functions/_shared/homeChanges.ts; the visit is recorded by useHomeWatch.
-import {
-  changeText,
-  sinceLine,
-} from "../../../supabase/functions/_shared/homeChanges";
+import { Switch } from "@/components/ui/switch";
+import { changeText, shortDate } from "../../../supabase/functions/_shared/homeChanges";
 import type { HomeWatch } from "@/lib/useHomeWatch";
 
-function EmailSwitch({
-  on,
-  onChange,
-}: {
-  on: boolean;
-  onChange: (on: boolean) => void;
-}) {
+/** For the date line: "Nothing new since Mar 3", when they've been here before and nothing changed. */
+export const quietSince = (w: HomeWatch | null): string | null =>
+  w && !w.first && w.seenAt && !w.changes.length ? `Nothing new since ${shortDate(w.seenAt).replace(/, \d{4}$/, "")}` : null;
+
+/** The weekly email, as one line with a switch. Only when we have an address to write to. */
+export function WatchSwitch({ watch, onNotify }: { watch: HomeWatch; onNotify: (on: boolean) => void }) {
+  if (!watch.canEmail) return null;
   return (
-    <label className="mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 text-[15px]">
-      <input
-        type="checkbox"
-        checked={on}
-        onChange={(e) => onChange(e.target.checked)}
-        className="h-5 w-5 shrink-0 accent-foreground"
-      />
-      <span>Email me when the city's file on this home changes</span>
-    </label>
+    <div className="mt-3 flex items-center gap-3 print:hidden">
+      <Switch id="home-watch" checked={watch.notify} onCheckedChange={onNotify} aria-describedby="home-watch-note" />
+      <label htmlFor="home-watch" className="cursor-pointer text-[14px] leading-snug text-[color:var(--muted)]">
+        <span id="home-watch-note">Weekly check: email me if the city's file changes</span>
+      </label>
+    </div>
   );
 }
 
-export function SinceYouLooked({
-  watch,
-  onNotify,
-}: {
-  watch: HomeWatch;
-  onNotify: (on: boolean) => void;
-}) {
-  const toggle = watch.canEmail ? (
-    <EmailSwitch on={watch.notify} onChange={onNotify} />
-  ) : null;
-
-  if (watch.first) {
-    if (!toggle) return null;
-    return (
-      <section className="mt-6 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-soft print:hidden">
-        <p className="text-[15px] font-semibold leading-snug">
-          We'll check the city's file on this home every week.
-        </p>
-        <p className="mt-1 text-[15px] leading-snug text-foreground/75">
-          If a permit gets its final sign-off or a new one is filed, we'll email
-          you what changed. If nothing changes, you won't hear from us.
-        </p>
-        {toggle}
-      </section>
-    );
-  }
-
-  const n = watch.changes.length;
-  const since = watch.seenAt ? sinceLine(watch.seenAt, n) : null;
-  if (!n) {
-    return (
-      <section className="mt-6 rounded-2xl border border-border bg-card px-4 py-3 print:hidden">
-        {since && (
-          <p className="text-[15px] leading-snug text-foreground/75">{since}</p>
-        )}
-        {toggle}
-      </section>
-    );
-  }
+/** What changed since their last visit: the page's notice, one line per change. Nothing when nothing changed. */
+export function WatchNews({ watch }: { watch: HomeWatch }) {
+  if (watch.first || !watch.changes.length || !watch.seenAt) return null;
   return (
-    <section
-      className="mt-6 rounded-2xl border border-accent/50 bg-accent/[0.08] px-4 py-3.5 print:hidden"
-      aria-live="polite"
-    >
-      {since && <p className="eyebrow">{since}</p>}
-      <ul className="mt-2 space-y-1.5">
+    <div className="tg-notice mt-6 print:hidden" role="status">
+      <span className="tg-notice-tag">Since you last looked · {shortDate(watch.seenAt)}</span>
+      <ul className="space-y-1">
         {watch.changes.map((c) => (
-          <li
-            key={`${c.kind}:${c.permit}`}
-            className="flex gap-2.5 text-[15px] leading-snug"
-          >
-            <span
-              aria-hidden
-              className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60"
-            />
-            <span>{changeText(c)}</span>
-          </li>
+          <li key={`${c.kind}:${c.permit}`}>{changeText(c)}</li>
         ))}
       </ul>
-      <p className="mt-2 text-[13px] text-muted-foreground">
-        Public record: the City of San José's permit file, read today.
-      </p>
-      {toggle}
-    </section>
+      <span className="tg-src mt-2 !ml-0">Public record</span>
+    </div>
   );
 }
