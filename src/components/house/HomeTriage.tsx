@@ -35,7 +35,9 @@ import {
   type Zone,
 } from "@/lib/homeTriage";
 import { closeoutItem } from "@/lib/jobList";
+import { midSentence, onDay } from "@/lib/homeDesk";
 import type { JobListApi } from "@/lib/useJobList";
+import { useDesk } from "@/lib/useHomeDesk";
 import "@/components/home/landing.css";
 import "./triage.css";
 
@@ -75,7 +77,9 @@ export function useIntent(initial?: Intent | null) {
       /* ignore */
     }
   };
-  return [intent, choose] as const;
+  // What they said on an earlier visit (the home's desk): shown again, without counting it as a new choice.
+  const restore = (k: Intent) => setIntent(k);
+  return [intent, choose, restore] as const;
 }
 
 async function copyText(text: string) {
@@ -96,8 +100,11 @@ async function copyText(text: string) {
   }
 }
 
-function CopyButton({ text, label, what, quiet = false }: { text: string; label: string; what: string; quiet?: boolean }) {
+type Noted = { about: string; permit?: string | null };
+
+function CopyButton({ text, label, what, quiet = false, noted }: { text: string; label: string; what: string; quiet?: boolean; noted?: Noted }) {
   const [done, setDone] = useState(false);
+  const desk = useDesk();
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => setDone(false), 2200);
@@ -111,6 +118,7 @@ function CopyButton({ text, label, what, quiet = false }: { text: string; label:
         if (await copyText(text)) {
           setDone(true);
           track("history_note_copied", { what });
+          if (noted) desk?.log({ kind: "note", what, via: "copy", ...noted });
         }
       }}
     >
@@ -123,7 +131,8 @@ function CopyButton({ text, label, what, quiet = false }: { text: string; label:
 }
 
 /** Where the phone can, hand the note straight to Messages, WhatsApp or mail. */
-function ShareButton({ text, title, what }: { text: string; title: string; what: string }) {
+function ShareButton({ text, title, what, noted }: { text: string; title: string; what: string; noted?: Noted }) {
+  const desk = useDesk();
   if (typeof navigator === "undefined" || typeof navigator.share !== "function") return null;
   return (
     <button
@@ -133,6 +142,7 @@ function ShareButton({ text, title, what }: { text: string; title: string; what:
         try {
           await navigator.share({ title, text });
           track("history_note_shared", { what });
+          if (noted) desk?.log({ kind: "note", what, via: "share", ...noted });
         } catch {
           /* they closed the sheet */
         }
@@ -149,8 +159,8 @@ function ActionButton({ a, quiet, onDownload, onFind, intent }: { a: Action; qui
   if (a.kind === "copy")
     return (
       <>
-        <CopyButton text={a.text} label={a.label} what={`plan_${intent}`} quiet={quiet} />
-        <ShareButton text={a.text} title="Permits on file" what={`plan_${intent}`} />
+        <CopyButton text={a.text} label={a.label} what={`plan_${intent}`} quiet={quiet} noted={{ about: "this home's permits" }} />
+        <ShareButton text={a.text} title="Permits on file" what={`plan_${intent}`} noted={{ about: "this home's permits" }} />
       </>
     );
   const go = () => {
@@ -244,6 +254,10 @@ export function Closeout({ r, place, jobs }: { r: RecordRow; place: string; jobs
   const item = closeoutItem(r);
   const listed = !!jobs?.has(item.key);
   const others = (jobs?.items ?? []).filter((i) => i.key !== item.key).length;
+  // Kept on their desk: "You copied the note about the 2016 reroof", and shown here next time.
+  const noted: Noted = { about: `the ${r.year ? `${r.year} ` : ""}${midSentence(plainScope(r))}`, permit: r.permit };
+  const desk = useDesk();
+  const sentBefore = [...(desk?.desk.log ?? [])].reverse().find((e) => e.kind === "note" && e.what === "permit_note" && (e.permit ?? null) === (r.permit ?? null));
   // Why bundle is said once, in the permit history's intro, not on every permit.
   const one = () => {
     setOpen(!open);
@@ -273,6 +287,11 @@ export function Closeout({ r, place, jobs }: { r: RecordRow; place: string; jobs
           </button>
         )}
       </div>
+      {sentBefore && (
+        <p className="co-done">
+          ✓ You {sentBefore.kind === "note" && sentBefore.via === "share" ? "sent" : "copied"} the note about this one {onDay(sentBefore.at)}.
+        </p>
+      )}
       {listed && (
         <a className="co-go" href="#job-list">
           See your job list ↓
@@ -288,8 +307,8 @@ export function Closeout({ r, place, jobs }: { r: RecordRow; place: string; jobs
           </ol>
           <blockquote>{note}</blockquote>
           <div className="tg-row">
-            <CopyButton text={note} label="Copy the note" what="permit_note" />
-            <ShareButton text={note} title={`Permit ${r.permit ?? ""}`} what="permit_note" />
+            <CopyButton text={note} label="Copy the note" what="permit_note" noted={noted} />
+            <ShareButton text={note} title={`Permit ${r.permit ?? ""}`} what="permit_note" noted={noted} />
           </div>
           {r.rsn && (
             <a className="tg-link" href={cityPage(r.rsn)} target="_blank" rel="noreferrer">
