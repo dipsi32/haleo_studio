@@ -34,6 +34,7 @@ import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
+import { missNote } from "@/lib/cityRecord";
 import { useHomeWatch } from "@/lib/useHomeWatch";
 import { SinceYouLooked } from "@/components/house/SinceYouLooked";
 import { HomeUpdatesStop } from "@/components/house/HomeUpdatesStop";
@@ -138,6 +139,8 @@ function HouseHistory() {
   // The city's own file didn't answer: what we have is a few recent permits, not the history.
   // Never print it or count it as the whole thing.
   const partial = shown && !!r?.partial;
+  // Why the full file isn't shown, said truthfully: didn't answer, no such property, or more than one.
+  const miss = missNote(data.city);
 
   // The job list: starts once, on the city's full file, with what's due and the open permits
   // the same crew can close; after that it's theirs (lib/useJobList.ts).
@@ -160,7 +163,13 @@ function HouseHistory() {
     const due = parts.filter((a) => a.status === "due").length;
     const n = jobs.items.length;
     return [
-      { id: "permits", n: String(rows.length), label: "Permits", news: loose ? `${loose} never signed off` : "All signed off or closed", tone: loose ? "hmm" : "ok" },
+      { id: "permits", n: String(rows.length), label: "Permits", news: loose
+          ? `${loose} never signed off`
+          : rows.every((x) => x.state === "finaled" || x.state === "cancelled")
+            ? "All signed off"
+            : `${rows.filter((x) => x.state === "finaled").length} of ${rows.filter((x) => x.state !== "cancelled").length} signed off`,
+        tone: loose ? "hmm" : "ok",
+      },
       ...(parts.length
         ? [
             {
@@ -315,18 +324,20 @@ function HouseHistory() {
             <h1 className="mt-2 text-[clamp(2rem,5.6vw,3rem)]">{place}</h1>
             {partial ? (
               <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-[15px] leading-relaxed print:hidden">
-                <p className="font-semibold">The city's full file didn't answer just now.</p>
+                <p className="font-semibold">{miss.title}</p>
                 <p className="mt-1 text-foreground/75">
-                  What's below is only the handful of recent permits in the city's open data, not this home's whole history, so we're not letting you save it yet. Give it a
-                  minute and try again. Your purchase stays put.
+                  {miss.retry ? "" : `${miss.body} `}What's below is only the handful of recent permits in the city's open data, not this home's whole history, so we're not
+                  letting you save it yet.{miss.retry ? " Give it a minute and try again." : ""} Your purchase stays put.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="mt-3 min-h-[44px] rounded-xl bg-foreground px-4 text-[15px] font-semibold text-background"
-                >
-                  Try again
-                </button>
+                {miss.retry && (
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="mt-3 min-h-[44px] rounded-xl bg-foreground px-4 text-[15px] font-semibold text-background"
+                  >
+                    Try again
+                  </button>
+                )}
               </div>
             ) : (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">

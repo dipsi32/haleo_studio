@@ -49,6 +49,8 @@ export type ParcelPermit = {
   expires?: string | null;
   /** The city portal's own id for the permit: its page is cityPage(rsn). */
   rsn?: string | null;
+  /** False for city approvals and records that have no sign-off (cityRecord.ts). */
+  inspected?: boolean;
 };
 
 export type ParcelHistory = {

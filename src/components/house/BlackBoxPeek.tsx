@@ -11,6 +11,7 @@ import { GoogleSignIn } from "@/components/auth/GoogleButton";
 import { track } from "@/lib/analytics";
 import { hasHomeAccess } from "@/lib/billing";
 import type { RecordRow } from "@/lib/homeRecord";
+import { missNote, type CityRecord } from "@/lib/cityRecord";
 import { historyPeek } from "@/lib/historyPeek";
 import { tidyName } from "@/lib/houseReport";
 import { HOUSE_PAGE, PAYWALL, pilotRead } from "@/lib/blackBoxCopy";
@@ -26,17 +27,20 @@ type Props = {
   ready: boolean;
   /** Only part of it answered: say so, count nothing, sell nothing. */
   partial: boolean;
+  /** The city's answer, to say truthfully why the history isn't shown (missNote). */
+  city?: CityRecord | null;
 };
 
 const statusClass = (r: RecordRow) => (r.state === "finaled" ? "ok" : r.state === "expired" || r.state === "open" ? "hmm" : "mid");
 
-export default function BlackBoxPeek({ street, zip, rows, ready, partial }: Props) {
+export default function BlackBoxPeek({ street, zip, rows, ready, partial, city }: Props) {
   const peek = useMemo(() => historyPeek(rows, 2), [rows]);
   const since = useMemo(() => {
     const years = rows.filter((r) => r.state !== "cancelled" && r.year).map((r) => r.year as number);
     return years.length ? Math.min(...years) : null;
   }, [rows]);
   const read = pilotRead(peek, since);
+  const miss = missNote(city);
   const pay = useHistoryCheckout({ street, zip, from: "house", permits: peek.permits });
   const historyUrl = `/house/history?${new URLSearchParams({ street, zip }).toString()}`;
 
@@ -73,15 +77,15 @@ export default function BlackBoxPeek({ street, zip, rows, ready, partial }: Prop
   if (partial)
     return (
       <div className="brief partial-note" role="status">
-        <b>The city's full permit file didn't answer just now.</b>
-        <p>
-          Rather than show you a few recent permits as if they were the whole story, your pilot is waiting for the full file. Give it a minute and try again.
-        </p>
-        <div className="paywall">
-          <button type="button" className="btn" onClick={() => window.location.reload()}>
-            Try again
-          </button>
-        </div>
+        <b>{miss.title}</b>
+        <p>{miss.body}</p>
+        {miss.retry && (
+          <div className="paywall">
+            <button type="button" className="btn" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+          </div>
+        )}
       </div>
     );
 

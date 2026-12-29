@@ -26,6 +26,7 @@ const BATCH = 40;
 
 type Watch = {
   id: string;
+  seen_at: string | null;
   address_key: string;
   street: string;
   zip: string;
@@ -45,7 +46,7 @@ Deno.serve(async () => {
   const { data, error } = await db
     .from("home_watch")
     .select(
-      "id, address_key, street, zip, email, permits, mailed, stop_token, emails_sent",
+      "id, seen_at, address_key, street, zip, email, permits, mailed, stop_token, emails_sent",
     )
     .eq("notify", true)
     .not("email", "is", null)
@@ -84,8 +85,10 @@ Deno.serve(async () => {
     }
     tally.homes++;
     const mailed = new Set(w.mailed ?? []);
-    const fresh = changesSince(w.permits ?? [], now).filter(
-      (c) => !mailed.has(changeKey(c)),
+    // A permit filed before their last look isn't news from the city (we read more of its file
+    // now): the page shows it, the email leaves it out.
+    const fresh = changesSince(w.permits ?? [], now, w.seen_at).filter(
+      (c) => !(c.kind === "new" && c.earlier) && !mailed.has(changeKey(c)),
     );
     const checked = new Date().toISOString();
     if (!fresh.length) {

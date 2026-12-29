@@ -57,7 +57,7 @@ export function useHomeWatch(o: {
       });
       const seen = data as Seen;
       if (error || !seen) return;
-      const changes = seen.first ? [] : changesSince(seen.permits ?? [], now);
+      const changes = seen.first ? [] : changesSince(seen.permits ?? [], now, seen.seen_at);
       setWatch({
         first: seen.first,
         seenAt: seen.seen_at ?? null,

@@ -24,6 +24,8 @@ export type RecordPermitIn = {
   applied?: string | null;
   expires?: string | null;
   rsn?: string | null;
+  /** False for city approvals and records with no sign-off: never read as unfinished. */
+  inspected?: boolean;
 };
 
 /** One imaged document on a permit, a direct link to the city's PDF. */
@@ -88,6 +90,8 @@ const cityState = (p: RecordPermitIn, now: Date): { state: RecordState; label?: 
   if (p.final_date || /final/.test(st)) return { state: "finaled" };
   if (/cancel|void/.test(st)) return { state: "cancelled", label: "Cancelled" };
   if (/withdraw/.test(st)) return { state: "cancelled", label: "Withdrawn" };
+  // An approval or a record, not inspected work: there's no sign-off to be missing. The city's own word for it.
+  if (p.inspected === false) return { state: "unknown", label: `City status: ${p.status.trim()}` };
   if (/expired/.test(st)) return p.issued_date ? { state: "expired" } : { state: "cancelled", label: "Applied, never issued" };
   if (!p.issued_date) {
     const applied = p.applied ? new Date(p.applied).getTime() : 0;

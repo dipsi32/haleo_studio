@@ -14,6 +14,8 @@ export type SnapPermit = {
   status: string | null;
   finaled: string | null;
   docs: number;
+  /** When it was filed (applied, else issued): tells a new filing from one we hadn't shown before. */
+  filed?: string | null;
 };
 
 /** Anything shaped like the city-record function's permits (src/lib/cityRecord.ts CityPermit). */
@@ -23,6 +25,8 @@ type CityLike = {
   status: string | null;
   finaled: string | null;
   docs?: unknown[] | null;
+  applied?: string | null;
+  issued?: string | null;
 };
 
 export const snapshotOf = (permits: CityLike[]): SnapPermit[] =>
@@ -34,10 +38,20 @@ export const snapshotOf = (permits: CityLike[]): SnapPermit[] =>
       status: p.status ?? null,
       finaled: p.finaled ?? null,
       docs: p.docs?.length ?? 0,
+      filed: p.applied ?? p.issued ?? null,
     }));
 
 export type HomeChange =
-  | { kind: "new"; permit: string; what: string; status: string | null }
+  // `earlier`: filed before they last looked, so not news from the city: a permit we hadn't shown
+  // them before (we read more of the city's file now). The page says so; the email leaves it out.
+  | {
+      kind: "new";
+      permit: string;
+      what: string;
+      status: string | null;
+      filed?: string | null;
+      earlier?: boolean;
+    }
   | { kind: "final"; permit: string; what: string; date: string }
   | {
       kind: "status";
@@ -59,7 +73,9 @@ const ORDER: Record<HomeChange["kind"], number> = {
 export function changesSince(
   before: SnapPermit[],
   now: SnapPermit[],
+  seenAt?: string | null,
 ): HomeChange[] {
+  const seenDay = seenAt ? seenAt.slice(0, 10) : null;
   const was = new Map(before.map((p) => [p.permit, p]));
   const out: HomeChange[] = [];
   for (const p of now) {
@@ -70,6 +86,8 @@ export function changesSince(
         permit: p.permit,
         what: p.what,
         status: p.status,
+        filed: p.filed ?? null,
+        earlier: !!(seenDay && p.filed && p.filed < seenDay),
       });
       continue;
     }
@@ -138,6 +156,8 @@ export function changeText(c: HomeChange): string {
     case "final":
       return `${what}: the city gave it its final sign-off on ${shortDate(c.date)}.`;
     case "new":
+      if (c.earlier)
+        return `Now in your history: ${c.what.charAt(0).toLowerCase() + c.what.slice(1)}${c.filed ? `, filed ${shortDate(c.filed)}` : ""}.`;
       return `A new permit is on file: ${c.what.charAt(0).toLowerCase() + c.what.slice(1)}${c.status ? ` (the city lists it as “${c.status}”)` : ""}.`;
     case "status":
       return `${what}: the city now lists it as “${c.now ?? "no status"}”${c.was ? `, where before it said “${c.was}”` : ""}.`;

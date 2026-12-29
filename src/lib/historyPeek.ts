@@ -34,6 +34,8 @@ export type HistoryPeek = {
   scans: number;
   kinds: DocKinds;
   loose: number;
+  /** How many have the city's final sign-off: "every one" is said only when this is all of them. */
+  signed: number;
   /** "14 permits. 4 inspection results. 36 documents from the city's files." */
   counts: string;
   /** "3 never got a final sign-off." — the city's fact, said plainly. Null when everything closed. */
@@ -68,6 +70,7 @@ export const historyPeek = (all: RecordRow[], n = 3): HistoryPeek => {
     scans,
     kinds: docKinds(real),
     loose,
+    signed: real.filter((r) => r.state === "finaled").length,
     counts,
     finding: loose ? (loose === permits && permits > 1 ? "None of them got a final sign-off." : `${loose} never got a final sign-off.`) : null,
     rows: shown,

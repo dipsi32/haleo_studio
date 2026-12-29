@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALL_HOUSE_COPY, PAYWALL, pilotRead } from "./blackBoxCopy";
 import type { HistoryPeek } from "./historyPeek";
 
-const peek = (p: Partial<HistoryPeek>): HistoryPeek => ({ permits: 0, notes: 0, scans: 0, kinds: { inspections: 0, plans: 0 }, loose: 0, counts: "", finding: null, rows: [], rest: null, ...p });
+const peek = (p: Partial<HistoryPeek>): HistoryPeek => ({ permits: 0, notes: 0, scans: 0, kinds: { inspections: 0, plans: 0 }, loose: 0, signed: 0, counts: "", finding: null, rows: [], rest: null, ...p });
 
 describe("pilotRead", () => {
   it("leads with the count and how far back it goes", () => {
@@ -15,7 +15,7 @@ describe("pilotRead", () => {
   });
 
   it("says when everything was signed off", () => {
-    const r = pilotRead(peek({ permits: 5, notes: 9 }), 1988);
+    const r = pilotRead(peek({ permits: 5, signed: 5, notes: 9 }), 1988);
     expect(r.note).toMatch(/signed off on every one/);
     expect(r.note).toMatch(/the result of all 9 inspections/);
   });
@@ -49,5 +49,11 @@ describe("house page copy", () => {
   });
   it("never calls it a report", () => {
     expect(all).not.toMatch(/\breport\b/i);
+  });
+  it("never says every one was signed off when some are underway or closed without a final", () => {
+    const r = pilotRead(peek({ permits: 10, signed: 6 }), 1953);
+    expect(r.note).not.toMatch(/every one/);
+    expect(r.note).toMatch(/^6 of the 10 have the city's final sign-off\. /);
+    expect(pilotRead(peek({ permits: 4, signed: 0 }), 2026).note).toMatch(/^None has the city's final sign-off yet/);
   });
 });

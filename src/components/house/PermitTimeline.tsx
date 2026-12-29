@@ -68,7 +68,9 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
             <b>bundle it with your other jobs</b>, so one trip is worth a good crew's time and you get one price for all of it.{" "}
           </>
         ) : (
-          "Every one was signed off or closed. "
+          rows.every((r) => r.state === "finaled" || r.state === "cancelled")
+            ? "Every one was signed off or cancelled. "
+            : "None is marked expired or left open for years. Each shows where it stands. "
         )}
         Tap any permit for the city's full detail.{" "}
         <span className="tg-src">Public record</span>
