@@ -189,6 +189,11 @@ export type AnalyticsEvent =
   | "house_area_opened"
   | "house_area_crew_opened"
   | "house_history_opened"
+  // A bought history kept current (docs/home-history-updates.md): what changed since their last visit,
+  // the weekly email's switch, and the email bringing them back (house_history_opened from: "changes").
+  | "history_changes_shown"
+  | "history_updates_toggled"
+  | "history_updates_stopped"
   | "house_history_door_shown"
   | "house_card_opened"
   // Find the three who fit (/find, docs/find-flow.md). The funnel:

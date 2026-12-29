@@ -415,7 +415,7 @@ export const PRICE = {
     "Every bid you add, taken apart: what's missing, what's off, what to do",
     "Each price set against local cost guides and permits in your ZIP",
     "Questions to ask each contractor, drafted for you",
-    "Your home's full permit history and inspection notes, saved as a PDF",
+    "Your home's full permit history and inspection results, saved as a PDF",
     "Permit alerts whenever the city updates yours",
   ],
   button: "Start with my project",

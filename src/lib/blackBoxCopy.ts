@@ -4,7 +4,7 @@
  * here counts a partial record as the whole (houseReport `partial`).
  * Tested in blackBoxCopy.test.ts.
  */
-import type { HistoryPeek } from "./historyPeek";
+import { docsPhrase, type HistoryPeek } from "./historyPeek";
 
 export const HOUSE_PAGE = {
   tag: "your permit pilot",
@@ -34,7 +34,7 @@ export const PAYWALL = {
   email: "Use email instead",
   emailOnly: "Continue with email",
   owned: "Open your home's history",
-  ownedSub: "It's yours, kept in your Haleo account. Every permit, inspection and city scan, ready to download.",
+  ownedSub: "It's yours, kept in your Haleo account. Every permit, every inspection and every document the city filed, ready to download.",
 };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -60,11 +60,14 @@ export function pilotRead(peek: HistoryPeek, since: number | null): PilotRead {
       sell: false,
     };
   const headline = `${plural(peek.permits, "permit")} on file${since ? `, back to ${since}` : ""}.`;
-  const extras = [peek.notes ? plural(peek.notes, "inspection note") : null, peek.scans ? plural(peek.scans, "city scan") : null].filter(Boolean);
-  const holds = extras.length ? `, with ${extras.join(" and ")}` : "";
+  const docs = peek.scans ? docsPhrase(peek.scans, peek.kinds) : null;
+  const and = (xs: (string | null)[]) => {
+    const v = xs.filter(Boolean) as string[];
+    return v.length > 1 ? `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]}` : v[0];
+  };
   const note = peek.loose
-    ? `${peek.loose === peek.permits && peek.permits > 1 ? "None of them got" : `${plural(peek.loose, "permit")} never got`} a final sign-off from the city. The whole history shows which, who pulled each one, and every inspection${holds}.`
-    : `The city signed off on every one. The whole history shows who did the work and when${holds}.`;
+    ? `${peek.loose === peek.permits && peek.permits > 1 ? "None of them got" : `${plural(peek.loose, "permit")} never got`} a final sign-off from the city. The whole history shows which ones, ${and(["who pulled each", peek.notes ? `the result of ${peek.notes === 1 ? "its one inspection" : `all ${peek.notes} inspections`}` : null, docs])}.`
+    : `The city signed off on every one. The whole history shows ${and(["who did the work and when", peek.notes ? `the result of ${peek.notes === 1 ? "its one inspection" : `all ${peek.notes} inspections`}` : null, docs])}.`;
   // Just how much more there is: what's unfinished is said once, in the note.
   return { headline, note, rest: peek.rest ? peek.rest.split(" · ")[0] : null, sell: true };
 }

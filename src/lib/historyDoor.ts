@@ -1,5 +1,5 @@
 // The way into a home's history once it's theirs: what's inside that this
-// page doesn't already show. The inspectors' notes, the city's scans, who did
+// page doesn't already show. The inspectors' notes, the documents the city filed, who did
 // the work, and the oldest thing on file. Counts only from what we read; a
 // zero is left out, never shown as "none". Pure; tested in historyDoor.test.ts.
 import type { RecordRow } from "./homeRecord";
@@ -28,7 +28,7 @@ export const historyDoor = (rows: RecordRow[]): HistoryDoor => {
   ).size;
   const inside = [
     { value: notes, label: `inspector ${plural(notes, "note")}, word for word` },
-    { value: scans, label: `of the city's own ${plural(scans, "scan")}` },
+    { value: scans, label: `${plural(scans, "document")} from the city's files` },
     { value: crews, label: `${plural(crews, "contractor")}, by name` },
   ].filter((x) => x.value > 0);
 

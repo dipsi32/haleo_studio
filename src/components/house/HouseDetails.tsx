@@ -165,7 +165,7 @@ export function PermitList({
                           {/* What to do about it */}
                           <p className={`rounded-2xl border px-4 py-3 text-[14px] leading-relaxed ${ACTION_TONE[action.tone]}`}>{action.text}</p>
 
-                          {/* The documents: the city's own scans, one tap each */}
+                          {/* The documents: every document the city filed, one tap each */}
                           {row.docs.length > 0 ? (
                             <div className="rounded-2xl bg-secondary/50 p-4">
                               <div className="flex flex-wrap items-center gap-2">

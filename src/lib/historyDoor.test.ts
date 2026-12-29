@@ -26,7 +26,7 @@ describe("historyDoor", () => {
       ),
     );
     expect(d.inside).toEqual([
-      { value: 5, label: "of the city's own scans" },
+      { value: 5, label: "documents from the city's files" },
       { value: 2, label: "contractors, by name" },
     ]);
     expect(d.oldest).toBe("It goes back to 1998: a new roof.");

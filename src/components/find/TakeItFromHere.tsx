@@ -31,7 +31,7 @@ const TakeItFromHere = forwardRef<HTMLButtonElement, Props>(function TakeItFromH
   const price = credit ? centsLabel(PROJECT_CENTS - credit) : PROJECT_PRICE;
   // The history line in this home's own numbers, when we have them.
   const history =
-    permits && address ? `All ${permits} permit${permits === 1 ? "" : "s"} on ${address}${since && permits > 1 ? `, back to ${since}` : ""}, with every inspection note, to download.` : null;
+    permits && address ? `All ${permits} permit${permits === 1 ? "" : "s"} on ${address}${since && permits > 1 ? `, back to ${since}` : ""}, with every inspection result, to download.` : null;
   return (
     <section aria-labelledby="take-it-title" className={`rounded-3xl border border-border bg-card p-5 shadow-soft md:p-7 ${className}`}>
       <h2 id="take-it-title" className="font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">

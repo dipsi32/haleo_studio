@@ -34,11 +34,21 @@ import { hasHomeAccess, homeKey } from "@/lib/billing";
 import { cleanStreet, houseAddress, isSanJoseZip, looksLikeStreet } from "@/lib/houseLookup";
 import { houseReport } from "@/lib/houseReport";
 import { useHomeData } from "@/lib/useHomeData";
+import { useHomeWatch } from "@/lib/useHomeWatch";
+import { SinceYouLooked } from "@/components/house/SinceYouLooked";
+import { HomeUpdatesStop } from "@/components/house/HomeUpdatesStop";
 import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { historyFileName } from "@/lib/historyFileName";
 
 
-export default function HouseHistory() {
+// "Stop these emails" from the weekly home-changes email lands here too (?stop=token).
+export default function HouseHistoryPage() {
+  const [params] = useSearchParams();
+  const stop = params.get("stop");
+  return stop ? <HomeUpdatesStop token={stop} /> : <HouseHistory />;
+}
+
+function HouseHistory() {
   const [params] = useSearchParams();
   // Just the street: a pasted "…San Jose CA 95124" would hide the city's full file.
   const street = cleanStreet(params.get("street") ?? "");
@@ -113,7 +123,7 @@ export default function HouseHistory() {
   }, [loading, uid, ok, street, zip, paid, round]);
 
   useEffect(() => {
-    if (access) track("house_history_opened", { from: justPaid ? "paid" : "return", permits: rows.length });
+    if (access) track("house_history_opened", { from: justPaid ? "paid" : params.get("from") === "changes" ? "changes" : "return", permits: rows.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [access]);
 
@@ -132,6 +142,8 @@ export default function HouseHistory() {
   // The job list: starts once, on the city's full file, with what's due and the open permits
   // the same crew can close; after that it's theirs (lib/useJobList.ts).
   const full = shown && !partial && !!data.city && rows.length > 0;
+  // What changed since their last visit, and the weekly email (docs/home-history-updates.md). Only on the city's full file.
+  const { watch, setNotify } = useHomeWatch({ on: !!access && full, street, zip, permits: full ? (data.city?.permits ?? null) : null });
   const start = useMemo(() => {
     if (!full) return null;
     const t = triage(rows);
@@ -360,6 +372,7 @@ export default function HouseHistory() {
                 ) : (
                   <>
                     {/* At a glance: the house in small true facts, then a map of everything below. */}
+                    {watch && <SinceYouLooked watch={watch} onNotify={setNotify} />}
                     <HistoryGlance rows={rows} facts={data.city?.property?.facts} ground={r?.ground} tiles={tiles} />
                     {/* What they came for, first: the permit history, with what to do about the open ones right on them. */}
                     <PermitTimeline rows={rows} place={`${place}, San José ${zip}`} jobs={data.city ? jobs : undefined} />
