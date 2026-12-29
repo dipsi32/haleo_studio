@@ -82,7 +82,7 @@ describe("changesSince", () => {
     );
     expect(c).toMatchObject({ kind: "new", earlier: true });
     expect(changeText(c)).toBe(
-      "Now in your history: new second unit, filed Jun 22, 2020.",
+      "Now in your history: New second unit, filed Jun 22, 2020.",
     );
     const [d] = changesSince(
       [],
