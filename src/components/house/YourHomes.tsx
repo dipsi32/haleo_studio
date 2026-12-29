@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Home } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { homeHistoryUrl, myHomes, type MyHome } from "@/lib/myHomes";
+import { deskLine, shortDay } from "@/lib/homeDesk";
+import { homeHistoryUrl, myDesks, myHomes, type HomeDeskRow, type MyHome } from "@/lib/myHomes";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 export default function YourHomes() {
   const [homes, setHomes] = useState<MyHome[] | null>(null);
+  const [desks, setDesks] = useState<Map<string, HomeDeskRow>>(new Map());
   useEffect(() => {
     let alive = true;
     myHomes().then((h) => alive && setHomes(h));
+    myDesks().then((d) => alive && setDesks(d));
     return () => {
       alive = false;
     };
@@ -23,9 +26,12 @@ export default function YourHomes() {
       <h2 id="homes-h" className="font-display text-xl font-semibold">
         Your homes
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Every home you've looked up is kept here. Open its full history anytime.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Every home you've looked up is kept here, with your job list and everything you've sent. Open it to pick up where you left off.</p>
       <div className="mt-4 grid gap-3">
-        {homes.map((h) => (
+        {homes.map((h) => {
+          const d = desks.get(h.addressKey);
+          const line = d ? deskLine(d.desk, d.notify) : null;
+          return (
           <Link
             key={h.addressKey}
             to={homeHistoryUrl(h)}
@@ -37,13 +43,15 @@ export default function YourHomes() {
               <span className="min-w-0">
                 <span className="block truncate font-display text-base font-semibold">{h.street}</span>
                 <span className="block text-xs text-muted-foreground">
-                  San José {h.zip} · yours since {when(h.unlockedAt)}
+                  San José {h.zip} · {d?.seenAt ? `last opened ${shortDay(d.seenAt)}` : `yours since ${when(h.unlockedAt)}`}
                 </span>
+                {line && <span className="mt-1.5 block text-[13px] leading-snug text-foreground/80">{line.charAt(0).toUpperCase() + line.slice(1)}</span>}
               </span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0" />
           </Link>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

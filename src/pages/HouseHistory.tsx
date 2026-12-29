@@ -22,7 +22,7 @@ import HistoryGlance, { type MapTile } from "@/components/house/HistoryGlance";
 import PermitTimeline from "@/components/house/PermitTimeline";
 import JobList from "@/components/house/JobList";
 import { houseAge } from "@/lib/houseAge";
-import { isLoose, triage } from "@/lib/homeTriage";
+import { INTENTS, isLoose, triage, type Intent } from "@/lib/homeTriage";
 import { startingList } from "@/lib/jobList";
 import { useJobList } from "@/lib/useJobList";
 import { ON_SCREEN } from "@/lib/historyFold";
@@ -37,6 +37,8 @@ import { useHomeData } from "@/lib/useHomeData";
 import { missNote } from "@/lib/cityRecord";
 import { useHomeWatch } from "@/lib/useHomeWatch";
 import { quietSince, WatchNews, WatchSwitch } from "@/components/house/SinceYouLooked";
+import LeftOff from "@/components/house/LeftOff";
+import { DeskContext, useHomeDesk } from "@/lib/useHomeDesk";
 import { HomeUpdatesStop } from "@/components/house/HomeUpdatesStop";
 import ThumbsFeedback from "@/components/feedback/ThumbsFeedback";
 import { historyFileName } from "@/lib/historyFileName";
@@ -60,7 +62,7 @@ function HouseHistory() {
   // A buyer or seller: what to ask, or what to close out, leads their copy.
   const qAs = params.get("as");
   const as = qAs === "buyer" || qAs === "seller" ? qAs : null;
-  const [intent, choose] = useIntent(as === "seller" ? "selling" : null);
+  const [intent, pickIntent, restoreIntent] = useIntent(as === "seller" ? "selling" : null);
   const navigate = useNavigate();
   const ok = looksLikeStreet(street) && isSanJoseZip(zip);
   const address = useMemo(() => (ok ? houseAddress(street, zip) : undefined), [ok, street, zip]);
@@ -152,7 +154,19 @@ function HouseHistory() {
     const t = triage(rows);
     return startingList(houseAge(rows).parts, [...t.watch, ...t.older.filter(isLoose)]);
   }, [full, rows]);
-  const jobs = useJobList(homeKey(street, zip), start);
+  // Everything they do here, kept with their account: the job list, who they asked, the notes
+  // they sent, the download, why they're here (lib/useHomeDesk.ts, docs/home-desk.md).
+  const desk = useHomeDesk({ on: !!access, home: homeKey(street, zip), street, zip });
+  const jobs = useJobList(desk, start);
+  const choose = (k: Intent) => {
+    pickIntent(k);
+    desk.setIntent(k);
+  };
+  // Why they're here, as they said last time, unless this link says otherwise.
+  const savedIntent = desk.opened?.intent ?? null;
+  useEffect(() => {
+    if (savedIntent && !intent && INTENTS.some((i) => i.key === savedIntent)) restoreIntent(savedIntent as Intent);
+  }, [savedIntent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The map at the top: each section, its count, and its one-line news, in page order.
   const tiles = useMemo<MapTile[]>(() => {
@@ -201,8 +215,9 @@ function HouseHistory() {
   const printed = useRef(false);
   const print = useCallback(() => {
     track("house_history_downloaded", { permits: rows.length, docs: rows.reduce((n, x) => n + x.docs.length, 0), waited: !shown });
+    desk.log({ kind: "pdf" });
     window.print();
-  }, [rows, shown]);
+  }, [rows, shown, desk.log]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!wantPrint || !shown || printed.current) return;
     printed.current = true;
@@ -228,6 +243,7 @@ function HouseHistory() {
   const download = () => (partial ? undefined : shown ? print() : setWantPrint(true));
 
   return (
+    <DeskContext.Provider value={desk}>
     <div className="hl print:bg-white">
       {/* The PDF is Haleo's: no browser URL or date in the margins (page margin 0), and Haleo's own
           header and footer on every page, repeated by the print frame below. */}
@@ -352,6 +368,7 @@ function HouseHistory() {
               </div>
             )}
             {watch && !partial && <WatchSwitch watch={watch} onNotify={setNotify} />}
+            {!partial && desk.opened && <LeftOff desk={desk.opened} />}
 
             {as === "buyer" && shown && steps.length > 0 && (
               <div className="mt-8 print:break-inside-avoid">
@@ -423,5 +440,6 @@ function HouseHistory() {
         </tbody>
       </table>
     </div>
+    </DeskContext.Provider>
   );
 }

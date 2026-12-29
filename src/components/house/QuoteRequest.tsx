@@ -12,6 +12,7 @@ import { Bell, Check, Copy, ExternalLink, Mail, MessageSquare, Phone, RotateCcw,
 import { loadContacts, type Contact } from "@/lib/contractorContacts";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/copyText";
+import { useDesk } from "@/lib/useHomeDesk";
 import { findContactHref, personalize, prettyPhone, reachFor, recordLine, requestMessage, withoutLink, requestSubject, saveRequest, shareRequest, swapLine, TIMING, type Picked, type SavedRequest, type Timing, type Via } from "@/lib/quoteRequest";
 import DetailSheet from "@/components/house/DetailSheet";
 
@@ -37,6 +38,7 @@ const INAPP = "haleo:wants-inapp-messaging";
 const TIMING_LINES = TIMING.map((t) => t.line);
 
 export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job, street, zip, record, onSharpen, onSent, listFor }: Props) {
+  const desk = useDesk();
   const [timing, setTiming] = useState<Timing | null>(null);
   const [withRecord, setWithRecord] = useState(true);
   // Null until they type: then their words are the note, and we only swap names and lists.
@@ -87,6 +89,8 @@ export default function QuoteRequest({ open, onOpenChange, homeKey, picked, job,
     track("quote_request_sent", { via, timing, has_note: draft !== null, with_record: withRecord && !!record });
     const r: SavedRequest = { job, sent: picked.filter((x) => next[x.id]), at: new Date().toISOString() };
     saveRequest(homeKey, r);
+    // On the history page, kept with their account too: "You asked Acme Builders about a reroof".
+    desk?.log({ kind: "asked", job, who: r.sent });
     onSent(r);
   };
   const wantIt = () => {

@@ -613,6 +613,7 @@
 .hl .co { margin: 0 14px 14px; padding-top: 12px; border-top: 1px dashed var(--ha-due-line); }
 .hl .co-h { font-weight: 700; font-size: 0.9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hl .co-why { margin-top: 4px; font-size: 0.875rem; color: var(--muted); line-height: 1.45; }
+.hl .co-done { margin-top: 8px; font-size: 0.8125rem; color: var(--sage-ink); }
 .hl .co-go { display: inline-flex; min-height: 40px; align-items: center; margin-top: 4px; font-weight: 700; font-size: 0.8125rem; color: var(--sage-ink); text-decoration: none; }
 .hl .co .tg-do { margin-top: 10px; }
 
@@ -742,3 +743,9 @@
 .hl .hf-in { display: grid; flex: 1; height: auto; }
 .hl .hf-face { position: relative; inset: auto; grid-area: 1 / 1; }
 .hl .hf-back { overflow: visible; }
+
+/* Where you left off (LeftOff.tsx): the hairline list, dates in the margin. */
+.hl .lo-list { margin-top: 10px; }
+.hl .lo-list .lo-when { flex: 0 0 56px; padding-top: 2px; }
+.hl .lo-list .tg-list-what { font-weight: 500; }
+.hl .lo-go { display: inline-flex; margin-top: 6px; }

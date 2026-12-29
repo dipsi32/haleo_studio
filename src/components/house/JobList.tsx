@@ -12,6 +12,8 @@ import { askFor, bundleNote, coverLine, crewsForList, defaultPicks, listSub, lis
 import type { Picked, SavedRequest } from "@/lib/quoteRequest";
 import { useAreaContractors } from "@/lib/useAreaData";
 import type { JobListApi } from "@/lib/useJobList";
+import { useDesk } from "@/lib/useHomeDesk";
+import { midSentence, names, onDay } from "@/lib/homeDesk";
 import QuoteRequest from "./QuoteRequest";
 
 type Props = { jobs: JobListApi; street: string; zip: string; onSharpen: () => void };
@@ -27,7 +29,14 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
   const chosen = picked ?? new Set(defaultPicks(crews).map((c) => c.crew.id));
   const toAsk: Picked[] = crews.filter((c) => chosen.has(c.crew.id)).map((c) => ({ id: c.crew.id, name: c.crew.name }));
   const [asking, setAsking] = useState(false);
-  const [sent, setSent] = useState<SavedRequest | null>(null);
+  // Who they asked last time about this list, kept with their account (useHomeDesk).
+  const desk = useDesk();
+  const askedBefore = useMemo(() => {
+    const e = [...(desk?.desk.log ?? [])].reverse().find((x) => x.kind === "asked");
+    return e && e.kind === "asked" ? { job: e.job, sent: e.who, at: e.at } : null;
+  }, [desk?.desk.log]);
+  const [justSent, setSent] = useState<SavedRequest | null>(null);
+  const sent = justSent ?? askedBefore;
   const loading = area.status === "idle" || area.status === "loading";
   const note = bundleNote(items, crews, zip);
   const together = oneCrew(crews, items);
@@ -122,7 +131,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
           )}
           {sent && sent.sent.length > 0 && (
             <p className="jl-sent" role="status">
-              ✓ You asked {sent.sent.map((s) => s.name).join(", ")}. Replies come straight to you.
+              ✓ You asked {names(sent.sent)}{justSent ? "" : ` ${onDay(sent.at)}`}. Replies come straight to you.
             </p>
           )}
           <p className="jl-note">Counted from the city's permits. Haleo doesn't rate or vet anyone; their record is theirs to show.</p>
@@ -135,7 +144,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
         onOpenChange={setAsking}
         homeKey={hk}
         picked={toAsk}
-        job={items.length === 1 ? items[0].title.charAt(0).toLowerCase() + items[0].title.slice(1) : "a few jobs, done together"}
+        job={items.length === 1 ? midSentence(items[0].title) : "a few jobs, done together"}
         street={name}
         zip={zip}
         record={null}
