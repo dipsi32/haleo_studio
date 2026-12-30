@@ -293,7 +293,7 @@ export function whyItMatters(r: RecordRow): string {
 }
 
 /** The base order, by what the work was: the house itself and what's inside the walls first. */
-function baseTier(r: RecordRow): Tier {
+export function baseTier(r: RecordRow): Tier {
   const parts = scopeParts(r);
   const keys = systemKeys(r);
   if (parts.some((p) => p.system === "structure" && !LIGHT.test(p.phrase))) return 1;
