@@ -596,16 +596,35 @@
 .hl .st-close .pt-pill b { color: var(--ha-due); }
 .hl .st-underway .pt-pill b, .hl .st-record .pt-pill b, .hl .st-none .pt-pill b { color: var(--muted); font-weight: 600; }
 
-/* The stamp: inked and tilted when the city signed off; an empty dashed ring where it never did. */
-.hl .st-mark {
-  width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; flex: 0 0 28px;
-  font-family: var(--font-mono); font-weight: 700; font-size: 0.8125rem; line-height: 1;
-}
-.hl .st-mark.sealed { color: var(--sage-ink); border: 2px solid var(--sage-ink); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px var(--sage-ink); transform: rotate(-12deg); background: var(--sage-pill); }
-.hl .st-mark.first { color: var(--ha-past); border: 2px dashed var(--ha-past); background: var(--ha-past-bg); }
-.hl .st-mark.close { color: var(--ha-due); border: 2px dashed var(--ha-due); background: var(--ha-due-bg); }
-.hl .st-mark.underway { color: var(--ha-unk); border: 2px dashed var(--ha-unk-line); }
-.hl .st-mark.none, .hl .st-mark.record { color: var(--faint); border: 1.5px solid var(--ha-unk-line); }
+/* The loop: a whole ring when closed out, a ring with a gap when it was left open. */
+.hl .st-ring { flex: 0 0 28px; overflow: visible; }
+.hl .st-ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.hl .st-track { stroke: transparent; }
+.hl .st-ring.sealed .st-arc { stroke: var(--sage-ink); }
+.hl .st-ring.sealed { background: none; }
+.hl .st-ring.sealed .st-track { fill: var(--sage-pill); }
+.hl .st-tick { fill: none; stroke: var(--sage-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hl .st-ring.first .st-arc { stroke: var(--ha-past); }
+.hl .st-ring.first .st-track { fill: var(--ha-past-bg); }
+.hl .st-ring.close .st-arc { stroke: var(--ha-due); }
+.hl .st-ring.close .st-track { fill: var(--ha-due-bg); }
+.hl .st-ring.underway .st-track { stroke: var(--divider); }
+.hl .st-ring.underway .st-arc { stroke: var(--ha-unk); }
+.hl .st-ring.none .st-arc { stroke: var(--ha-unk-line); stroke-width: 2; }
+.hl .st-ring.record .st-arc { stroke: var(--ha-unk-line); stroke-width: 2; }
+
+/* How we read this: a quiet link that opens a three-line key. */
+.hl .st-how { font: inherit; font-size: 0.875rem; font-weight: 650; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; white-space: nowrap; }
+.hl .st-how::after { content: " +"; font-family: var(--font-mono); color: var(--faint); }
+.hl .st-how.on::after { content: " −"; }
+.hl .st-legend { margin: 12px 0 0; padding: 14px 16px; background: var(--card); border: 1px solid var(--divider); border-radius: 16px; display: grid; gap: 10px; max-width: 62ch; }
+.hl .st-legend > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; align-items: center; }
+.hl .st-legend dt { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 0.875rem; }
+.hl .st-legend dt .st-ring { width: 20px; height: 20px; flex-basis: 20px; }
+.hl .st-legend dd { margin: 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.45; }
+.hl .st-legend .tg-src { margin-left: 4px; }
+.hl .st-legend-foot { margin: 2px 0 0; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+@media (max-width: 560px) { .hl .st-legend > div { grid-template-columns: 1fr; gap: 2px; } }
 
 /* The tally: a bar of the whole file, and three chips that filter the list. */
 .hl .st-tally { margin-top: 16px; }
@@ -629,14 +648,13 @@
 .hl .st-chip.attention { border-color: var(--ha-past-line); background: #fffbfa; }
 .hl .st-chip.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .hl .st-all { margin-top: 8px; min-height: 40px; font: inherit; font-weight: 700; font-size: 0.8125rem; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: var(--ink); }
-.hl .st-key { margin-top: 14px; font-size: 0.75rem; color: var(--muted); line-height: 1.5; max-width: 70ch; }
-.hl .st-key .tg-src { margin: 0 4px 0 0; }
+
 .hl .pt-chev { font-family: var(--font-mono); color: var(--faint); text-align: right; }
 .hl .pt-detail { padding: 0 14px 12px calc(30px + 3em + 38px); }
 .hl .pt-more { margin-top: 6px; margin-left: 18px; min-height: 44px; font: inherit; font-weight: 700; font-size: 0.875rem; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (max-width: 480px) {
   .hl .pt-head { grid-template-columns: 28px 1fr 16px; gap: 2px 10px; }
-  .hl .st-mark { grid-row: 1 / span 3; align-self: start; }
+  .hl .pt-head .st-ring { grid-row: 1 / span 3; align-self: start; }
   .hl .pt-yr { grid-column: 2; grid-row: 1; }
   .hl .pt-what { grid-column: 2; grid-row: 2; }
   .hl .pt-pill { grid-column: 2; grid-row: 3; white-space: normal; text-align: left; flex-direction: row; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }

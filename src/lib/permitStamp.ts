@@ -21,11 +21,11 @@ export type Stamp = {
 export function stampOf(r: RecordRow): Stamp {
   if (isLoose(r)) {
     const first = baseTier(r) === 1;
-    return { kind: first ? "first" : "close", label: first ? "Look at this first" : "Worth closing out", city: standing(r), why: whyItMatters(r) };
+    return { kind: first ? "first" : "close", label: first ? "Tie up first" : "Loose end", city: standing(r), why: whyItMatters(r) };
   }
-  if (r.state === "finaled") return { kind: "sealed", label: "Signed off", city: standing(r), why: null };
+  if (r.state === "finaled") return { kind: "sealed", label: "Closed out", city: standing(r), why: null };
   if (r.state === "in_progress") return { kind: "underway", label: "Underway", city: "Open under two years, final not due yet", why: null };
-  if (r.state === "cancelled") return { kind: "none", label: "Nothing to do", city: "Cancelled", why: null };
+  if (r.state === "cancelled") return { kind: "none", label: "Cancelled", city: "Nothing to do", why: null };
   // Mostly older permits the city closed with no final on record. Say exactly that, no more.
   const rest = r.stateLabel.replace(/^closed,\s*/i, "");
   return { kind: "record", label: /^closed/i.test(r.stateLabel) ? "Closed" : "On file", city: rest.charAt(0).toUpperCase() + rest.slice(1), why: null };
@@ -46,19 +46,11 @@ const WORD = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eigh
 const word = (n: number) => WORD[n] ?? String(n);
 const lower = (s: string) => (/^[A-Z][A-Z0-9]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
-/**
- * The section's lead, in the stamp's terms: how many have it, how many never got it,
- * and which to start with. Plain enough to read aloud.
- */
+/** The section's lead, one line: how many loose ends, and which to start with. */
 export function stampLead(rows: RecordRow[]): string {
   const t = tallyOf(rows);
   const missing = t.first + t.close;
-  const intro = "When an inspector signs off finished work, the permit gets the city's final stamp.";
-  if (!missing) {
-    const has = t.sealed && t.sealed === t.total - t.none ? "Every one that went ahead has it." : `${word(t.sealed)} ${t.sealed === 1 ? "has" : "have"} it, and none is missing one.`;
-    return `${intro} ${has}${t.underway ? ` ${word(t.underway)} ${t.underway === 1 ? "is" : "are"} still underway.` : ""}`;
-  }
+  if (!missing) return t.sealed ? "No loose ends. Every permit that went ahead was closed out." : "No loose ends on file.";
   const start = rows.find((r) => stampOf(r).kind === "first") ?? rows.find((r) => stampOf(r).kind === "close")!;
-  const old = t.record ? ` ${word(t.record)} older ${t.record === 1 ? "one was" : "ones were"} closed with no final on record.` : "";
-  return `${intro} ${word(t.sealed)} of yours ${t.sealed === 1 ? "has" : "have"} it. ${word(missing)} never got it: start with the ${start.year ? `${start.year} ` : ""}${lower(plainScope(start))}.${old}`;
+  return `${word(missing)} loose ${missing === 1 ? "end" : "ends"}. Start with the ${start.year ? `${start.year} ` : ""}${lower(plainScope(start))}.`;
 }

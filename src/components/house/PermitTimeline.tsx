@@ -1,8 +1,9 @@
-// The permit history, first, because it's what they came for. Read as the city's stamp:
-// when an inspector signs off finished work, the permit gets its final stamp. Each permit
-// carries a stamp mark (signed off, or missing, graded by what the work touches), the tally
-// at the top counts them and filters the list, and the ones missing a stamp carry what to
-// do about them right there (Closeout). The PDF prints every permit with every detail open.
+// The permit history, first, because it's what they came for. Read as loose ends: a permit
+// is a loop the city opens and an inspector closes. Each one carries a ring, whole when it
+// was closed out, with a gap where it was left open (red when it touches walls, wiring, roof,
+// gas or sewer). The tally counts them and filters the list; "How we read this" holds the
+// explanation, one tap away. Loose ends carry what to do right there (Closeout). The PDF
+// prints every permit with every detail open.
 // Logic: lib/permitStamp.ts.
 import { useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -16,14 +17,16 @@ import { PermitDetail } from "./HistoryRows";
 type Props = { rows: RecordRow[]; place: string; jobs?: JobListApi };
 
 const FOLD = 8;
-const MARK: Record<Stamp["kind"], string> = { first: "!", close: "!", sealed: "✓", underway: "…", none: "–", record: "" };
-
-/** The stamp itself: an inked seal when signed off, an empty dashed ring where one is missing. */
-function StampMark({ s }: { s: Stamp }) {
+/** A permit's loop: whole when closed out, with a gap where it was left open. */
+function Ring({ kind }: { kind: Stamp["kind"] }) {
+  const C = 2 * Math.PI * 10;
+  const dash = kind === "first" || kind === "close" ? `${C * 0.72} ${C * 0.28}` : kind === "none" ? "2.5 3.5" : kind === "underway" ? `${C * 0.45} ${C}` : undefined;
   return (
-    <span className={`st-mark ${s.kind}`} aria-hidden>
-      {MARK[s.kind]}
-    </span>
+    <svg className={`st-ring ${kind}`} viewBox="0 0 28 28" width="28" height="28" aria-hidden>
+      <circle cx="14" cy="14" r="10" className="st-track" />
+      <circle cx="14" cy="14" r="10" className="st-arc" strokeDasharray={dash} transform="rotate(-90 14 14)" />
+      {kind === "sealed" && <path d="M9.5 14.3l3 3 6-6.3" className="st-tick" />}
+    </svg>
   );
 }
 
@@ -42,7 +45,7 @@ function Row({ r, place, jobs, hide }: { r: RecordRow; place: string; jobs?: Job
           if (!open) track("history_permit_opened", { permit: r.permit, year: r.year, loose: needs, stamp: s.kind });
         }}
       >
-        <StampMark s={s} />
+        <Ring kind={s.kind} />
         <span className="pt-yr">{r.year ?? "—"}</span>
         <span className="pt-what">{plainScope(r)}</span>
         <span className="pt-pill">
@@ -74,6 +77,7 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
   const tally = useMemo(() => tallyOf(rows), [rows]);
   const [filter, setFilter] = useState<Filter>("all");
   const [all, setAll] = useState(false);
+  const [how, setHow] = useState(false);
   const years = rows.map((r) => r.year).filter((y): y is number => !!y);
   const first = years.length ? Math.min(...years) : null;
   const missing = tally.first + tally.close;
@@ -101,13 +105,29 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
       </h2>
       <p className="pt-sub">
         {stampLead(rows)}{" "}
-        {missing > 0 && (
-          <>
-            Closing one out takes a licensed contractor: ask about one on its own, or <b>add it to your job list</b>.{" "}
-          </>
-        )}
-        <span className="tg-src">Public record</span>
+        <button type="button" className={`st-how${how ? " on" : ""}`} aria-expanded={how} onClick={() => setHow(!how)}>
+          How we read this
+        </button>
       </p>
+      {how && (
+        <dl className="st-legend">
+          <div>
+            <dt><Ring kind="sealed" /> Closed out</dt>
+            <dd>An inspector signed off the finished work.</dd>
+          </div>
+          <div>
+            <dt><Ring kind="close" /> Loose end</dt>
+            <dd>The permit ran out before its final inspection. Usually paperwork; the file can't say.</dd>
+          </div>
+          <div>
+            <dt><Ring kind="first" /> Tie up first</dt>
+            <dd>A loose end on walls, wiring, the roof, or gas and sewer lines. <span className="tg-src">Our read</span></dd>
+          </div>
+          <p className="st-legend-foot">
+            Every date and status is from the city's file. <span className="tg-src">Public record</span> Tying one up takes a licensed contractor: ask about it alone, or add it to your job list.
+          </p>
+        </dl>
+      )}
 
       {/* The tally: the stamps at a glance, and a filter for the list. */}
       <div className="st-tally print:hidden">
@@ -116,32 +136,28 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
             <span key={k} className={`st-seg ${k}`} style={{ flexGrow: tally[k] }} />
           ))}
         </div>
-        <div className="st-chips" role="group" aria-label="Show permits by their stamp">
+        <div className="st-chips" role="group" aria-label="Show permits by where they stand">
           {missing > 0 && (
             <button type="button" className={`st-chip attention${filter === "attention" ? " on" : ""}`} aria-pressed={filter === "attention"} onClick={() => pick("attention")}>
-              <StampMark s={stampOf(rows.find((r) => groupOf(stampOf(r).kind) === "attention")!)} />
+              <Ring kind={tally.first ? "first" : "close"} />
               <span>
-                <b>{missing}</b> never got the final stamp
-                <small>
-                  {tally.first > 0 && `${tally.first} to look at first`}
-                  {tally.first > 0 && tally.close > 0 && " · "}
-                  {tally.close > 0 && `${tally.close} worth closing out`}
-                </small>
+                <b>{missing}</b> {missing === 1 ? "loose end" : "loose ends"}
+                <small>{tally.first > 0 ? `${tally.first} to tie up first` : "Worth tying up"}</small>
               </span>
             </button>
           )}
           {tally.sealed > 0 && (
             <button type="button" className={`st-chip sealed${filter === "sealed" ? " on" : ""}`} aria-pressed={filter === "sealed"} onClick={() => pick("sealed")}>
-              <span className="st-mark sealed" aria-hidden>✓</span>
+              <Ring kind="sealed" />
               <span>
-                <b>{tally.sealed}</b> signed off
-                <small>Nothing to do</small>
+                <b>{tally.sealed}</b> closed out
+                <small>Signed off, nothing to do</small>
               </span>
             </button>
           )}
           {rest > 0 && (
             <button type="button" className={`st-chip rest${filter === "rest" ? " on" : ""}`} aria-pressed={filter === "rest"} onClick={() => pick("rest")}>
-              <span className="st-mark none" aria-hidden>–</span>
+              <Ring kind="none" />
               <span>
                 <b>{rest}</b> {rest === 1 ? "other" : "others"}
                 <small>
@@ -175,9 +191,6 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
           Show the other {hidden} {hidden === 1 ? "permit" : "permits"}
         </button>
       )}
-      <p className="st-key print:hidden">
-        <span className="tg-src">Our read</span> "Look at this first" is work that changed walls or layout, wiring, the roof, or gas and sewer lines; the rest is "worth closing out". Neither means the work is unsafe, only that the city's file never got its final sign-off.
-      </p>
     </section>
   );
 }
