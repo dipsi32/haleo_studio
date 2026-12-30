@@ -242,6 +242,8 @@ export type AnalyticsEvent =
   | "history_joblist_request_opened"
   | "history_nav_clicked"
   | "history_permit_opened"
+  // The permit history's stamp tally, used as a filter (attention, sealed, rest, or back to all).
+  | "history_stamps_filtered"
   | "history_age_pro_clicked"
   | "history_age_quotes_clicked"
   // The intent ask, now at the bottom, after everything they paid for.
