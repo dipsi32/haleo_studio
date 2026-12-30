@@ -1,5 +1,5 @@
 /**
- * Words for the homepage (components/home/Landing.tsx) and the sample black box
+ * Words for the homepage (components/home/Landing.tsx) and the sample Home Dossier
  * (pages/SampleBriefing.tsx). Kept here so the honesty rules are tested
  * (landingCopy.test.ts): nothing free, no money-back promises, no claim that
  * contractors never pay us, no em dashes in the $4.99 offer.
@@ -13,6 +13,12 @@ export const KIT_PRICE = "$49";
 export const PERMIT_CHECK_PRICE = "$19";
 
 export const SAMPLE_PATH = "/sample-briefing";
+
+/**
+ * What a home history is called, everywhere: a dossier. The city's whole file on the house,
+ * read and kept for the owner, and the ground every big call about it stands on.
+ */
+export const DOSSIER = "Home Dossier";
 
 export const LANDING_HERO = {
   eyebrow: "Your permit pilot · San José",
@@ -32,30 +38,31 @@ export const MARQUEE = [
   `read the whole thing for ${STORY_PRICE}`,
 ];
 
+/** How you get one: three steps, shown with the offer (no address box of their own: that's in the hero, once). */
 export const HOW = {
-  eyebrow: "Your pilot's flight plan",
-  title: "Three taps. No hold music.",
-  /** Each step carries its own action: the address box, the sample, then what they get. */
+  eyebrow: "How it works",
+  title: "Three steps. No hold music.",
   steps: [
-    { title: "Type your address.", body: "That's the whole checkout. No sales call, no \"book a demo.\"" },
-    { title: `Pay ${STORY_PRICE} per home.`, body: `Usually ${STORY_LIST_PRICE}, now a ${STORY_PROMO}. Cheaper than parking at city hall.`, link: "Peek inside a sample first" },
-    { title: "Open your black box.", body: "Every permit, every flag, the whole paper trail, in plain words. Kept in your Haleo account, to open anytime." },
+    { title: "Type your address", body: "At the top of this page. No sales call, no \"book a demo.\"" },
+    { title: `Pay ${STORY_PRICE}`, body: `Per home, usually ${STORY_LIST_PRICE}. Not a subscription.` },
+    { title: `Open your ${DOSSIER}`, body: "Kept in your Haleo account, to come back to before every big call.", link: "See a sample" },
   ],
 };
 
 /** The $4.99 offer. No em dashes in here, ever: it must read like a person wrote it. */
 export const OFFER = {
-  eyebrow: "The whole story",
+  eyebrow: `The ${DOSSIER}`,
   title: "Four dollars. Ninety-nine cents.",
-  sub: "The full history of the biggest thing you'll ever own, for less than you'd spend parking at city hall.",
+  sub: "Everything the city knows about the biggest thing you'll ever own, read for you and kept. Open it before you buy, sell, fix or insure. For less than parking at city hall.",
   items: [
     { lead: "Every permit on file:", rest: "what was done, when, and by whom" },
     { lead: "What passed, and what failed:", rest: "every inspection the city logged, and how it went" },
     { lead: "What never got a final inspection.", rest: "The one that got skipped" },
     { lead: "Flags raised once,", rest: "then quietly forgotten" },
-    { lead: "A keepsake, kept for you.", rest: "Saved to your Haleo account. Come back to it anytime" },
+    { lead: "What to do about it.", rest: "A job list, and who near you has permits for that work" },
+    { lead: "Kept for you.", rest: "In your Haleo account, with everything you've done on it, and a weekly check on the city's file" },
   ],
-  cta: `Get my home's story · ${STORY_PRICE}`,
+  cta: `Start my ${DOSSIER} · ${STORY_PRICE}`,
   aside: `per home, a ${STORY_PROMO}. not a subscription. obviously.`,
   receipt: [
     ["address", "yours"],
@@ -93,7 +100,7 @@ export const KIT = {
   sideTitle: "Not hiring yet?",
   side: [
     { title: "Just check on a permit", body: "Applied for one? We'll chase it down.", price: PERMIT_CHECK_PRICE, to: "/permit-check" },
-    { title: "Full home history", body: "Everything above, the whole story. Per home.", price: STORY_PRICE, to: "#top" },
+    { title: `The ${DOSSIER}`, body: "Your home's whole file, read and kept. Per home.", price: STORY_PRICE, to: "#top" },
   ],
   sponsorsBold: "No sponsors.",
   sponsors: "Contractors can't pay to be on your list, mentioned, or recommended.",
@@ -121,7 +128,7 @@ export const FAQ = {
     },
     {
       q: "What do you do with my address?",
-      a: "We look up the public records for it and build your black box. That's it. We don't sell it, and we won't sign you up for a newsletter you didn't ask for.",
+      a: `We look up the public records for it and build your ${DOSSIER}. That's it. We don't sell it, and we won't sign you up for a newsletter you didn't ask for.`,
     },
   ],
 };
@@ -130,6 +137,8 @@ export const CLOSING = {
   eyebrow: "Your pilot is standing by",
   titleLead: "Go on. Ask",
   titleTurn: "your house.",
+  /** Back to the one address box, at the top. */
+  button: "Type your address",
 };
 
 export const FOOT = {
@@ -138,9 +147,9 @@ export const FOOT = {
 };
 
 export const DOCK = {
-  text: "Your house's whole story",
-  small: "flown by your permit pilot",
-  button: `Get it — ${STORY_PRICE}`,
+  text: `Your ${DOSSIER}`,
+  small: "your home's whole file, kept",
+  button: `Start · ${STORY_PRICE}`,
 };
 
 export type SampleRow = {
@@ -153,10 +162,10 @@ export type SampleRow = {
   ok: boolean;
 };
 
-/** A made-up house, so people can see the shape of a black box before they pay. */
+/** A made-up house, so people can see the shape of a Home Dossier before they pay. */
 export const SAMPLE = {
   tag: "your permit pilot",
-  eyebrow: "The black box · a sample",
+  eyebrow: `The ${DOSSIER} · a sample`,
   street: "123 Willow St",
   sub: "A made-up San José house, so you can see the shape of it. This is what your pilot flies home for your own address: every record, one page, plain words.",
   pills: ["San José, CA", "14 permits", "2 flags"],
@@ -237,4 +246,4 @@ export function houseLink(raw: string): string {
   return q.toString() ? `/house?${q}` : "/house";
 }
 
-export const SITE_TITLE_SAMPLE = "The black box · 123 Willow St (a sample) · Haleo";
+export const SITE_TITLE_SAMPLE = `The ${DOSSIER} · 123 Willow St (a sample) · Haleo`;

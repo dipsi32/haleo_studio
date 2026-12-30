@@ -10,7 +10,7 @@ import { track } from "@/lib/analytics";
 import { useStreetSuggest } from "@/hooks/useStreetSuggest";
 import { houseUrl } from "@/lib/houseLookup";
 import { DISCLAIMER } from "@/lib/homeCopy";
-import { CLOSING, DOCK, FAQ, FOOT, HOW, KIT, LANDING_HERO, MARQUEE, OFFER, SAMPLE_PATH, houseLink, STORY_LIST_PRICE, STORY_PROMO, STORY_PRICE } from "@/lib/landingCopy";
+import { CLOSING, DOCK, DOSSIER, FAQ, FOOT, HOW, KIT, LANDING_HERO, MARQUEE, OFFER, SAMPLE_PATH, houseLink, STORY_LIST_PRICE, STORY_PROMO, STORY_PRICE } from "@/lib/landingCopy";
 import "./landing.css";
 
 type From = "hero" | "how" | "closing";
@@ -92,7 +92,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
           <Wordmark href="#top" label="Haleo, back to top" />
           <ul className="nav-links">
             <li className="hide-m"><a href="#how">How it works</a></li>
-            <li className="hide-m"><a href="#story">The $4.99 story</a></li>
+            <li className="hide-m"><a href="#story">The {DOSSIER}</a></li>
             <li className="hide-m"><a href="#kit">The $49 kit</a></li>
             <li className="hide-m"><a href="#faq">Fair questions</a></li>
             <li><Link to="/block" onClick={() => track("block_doorway_clicked", { door: "home_nav" })}>Around the block</Link></li>
@@ -131,54 +131,45 @@ export default function Landing({ onHire }: { onHire: () => void }) {
           </div>
         </div>
 
-        {/* ============ How it works ============ */}
-        <section id="how">
-          <div className="wrap">
-            <div className="reveal">
-              <p className="sec-eyebrow">{HOW.eyebrow}</p>
-              <h2 className="sec-h">{HOW.title}</h2>
-            </div>
-            {/* One card, three steps, each with its own action: the plan is where they start. */}
-            <ol className="flight reveal">
-              {HOW.steps.map((s, i) => (
-                <li className="leg" key={s.title}>
-                  <span className="leg-n" aria-hidden>
-                    0{i + 1}
-                  </span>
-                  <div className="leg-body">
-                    <h3>{s.title}</h3>
-                    <p>{s.body}</p>
-                    {i === 0 && (
-                      <div className="leg-act">
-                        <Lookup from="how" />
-                      </div>
-                    )}
-                    {"link" in s && s.link && (
-                      <a
-                        className="leg-link"
-                        href={SAMPLE_PATH}
-                        target="_blank"
-                        rel="noopener"
-                        onClick={() => track("home_sample_opened", { from: "how" })}
-                      >
-                        {s.link} <span className="arr">→</span>
-                      </a>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
         {/* ============ $4.99 offer ============ */}
         <section className="offer" id="story">
           <div className="wrap">
+            <div className="reveal">
+              <p className="sec-eyebrow">{OFFER.eyebrow}</p>
+              <h2 className="sec-h">{OFFER.title}</h2>
+              <p className="sec-sub">{OFFER.sub}</p>
+            </div>
+            {/* How you get one: three steps. The address box itself is in the hero, once. */}
+            <div className="steps3-wrap reveal" id="how" aria-label={HOW.eyebrow}>
+              <ol className="steps3">
+                {HOW.steps.map((s, i) => (
+                  <li key={s.title}>
+                    <span className="steps3-n" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3>
+                        {i === 0 ? (
+                          <button type="button" className="steps3-go" onClick={() => toHeroBox()}>
+                            {s.title} <span className="arr" aria-hidden>↑</span>
+                          </button>
+                        ) : (
+                          s.title
+                        )}
+                      </h3>
+                      <p>{s.body}</p>
+                      {"link" in s && s.link && (
+                        <a className="leg-link" href={SAMPLE_PATH} target="_blank" rel="noopener" onClick={() => track("home_sample_opened", { from: "how" })}>
+                          {s.link} <span className="arr">→</span>
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <div className="offer-grid">
               <div className="reveal">
-                <p className="sec-eyebrow">{OFFER.eyebrow}</p>
-                <h2 className="sec-h">{OFFER.title}</h2>
-                <p className="sec-sub">{OFFER.sub}</p>
                 <ul className="whats-in">
                   {OFFER.items.map((it, i) => (
                     <li key={it.lead}>
@@ -204,11 +195,11 @@ export default function Landing({ onHire }: { onHire: () => void }) {
                 </div>
               </div>
               <div className="reveal">
-                <div className="receipt" role="img" aria-label={`A receipt: Haleo full home history, everything included, regular price ${STORY_LIST_PRICE}, total ${STORY_PRICE} per home`}>
+                <div className="receipt" role="img" aria-label={`A receipt: Haleo ${DOSSIER}, everything included, regular price ${STORY_LIST_PRICE}, total ${STORY_PRICE} per home`}>
                   <p className="r-head">
                     Haleo
                     <br />
-                    Full Home History
+                    {DOSSIER}
                     <br />
                     ————————
                   </p>
@@ -232,6 +223,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
                 </div>
               </div>
             </div>
+
           </div>
         </section>
 
@@ -360,8 +352,17 @@ export default function Landing({ onHire }: { onHire: () => void }) {
             <h2>
               {CLOSING.titleLead} <em>{CLOSING.titleTurn}</em>
             </h2>
-            <Lookup from="closing" />
-            <Terms from="closing" />
+            {/* One address box on the page, at the top: this takes them back to it. */}
+            <button
+              type="button"
+              className="btn close-btn"
+              onClick={() => {
+                track("home_history_started", { from: "closing", has_address: false });
+                toHeroBox();
+              }}
+            >
+              {CLOSING.button} <span className="arr" aria-hidden>↑</span>
+            </button>
           </div>
         </section>
       </main>
@@ -375,7 +376,7 @@ export default function Landing({ onHire }: { onHire: () => void }) {
             </div>
             <ul className="foot-links">
               <li><a href="#how">How it works</a></li>
-              <li><a href="#story">The $4.99 story</a></li>
+              <li><a href="#story">The {DOSSIER}</a></li>
               <li><a href="#kit">The $49 kit</a></li>
               <li><a href="#faq">Fair questions</a></li>
               <li><Link to="/block">Around the block</Link></li>

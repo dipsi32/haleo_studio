@@ -22,7 +22,7 @@ export const HOUSE_PAGE = {
 };
 
 export const PAYWALL = {
-  button: "Get the whole history (PDF)",
+  button: "Get your Home Dossier",
   price: "$4.99",
   /** The regular price, struck through: $4.99 is a limited-time promo. */
   was: "$10.99",
@@ -33,7 +33,7 @@ export const PAYWALL = {
   google: "Continue with Google",
   email: "Use email instead",
   emailOnly: "Continue with email",
-  owned: "Open your home's history",
+  owned: "Open your Home Dossier",
   ownedSub: "It's yours, kept in your Haleo account. Every permit, every inspection and every document the city filed, ready to download.",
 };
 

@@ -65,7 +65,7 @@ export default function PermitTimeline({ rows, place, jobs }: Props) {
         {loose ? (
           <>
             {loose === 1 ? "One never got" : `${loose} never got`} a final sign-off, marked below. Each needs a licensed contractor: ask about one on its own, or{" "}
-            <b>bundle it with your other jobs</b>, so one trip is worth a good crew's time and you get one price for all of it.{" "}
+            <b>add it to your job list</b>. Everything on your list goes to one crew as one job: one trip, one price.{" "}
           </>
         ) : (
           rows.every((r) => r.state === "finaled" || r.state === "cancelled")

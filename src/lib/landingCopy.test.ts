@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_LANDING_COPY, DOCK, FAQ, HOW, KIT, LANDING_HERO, OFFER, OFFER_COPY, SAMPLE, STORY_LIST_PRICE, STORY_PRICE, houseLink, splitAddress } from "./landingCopy";
+import { ALL_LANDING_COPY, CLOSING, DOCK, FAQ, HOW, KIT, LANDING_HERO, OFFER, OFFER_COPY, SAMPLE, STORY_LIST_PRICE, STORY_PRICE, houseLink, splitAddress } from "./landingCopy";
 
 const all = ALL_LANDING_COPY.join("\n");
 
@@ -25,9 +25,14 @@ describe("landing copy", () => {
     expect(all).not.toMatch(/clean bill of health/i);
   });
 
-  it("calls the deliverable the black box, not a report", () => {
-    expect(all).not.toMatch(/\breport\b|\bbriefing\b/i);
-    expect(all).toMatch(/black box/);
+  it("calls the deliverable the Home Dossier, never a report or a black box", () => {
+    expect(all).not.toMatch(/\breport\b|\bbriefing\b|black box/i);
+    expect(all).toMatch(/Home Dossier/);
+  });
+
+  it("has one address box: the closing and the steps send them back to it", () => {
+    expect(all.match(/Read my house/g)?.length).toBe(2); // the hero button, and the sample page's own
+    expect(CLOSING.button).not.toMatch(/Read my house/);
   });
 
   it("keeps em dashes out of the $4.99 offer", () => {
@@ -45,7 +50,7 @@ describe("landing copy", () => {
 
   it("sells the story at $4.99 and only there", () => {
     expect(OFFER.cta).toContain(STORY_PRICE);
-    expect(DOCK.button).toBe(`Get it — ${STORY_PRICE}`);
+    expect(DOCK.button).toBe(`Start · ${STORY_PRICE}`);
     expect(KIT.button).toBe("Help me hire");
   });
 

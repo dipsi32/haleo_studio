@@ -243,7 +243,7 @@ export function CloseoutWaitlist({ r, place, email: given, easy }: { r: RecordRo
 /**
  * What to do about one permit with no final sign-off. It needs a licensed contractor either
  * way; the choice is how to reach one: ask about just this one (the note, already written), or
- * bundle it on the job list, where it goes out with everything else as one bigger job: one
+ * add it to their job list, where it goes out with everything else as one bigger job: one
  * trip for the crew, worth a good one's time, and one price to ask for.
  * ("Haleo does it", the paid closeout, is paused: see CloseoutWaitlist.)
  */
@@ -279,11 +279,7 @@ export function Closeout({ r, place, jobs }: { r: RecordRow; place: string; jobs
         </button>
         {jobs && (
           <button type="button" className="co-btn bundle" aria-pressed={listed} onClick={bundle}>
-            {listed ? "✓ Bundled on your job list" : (
-              <>
-                + Bundle with other jobs <em>· often better value</em>
-              </>
-            )}
+            {listed ? "✓ On your job list" : "+ Add to job list"}
           </button>
         )}
       </div>

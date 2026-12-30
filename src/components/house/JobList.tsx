@@ -54,7 +54,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
       <section id="job-list" className="jl empty" aria-labelledby="jl-h">
         <p className="eyebrow">Your job list</p>
         <h2 id="jl-h">Nothing on it yet</h2>
-        <p className="jl-sub">Tap "Bundle it" on a permit, or "Add to my job list" on any card above. It all goes to one crew as one job: one trip, one price to ask for.</p>
+        <p className="jl-sub">Tap "Add to job list" on a permit or a part of the house above. Everything on your list goes to one crew as one job: one trip, one price.</p>
       </section>
     );
   const toggle = (id: string) => {
@@ -80,7 +80,7 @@ export default function JobList({ jobs, street, zip, onSharpen }: Props) {
                 <b>{i.title}</b>
                 <span>{i.detail}</span>
               </span>
-              <button type="button" className="jl-x" aria-label={`Take ${i.title} off the list`} title="Take it off" onClick={() => jobs.remove(i.key)}>
+              <button type="button" className="jl-x" aria-label={`Take ${i.title} off your job list`} title="Take off your job list" onClick={() => jobs.remove(i.key)}>
                 ×
               </button>
             </li>
